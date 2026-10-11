@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "target": "codex",
+  "preset": "p-replicator",
+  "learning": {
+    "enabled": true,
+    "sessionTracking": true,
+    "recommendBoost": true,
+    "patternConsolidation": false,
+    "sqliteBackend": "auto",
+    "retentionDays": 90
+  },
+  "memory": {
+    "backend": "jsonl",
+    "path": ".dz/sessions.jsonl",
+    "maxSizeMb": 10
+  },
+  "hooks": {
+    "sessionStart": true,
+    "sessionEnd": true
+  }
+}

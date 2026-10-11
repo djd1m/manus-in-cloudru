@@ -1,0 +1,9 @@
+{
+  "url": "http://localhost:3210",
+  "login": 200,
+  "proxiedApiHealth": 200,
+  "sandboxMode": "live",
+  "sandboxConfigured": false,
+  "localDatabase": "own host PostgreSQL 17.10:55433",
+  "externalExecution": "NOT-CHECKED"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "sandbox-server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Lightweight HTTP/SSE bridge wrapping Claude Code CLI inside E2B sandbox",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "uuid": "^11.0.0"
+  }
+}

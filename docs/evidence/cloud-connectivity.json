@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-12",
+  "mode": "read-only connectivity to existing PoC VM",
+  "check": "SSH with pinned host key, BatchMode and 8s connection timeout",
+  "result": "NOT-CHECKED",
+  "reason": "TCP port 22 connection timed out; no guest command executed",
+  "resources_created": false,
+  "resources_changed": false,
+  "cloud_credentials_read": false,
+  "live_app_acceptance": false
+}

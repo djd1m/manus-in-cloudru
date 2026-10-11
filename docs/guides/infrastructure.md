@@ -1,0 +1,5 @@
+# Исторический документ: infrastructure
+
+Исходный текст сохранён без изменений: `docs/upstream/1ff358472d3ba15a7a690e5a1e35e8517fa352f0/docs/guides/infrastructure.md`. Он описывает исходный проект и не является текущим контрактом Cloud.ru Manus.
+
+Текущие требования: `openspec/changes/cloudru-manus-web/`. Архитектура: `docs/Architecture.md`. Приёмка и ограничения: `docs/delivery-status.md`. Платежи исключены из текущего scope.

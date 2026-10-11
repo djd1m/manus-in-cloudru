@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ───────────────────────────────────────────────────────────────────
+
+enum TaskStatus {
+  pending
+  creating_sandbox
+  executing
+  completed
+  failed
+  interrupted
+}
+
+enum PlanTier {
+  free
+  starter
+  pro
+  business
+}
+
+enum TaskTemplate {
+  research
+  code
+  browse
+  webapp
+  document
+}
+
+enum SandboxEventType {
+  agent_message
+  tool_call
+  tool_result
+  subagent_spawn
+  file_created
+  error
+  task_complete
+  artifacts_ready
+  console_output
+  unknown
+}
+
+// ── Models ──────────────────────────────────────────────────────────────────
+
+model User {
+  id                 String         @id @default(uuid()) @db.Uuid
+  email              String         @unique
+  name               String
+  passwordHash       String?        @map("password_hash")
+  plan               PlanTier       @default(free)
+  tasksUsedThisMonth Int            @default(0) @map("tasks_used_this_month")
+  createdAt          DateTime       @default(now()) @map("created_at")
+
+  tasks         Task[]
+  fmSettings    FmSettings?
+  sessions      Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Task {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  inputText   String        @map("input_text")
+  inputFiles  Json          @default("[]") @map("input_files")
+  template    TaskTemplate?
+  executionMode String        @default("live") @map("execution_mode")
+  status      TaskStatus    @default(pending)
+  sandboxId   String?       @map("sandbox_id")
+  sessionId   String?       @map("session_id")
+  artifacts   Json          @default("[]")
+  tokensUsed  Int?          @map("tokens_used")
+  error       String?
+  startedAt   DateTime?     @map("started_at")
+  completedAt DateTime?     @map("completed_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  user   User        @relation(fields: [userId], references: [id])
+  events TaskEvent[]
+  storedArtifacts StoredArtifact[]
+
+  @@index([userId, createdAt(sort: Desc)], name: "idx_task_user_created")
+  @@index([status], name: "idx_task_status")
+  @@map("tasks")
+}
+
+model TaskEvent {
+  id        String           @id @default(uuid()) @db.Uuid
+  taskId    String           @map("task_id") @db.Uuid
+  sequence  Int
+  type      SandboxEventType
+  data      Json             @default("{}")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, sequence], name: "uq_task_event_sequence")
+  @@index([taskId, sequence], name: "idx_task_event_task_seq")
+  @@map("task_events")
+}
+
+model FmSettings {
+  userId     String   @id @map("user_id") @db.Uuid
+  ciphertext Bytes    @map("ciphertext")
+  nonce      Bytes    @map("nonce")
+  tag        Bytes    @map("tag")
+  model      String
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("fm_settings")
+}
+
+model StoredArtifact {
+  id        String   @id @default(uuid()) @db.Uuid
+  taskId    String   @map("task_id") @db.Uuid
+  path      String
+  size      Int
+  content   Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, path])
+  @@map("stored_artifacts")
+}
+
+model SharedResult {
+  id          String   @id @default(uuid()) @db.Uuid
+  taskId      String   @map("task_id") @db.Uuid
+  publicToken String   @unique @map("public_token")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("shared_results")
+}

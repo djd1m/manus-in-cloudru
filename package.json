@@ -1,0 +1,50 @@
+{
+  "name": "cloudru-manus",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "overrides": {
+    "next@15.5.27": {
+      "postcss": "8.5.29"
+    },
+    "e2b@2.46.1": {
+      "undici8": "npm:undici@8.10.2"
+    },
+    "@prisma/config@6.19.3": {
+      "deepmerge-ts": "8.0.2"
+    }
+  },
+  "scripts": {
+    "db:generate": "node --env-file=.env node_modules/prisma/build/index.js generate --schema packages/db/prisma/schema.prisma",
+    "db:migrate": "node --env-file=.env node_modules/prisma/build/index.js migrate deploy --schema packages/db/prisma/schema.prisma",
+    "build:db": "npm run build -w @manusru/db",
+    "build:shared": "npm run build -w @manusru/shared",
+    "build:sandbox": "npm run build -w @manusru/sandbox",
+    "build:api": "npm run build -w @manusru/api",
+    "build:web": "npm run build -w @manusru/web",
+    "build": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && npm run build:api && npm run build:web",
+    "dev:api": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && node --env-file=.env scripts/run-workspace.mjs @manusru/api dev",
+    "dev:web": "node --env-file=.env scripts/run-workspace.mjs @manusru/web dev",
+    "start:api": "node --env-file=.env apps/api/dist/index.js",
+    "start:web": "node --env-file=.env scripts/run-workspace.mjs @manusru/web start",
+    "test:api": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && npm run test -w @manusru/api",
+    "test:sandbox": "npm run build:shared && npm run test -w @manusru/sandbox",
+    "test:web": "npm run test -w @manusru/web",
+    "test:db": "node --env-file=.env scripts/test-db.mjs",
+    "test:e2e": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && playwright test",
+    "typecheck": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && npm run typecheck -w @manusru/db && npm run typecheck -w @manusru/shared && npm run typecheck -w @manusru/sandbox && npm run typecheck -w @manusru/api && npm run typecheck -w @manusru/web",
+    "docs:check": "node scripts/docs-drift.mjs check",
+    "docs:record": "node scripts/docs-drift.mjs record"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  },
+  "devDependencies": {
+    "@dzhechkov/p-replicator": "^1.13.5",
+    "@dzhechkov/skills-feature-adr": "^1.5.19",
+    "@playwright/test": "^1.56.1"
+  }
+}

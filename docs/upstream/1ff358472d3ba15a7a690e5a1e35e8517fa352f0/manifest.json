@@ -1,0 +1,247 @@
+{
+  "sourceRepository": "https://github.com/djd1m/2026-jan-pu-manusim-clone-01",
+  "sourceCommit": "1ff358472d3ba15a7a690e5a1e35e8517fa352f0",
+  "note": "Byte-preserved imported documentation before Cloud.ru scope reconciliation; source commit supplied by workspace import. Historical claims are not current acceptance.",
+  "files": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "fd5a924d88d2b9b06625a562fe892b664be0d9c16746352a5f472cb5d5409c55"
+    },
+    {
+      "path": "docs/PRD.md",
+      "sha256": "049e1fe17348d7a31a388be9f1e29cd21d7d165646de1445308e6bf5a3675be6"
+    },
+    {
+      "path": "docs/Architecture.md",
+      "sha256": "105b3e6d3bab480bfb46f3517f363e22e51beb423d9b627d7c20ae2edea3b9f6"
+    },
+    {
+      "path": "docs/Specification.md",
+      "sha256": "c22359e90e8b77bd00247427f03e5eb4fa37a7b9199317c68f2685c464484b66"
+    },
+    {
+      "path": "docs/Pseudocode.md",
+      "sha256": "95675fef16e639934a45ec8cd318507e5ecaa0d195e85d85298fabf8901b7175"
+    },
+    {
+      "path": "docs/Refinement.md",
+      "sha256": "c7de6c7268b026fdddaf68b9d16ce1b29b75482b9d090b1d05f0be9a3983aa50"
+    },
+    {
+      "path": "docs/Completion.md",
+      "sha256": "be0da1b3c6bf2073dd645fe091d4785cd422bc345a9bb1dc44468d064b51321e"
+    },
+    {
+      "path": "docs/Final_Summary.md",
+      "sha256": "ab09eec2a299b0ade473aea728244c4edd15cb83d2ec0579b1ca36a1d0d86e61"
+    },
+    {
+      "path": "docs/Solution_Strategy.md",
+      "sha256": "22d9462a5da0f57b966664fdf5d3e8ec22f9171579417b5a8cdb524de44272bd"
+    },
+    {
+      "path": "docs/Research_Findings.md",
+      "sha256": "7910c88fbb9c7c399dc7f2161be2911a040f92dc76e9edd1504b73ec57b7de44"
+    },
+    {
+      "path": "docs/test-scenarios.md",
+      "sha256": "2f4f449b922b3ae38b5c27946908d3af07faa7c4414fc8951e7383f5ca495adc"
+    },
+    {
+      "path": "docs/validation-report.md",
+      "sha256": "51897b8fb028c36b7e75350d6bc40bcbc7af2360a44a5cea41691f094a60fc37"
+    },
+    {
+      "path": "docs/insights.md",
+      "sha256": "825e7f654ce5dbaa500710e5fdce6a6a115ddf52e7de5db387204504a60d42aa"
+    },
+    {
+      "path": "docs/guides/architecture.md",
+      "sha256": "b01017193b1720b22aee7864f012d96529df59c16ea315cee427bd5febc25855"
+    },
+    {
+      "path": "docs/guides/user-flows.md",
+      "sha256": "c0078fd9a5beb40c9e1208991ad1465f2df109bbfc09379c1e1088ece2ca8ec5"
+    },
+    {
+      "path": "docs/guides/admin-guide.md",
+      "sha256": "4fb1081a310e46f800a854ec236558eced88c777da96d7fc2ac90719ef0736ff"
+    },
+    {
+      "path": "docs/guides/user-guide.md",
+      "sha256": "608cf3b7e5918a8f626bf5504a7b76a9b014986ff69a229fce850dc9047d474b"
+    },
+    {
+      "path": "docs/guides/deployment.md",
+      "sha256": "ede6df0aa8bf2178ab2aaa4b2f360a3c9f08f635d64ff7b6c9d86110e77e5aeb"
+    },
+    {
+      "path": "docs/guides/ui-overview.md",
+      "sha256": "39b2e725ddb0d6b3d7a2a6fe77b2b650940d7e67ff3a543690f128235282a020"
+    },
+    {
+      "path": "docs/guides/infrastructure.md",
+      "sha256": "93db45b347babeda40fd56d0f0dd286b015e5710f5e9060b3126a3840a6eabfe"
+    },
+    {
+      "path": "docs/features/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/features/sandbox-lifecycle/tests.feature",
+      "sha256": "375aaad6ed5ccf16010b825c923030a917193d246d3b1804e8e33eafac6485b2"
+    },
+    {
+      "path": "docs/features/sandbox-lifecycle/tasks.md",
+      "sha256": "b00d3aa9bc41b86aab35a37999b05ed199dc30daa79e5dc981444eead3acd780"
+    },
+    {
+      "path": "docs/features/sandbox-lifecycle/pseudocode.md",
+      "sha256": "c3c45d84ae112e0280a074d4e6f4c1109acf7f9fb5fa0bfec8c7392ba9cb1e5c"
+    },
+    {
+      "path": "docs/features/sandbox-lifecycle/spec.md",
+      "sha256": "24791d1e07850c420252d202379efd2515ad32f4ab9f67ea836a5ed099c18040"
+    },
+    {
+      "path": "docs/features/sandbox-agent-bridge/plan.md",
+      "sha256": "c8e9ee54b2bbd2c8e1ff42c7bbdf47596830086522a8c95bf4ed112db3228e14"
+    },
+    {
+      "path": "docs/features/e2b-template/tests.feature",
+      "sha256": "ac7158bac4ac9d30bfaa660c8bd88463ed95274fd01528b692782579fb4a64d7"
+    },
+    {
+      "path": "docs/features/e2b-template/tasks.md",
+      "sha256": "96f0372111d0ad8e821c2cbb445ead1040bf544ab59d09ef5f514046e574ddf9"
+    },
+    {
+      "path": "docs/features/e2b-template/pseudocode.md",
+      "sha256": "49253ff4ab71b749ddfe911ecb31312833ad632c867ea5629d0f03ba57629c82"
+    },
+    {
+      "path": "docs/features/e2b-template/spec.md",
+      "sha256": "76e56f4026c3c2794b0e72e3f5c84328732d94d6f4a9c1423ee0b3549227dca4"
+    },
+    {
+      "path": "docs/features/auth/tests.feature",
+      "sha256": "d420d2c883e4cf6f433d0eb7d446fd21bda5778d22fed17dc4df94934f6e7f6f"
+    },
+    {
+      "path": "docs/features/auth/tasks.md",
+      "sha256": "9e432a2a1877943397b73aa4cdede0649750bb12290b10a9a8697f3a00af17d4"
+    },
+    {
+      "path": "docs/features/auth/pseudocode.md",
+      "sha256": "37110310a6a12d349c754609da051a8ff7c5a18e958bb0fe43b8872cce65dae4"
+    },
+    {
+      "path": "docs/features/auth/spec.md",
+      "sha256": "7835a626a81080c5b0591fc6965847003e3bc8e1e0885c3baac0d12c75cd37fd"
+    },
+    {
+      "path": "docs/features/db-core/tests.feature",
+      "sha256": "491b1a7273ec21e3dc18b3aa4746ebf0b2d34cf0c2c732d8e20a695d83854db8"
+    },
+    {
+      "path": "docs/features/db-core/tasks.md",
+      "sha256": "e412e44092a4a7d3d85496ba0ee2f6cd01121ee4888106db3372025da876de91"
+    },
+    {
+      "path": "docs/features/db-core/pseudocode.md",
+      "sha256": "b01c09c7bbcb47311bfe98ab4a78591bd3cbe2b351ddeebf06b854f3f8d94473"
+    },
+    {
+      "path": "docs/features/db-core/spec.md",
+      "sha256": "4ba82ab5550b1b99bfcb95d6c361d77451a5aacbbf5abd2d85b4fdb681636547"
+    },
+    {
+      "path": "docs/features/api-core/tests.feature",
+      "sha256": "c1b77e3f00f85f77a29e069fef9e77f64bf62ec4b23b88c1644e60a3eeb49b32"
+    },
+    {
+      "path": "docs/features/api-core/tasks.md",
+      "sha256": "62276c0662c8919e508492ee8ea440ea2a943850918239674b09983b87dbbe93"
+    },
+    {
+      "path": "docs/features/api-core/pseudocode.md",
+      "sha256": "5eede4b29a6f6bf121ae3639f7eee50561a92eb5bebf90abe4013a5d2cb96b3a"
+    },
+    {
+      "path": "docs/features/api-core/spec.md",
+      "sha256": "b995b814f0db45758ddbf35a77fc6045edd1dd9c307cd1567eec71731a9aee8e"
+    },
+    {
+      "path": "docs/nextsteps/00-overview.md",
+      "sha256": "ccdd4da48c34ff21d4a47a327168cf5199455e2a6a0273a446c4660b591e7d4e"
+    },
+    {
+      "path": "docs/nextsteps/06-bullmq-worker.md",
+      "sha256": "c61618ab005035fed9053a777d05bff9f0a92b8a1fb821c61b1dab9771ca3956"
+    },
+    {
+      "path": "docs/nextsteps/10-oauth.md",
+      "sha256": "6f9c604be1d71f83fec21a9f19505da8c87f53631f84c7e9267894c22dc06da7"
+    },
+    {
+      "path": "docs/nextsteps/11-monitoring-cicd.md",
+      "sha256": "433bebde23354ce3ba5aa39435a320942cb5605695515a614e66694295ec6fff"
+    },
+    {
+      "path": "docs/nextsteps/09-admin-panel.md",
+      "sha256": "741f446a4b487eefa92cdeaa44435a9edda095ef662631b415d7dc95e6108065"
+    },
+    {
+      "path": "docs/nextsteps/01-artifact-storage.md",
+      "sha256": "b611b046c0a9e01098ba8c9eb139284d83efb56f24c3ca10c684c24013de43b5"
+    },
+    {
+      "path": "docs/nextsteps/08-shared-results.md",
+      "sha256": "6ddd1eddd642d43fb8867888dc4e0593e7188aa7b9565029de7dcc4614e0282f"
+    },
+    {
+      "path": "docs/nextsteps/02-billing.md",
+      "sha256": "1867fd911735f02053acf5a8755f08ed422b57dc49b6b08f7ef005711bcd1cb8"
+    },
+    {
+      "path": "docs/nextsteps/07-redis-integration.md",
+      "sha256": "1d3a219daa427f98f8d49a9aec591df2b874bddf073d5de9ca0e9872ec2686f5"
+    },
+    {
+      "path": "docs/nextsteps/03-file-upload.md",
+      "sha256": "77e86bcc33fb026da2fadc1485c5bab4adc00071a4f613977b3dd0cbcd62c3fa"
+    },
+    {
+      "path": "docs/nextsteps/04-follow-up-messages.md",
+      "sha256": "96c1e12400b09a6d05676148dd55ebec1bea83664b3f2970ee5fa465d95272de"
+    },
+    {
+      "path": "docs/nextsteps/05-rich-task-ui.md",
+      "sha256": "e8f6e1a2d0365d34f300ac06f9733a3f131e76d3f72d75cdb37ce124b7fbbbcc"
+    },
+    {
+      "path": "docs/insights/2026-02-18-posttooluse-hook-for-insights.md",
+      "sha256": "138006c0836a1a3b81719f31f1a9d41adb77d8bdf79f92cd2e6312852733ac43"
+    },
+    {
+      "path": "docs/insights/2026-02-18-radix-ui-transitive-deps.md",
+      "sha256": "e8015ed663bb56e351ca1e8a1d846086d62ea9cc12c0a1f1a1fcbad2067450b1"
+    },
+    {
+      "path": "docs/insights/2026-02-19-copybutton-placement-near-content.md",
+      "sha256": "45ffdea4623fa5fcf933a77b1eaa70f4f7def23169098c7ac53dd3bb82aafcf4"
+    },
+    {
+      "path": "docs/insights/2026-02-19-claude-cli-verbose-stream-json.md",
+      "sha256": "517ea48ef99f83094dfdc969333f556d7c05663dccc77fb402091ddf14dd47e4"
+    },
+    {
+      "path": "docs/insights/2026-02-18-e2b-sandbox-server-crash-pty-sse-oom.md",
+      "sha256": "79f38698501a625f16812f4817463eb3ec6b947e36656e323da81abeb6719cfd"
+    },
+    {
+      "path": "docs/insights/2026-02-18-preventdefault-vs-stoppropagation-link-portal.md",
+      "sha256": "17237a3361d05f0fc5f1567f48ece442da0505b8db72f7795ef904942e6a5766"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "byok-fm",
+      "acceptance": {
+        "AC-101": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts", "apps/api/src/__tests__/fm-settings-db.test.ts"],
+        "AC-102": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts", "apps/api/src/__tests__/fm-settings-db.test.ts"],
+        "AC-103": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts"],
+        "AC-104": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts"]
+      },
+      "docs": ["features/byok-fm/01_requirements.md", "features/byok-fm/06_implementation_plan.md", "openspec/changes/cloudru-manus-web/specs/byok-fm/spec.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/tasks.md", "docs/evidence/feature-manifest.json"],
+      "sourceDirs": ["apps/api/src", "packages/db/prisma", "packages/shared/src"],
+      "sourceFiles": ["apps/api/package.json", "packages/db/package.json", "packages/shared/package.json", "scripts/test-db.mjs", "package.json", "package-lock.json"],
+      "verify": ["test:api", "test:db"],
+      "mode": "local API contract and unit tests"
+    },
+    {
+      "id": "cloudru-e2b",
+      "acceptance": {
+        "AC-201": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"],
+        "AC-202": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
+        "AC-203": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
+        "AC-204": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "apps/api/src/__tests__/fm-settings-db.test.ts"],
+        "AC-205": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"]
+      },
+      "docs": ["features/cloudru-e2b/01_requirements.md", "features/cloudru-e2b/06_implementation_plan.md", "openspec/changes/cloudru-manus-web/specs/cloudru-e2b/spec.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/tasks.md", "docs/evidence/feature-manifest.json"],
+      "sourceDirs": ["apps/api/src", "packages/sandbox/src", "packages/db/prisma", "packages/shared/src"],
+      "sourceFiles": ["apps/api/package.json", "packages/sandbox/package.json", "packages/db/package.json", "packages/shared/package.json", "scripts/test-db.mjs", "package.json", "package-lock.json", "e2b-template/e2b.Dockerfile", "e2b-template/e2b.toml", "e2b-template/setup.sh", "e2b-template/configure.py", "e2b-template/run-agent.py", "e2b-template/README.md", "e2b-template/sandbox-server/server.mjs", "e2b-template/sandbox-server/package.json"],
+      "verify": ["test:api", "test:sandbox", "test:db"],
+      "mode": "local SDK adapter unit and API contract tests; live E2B not checked"
+    },
+    {
+      "id": "web-workspace",
+      "acceptance": {
+        "AC-301": ["e2e/workspace.spec.ts"],
+        "AC-302": ["e2e/workspace.spec.ts"],
+        "AC-303": ["e2e/workspace.spec.ts"],
+        "AC-304": ["e2e/workspace.spec.ts"]
+      },
+      "docs": ["features/web-workspace/01_requirements.md", "features/web-workspace/06_implementation_plan.md", "openspec/changes/cloudru-manus-web/specs/web-workspace/spec.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/tasks.md", "docs/evidence/feature-manifest.json"],
+      "sourceDirs": ["apps/web/src", "e2e", "packages/shared/src"],
+      "sourceFiles": ["apps/web/package.json", "apps/web/next.config.mjs", "apps/web/vitest.config.ts", "packages/shared/package.json", "package.json", "package-lock.json", ".npmrc", "playwright.config.ts", "scripts/docs-drift.mjs", "scripts/run-workspace.mjs", "Dockerfile", ".dockerignore", ".gitignore", "docker-compose.yml", "README.md", "DEVELOPMENT_GUIDE.md", ".env.example"],
+      "verify": ["test:web", "test:e2e", "build:web"],
+      "mode": "real local web/API/PostgreSQL with explicit test-only demo sandbox; live Cloud.ru not checked"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "mode": "Linux Docker Node22 compiled production API, real local PostgreSQL; no live E2B",
+  "health": 200,
+  "registration": 201,
+  "keySave": 200,
+  "keyOmitted": true,
+  "privateConfigPreflight": {
+    "status": 409,
+    "error": "SANDBOX_NOT_CONFIGURED"
+  }
+}

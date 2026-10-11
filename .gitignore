@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.next/
+.next-dev/
+.next-e2e/
+*.tsbuildinfo
+*.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+coverage/
+.turbo/
+test-results/
+playwright-report/
+__pycache__/
+*.pyc
+
+# DZ Harness learning data
+/.dz/*
+!/.dz/config.json

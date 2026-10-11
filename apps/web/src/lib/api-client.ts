@@ -1,0 +1,100 @@
+import type {
+  AuthUser,
+  TaskListResponse,
+  TaskDetailResponse,
+  CreateTaskResponse,
+  TaskTemplate,
+  FmSettings,
+} from '@/types/api';
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public code?: string,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const headers: HeadersInit = { ...options?.headers };
+  if (options?.body) {
+    (headers as Record<string, string>)['Content-Type'] = 'application/json';
+  }
+
+  const res = await fetch(path, {
+    ...options,
+    credentials: 'include',
+    headers,
+  });
+
+  if (!res.ok) {
+    let body: { message?: string; error?: string } = {};
+    try {
+      body = await res.json();
+    } catch {
+      // ignore parse errors
+    }
+    const fallback = body.error === 'VALIDATION_ERROR'
+      ? 'Проверьте данные и повторите попытку.'
+      : body.error === 'FM_KEY_REQUIRED'
+        ? 'Добавьте API-ключ Cloud.ru Foundation Models.'
+        : `Ошибка запроса (${res.status}). Повторите попытку.`;
+    throw new ApiError(
+      body.message ?? fallback,
+      res.status,
+      body.error,
+    );
+  }
+
+  if (res.status === 204) return undefined as T;
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  auth: {
+    me: () => apiFetch<AuthUser>('/api/auth/me'),
+    login: (email: string, password: string) =>
+      apiFetch<AuthUser>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      }),
+    register: (email: string, password: string, name: string) =>
+      apiFetch<AuthUser>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, name }),
+      }),
+    logout: () =>
+      apiFetch<void>('/api/auth/logout', { method: 'POST' }),
+  },
+  tasks: {
+    list: (status?: string) => {
+      const params = status ? `?status=${status}` : '';
+      return apiFetch<TaskListResponse>(`/api/tasks${params}`);
+    },
+    get: (id: string) =>
+      apiFetch<TaskDetailResponse>(`/api/tasks/${id}`),
+    create: (text: string, template: TaskTemplate | null = null) =>
+      apiFetch<CreateTaskResponse>('/api/tasks', {
+        method: 'POST',
+        body: JSON.stringify({ text, template }),
+      }),
+    interrupt: (id: string) =>
+      apiFetch<{ taskId: string; status: string }>(`/api/tasks/${id}/interrupt`, {
+        method: 'POST',
+      }),
+    delete: (id: string) =>
+      apiFetch<void>(`/api/tasks/${id}`, { method: 'DELETE' }),
+  },
+  settings: {
+    fm: () => apiFetch<FmSettings>('/api/settings/fm'),
+    saveFm: (body: { apiKey?: string; model: string }) =>
+      apiFetch<FmSettings>('/api/settings/fm', {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+    deleteFm: () => apiFetch<FmSettings>('/api/settings/fm', { method: 'DELETE' }),
+  },
+};

@@ -1,0 +1,23 @@
+{
+  "localDatabase": "PostgreSQL 17.10 macOS universal binary, own loopback 127.0.0.1:55433",
+  "databaseScope": [
+    "manusru",
+    "manusru_e2e"
+  ],
+  "fallbackReason": "Mac host disk full caused Docker BuildKit and Compose PostgreSQL I/O errors",
+  "validationEnvironment": {
+    "NEXT_DISABLE_BUILD_CACHE": "1"
+  },
+  "dockerProof": {
+    "initialUnprunedApiBuildAndRealDatabaseSmoke": "PASS before final dependency/prune refinements",
+    "finalPrunedApiAndWebImageRun": "NOT-CHECKED due Docker filesystem I/O failure"
+  },
+  "cloudLive": "NOT-CHECKED: retained PoC SSH connection timed out",
+  "otherProjectsChanged": false,
+  "ownTemporaryFilesRemoved": [
+    "research repository clones",
+    "web test/build caches"
+  ],
+  "sharedDockerRestarted": false,
+  "ownGeneratedDebugMapsRemovedMiB": 121.4
+}

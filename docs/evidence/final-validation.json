@@ -1,0 +1,43 @@
+{
+  "date": "2026-10-12",
+  "executor": "root",
+  "models": {
+    "planningAndIndependentReview": "GPT-6 Astra",
+    "coding": "GPT-6 Sol"
+  },
+  "checks": {
+    "apiUnitAndInject": {
+      "passed": 174,
+      "optInDbSkippedHere": 1
+    },
+    "sandboxUnit": {
+      "passed": 95
+    },
+    "webUnit": {
+      "passed": 4
+    },
+    "realPostgreSQLIntegration": {
+      "passed": 1,
+      "database": "isolated manusru_e2e, PostgreSQL 17.10 on 55433"
+    },
+    "browserE2E": {
+      "passed": 3,
+      "mode": "real web/API/PG, controlled explicit test demo sandbox"
+    },
+    "webProductionBuild": "PASS",
+    "workspaceTypecheck": "PASS",
+    "docsDrift": {
+      "result": "PASS",
+      "features": 3,
+      "acceptanceIds": 13,
+      "negativeMutationsDetected": 4
+    },
+    "productionDependencyAudit": {
+      "total": 0
+    }
+  },
+  "liveCloudRu": "NOT-CHECKED, SSH timeout",
+  "finalPrunedDockerImages": "NOT-CHECKED, host disk exhausted/Docker filesystem I/O error",
+  "localPreview": "http://localhost:3210",
+  "environmentEvidence": "docs/evidence/final-environment.json"
+}

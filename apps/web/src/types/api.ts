@@ -1,0 +1,119 @@
+// Task status values matching API
+export type TaskStatus = 'pending' | 'creating_sandbox' | 'executing' | 'completed' | 'failed' | 'interrupted';
+
+// Task template values
+export type TaskTemplate = 'research' | 'code' | 'browse' | 'webapp' | 'document';
+
+// Sandbox event types
+export type SandboxEventType =
+  | 'agent_message'
+  | 'tool_call'
+  | 'tool_result'
+  | 'subagent_spawn'
+  | 'file_created'
+  | 'error'
+  | 'task_complete'
+  | 'artifacts_ready'
+  | 'console_output'
+  | 'status_changed'
+  | 'task_state'
+  | 'unknown';
+
+// Auth user from GET /api/auth/me
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
+export interface FmSettings {
+  configured: boolean;
+  model: string;
+  updatedAt: string | null;
+}
+
+// Task summary from GET /api/tasks
+export interface TaskSummary {
+  id: string;
+  text: string;
+  template: TaskTemplate | null;
+  status: TaskStatus;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+// Task detail from GET /api/tasks/:id
+export interface TaskDetail {
+  id: string;
+  text: string;
+  template: TaskTemplate | null;
+  status: TaskStatus;
+  createdAt: string;
+  completedAt: string | null;
+  error: string | null;
+  artifacts: Array<{ path: string; size: number }>;
+  demo?: boolean;
+}
+
+// Sandbox event from task detail or WebSocket
+export interface TaskEvent {
+  type: SandboxEventType;
+  data: Record<string, unknown>;
+  timestamp: number;
+}
+
+// API response wrappers
+export interface TaskListResponse {
+  tasks: TaskSummary[];
+}
+
+export interface TaskDetailResponse {
+  task: TaskDetail;
+  events: TaskEvent[];
+}
+
+export interface CreateTaskResponse {
+  taskId: string;
+  status: string;
+  createdAt: string;
+  demo?: boolean;
+}
+
+export interface AuthResponse {
+  user: AuthUser;
+}
+
+// Russian labels for status display
+export const STATUS_LABELS: Record<TaskStatus, string> = {
+  pending: 'Ожидание',
+  creating_sandbox: 'Создание среды',
+  executing: 'Выполняется',
+  completed: 'Завершена',
+  failed: 'Ошибка',
+  interrupted: 'Прервана',
+};
+
+// Russian labels for templates
+export const TEMPLATE_LABELS: Record<TaskTemplate, string> = {
+  research: 'Исследование',
+  code: 'Код',
+  browse: 'Браузер',
+  webapp: 'Веб-приложение',
+  document: 'Документ',
+};
+
+// Event type labels for display
+export const EVENT_TYPE_LABELS: Record<SandboxEventType, string> = {
+  agent_message: 'Сообщение',
+  tool_call: 'Вызов инструмента',
+  tool_result: 'Результат',
+  subagent_spawn: 'Подагент',
+  file_created: 'Файл создан',
+  error: 'Ошибка',
+  task_complete: 'Завершено',
+  artifacts_ready: 'Артефакты готовы',
+  console_output: 'Консоль',
+  status_changed: 'Статус',
+  task_state: 'Состояние задачи',
+  unknown: 'Событие',
+};

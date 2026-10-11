@@ -1,0 +1,63 @@
+{
+  "instrument": "harness-core pure name-check with generic workspace rg source census; dz CLI scanner assumes packages/@dzhechkov and returned inconclusive",
+  "files": 76,
+  "outcome": "free",
+  "exit": 0,
+  "results": [
+    {
+      "kind": "export",
+      "name": "FmSettingsService",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "export",
+      "name": "fmSettingsRoutes",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "export",
+      "name": "createApp",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "export",
+      "name": "createCloudruSandboxFactory",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "module",
+      "name": "fm-settings",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "module",
+      "name": "credential-crypto",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "module",
+      "name": "demo-sandbox",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "module",
+      "name": "fm-settings-service",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "module",
+      "name": "cloudru-sandbox-factory",
+      "verdict": "free",
+      "where": ""
+    }
+  ],
+  "reason": "all 9 name(s) are free"
+}

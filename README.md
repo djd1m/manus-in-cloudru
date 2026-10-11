@@ -1,0 +1,50 @@
+# Cloud.ru Manus
+
+Русскоязычное рабочее пространство AI-агента на Next.js, Fastify и PostgreSQL. Пользователь создаёт аккаунт, сохраняет свой ключ Cloud.ru Foundation Models, запускает задачу и получает события, результат и скачиваемые файлы. Исполнение в живой среде требует собственной установки E2B и доступного сервиса Cloud.ru FM.
+
+## Локальный запуск
+
+Требуются Node.js 22.19+, npm 11+ и Docker с Compose. Порты проекта: web `3210`, API `4210`, PostgreSQL `55432`.
+
+```bash
+cp .env.example .env
+openssl rand -hex 32       # вставьте результат в FM_ENCRYPTION_KEY
+openssl rand -base64 48    # вставьте результат в SESSION_SECRET
+docker compose up -d postgres
+npm ci
+npm run db:generate
+npm run db:migrate
+```
+
+В двух терминалах из корня проекта:
+
+```bash
+npm run dev:api
+npm run dev:web
+```
+
+Откройте `http://localhost:3210`. Команда `dev:api` перед запуском собирает пакеты базы, общих типов и sandbox. Настройки FM находятся в личном кабинете. Если частная E2B-конфигурация не задана, API разрешает вход и настройку ключа, но отклоняет запуск задачи с понятной ошибкой. Для живого запуска задайте в `.env` собственные `E2B_API_KEY`, `E2B_API_URL`, `E2B_DOMAIN`, `E2B_TEMPLATE_ID`; `SANDBOX_MODE=live` остаётся режимом по умолчанию. Указанный API URL должен вести на частное развёртывание E2B. Ключ Cloud.ru FM вводится пользователем в интерфейсе и хранится сервером в зашифрованном виде.
+
+## Проверка
+
+```bash
+npm run typecheck
+npm run test:api
+npm run test:sandbox
+npx playwright install chromium
+npm run test:e2e
+npm run build
+npm run docs:check
+```
+
+Браузерные тесты поднимают отдельные web `3212`, API `4211` и работают только с базой `manusru_e2e` на локальном PostgreSQL. Эту базу нужно создать один раз; fixture самостоятельно применяет миграции:
+
+```bash
+docker exec cloudru-manus-postgres psql -U manusru -d postgres -c 'CREATE DATABASE manusru_e2e'
+```
+
+E2E запускает явный тестовый demo adapter: результат и файл синтетические. Прохождение тестов подтверждает локальные web/API/database потоки, авторизацию и выдачу артефактов, но не подтверждает доступность Cloud.ru FM или частного E2B. Живую проверку выполняют отдельно с собственными ключами и инфраструктурой.
+
+После успешных тестов используйте `npm run docs:record -- --feature=web-workspace` и `npm run docs:check`. Команда записи сама повторяет проверки, затем фиксирует хэши документации и кода для контроля расхождений. Текущие требования и статус приёмки находятся в [OpenSpec](openspec/changes/cloudru-manus-web/acceptance-map.md).
+
+Описание архитектуры, тестовых режимов и переменных среды — в [DEVELOPMENT_GUIDE.md](DEVELOPMENT_GUIDE.md). Исторические документы в `docs/` относятся к исходному ManusRU и не заменяют текущий OpenSpec.

@@ -1,0 +1,79 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ArrowUp, KeyRound } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { api, ApiError } from '@/lib/api-client';
+import { useTaskStore } from '@/stores/task-store';
+import type { TaskTemplate } from '@/types/api';
+import { TEMPLATE_LABELS } from '@/types/api';
+
+const TEMPLATES: Array<{ value: TaskTemplate; label: string }> = [
+  { value: 'research', label: TEMPLATE_LABELS.research },
+  { value: 'code', label: TEMPLATE_LABELS.code },
+  { value: 'browse', label: TEMPLATE_LABELS.browse },
+  { value: 'webapp', label: TEMPLATE_LABELS.webapp },
+  { value: 'document', label: TEMPLATE_LABELS.document },
+];
+
+export function TaskCreateDialog() {
+  const router = useRouter();
+  const { createTask } = useTaskStore();
+  const [text, setText] = useState('');
+  const [template, setTemplate] = useState<TaskTemplate | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    api.settings.fm().then((settings) => {
+      if (active) setConfigured(settings.configured);
+    }).catch(() => {
+      if (active) setError('Не удалось проверить настройки модели. Повторите попытку.');
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const settings = await api.settings.fm();
+      setConfigured(settings.configured);
+      if (!settings.configured) {
+        setError('Сначала добавьте ключ Cloud.ru Foundation Models в личном кабинете.');
+        return;
+      }
+      const taskId = await createTask(text.trim(), template);
+      setText('');
+      setTemplate(null);
+      router.push(`/tasks/${taskId}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Не удалось создать задачу. Повторите попытку.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <form id="compose" onSubmit={handleSubmit} className="workspace-panel scroll-mt-20 p-4 sm:p-5">
+      <Label htmlFor="task-text" className="mb-3 block text-sm font-medium">Что нужно сделать?</Label>
+      <Textarea id="task-text" placeholder="Например: изучи рынок и подготовь краткий отчёт..." value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={10000} required className="resize-y border-0 px-0 shadow-none focus-visible:ring-0" />
+      {configured === false && <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#E8F8F0] p-3 text-sm"><KeyRound className="mt-0.5 h-4 w-4 shrink-0" /><span>Для запуска нужен ключ Cloud.ru Foundation Models. <Link href="/settings" className="font-semibold underline">Открыть настройки</Link></span></div>}
+      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Тип задачи">
+          {TEMPLATES.map((item) => <button key={item.value} type="button" aria-pressed={template === item.value} onClick={() => setTemplate(template === item.value ? null : item.value)} className={`rounded-[6px] border px-2.5 py-1.5 text-xs transition-colors ${template === item.value ? 'border-primary bg-[#E8F8F0]' : 'border-border bg-white hover:bg-[#F5F5F5]'}`}>{item.label}</button>)}
+        </div>
+        <Button type="submit" disabled={isSubmitting || !text.trim()} className="gap-2">{isSubmitting ? 'Создание...' : 'Запустить'}<ArrowUp className="h-4 w-4" /></Button>
+      </div>
+    </form>
+  );
+}

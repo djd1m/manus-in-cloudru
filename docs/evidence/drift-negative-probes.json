@@ -1,0 +1,27 @@
+{
+  "mode": "reversible byte-restored mutations after final source verification",
+  "baseline": "docs:check PASS — 3 feature snapshots and 13 acceptance IDs match passing evidence",
+  "cases": [
+    {
+      "case": "shared source",
+      "exit": 1,
+      "detected": true
+    },
+    {
+      "case": "template source",
+      "exit": 1,
+      "detected": true
+    },
+    {
+      "case": "new acceptance ID",
+      "exit": 1,
+      "detected": true
+    },
+    {
+      "case": "missing map row",
+      "exit": 1,
+      "detected": true
+    }
+  ],
+  "restored": "docs:check PASS — 3 feature snapshots and 13 acceptance IDs match passing evidence"
+}
