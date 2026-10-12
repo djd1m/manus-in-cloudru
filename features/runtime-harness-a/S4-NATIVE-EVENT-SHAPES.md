@@ -1,0 +1,21 @@
+# S4 fresh native event shapes — 2026-10-12
+
+[Sanitized receipt](../../docs/evidence/runtime-native-event-shapes.json). Existing four pinned images, MiniMax-M2.5/context196608, sequential private sandboxes. Three separate shell calls: managed success script, managed intentional exit17, managed recovery script writing an artifact. Every runtime exited0, recovered and produced exact10-byte artifact; all four sandbox cleanup GET404. No product/infra changes.
+
+Free text is replaced by byte-length descriptors; synthetic commands carry only success/failure/recovery classification. Session/tool/item IDs are consistently pseudonymized within each runtime, preserving equality. Embedded JSON output is parsed and sanitized. The examples are observed shapes, not raw replayable protocol fixtures; no raw prompt/key/provider text is saved. All event arrays are below the120-event retention bound.
+
+| Runtime | Actual tool success/failure | Correlation | Observed successful terminal |
+| --- | --- | --- | --- |
+| Claude | `assistant.message.content[].type=tool_use`, nameBash/inputcommand; `user.message.content[].type=tool_result`, contentstring, `is_error=false/true` | tool_use.id equals tool_result.tool_use_id; session_id | `type=result`, `subtype=success`, `is_error=false`, `stop_reason=end_turn`, CLI0 |
+| Codex | `item.started/completed`, item.typecommand_execution, aggregated_outputstring, exit_code null→0/17; statusin_progress→completed/failed | same item.id across start/completion; thread_id on thread.started | `turn.completed` with usage, CLI0 |
+| OpenCode | `type=tool_use`, part.typetool/toolbash/state.input/output/metadata.exit; **state.status=completed even for exit17** | part.callID identifies tool call; part.id/messageID/sessionID also present | last `step_finish` with part.reasonstop, following prior tool-calls finishes; CLI0 |
+| Hermes | `tool_use` name/input; `tool_result` name/output **JSON string** containing output/exit_code/error, duration_ms and is_error; exit17 yields is_errortrue | **No call ID/tool_use_id on observed use/result frames**, only name and timestamp; session only init/final | `result`, session_id, **exit_code0**, text, tokens, duration_ms; CLI0 |
+
+## Adapter implications grounded in these runs
+
+- Claude user tool-result events are necessary to show shell outcomes. Successful `tool_use_result` is a structured object with stdout/stderr/interrupted fields; failed `tool_use_result` was a string. Do not assume that secondary field has one fixed type; content[].is_error and matching ID are available.
+- Codex startup emitted an `item.completed` with item.typeerror before turn.started, then three commands and turn.completed. Its text was discarded, so the cause is unknown. An item error is an observable diagnostic, not by itself proof of terminal task failure. Failed command exit17 likewise recovered. Deduplicate start/completed items by ID, preserving output at completion.
+- OpenCode tool output arrives in the `tool_use` event's completed state; no separate `tool_result` event appeared. Intermediate `step_finish.reason=tool-calls` occurred after each command; only the final observed finish reason wasstop. This final stop+CLI0 is observed successful behavior, not a claim that every possible stop/failure terminal shape has been covered.
+- Hermes final uses exit_code, not Claude's is_error/subtype. Tool output needs bounded JSON-string decoding. Observed requests were strictly sequential, so adjacency/name permits a diagnostic association here. Do not invent native IDs or silently promise concurrent same-tool correlation. A local adapter-generated event ID may identify UI events but is not a runtime correlation token. Future S4 must explicitly verify serialization or expose ambiguous/unpaired events rather than pairing by a name-only map under concurrency.
+
+This capture covers tool error and recovery plus successful terminal envelopes. It does not cover fatal provider/auth/terminal-error runs, native cancellation, malformed/chunk-split parser handling, resume or application UI adapters. Failure predicates require further fixtures or separately authorized native failure cases; no FM search probing occurred. Hermes exact source-version provenance is still unresolved despite successful native execution.

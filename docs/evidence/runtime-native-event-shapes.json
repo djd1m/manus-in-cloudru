@@ -1,0 +1,2396 @@
+{
+  "schema": "runtime-native-event-shapes/1",
+  "startedAt": "2026-10-12T18:25:14.330Z",
+  "model": "MiniMaxAI/MiniMax-M2.5",
+  "contextLength": 196608,
+  "scope": "Native success/failing shell/recovery event shapes only; no application adapter or terminal-failure acceptance",
+  "sanitization": "Free text replaced by byte length, IDs consistently pseudonymized per runtime, embedded JSON output parsed then sanitized; no raw prompts/provider bodies retained",
+  "runtimes": [
+    {
+      "runtime": "claude-code",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "sandboxId": "ilekm4bhnw5mvhpmzmu1j",
+      "exitCode": 0,
+      "elapsedMs": 22571,
+      "stderrBytes": 89,
+      "stdoutBytes": 24839,
+      "events": [
+        {
+          "type": "system",
+          "subtype": "init",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "cwd",
+            "session_id",
+            "tools",
+            "mcp_servers",
+            "model",
+            "permissionMode",
+            "slash_commands",
+            "terminal_slash_commands",
+            "apiKeySource",
+            "claude_code_version",
+            "output_style",
+            "agents",
+            "skills",
+            "plugins",
+            "capabilities",
+            "analytics_disabled",
+            "product_feedback_disabled",
+            "uuid",
+            "memory_paths",
+            "messaging_socket_path",
+            "fast_mode_state",
+            "fast_mode_disabled_reason",
+            "per_turn_effort_active",
+            "view_mode"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-2",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "thinking",
+                "thinking": {
+                  "kind": "string",
+                  "utf8Bytes": 498
+                },
+                "signature": {
+                  "kind": "string",
+                  "utf8Bytes": 0
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "thinking_duration_ms": 1099,
+          "thinking_display": {
+            "kind": "string",
+            "utf8Bytes": 7
+          }
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-2",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "id-3",
+                "name": "Bash",
+                "input": {
+                  "command": {
+                    "kind": "string",
+                    "utf8Bytes": 35,
+                    "syntheticCommand": "success"
+                  },
+                  "description": {
+                    "kind": "string",
+                    "utf8Bytes": 20
+                  }
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          }
+        },
+        {
+          "type": "system",
+          "subtype": "informational",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "content",
+            "isMeta",
+            "timestamp",
+            "uuid",
+            "level",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "permission_check_status",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "tool_use_id",
+            "status",
+            "uuid",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "permission_check_status",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "tool_use_id",
+            "status",
+            "uuid",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "id-3",
+                "type": "tool_result",
+                "content": {
+                  "kind": "string",
+                  "utf8Bytes": 17
+                },
+                "is_error": false
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "tool_use_result": {
+            "stdout": {
+              "kind": "string",
+              "utf8Bytes": 17
+            },
+            "stderr": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "interrupted": false,
+            "isImage": false,
+            "noOutputExpected": false
+          },
+          "tool_result_meta": [
+            {
+              "id": "id-3",
+              "permission_decision": {
+                "decision": {
+                  "kind": "string",
+                  "utf8Bytes": 6
+                },
+                "source": {
+                  "kind": "string",
+                  "utf8Bytes": 6
+                },
+                "reason_type": {
+                  "kind": "string",
+                  "utf8Bytes": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-4",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "thinking",
+                "thinking": {
+                  "kind": "string",
+                  "utf8Bytes": 167
+                },
+                "signature": {
+                  "kind": "string",
+                  "utf8Bytes": 0
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "thinking_duration_ms": 402,
+          "thinking_display": {
+            "kind": "string",
+            "utf8Bytes": 7
+          }
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-4",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "id-5",
+                "name": "Bash",
+                "input": {
+                  "command": {
+                    "kind": "string",
+                    "utf8Bytes": 34,
+                    "syntheticCommand": "intentional-exit17"
+                  },
+                  "description": {
+                    "kind": "string",
+                    "utf8Bytes": 19
+                  }
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          }
+        },
+        {
+          "type": "system",
+          "subtype": "permission_check_status",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "tool_use_id",
+            "status",
+            "uuid",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "permission_check_status",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "tool_use_id",
+            "status",
+            "uuid",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "tool_result",
+                "content": {
+                  "kind": "string",
+                  "utf8Bytes": 30
+                },
+                "is_error": true,
+                "tool_use_id": "id-5"
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "tool_use_result": {
+            "kind": "string",
+            "utf8Bytes": 37
+          },
+          "tool_result_meta": [
+            {
+              "id": "id-5",
+              "permission_decision": {
+                "decision": {
+                  "kind": "string",
+                  "utf8Bytes": 6
+                },
+                "source": {
+                  "kind": "string",
+                  "utf8Bytes": 6
+                },
+                "reason_type": {
+                  "kind": "string",
+                  "utf8Bytes": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-6",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "thinking",
+                "thinking": {
+                  "kind": "string",
+                  "utf8Bytes": 158
+                },
+                "signature": {
+                  "kind": "string",
+                  "utf8Bytes": 0
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "thinking_duration_ms": 380,
+          "thinking_display": {
+            "kind": "string",
+            "utf8Bytes": 7
+          }
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-6",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "tool_use",
+                "id": "id-7",
+                "name": "Bash",
+                "input": {
+                  "command": {
+                    "kind": "string",
+                    "utf8Bytes": 36,
+                    "syntheticCommand": "recovery"
+                  },
+                  "description": {
+                    "kind": "string",
+                    "utf8Bytes": 21
+                  }
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          }
+        },
+        {
+          "type": "system",
+          "subtype": "permission_check_status",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "tool_use_id",
+            "status",
+            "uuid",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "permission_check_status",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "tool_use_id",
+            "status",
+            "uuid",
+            "session_id"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "user",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "tool_use_id": "id-7",
+                "type": "tool_result",
+                "content": {
+                  "kind": "string",
+                  "utf8Bytes": 18
+                },
+                "is_error": false
+              }
+            ]
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "tool_use_result": {
+            "stdout": {
+              "kind": "string",
+              "utf8Bytes": 18
+            },
+            "stderr": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "interrupted": false,
+            "isImage": false,
+            "noOutputExpected": false
+          },
+          "tool_result_meta": [
+            {
+              "id": "id-7",
+              "permission_decision": {
+                "decision": {
+                  "kind": "string",
+                  "utf8Bytes": 6
+                },
+                "source": {
+                  "kind": "string",
+                  "utf8Bytes": 6
+                },
+                "reason_type": {
+                  "kind": "string",
+                  "utf8Bytes": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "system",
+          "subtype": "thinking_tokens",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "estimated_tokens",
+            "estimated_tokens_delta",
+            "session_id",
+            "uuid"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-8",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "thinking",
+                "thinking": {
+                  "kind": "string",
+                  "utf8Bytes": 187
+                },
+                "signature": {
+                  "kind": "string",
+                  "utf8Bytes": 0
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "thinking_duration_ms": 368,
+          "thinking_display": {
+            "kind": "string",
+            "utf8Bytes": 7
+          }
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "id": "id-8",
+            "type": "message",
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": {
+                  "kind": "string",
+                  "utf8Bytes": 96
+                }
+              }
+            ],
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 22
+            },
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 0,
+              "output_tokens": 0
+            },
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          }
+        },
+        {
+          "duration_api_ms": 5786,
+          "stop_reason": "end_turn",
+          "session_id": "id-1",
+          "total_cost_usd": 0.306015,
+          "usage": {
+            "input_tokens": 59263,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 388,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": {
+              "kind": "string",
+              "utf8Bytes": 8
+            },
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "iterations": [],
+            "speed": {
+              "kind": "string",
+              "utf8Bytes": 8
+            },
+            "fallback_credit": null
+          },
+          "modelUsage": {
+            "MiniMaxAI/MiniMax-M2.5": {
+              "inputTokens": 59263,
+              "outputTokens": 388,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0,
+              "webSearchRequests": 0,
+              "costUSD": 0.306015,
+              "contextWindow": 200000,
+              "maxOutputTokens": 32000,
+              "thinkingTokens": 0,
+              "canonicalModel": {
+                "kind": "string",
+                "utf8Bytes": 22
+              },
+              "provider": {
+                "kind": "string",
+                "utf8Bytes": 10
+              },
+              "costBasis": {
+                "kind": "string",
+                "utf8Bytes": 7
+              }
+            }
+          },
+          "permission_denials": [],
+          "terminal_reason": {
+            "kind": "string",
+            "utf8Bytes": 9
+          },
+          "fast_mode_state": {
+            "kind": "string",
+            "utf8Bytes": 3
+          },
+          "fast_mode_disabled_reason": {
+            "kind": "string",
+            "utf8Bytes": 19
+          },
+          "subagent_stats": {
+            "spawned": 0,
+            "requested": {
+              "background": 0,
+              "foreground": 0,
+              "unset": 0
+            },
+            "started_in_background": 0,
+            "max_depth": 0,
+            "spawned_by_subagents": 0,
+            "completed": 0,
+            "failed": 0,
+            "killed": {
+              "parent": 0,
+              "user": 0,
+              "system": 0
+            },
+            "refused": {
+              "depth_limit": 0,
+              "concurrency_limit": 0,
+              "budget": 0
+            },
+            "by_type": {}
+          },
+          "safety_stops": 0,
+          "is_error": false,
+          "num_turns": 4,
+          "subtype": "success",
+          "api_error_status": null,
+          "result": {
+            "kind": "string",
+            "utf8Bytes": 96
+          },
+          "ttft_ms": 1994,
+          "type": "result",
+          "duration_ms": 20687,
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "ttft_stream_ms": 377,
+          "time_to_request_ms": 173,
+          "first_content_frame_ms": 894,
+          "queued_turn_count": 0,
+          "result_index": 0
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "artifact": {
+        "exactMatch": true,
+        "bytes": 10,
+        "sha256": "2197338f7a0600b495bf402df6d7b71759c9509bc6b7a400bf209f06a38cf873"
+      },
+      "authenticationRejected": false,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    },
+    {
+      "runtime": "opencode",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "sandboxId": "ixcgskizlcac6okw45zj1",
+      "exitCode": 0,
+      "elapsedMs": 9088,
+      "stderrBytes": 0,
+      "stdoutBytes": 4716,
+      "events": [
+        {
+          "type": "step_start",
+          "timestamp": 1791829542580,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-2",
+            "messageID": "id-3",
+            "sessionID": "id-1",
+            "type": "step-start"
+          }
+        },
+        {
+          "type": "tool_use",
+          "timestamp": 1791829544037,
+          "sessionID": "id-1",
+          "part": {
+            "type": "tool",
+            "tool": "bash",
+            "callID": "id-4",
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": {
+                  "kind": "string",
+                  "utf8Bytes": 35,
+                  "syntheticCommand": "success"
+                }
+              },
+              "output": {
+                "kind": "string",
+                "utf8Bytes": 18
+              },
+              "metadata": {
+                "output": {
+                  "kind": "string",
+                  "utf8Bytes": 18
+                },
+                "exit": 0,
+                "truncated": false
+              },
+              "title": {
+                "kind": "string",
+                "utf8Bytes": 35
+              },
+              "time": {
+                "start": 1791829543761,
+                "end": 1791829543928
+              }
+            },
+            "id": "id-5",
+            "sessionID": "id-1",
+            "messageID": "id-3"
+          }
+        },
+        {
+          "type": "step_finish",
+          "timestamp": 1791829544037,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-6",
+            "reason": "tool-calls",
+            "messageID": "id-3",
+            "sessionID": "id-1",
+            "type": "step-finish",
+            "tokens": {
+              "total": 6586,
+              "input": 6468,
+              "output": 118,
+              "reasoning": 0,
+              "cache": {
+                "write": 0,
+                "read": 0
+              }
+            },
+            "cost": 0
+          }
+        },
+        {
+          "type": "step_start",
+          "timestamp": 1791829544327,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-7",
+            "messageID": "id-8",
+            "sessionID": "id-1",
+            "type": "step-start"
+          }
+        },
+        {
+          "type": "tool_use",
+          "timestamp": 1791829544880,
+          "sessionID": "id-1",
+          "part": {
+            "type": "tool",
+            "tool": "bash",
+            "callID": "id-9",
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": {
+                  "kind": "string",
+                  "utf8Bytes": 34,
+                  "syntheticCommand": "intentional-exit17"
+                }
+              },
+              "output": {
+                "kind": "string",
+                "utf8Bytes": 18
+              },
+              "metadata": {
+                "output": {
+                  "kind": "string",
+                  "utf8Bytes": 18
+                },
+                "exit": 17,
+                "truncated": false
+              },
+              "title": {
+                "kind": "string",
+                "utf8Bytes": 34
+              },
+              "time": {
+                "start": 1791829544825,
+                "end": 1791829544859
+              }
+            },
+            "id": "id-10",
+            "sessionID": "id-1",
+            "messageID": "id-8"
+          }
+        },
+        {
+          "type": "step_finish",
+          "timestamp": 1791829544881,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-11",
+            "reason": "tool-calls",
+            "messageID": "id-8",
+            "sessionID": "id-1",
+            "type": "step-finish",
+            "tokens": {
+              "total": 6665,
+              "input": 3446,
+              "output": 51,
+              "reasoning": 0,
+              "cache": {
+                "write": 0,
+                "read": 3168
+              }
+            },
+            "cost": 0
+          }
+        },
+        {
+          "type": "step_start",
+          "timestamp": 1791829545175,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-12",
+            "messageID": "id-13",
+            "sessionID": "id-1",
+            "type": "step-start"
+          }
+        },
+        {
+          "type": "tool_use",
+          "timestamp": 1791829545734,
+          "sessionID": "id-1",
+          "part": {
+            "type": "tool",
+            "tool": "bash",
+            "callID": "id-14",
+            "state": {
+              "status": "completed",
+              "input": {
+                "command": {
+                  "kind": "string",
+                  "utf8Bytes": 36,
+                  "syntheticCommand": "recovery"
+                }
+              },
+              "output": {
+                "kind": "string",
+                "utf8Bytes": 19
+              },
+              "metadata": {
+                "output": {
+                  "kind": "string",
+                  "utf8Bytes": 19
+                },
+                "exit": 0,
+                "truncated": false
+              },
+              "title": {
+                "kind": "string",
+                "utf8Bytes": 36
+              },
+              "time": {
+                "start": 1791829545682,
+                "end": 1791829545719
+              }
+            },
+            "id": "id-15",
+            "sessionID": "id-1",
+            "messageID": "id-13"
+          }
+        },
+        {
+          "type": "step_finish",
+          "timestamp": 1791829545734,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-16",
+            "reason": "tool-calls",
+            "messageID": "id-13",
+            "sessionID": "id-1",
+            "type": "step-finish",
+            "tokens": {
+              "total": 6740,
+              "input": 3421,
+              "output": 55,
+              "reasoning": 0,
+              "cache": {
+                "write": 0,
+                "read": 3264
+              }
+            },
+            "cost": 0
+          }
+        },
+        {
+          "type": "step_start",
+          "timestamp": 1791829546029,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-17",
+            "messageID": "id-18",
+            "sessionID": "id-1",
+            "type": "step-start"
+          }
+        },
+        {
+          "type": "text",
+          "timestamp": 1791829546684,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-19",
+            "messageID": "id-18",
+            "sessionID": "id-1",
+            "type": "text",
+            "text": {
+              "kind": "string",
+              "utf8Bytes": 150
+            },
+            "time": {
+              "start": 1791829546456,
+              "end": 1791829546668
+            }
+          }
+        },
+        {
+          "type": "step_finish",
+          "timestamp": 1791829546684,
+          "sessionID": "id-1",
+          "part": {
+            "id": "id-20",
+            "reason": "stop",
+            "messageID": "id-18",
+            "sessionID": "id-1",
+            "type": "step-finish",
+            "tokens": {
+              "total": 6849,
+              "input": 3571,
+              "output": 78,
+              "reasoning": 0,
+              "cache": {
+                "write": 0,
+                "read": 3200
+              }
+            },
+            "cost": 0
+          }
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "artifact": {
+        "exactMatch": true,
+        "bytes": 10,
+        "sha256": "2197338f7a0600b495bf402df6d7b71759c9509bc6b7a400bf209f06a38cf873"
+      },
+      "authenticationRejected": false,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    },
+    {
+      "runtime": "codex",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "sandboxId": "iau1o8ldvvbqheu5rprxj",
+      "exitCode": 0,
+      "elapsedMs": 25824,
+      "stderrBytes": 39,
+      "stdoutBytes": 2367,
+      "events": [
+        {
+          "type": "thread.started",
+          "thread_id": "id-1"
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-2",
+            "type": "error",
+            "message": {
+              "kind": "string",
+              "utf8Bytes": 120
+            }
+          }
+        },
+        {
+          "type": "turn.started"
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-3",
+            "type": "agent_message",
+            "text": {
+              "kind": "string",
+              "utf8Bytes": 57
+            }
+          }
+        },
+        {
+          "type": "item.started",
+          "item": {
+            "id": "id-4",
+            "type": "command_execution",
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 51,
+              "syntheticCommand": "success"
+            },
+            "aggregated_output": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "exit_code": null,
+            "status": "in_progress"
+          }
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-4",
+            "type": "command_execution",
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 51,
+              "syntheticCommand": "success"
+            },
+            "aggregated_output": {
+              "kind": "string",
+              "utf8Bytes": 18
+            },
+            "exit_code": 0,
+            "status": "completed"
+          }
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-5",
+            "type": "agent_message",
+            "text": {
+              "kind": "string",
+              "utf8Bytes": 0
+            }
+          }
+        },
+        {
+          "type": "item.started",
+          "item": {
+            "id": "id-6",
+            "type": "command_execution",
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 50,
+              "syntheticCommand": "intentional-exit17"
+            },
+            "aggregated_output": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "exit_code": null,
+            "status": "in_progress"
+          }
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-6",
+            "type": "command_execution",
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 50,
+              "syntheticCommand": "intentional-exit17"
+            },
+            "aggregated_output": {
+              "kind": "string",
+              "utf8Bytes": 18
+            },
+            "exit_code": 17,
+            "status": "failed"
+          }
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-7",
+            "type": "agent_message",
+            "text": {
+              "kind": "string",
+              "utf8Bytes": 0
+            }
+          }
+        },
+        {
+          "type": "item.started",
+          "item": {
+            "id": "id-8",
+            "type": "command_execution",
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 52,
+              "syntheticCommand": "recovery"
+            },
+            "aggregated_output": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "exit_code": null,
+            "status": "in_progress"
+          }
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-8",
+            "type": "command_execution",
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 52,
+              "syntheticCommand": "recovery"
+            },
+            "aggregated_output": {
+              "kind": "string",
+              "utf8Bytes": 19
+            },
+            "exit_code": 0,
+            "status": "completed"
+          }
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-9",
+            "type": "agent_message",
+            "text": {
+              "kind": "string",
+              "utf8Bytes": 256
+            }
+          }
+        },
+        {
+          "type": "turn.completed",
+          "usage": {
+            "input_tokens": 32609,
+            "cached_input_tokens": 15200,
+            "cache_write_input_tokens": 0,
+            "output_tokens": 443,
+            "reasoning_output_tokens": 268
+          }
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "artifact": {
+        "exactMatch": true,
+        "bytes": 10,
+        "sha256": "2197338f7a0600b495bf402df6d7b71759c9509bc6b7a400bf209f06a38cf873"
+      },
+      "authenticationRejected": false,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    },
+    {
+      "runtime": "hermes",
+      "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "sandboxId": "is09ws0w1da4yqpqknp1r",
+      "exitCode": 0,
+      "elapsedMs": 19950,
+      "stderrBytes": 286,
+      "stdoutBytes": 2901,
+      "events": [
+        {
+          "type": "system",
+          "subtype": "init",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "model",
+            "session_id",
+            "timestamp"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "tool_use",
+          "name": "terminal",
+          "input": {
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 35,
+              "syntheticCommand": "success"
+            }
+          },
+          "timestamp": 1791829586941
+        },
+        {
+          "type": "tool_result",
+          "name": "terminal",
+          "output": {
+            "encoding": "json-string",
+            "value": {
+              "output": {
+                "kind": "string",
+                "utf8Bytes": 17
+              },
+              "exit_code": 0,
+              "error": null
+            }
+          },
+          "duration_ms": 133,
+          "is_error": false,
+          "timestamp": 1791829587074
+        },
+        {
+          "type": "tool_use",
+          "name": "terminal",
+          "input": {
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 34,
+              "syntheticCommand": "intentional-exit17"
+            }
+          },
+          "timestamp": 1791829588940
+        },
+        {
+          "type": "tool_result",
+          "name": "terminal",
+          "output": {
+            "encoding": "json-string",
+            "value": {
+              "output": {
+                "kind": "string",
+                "utf8Bytes": 17
+              },
+              "exit_code": 17,
+              "error": null
+            }
+          },
+          "duration_ms": 61,
+          "is_error": true,
+          "timestamp": 1791829589003
+        },
+        {
+          "type": "tool_use",
+          "name": "terminal",
+          "input": {
+            "command": {
+              "kind": "string",
+              "utf8Bytes": 36,
+              "syntheticCommand": "recovery"
+            }
+          },
+          "timestamp": 1791829590614
+        },
+        {
+          "type": "tool_result",
+          "name": "terminal",
+          "output": {
+            "encoding": "json-string",
+            "value": {
+              "output": {
+                "kind": "string",
+                "utf8Bytes": 18
+              },
+              "exit_code": 0,
+              "error": null
+            }
+          },
+          "duration_ms": 65,
+          "is_error": false,
+          "timestamp": 1791829590689
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 7
+          },
+          "timestamp": 1791829592233
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 37
+          },
+          "timestamp": 1791829592268
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 10
+          },
+          "timestamp": 1791829592309
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 16
+          },
+          "timestamp": 1791829592335
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 9
+          },
+          "timestamp": 1791829592368
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 7
+          },
+          "timestamp": 1791829592402
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 13
+          },
+          "timestamp": 1791829592436
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 12
+          },
+          "timestamp": 1791829592470
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 10
+          },
+          "timestamp": 1791829592504
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 10
+          },
+          "timestamp": 1791829592539
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 7
+          },
+          "timestamp": 1791829592573
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 20
+          },
+          "timestamp": 1791829592607
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 10
+          },
+          "timestamp": 1791829592653
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 13
+          },
+          "timestamp": 1791829592684
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 11
+          },
+          "timestamp": 1791829592716
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 7
+          },
+          "timestamp": 1791829592758
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 9
+          },
+          "timestamp": 1791829592787
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 20
+          },
+          "timestamp": 1791829592821
+        },
+        {
+          "type": "text",
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 1
+          },
+          "timestamp": 1791829592839
+        },
+        {
+          "type": "result",
+          "session_id": "id-1",
+          "exit_code": 0,
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 225
+          },
+          "tokens": {
+            "input": 31282,
+            "output": 468,
+            "total": 53414,
+            "cache_read": 21664,
+            "cache_write": 0
+          },
+          "duration_ms": 12935,
+          "timestamp": 1791829592905
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "artifact": {
+        "exactMatch": true,
+        "bytes": 10,
+        "sha256": "2197338f7a0600b495bf402df6d7b71759c9509bc6b7a400bf209f06a38cf873"
+      },
+      "authenticationRejected": false,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    }
+  ],
+  "completedAt": "2026-10-12T18:26:33.504Z",
+  "outcome": "PASS recovered-shell native diagnostics",
+  "limits": [
+    "No terminal failed/auth-error run requested in this capture; fatal event predicates remain unverified",
+    "No concurrent same-tool Hermes calls: missing call IDs prevent proven correlation under concurrency",
+    "Sanitized examples preserve shape with text descriptors and pseudonym IDs, not literal replayable provider payloads",
+    "No application adapter/UI acceptance",
+    "CLI-reported usage/cost fields are observed native payload fields, not independently validated pricing or billing"
+  ]
+}
