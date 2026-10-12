@@ -1,0 +1,19 @@
+{
+  "snapshot": "20063d76 product same c9243e19",
+  "scope": "trusted local helper, minimal nonsecret environment",
+  "steps": [
+    "false && echo unreachable",
+    "printf next > next.txt"
+  ],
+  "observed": {
+    "exit": 0,
+    "completedSteps": 2,
+    "laterStepRan": true
+  },
+  "expected": {
+    "exit": 1,
+    "completedSteps": 0,
+    "laterStepRan": false
+  },
+  "autopilotFixTurn": "turn-0f76d2ee-2a77-4fbb-8827-5c9f4cc7a173"
+}

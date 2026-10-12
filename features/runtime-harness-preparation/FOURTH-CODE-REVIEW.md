@@ -1,0 +1,19 @@
+# Independent S3 fourth-pass review
+
+Snapshot `c9243e19`, 54-file return applied over the existing S3 review base. Inspected normal/detached identity persistence, validation/task cleanup callbacks and focused new tests; project memory recalled. **Scoped API/domain/lifecycle/UI code-review PASS. S3-3A is closed; prior R1–R10 and S3-2A/2B closure remains.** No new actionable defect found in this fix delta. Separate runner/security verdict, root final tests and live acceptance remain required.
+
+Validation now records/checks the known sandbox identity before publishing it in the active map. The recorder accepts only absent/same ID, checks write outcome and does not reset already confirmed cleanup. Cleanup retains the actual returned ID independently of the initial persistence attempt and flushes identity plus cleanup result together; failed-result replay cannot downgrade confirmed cleanup. The normal transient-ID-write failure therefore retains a retryable ID whether kill succeeds or fails.
+
+Task execution likewise retains the returned ID before awaiting its first write, retries that identity write after bounded cleanup when necessary, and avoids recording live cleanup without a retained identity. TaskRepository's idempotent identity callback no longer resets confirmed cleanup to pending; unknown callback cannot overwrite an already known ID. A different ID is rejected.
+
+Tests are meaningful at the implicated boundaries: real-DB validation failure injection covers both kill success/failure and asserts retained sandboxId/createOutcome/cleanup state and one kill; task manager test injects the initial identity-write failure plus kill failure and asserts the subsequent known-ID callback/failed cleanup; DB lifecycle test repeats known/unknown callbacks after confirmed cleanup and rejects an inconsistent ID. The identity-before-active ordering closes the cancellation race by construction; cancellation after creation is checked before user code.
+
+Persistent total database failure still cannot be transformed into durable success: unresolved state remains visible/logged and operator recovery is necessary if process memory is lost before persistence. No claim of atomic external-create/database commit or new platform requirement is introduced.
+
+`create-outcome.ts` remains the focused definitive-rejection classifier; the identity recorders live in validation service/TaskRepository/manager, rather than claiming that classifier itself provides persistence. Existing cleanup attempt/backoff changes and shared PreparationConfig remain in place. Migration was unchanged relative to the prior snapshot per root's source preparation; this review makes no database execution claim.
+
+Reviewer ran no tests, services, browser or live commands and edited no product code. Root must identify final published source SHA and attach actual API/DB/runner/browser plus keyless npm/profile/task/artifact/cleanup results before S3 feature acceptance.
+
+## Test-only follow-up — 20063d76
+
+Compared every patch block in c9243e19 and `20063d76`: only `apps/api/src/__tests__/harness-cleanup-failure.test.ts` differs. Product code is unchanged. **Scoped review PASS retained.** Fixtures now implement the actual conditional updateMany interface rather than the superseded update-only path. Database-read and pending-write failures still require exactly one kill attempt; assertions additionally require retained sandboxId, known create outcome and confirmed cleanup. A new failed-kill plus temporary result-write failure case requires subsequent identity flush to retain the ID and failed outcome. Assertions were strengthened, not removed to hide failure. These unit fault-injection cases complement the existing real-DB lifecycle tests; they do not replace them or independently measure deadline duration. No tests/services/live calls were run by reviewer. Root's plain API rerun and subsequent final/live acceptance gates remain separate.

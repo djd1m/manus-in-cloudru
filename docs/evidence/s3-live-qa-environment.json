@@ -1,0 +1,61 @@
+{
+  "schema": "s3-live-qa-environment/1",
+  "preparedAt": "2026-10-12T20:02:27.241Z",
+  "reviewSnapshot": "c9243e19",
+  "reviewDirectory": "/tmp/cloudru-manus-s3-review",
+  "scope": "Environment only; no registration/task/validation/sandbox or FM credential access",
+  "urls": {
+    "web": "http://localhost:3223",
+    "api": "http://127.0.0.1:4223"
+  },
+  "processes": {
+    "api": {
+      "pid": 51699,
+      "toolSession": 17356
+    },
+    "web": {
+      "pid": 51720,
+      "toolSession": 4441
+    }
+  },
+  "checks": {
+    "qaDatabase": "manusru_e2e",
+    "activeTasksBeforeStartup": 0,
+    "pendingValidationOrCleanupBeforeStartup": 0,
+    "apiHealthHttp": 200,
+    "webLoginHttp": 200,
+    "envFileMode": "0600",
+    "envAndAssetIgnored": true,
+    "ownRandomSessionAndEncryption": true,
+    "realFmCredentialCopied": false,
+    "tlsVerification": true,
+    "corporateCaExplicit": true
+  },
+  "builds": {
+    "api": "PASS",
+    "web": "PASS",
+    "nextDistDir": ".next-live-s3",
+    "nextPublicApiWsUrl": "ws://localhost:4223"
+  },
+  "asset": {
+    "identityKind": "operator-observed-build-v1",
+    "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+    "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+    "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+    "operatorAssetRevision": "s3-qa-c9243e19-20261012-v1",
+    "cliVersion": "2.1.296",
+    "profileSchemaVersion": 1,
+    "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+    "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+    "helperSha256": "25c1c4024b76defe7d730d153a6e28993745077a6d78d1869cd8bb9de219ebf5",
+    "imageDigest": null
+  },
+  "helperSha256": "25c1c4024b76defe7d730d153a6e28993745077a6d78d1869cd8bb9de219ebf5",
+  "limitations": [
+    "Asset identity reused from real earlier inventory, not fresh sandbox attestation",
+    "No E2B validation call or sandbox created for this preflight",
+    "Final test-only follow-up/source head to be reconciled by root before live go"
+  ],
+  "stoppedAt": "2026-10-12T20:15:35.762836+00:00",
+  "stopReason": "Owned QA API/web stopped after live attempt1 failure; preserve isolated QA data/env for fixed-source retest"
+}

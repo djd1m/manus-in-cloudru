@@ -1,0 +1,29 @@
+{
+  "snapshot": "c9243e19-d661-54b7-be91-ed7c258e9267",
+  "status": "STATIC_GO_TEST_FIXTURES_PENDING",
+  "typecheck": "PASS",
+  "apiTests": {
+    "passed": 258,
+    "failed": 2,
+    "cause": "cleanup unit DB double lacks updateMany used by new identity recorder"
+  },
+  "dbTests": 31,
+  "sandboxTests": 113,
+  "webTests": 5,
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "browserDefault": {
+    "passed": 18,
+    "skipped": 1
+  },
+  "browserApi": {
+    "passed": 1,
+    "exactArtifactDownload": true
+  },
+  "independentReviews": [
+    "FOURTH-CODE-REVIEW.md",
+    "FOURTH-RUNNER-REVIEW.md"
+  ],
+  "nextAutopilotTurn": "turn-7a49cf3a-4814-4559-9ac5-d073b67df215",
+  "liveApplicationAcceptance": "NOT_RUN"
+}

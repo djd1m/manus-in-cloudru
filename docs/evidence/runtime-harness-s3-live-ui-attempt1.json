@@ -1,0 +1,148 @@
+{
+  "schema": "runtime-harness-s3-live-ui/1",
+  "startedAt": "2026-10-12T20:07:29.954Z",
+  "productSnapshot": "c9243e19",
+  "finalTestOnlySnapshot": "20063d76",
+  "scope": "L1-L6 actual app/UI Claude npm preparation",
+  "checks": [
+    {
+      "name": "key_input_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "save_recipe_1",
+      "status": "PASS"
+    },
+    {
+      "name": "admit_syntax_0",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_522510fd-4f02-47d6-9604-5d3e88673e07",
+      "status": "PASS"
+    },
+    {
+      "name": "L1_invalid_syntax_not_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "save_recipe_5",
+      "status": "PASS"
+    },
+    {
+      "name": "admit_syntax_1",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_2c9092b9-82f9-476c-a0c4-c8dd8c05d065",
+      "status": "PASS"
+    },
+    {
+      "name": "L1_valid_syntax_not_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "admit_preparation_2",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_29e5a351-dc5b-4e94-87ff-aa26783a0dab",
+      "status": "PASS"
+    },
+    {
+      "name": "L2_install_ordered_keyless_handoff",
+      "status": "FAIL"
+    }
+  ],
+  "validations": [
+    {
+      "id": "522510fd-4f02-47d6-9604-5d3e88673e07",
+      "kind": "syntax",
+      "status": "failed",
+      "cleanupState": "confirmed",
+      "sandboxId": "igxkdngft9t7yaydw8asz",
+      "currentStep": 0,
+      "exitCode": 2,
+      "fingerprint": "a8825909de74ab18acf2ad36d3ee795d83f61007fd404f64e6d9504ce462c04c",
+      "logBytes": 126,
+      "signals": {
+        "keyless": false,
+        "install": false,
+        "forbidden": false,
+        "waitStarted": false
+      },
+      "cleanupHttpStatus": 404
+    },
+    {
+      "id": "2c9092b9-82f9-476c-a0c4-c8dd8c05d065",
+      "kind": "syntax",
+      "status": "succeeded",
+      "cleanupState": "confirmed",
+      "sandboxId": "io6pox1gnm81y4b722l5b",
+      "currentStep": 0,
+      "exitCode": 0,
+      "fingerprint": "7e606bbd5a36de0acd38e37e2e4d1291e80dddadd3f2852d8f55e50be06e1806",
+      "logBytes": 0,
+      "signals": {
+        "keyless": false,
+        "install": false,
+        "forbidden": false,
+        "waitStarted": false
+      },
+      "cleanupHttpStatus": 404
+    },
+    {
+      "id": "29e5a351-dc5b-4e94-87ff-aa26783a0dab",
+      "kind": "preparation",
+      "status": "failed",
+      "cleanupState": "confirmed",
+      "sandboxId": "i22ic8tdhk3fpsgsvn3s0",
+      "currentStep": 1,
+      "exitCode": 1,
+      "fingerprint": "7e606bbd5a36de0acd38e37e2e4d1291e80dddadd3f2852d8f55e50be06e1806",
+      "logBytes": 140,
+      "signals": {
+        "keyless": false,
+        "install": false,
+        "forbidden": false,
+        "waitStarted": false
+      },
+      "cleanupHttpStatus": 404
+    }
+  ],
+  "tasks": [],
+  "rawPromptsOrKeysStored": false,
+  "qaUserId": "7b46e65a-2a00-470d-8e6c-3e430027df04",
+  "harnessId": "500f2e7c-c1fc-4f33-86b5-dd0876366c2c",
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failedCheck": "L2_install_ordered_keyless_handoff",
+  "finalCleanup": [
+    {
+      "sandboxId": "igxkdngft9t7yaydw8asz",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "io6pox1gnm81y4b722l5b",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i22ic8tdhk3fpsgsvn3s0",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedCleanupConfirmed": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-12T20:07:36.052Z",
+  "failureDiagnosis": {
+    "classification": "validation-workspace-not-writable",
+    "observed": "Preparation failed creating /workspace/qa-child and own-bin: Permission denied",
+    "validationId": "29e5a351-dc5b-4e94-87ff-aa26783a0dab",
+    "exitCode": 1,
+    "currentStep": 1,
+    "packageInstallReached": false,
+    "fmTaskStarted": false,
+    "remainingCases": "L3-L6 not run; dependent flow stopped",
+    "fixtureCaveat": "Step1 used mkdir && cd; bash set-e permits a failing non-final AND-list command, so reported step1 completion is not proof mkdir succeeded. Future fixture should use separate newline commands."
+  }
+}
