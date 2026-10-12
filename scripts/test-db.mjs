@@ -17,4 +17,4 @@ function run(command, args) {
 run(process.execPath, ['node_modules/prisma/build/index.js', 'generate', '--schema', 'packages/db/prisma/schema.prisma']);
 run('npm', ['run', 'build:db']);
 run(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy', '--schema', 'packages/db/prisma/schema.prisma']);
-run('npm', ['run', 'test', '-w', '@manusru/api', '--', 'fm-settings-db.test.ts', 'harness-selection.test.ts', 'harness-library.test.ts', 'harness-http-db.test.ts', 'harness-import-db.test.ts']);
+run('npm', ['run', 'test', '-w', '@manusru/api', '--', 'fm-settings-db.test.ts', 'harness-selection.test.ts', 'harness-library.test.ts', 'harness-http-db.test.ts', 'harness-import-db.test.ts', 'harness-validation-db.test.ts']);

@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { HarnessRecipeSchema } from '@manusru/shared';
 import { HarnessConflict, HarnessLibrary, HarnessMissing } from '../services/harness-library.js';
 
 const harnessInput = z.object({ name: z.string().trim().min(1).max(100), instructions: z.string().max(20000) });
@@ -32,6 +33,11 @@ export async function harnessLibraryRoutes(app: FastifyInstance, opts: { library
     const { id } = idInput.parse(req.params);
     const body = editInput.parse(req.body);
     return opts.library.edit(req.user!.id, id, body.expectedRevisionId, body.expectedName, body.name, body.instructions);
+  });
+  app.put('/harnesses/:id/recipe', { preHandler: [app.authenticate] }, async (req) => {
+    const { id } = idInput.parse(req.params);
+    const body = z.object({ expectedRevisionId: z.string().uuid(), expectedName: z.string().trim().min(1).max(100), recipe: HarnessRecipeSchema.nullable() }).parse(req.body);
+    return opts.library.saveRecipe(req.user!.id, id, body.expectedRevisionId, body.expectedName, body.recipe);
   });
   app.delete('/harnesses/:id', { preHandler: [app.authenticate] }, async (req, reply) => {
     const { id } = idInput.parse(req.params);

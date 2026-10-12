@@ -58,19 +58,19 @@ export class HarnessImportService {
       if (manifest.candidates.length ? (entries.length !== 1 || !manifest.candidates.includes(entries[0])) : entries.length !== 0) throw new SourceInputError('Выберите один файл инструкции', 422);
       if (preview.expiresAt.getTime() < Date.now()) throw new PreviewExpired();
       if (preview.source.contentDigest !== input.expectedContentDigest) throw new HarnessConflict('Источник изменился');
-      let harnessId: string; let overlay = '';
+      let harnessId: string; let overlay = ''; let recipe: Prisma.InputJsonValue | undefined;
       if (preview.targetHarnessId) {
         const target = await tx.harness.findFirst({ where: { id: preview.targetHarnessId, userId, deletedAt: null } });
         if (!target) throw new HarnessMissing();
         if (target.currentRevisionId !== preview.expectedRevisionId || target.name !== preview.expectedName) throw new HarnessConflict('Исходный набор изменился');
         const preference = await tx.runtimePreference.findUnique({ where: { userId } });
-        if (preference?.harnessId === target.id && manifest.eligibility !== 'passive') throw new HarnessConflict('Сначала выберите другой набор по умолчанию');
         const current = await tx.harnessRevision.findUniqueOrThrow({ where: { id: target.currentRevisionId! } });
-        harnessId = target.id; overlay = current.instructions;
+        if (preference?.harnessId === target.id && (manifest.eligibility !== 'passive' || current.recipe)) throw new HarnessConflict('Сначала выберите другой набор по умолчанию');
+        harnessId = target.id; overlay = current.instructions; recipe = current.recipe as Prisma.InputJsonValue ?? undefined;
       } else {
         const harness = await tx.harness.create({ data: { userId, name, currentRevisionId: null } }); harnessId = harness.id;
       }
-      const revision = await tx.harnessRevision.create({ data: { harnessId, instructions: overlay, digest: instructionDigest(overlay), sourceId: preview.sourceId, selectedSourceEntries: entries } });
+      const revision = await tx.harnessRevision.create({ data: { harnessId, instructions: overlay, digest: instructionDigest(overlay), sourceId: preview.sourceId, selectedSourceEntries: entries, recipe } });
       await tx.harness.update({ where: { id: harnessId }, data: { name, currentRevisionId: revision.id } });
       await tx.harnessImportPreview.update({ where: { id }, data: { confirmedHarnessId: harnessId, confirmedRevisionId: revision.id, confirmedDisplayName: name, confirmationFingerprint: fingerprint } });
       return { harnessId, revisionId: revision.id };

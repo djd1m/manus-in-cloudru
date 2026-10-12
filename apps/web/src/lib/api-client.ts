@@ -5,7 +5,7 @@ import type {
   CreateTaskResponse,
   TaskTemplate,
   FmSettings,
-  HarnessList, ExecutionSelection, RuntimeList, HarnessImportPreview,
+  HarnessList, ExecutionSelection, RuntimeList, HarnessImportPreview, HarnessRecipe, HarnessValidation,
 } from '@/types/api';
 
 export class ApiError extends Error {
@@ -86,6 +86,7 @@ export const api = {
       apiFetch<{ taskId: string; status: string }>(`/api/tasks/${id}/interrupt`, {
         method: 'POST',
       }),
+    retryCleanup: (id: string) => apiFetch<{ taskId: string; cleanupState: string }>(`/api/tasks/${id}/retry-cleanup`, { method: 'POST' }),
     delete: (id: string) =>
       apiFetch<void>(`/api/tasks/${id}`, { method: 'DELETE' }),
   },
@@ -103,6 +104,11 @@ export const api = {
     create: (name: string, instructions: string) => apiFetch('/api/harnesses', { method: 'POST', body: JSON.stringify({ name, instructions }) }),
     edit: (id: string, body: { name: string; instructions: string; expectedRevisionId: string; expectedName: string }) => apiFetch(`/api/harnesses/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     remove: (id: string, expectedRevisionId: string, expectedName: string) => apiFetch<void>(`/api/harnesses/${id}`, { method: 'DELETE', body: JSON.stringify({ expectedRevisionId, expectedName }) }),
+    saveRecipe: (id: string, expectedRevisionId: string, expectedName: string, recipe: HarnessRecipe | null) => apiFetch(`/api/harnesses/${id}/recipe`, { method: 'PUT', body: JSON.stringify({ expectedRevisionId, expectedName, recipe }) }),
+    validate: (id: string, revisionId: string, kind: 'syntax' | 'preparation') => apiFetch<HarnessValidation>(`/api/harnesses/${id}/validations`, { method: 'POST', body: JSON.stringify({ revisionId, kind }) }),
+    validation: (id: string) => apiFetch<HarnessValidation>(`/api/harness-validations/${id}`),
+    retryValidationCleanup: (id: string) => apiFetch<HarnessValidation>(`/api/harness-validations/${id}/retry-cleanup`, { method: 'POST' }),
+    cancelValidation: (id: string) => apiFetch<HarnessValidation>(`/api/harness-validations/${id}/cancel`, { method: 'POST' }),
     setDefault: (harnessId: string, expectedVersion: number) => apiFetch('/api/runtime-preferences', { method: 'PUT', body: JSON.stringify({ runtimeId: 'claude', harnessId, expectedVersion }) }),
   },
   imports: {

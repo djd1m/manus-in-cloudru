@@ -1,12 +1,17 @@
+import { randomUUID } from 'node:crypto';
+import { withinDeadline, type E2BSandboxFactory } from '@manusru/sandbox';
 import type { PrismaClient, Task, TaskEvent, Prisma } from '@manusru/db';
 import type { SandboxEvent } from '@manusru/shared';
 import type { Artifact } from '@manusru/shared';
-import { ExecutionSnapshotSchema, type ExecutionSnapshot, type ExecutionSelection } from '@manusru/shared';
+import { DEFAULT_TASK_TIMEOUT_MS, ExecutionSnapshotSchema, type ExecutionSnapshot, type ExecutionSelection } from '@manusru/shared';
 import { createSelectedTask } from './harness-selection.js';
+import type { PreparationConfig } from './harness-preparation-config.js';
+import { reserveCleanupAttempt } from './cleanup-retry.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
 const MAX_EVENT_BUFFER = 500;
+const processId = randomUUID();
 
 type TaskStatus =
   | 'pending'
@@ -30,6 +35,12 @@ export interface TaskRecord {
   artifacts: Array<{ path: string; size: number }>;
   events: SandboxEvent[];
   executionSnapshot?: ExecutionSnapshot | null;
+  executionDeadlineAt?: Date | null;
+  preparationState?: string;
+  cleanupState?: string;
+  cleanupReason?: string | null;
+  createOutcome?: string;
+  lifecycleVersion?: number;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -52,6 +63,7 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
       data: e.data as Record<string, unknown>,
       timestamp: e.createdAt.getTime(),
     })),
+    executionDeadlineAt: task.executionDeadlineAt, preparationState: task.preparationState, cleanupState: task.cleanupState, cleanupReason: task.cleanupReason, createOutcome: task.createOutcome, lifecycleVersion: task.lifecycleVersion,
     executionSnapshot: task.executionSnapshot ? ExecutionSnapshotSchema.parse(task.executionSnapshot) : null,
   };
 }
@@ -59,18 +71,20 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
 // ── Repository ──────────────────────────────────────────────────────────────
 
 export class TaskRepository {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(private readonly prisma: PrismaClient, private readonly preparationConfig?: PreparationConfig) {}
 
-  async loadSelectedSource(taskId: string, snapshot: Extract<ExecutionSnapshot, { schemaVersion: 2 }>) {
+  async loadSelectedSource(taskId: string, snapshot: Extract<ExecutionSnapshot, { schemaVersion: 2 }> | Extract<ExecutionSnapshot, { schemaVersion: 3 }>) {
     const task = await this.prisma.task.findUnique({ where: { id: taskId }, select: { userId: true } });
     if (!task) throw new Error('Task unavailable');
-    const source = await this.prisma.harnessSource.findFirst({ where: { id: snapshot.sourceId, userId: task.userId } });
-    if (!source || source.contentDigest !== snapshot.contentDigest || (source.manifest as { eligibility?: string }).eligibility !== 'passive') throw new Error('Selected source unavailable');
+    const binding = snapshot.schemaVersion === 2 ? snapshot : snapshot.sourceBinding;
+    if (!binding) throw new Error('Selected source unavailable');
+    const source = await this.prisma.harnessSource.findFirst({ where: { id: binding.sourceId, userId: task.userId } });
+    if (!source || source.contentDigest !== binding.contentDigest || (snapshot.schemaVersion === 2 && (source.manifest as { eligibility?: string }).eligibility !== 'passive')) throw new Error('Selected source unavailable');
     return source.bundle;
   }
 
-  async createWithSelection(input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo'; selection: ExecutionSelection; templateReference: string; modelId: string }) {
-    const { task } = await createSelectedTask(this.prisma, input);
+  async createWithSelection(input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo'; selection: ExecutionSelection; templateReference: string; modelId: string; taskTimeoutMs?: number; preparationAvailable?: boolean }) {
+    const { task } = await createSelectedTask(this.prisma, { ...input, preparationConfig: this.preparationConfig });
     return taskToRecord(task);
   }
 
@@ -86,7 +100,7 @@ export class TaskRepository {
         inputText: text,
         template: template as Task['template'],
         executionMode,
-        status: 'pending',
+        status: 'pending', lifecycleVersion: 2, cleanupState: 'not_needed', executionDeadlineAt: new Date(Date.now() + DEFAULT_TASK_TIMEOUT_MS),
       },
     });
     return taskToRecord(task);
@@ -111,9 +125,76 @@ export class TaskRepository {
     if (!from.length) throw new Error(`Unsupported status transition: ${status}`);
     const result = await this.prisma.task.updateMany({
       where: { id, status: { in: from } },
-      data: { status: status as Task['status'] },
+      data: { status: status as Task['status'], ...(status === 'interrupted' ? { cancelRequestedAt: new Date() } : {}) },
     });
     return result.count === 1;
+  }
+
+  async lifecyclePending(id: string) {
+    await this.prisma.task.update({ where: { id }, data: { createOutcome: 'pending', cleanupState: 'unknown', ownerProcessId: processId } });
+  }
+  async lifecycleNotCreated(id: string) {
+    await this.prisma.task.update({ where: { id }, data: { createOutcome: 'not_started', cleanupState: 'not_needed' } });
+  }
+  async lifecycleKnown(id: string, sandboxId: string) {
+    await this.prisma.task.update({ where: { id }, data: { sandboxId, createOutcome: 'known', cleanupState: 'pending' } });
+  }
+  async lifecycleUnknown(id: string) {
+    await this.prisma.task.update({ where: { id }, data: { createOutcome: 'unknown', cleanupState: 'unknown' } });
+  }
+  async lifecyclePreparation(id: string, state: 'running' | 'succeeded' | 'failed') {
+    await this.prisma.task.update({ where: { id }, data: { preparationState: state } });
+  }
+  async lifecycleCleanup(id: string, state: 'confirmed' | 'failed') {
+    const row = await this.prisma.task.findUniqueOrThrow({ where: { id } });
+    const attempt = row.cleanupAttemptCount === 0 ? reserveCleanupAttempt(row)! : null;
+    await this.prisma.task.update({ where: { id }, data: { cleanupState: state, cleanupAttemptedAt: new Date(),
+      cleanupAttemptCount: state === 'confirmed' ? 0 : attempt?.cleanupAttemptCount,
+      cleanupNextAttemptAt: state === 'confirmed' ? null : attempt?.cleanupNextAttemptAt,
+      cleanupReason: state === 'failed' ? 'Не удалось очистить среду' : null } });
+  }
+
+  async reconcileCleanup(factory: E2BSandboxFactory, userId?: string) {
+    let cursor: string | undefined;
+    while (true) {
+      const rows = await this.prisma.task.findMany({ where: { lifecycleVersion: 2, ...(userId ? { userId } : {}),
+        OR: [{ status: { in: ['pending', 'creating_sandbox', 'executing'] } }, { cleanupState: { in: ['pending', 'failed', 'unknown'] } }],
+      }, orderBy: { id: 'asc' }, take: 100, ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}) });
+      if (!rows.length) break;
+      cursor = rows.at(-1)!.id;
+      for (const task of rows) {
+      if (task.ownerProcessId === processId) continue;
+      if (task.status === 'pending' || task.status === 'creating_sandbox' || task.status === 'executing') {
+        await this.prisma.task.updateMany({ where: { id: task.id, status: { in: ['pending', 'creating_sandbox', 'executing'] } },
+          data: { status: 'interrupted', completedAt: new Date(), cancelRequestedAt: new Date() } });
+      }
+      if (task.sandboxId && factory.killById && task.cleanupState !== 'confirmed') {
+        const reservation = reserveCleanupAttempt(task);
+        if (!reservation) continue;
+        const claimed = await this.prisma.task.updateMany({ where: { id: task.id, cleanupState: task.cleanupState,
+          cleanupAttemptCount: task.cleanupAttemptCount, cleanupNextAttemptAt: task.cleanupNextAttemptAt },
+          data: { ...reservation, cleanupState: 'pending' } });
+        if (!claimed.count) continue;
+        try {
+          await withinDeadline(factory.killById(task.sandboxId), Date.now() + 10000);
+          await this.lifecycleCleanup(task.id, 'confirmed');
+        } catch { await this.lifecycleCleanup(task.id, 'failed'); }
+      }
+      }
+    }
+  }
+
+  async beginCleanupRetry(id: string, userId: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const task = await tx.task.findFirst({ where: { id, userId, lifecycleVersion: 2,
+        status: { in: ['completed', 'failed', 'interrupted'] }, cleanupState: 'failed', sandboxId: { not: null } } });
+      if (!task?.sandboxId) return null;
+      const reservation = reserveCleanupAttempt(task);
+      if (!reservation) return null;
+      const updated = await tx.task.updateMany({ where: { id, cleanupState: 'failed', cleanupAttemptCount: task.cleanupAttemptCount,
+        cleanupNextAttemptAt: task.cleanupNextAttemptAt }, data: { ...reservation, cleanupState: 'pending' } });
+      return updated.count === 1 ? task.sandboxId : null;
+    });
   }
 
   async addEvent(id: string, event: SandboxEvent): Promise<void> {
@@ -259,7 +340,9 @@ export class TaskRepository {
 
   async delete(id: string): Promise<boolean> {
     const deleted = await this.prisma.task.deleteMany({
-      where: { id, status: { in: ['completed', 'failed', 'interrupted'] } },
+      where: { id, status: { in: ['completed', 'failed', 'interrupted'] }, OR: [
+        { lifecycleVersion: 1, sandboxId: null }, { cleanupState: { in: ['confirmed', 'not_needed'] } },
+      ] },
     });
     return deleted.count === 1;
   }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api-client';
 import type { HarnessList, RuntimeList } from '@/types/api';
 import { Button } from '@/components/ui/button';
+import { HarnessRecipeEditor } from '@/components/harness-recipe-editor';
 import { HarnessImportDialog } from '@/components/harness-import-dialog';
 import Link from 'next/link';
 
@@ -73,10 +74,11 @@ export function RuntimeSettingsA() {
     )}</div>
     {library?.harnesses.map((h) => <div key={h.id} role="group" aria-label={`Набор ${h.name}`} className="flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
       <div className="min-w-0 flex-1"><strong>{h.name}</strong>{h.id === library.preference.harnessId && <span className="ml-2 text-[#146C43]">По умолчанию</span>}<p className="whitespace-pre-wrap text-muted-foreground">{h.currentRevision.instructions || 'Без дополнительных инструкций'}</p>{h.currentRevision.source && <p className="text-muted-foreground">{h.currentRevision.source.sourceRef} · {h.currentRevision.source.manifest.eligibility === 'passive' ? 'Доступен для задачи' : `Требуется подготовка: ${h.currentRevision.source.manifest.reason}`}</p>}</div>
-      {h.id !== library.preference.harnessId && <Button type="button" variant="outline" disabled={h.currentRevision.source?.manifest.eligibility === 'preparation_required'} onClick={() => void changeDefault(h.id)}>По умолчанию</Button>}
-      {h.currentRevision.source?.manifest.eligibility !== 'preparation_required' && <Link className="rounded-md border px-3 py-2" href={`/tasks?harnessRevisionId=${encodeURIComponent(h.currentRevision.id)}`}>Использовать в задаче</Link>}
+      {h.id !== library.preference.harnessId && <Button type="button" variant="outline" disabled={Boolean(h.currentRevision.recipe && !h.preparation?.eligible) || (h.currentRevision.source?.manifest.eligibility === 'preparation_required' && !h.preparation?.eligible)} onClick={() => void changeDefault(h.id)}>По умолчанию</Button>}
+      {(h.currentRevision.recipe ? h.preparation?.eligible : h.currentRevision.source?.manifest.eligibility !== 'preparation_required') && <Link className="rounded-md border px-3 py-2" href={`/tasks?harnessRevisionId=${encodeURIComponent(h.currentRevision.id)}`}>Использовать в задаче</Link>}
       <HarnessImportDialog onAdded={load} target={{ targetHarnessId: h.id, expectedRevisionId: h.currentRevision.id, expectedName: h.name }} /><Button type="button" variant="outline" onClick={() => { setEditingId(h.id); setEditingRevisionId(h.currentRevision.id); setEditingOriginalName(h.name); setConflict(false); setError(null); setName(h.name); setInstructions(h.currentRevision.instructions); }}>Изменить</Button>
       {h.id !== library.preference.harnessId && <Button type="button" variant="outline" onClick={() => void remove(h.id, h.currentRevision.id, h.name)}>Удалить</Button>}
+      <HarnessRecipeEditor harnessId={h.id} revisionId={h.currentRevision.id} name={h.name} recipe={h.currentRevision.recipe ?? null} validationId={h.preparation?.validation?.id} configured={Boolean(library.preparationConfigured)} unavailableReason={library.preparationReason} isDefault={h.id === library.preference.harnessId} onChanged={load} />
     </div>)}
     <form onSubmit={(e) => void save(e)} className="space-y-3">
       <h3 className="font-medium">{editingId ? 'Редактировать инструкции' : 'Добавить инструкции'}</h3>

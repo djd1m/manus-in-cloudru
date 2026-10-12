@@ -1,0 +1,168 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
+import type { Logger } from 'pino';
+import type { TaskInput } from '@manusru/shared';
+import { SandboxManager, type E2BSandbox } from '../sandbox-manager.js';
+import { AuthenticationError, SandboxError as E2BSandboxError } from 'e2b';
+import { isDefinitiveCreateRejection } from '../create-outcome.js';
+const credential = { apiKey: 'fm-private', model: 'chosen-model' };
+const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
+  expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
+  operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
+  launcherSha256: 'a'.repeat(64), configuratorSha256: 'b'.repeat(64), helperSha256: 'c'.repeat(64), imageDigest: null };
+const task: TaskInput = { taskId: '11111111-2222-4333-8444-555555555555', text: 'answer', files: [], template: null,
+  executionSnapshot: { schemaVersion: 3, adapterVersion: 's3-claude-preparation', runtimeId: 'claude', runtimeVersion: null,
+    templateReference: asset.selector, registryVersion: createHash('sha256').update(asset.selector).digest('hex'),
+    templateIdentityKind: 'alias', imageDigest: null, harnessId: '11111111-2222-4333-8444-555555555556',
+    harnessName: 'name', harnessRevisionId: '11111111-2222-4333-8444-555555555557', instructionDigest: 'digest',
+    instructions: '', preparationFingerprint: 'fingerprint', modelId: credential.model, recipe: { schemaVersion: 1,
+      steps: ['export TEST_VALUE=ok'], cwd: '/workspace', timeoutMs: 300000 }, asset, sourceBinding: null,
+    preparationValidationId: '11111111-2222-4333-8444-555555555558', preparationMaxMs: 900000, networkProfile: 'npm-bootstrap-v1' } };
+const logger = { info: vi.fn(), error: vi.fn() } as unknown as Logger;
+function sandbox(): E2BSandbox {
+  return { sandboxId: 'owned-id', files: { write: vi.fn(async () => {}), read: vi.fn(async (path) => path === '/tmp/manus-handoff.json'
+    ? JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false, cwd: '/workspace/sub', env: { TEST_VALUE: 'ok' } }) : 'summary') },
+  commands: { run: vi.fn(async (cmd, opts) => {
+    if (cmd === '/tmp/run-claude.sh') opts?.onStdout?.('{"type":"result","result":"ok"}\n');
+    if (cmd.startsWith('find /artifacts')) return { stdout: '', stderr: '', exitCode: 0 };
+    return { stdout: '', stderr: '', exitCode: 0 };
+  }) }, kill: vi.fn(async () => {}) };
+}
+describe('keyless task preparation boundary', () => {
+  it('distinguishes an HTTP create rejection from an uncertain transport failure', () => {
+    expect(isDefinitiveCreateRejection(new AuthenticationError('Unauthorized'))).toBe(true);
+    expect(isDefinitiveCreateRejection(new E2BSandboxError('403: Forbidden'))).toBe(true);
+    expect(isDefinitiveCreateRejection(new Error('socket closed'))).toBe(false);
+  });
+  it('creates without FM and injects it only into the agent command', async () => {
+    const guest = sandbox();
+    const factory = { create: vi.fn(async () => guest) };
+    const order: string[] = [];
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => { order.push('pre'); }, guest: async () => { order.push('guest'); } });
+    for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ }
+    expect(factory.create).toHaveBeenCalledWith(asset.selector, expect.objectContaining({ envs: {}, networkProfile: 'npm-bootstrap-v1' }));
+    const runs = vi.mocked(guest.commands.run).mock.calls;
+    const prep = runs.find(([cmd]) => cmd.startsWith('python3 /tmp/manus-harness-prepare.py'))!;
+    const cli = runs.find(([cmd]) => cmd === '/tmp/run-claude.sh')!;
+    expect(prep[1]?.envs).toEqual({ FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' });
+    expect(cli[1]?.envs).toMatchObject({ FM_API_KEY: credential.apiKey, TEST_VALUE: 'ok' });
+    expect(order).toEqual(['pre', 'guest']);
+    expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain("cd '/workspace/sub'");
+    expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain('exec /usr/bin/python3 /opt/e2b-agent/run-agent.py');
+  });
+  it('preserves TERM and CI exported by the selected recipe', async () => {
+    const guest = sandbox();
+    guest.files.read = vi.fn(async (path) => path === '/tmp/manus-handoff.json'
+      ? JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false, cwd: '/workspace',
+        env: { TERM: 'xterm-256color', CI: 'custom-ci' } }) : 'summary');
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+      { create: async () => guest }, logger, { pre: async () => {}, guest: async () => {} });
+    for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ }
+    const script = vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1];
+    expect(script).not.toContain('export TERM=dumb');
+    expect(script).not.toContain('export CI=1');
+    expect(vi.mocked(guest.commands.run).mock.calls.find(([command]) => command === '/tmp/run-claude.sh')?.[1]?.envs)
+      .toMatchObject({ TERM: 'xterm-256color', CI: 'custom-ci' });
+  });
+  it('does not inject FM after cancellation during preparation', async () => {
+    const guest = sandbox();
+    const original = guest.commands.run;
+    const factory = { create: vi.fn(async () => guest) };
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => {}, guest: async () => {} });
+    guest.commands.run = vi.fn(async (cmd, opts) => {
+      if (cmd.startsWith('python3 /tmp/manus-harness-prepare.py')) await manager.interrupt(task.taskId);
+      return original(cmd, opts);
+    });
+    await expect((async () => { for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ } })())
+      .rejects.toThrow('Task interrupted');
+    expect(vi.mocked(guest.commands.run).mock.calls.some(([cmd]) => cmd === '/tmp/run-claude.sh')).toBe(false);
+  });
+  it('kills a late create after cancellation without running user commands', async () => {
+    const guest = sandbox();
+    let release!: (value: E2BSandbox) => void;
+    const factory = { create: vi.fn(() => new Promise<E2BSandbox>((resolve) => { release = resolve; })) };
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => {}, guest: async () => {} });
+    const running = (async () => { for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ } })();
+    await vi.waitFor(() => expect(factory.create).toHaveBeenCalled());
+    await manager.interrupt(task.taskId);
+    release(guest);
+    await expect(running).rejects.toThrow('Task interrupted');
+    expect(guest.kill).toHaveBeenCalled();
+    expect(guest.commands.run).not.toHaveBeenCalled();
+  });
+  it('records and kills a create that resolves after the task deadline', async () => {
+    const guest = sandbox();
+    let release!: (value: E2BSandbox) => void;
+    const factory = { create: vi.fn(() => new Promise<E2BSandbox>((resolve) => { release = resolve; })) };
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => {}, guest: async () => {} });
+    const known = vi.fn(async (_id: string) => {});
+    const cleanup = vi.fn(async (_state: 'confirmed' | 'failed') => {});
+    const running = (async () => { for await (const _ of manager.createAndExecute(
+      { ...task, deadlineAt: Date.now() + 30 }, credential, undefined,
+      { pending: async () => {}, known, unknown: async () => {}, cleanup },
+    )) { /* drain */ } })();
+    const outcome = running.then(() => null, (error: unknown) => error);
+    await vi.waitFor(() => expect(factory.create).toHaveBeenCalled());
+    expect((await outcome as Error).message).toBe('Could not create private E2B sandbox');
+    release(guest);
+    await vi.waitFor(() => expect(cleanup).toHaveBeenCalledWith('confirmed'));
+    expect(known).toHaveBeenCalledWith('owned-id');
+    expect(guest.kill).toHaveBeenCalledOnce();
+    expect(guest.commands.run).not.toHaveBeenCalled();
+  });
+  it('does not block admission after a definitive create rejection', async () => {
+    const factory = { create: vi.fn(async () => { throw new AuthenticationError('Unauthorized'); }) };
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => {}, guest: async () => {} });
+    const notCreated = vi.fn(async () => {});
+    const unknown = vi.fn(async () => {});
+    await expect((async () => { for await (const _ of manager.createAndExecute(task, credential, undefined,
+      { pending: async () => {}, notCreated, known: async () => {}, unknown, cleanup: async () => {} })) { /* drain */ } })())
+      .rejects.toThrow('Could not create private E2B sandbox');
+    expect(notCreated).toHaveBeenCalledOnce();
+    expect(unknown).not.toHaveBeenCalled();
+  });
+  it('kills a late sandbox even when saving its ID fails', async () => {
+    const guest = sandbox();
+    let release!: (value: E2BSandbox) => void;
+    const factory = { create: vi.fn(() => new Promise<E2BSandbox>((resolve) => { release = resolve; })) };
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => {}, guest: async () => {} });
+    const known = vi.fn(async () => { throw new Error('DB unavailable'); });
+    const running = (async () => { for await (const _ of manager.createAndExecute({ ...task, deadlineAt: Date.now() + 30 },
+      credential, undefined, { pending: async () => {}, known, unknown: async () => {}, cleanup: async () => {} })) { /* drain */ } })();
+    const outcome = running.then(() => null, (error: unknown) => error);
+    await vi.waitFor(() => expect(factory.create).toHaveBeenCalled());
+    await outcome;
+    release(guest);
+    await vi.waitFor(() => expect(guest.kill).toHaveBeenCalledOnce());
+    expect(known).toHaveBeenCalled();
+  });
+  it('bounds a stalled asset identity check by the original task deadline', async () => {
+    const factory = { create: vi.fn(async () => sandbox()) };
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 }, factory, logger,
+      { pre: async () => new Promise<void>(() => {}), guest: async () => {} });
+    const started = Date.now();
+    await expect((async () => { for await (const _ of manager.createAndExecute({ ...task, deadlineAt: started + 30 }, credential)) { /* drain */ } })())
+      .rejects.toThrow();
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(factory.create).not.toHaveBeenCalled();
+  });
+  it('bounds interrupt cleanup even if the SDK kill promise never settles', async () => {
+    vi.useFakeTimers();
+    try {
+      const guest = sandbox();
+      guest.kill = vi.fn(() => new Promise<void>(() => {}));
+      const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+        { create: async () => guest }, logger);
+      (manager as unknown as { active: Map<string, E2BSandbox> }).active.set(task.taskId, guest);
+      const outcome = manager.interrupt(task.taskId).then(() => null, (error: unknown) => error);
+      await vi.advanceTimersByTimeAsync(10001);
+      expect((await outcome as Error).message).toBe('Execution deadline elapsed');
+    } finally { vi.useRealTimers(); }
+  });
+});

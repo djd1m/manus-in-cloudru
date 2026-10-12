@@ -62,6 +62,20 @@ describe('private E2B factory', () => {
     expect(underlying.kill).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the narrow npm profile only when explicitly selected', async () => {
+    const underlying = { sandboxId: 'sandbox', getInfo: vi.fn(async () => ({ templateId: 'template' })),
+      files: { write: vi.fn(async () => {}), read: vi.fn(async () => '') },
+      commands: { run: vi.fn(async () => ({ stdout: '', stderr: '', exitCode: 0 })) }, kill: vi.fn(async () => true) };
+    const create = vi.fn(async (_id: string, _opts: { envs: Record<string, string>; network: { allowOut: string[] } }) => underlying as never);
+    const factory = makePrivateSandboxFactory({ apiKey: 'control', apiUrl: 'http://127.0.0.1:4300',
+      allowedOutCidrs: ['37.44.197.215/32', '8.8.8.8/32'] }, create);
+    await factory.create('template', { envs: {}, timeoutMs: 60000, networkProfile: 'npm-bootstrap-v1' });
+    expect(create.mock.calls[0]?.[1]).toMatchObject({ envs: {}, network: { allowOut: ['registry.npmjs.org', '37.44.197.215/32', '8.8.8.8/32'],
+      denyOut: ['0.0.0.0/0'], allowPublicTraffic: false } });
+    await factory.create('template', { envs: {}, timeoutMs: 60000 });
+    expect(create.mock.calls[1]?.[1]).toMatchObject({ network: { allowOut: ['37.44.197.215/32', '8.8.8.8/32'] } });
+  });
+
   it('preserves an operator-verified selector and both Embed proxy URLs without a domain', async () => {
     const underlying = {
       files: { write: vi.fn(async () => {}), read: vi.fn(async () => 'text') },

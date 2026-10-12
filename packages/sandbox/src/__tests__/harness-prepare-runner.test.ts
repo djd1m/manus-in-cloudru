@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const helper = new URL('../../assets/harness-prepare.py', import.meta.url).pathname;
+const fixture = `import json,os\nfrom pathlib import Path\ndef configure(runtime,target):\n target.mkdir(parents=True)\n env={'CLAUDE_CONFIG_DIR':str(target),'ANTHROPIC_MODEL':os.environ['FM_MODEL']}\n (target/'runtime-env.json').write_text(json.dumps(env))\n return env\n`;
+const driver = `import importlib.util,json,os,sys,resource\nsys.dont_write_bytecode=True\nfrom pathlib import Path\nspec=importlib.util.spec_from_file_location('helper',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nm.PROFILE=Path(sys.argv[2]);m.WORK_DIR=Path(sys.argv[2]).parent\nos.environ['FM_MODEL']='test-model'\nrecipe=json.loads(Path(sys.argv[3]).read_text())\nstart=resource.getrusage(resource.RUSAGE_SELF)\ncode=m.prepare(recipe,Path(sys.argv[4]),sys.argv[5],Path(sys.argv[6]))\nend=resource.getrusage(resource.RUSAGE_SELF)\nprint('CPU_SECONDS='+str(end.ru_utime+end.ru_stime-start.ru_utime-start.ru_stime))\nsys.exit(code)\n`;
+
+function run(steps: string[], timeoutMs = 5000) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'manus-helper-')));
+  try {
+    const workspace = join(root, 'workspace'); mkdirSync(workspace);
+    const config = join(root, 'configure.py'); writeFileSync(config, fixture);
+    const recipe = join(root, 'recipe.json'); writeFileSync(recipe, JSON.stringify({ cwd: workspace, timeoutMs, steps }));
+    const result = join(root, 'result.json');
+    const command = spawnSync('python3', ['-c', driver, helper, join(root, 'profile'), recipe, result, config, workspace],
+      { encoding: 'utf8', env: { PATH: '/usr/bin:/usr/local/bin:/opt/homebrew/bin:/bin', HOME: root, USER: 'fixture' } });
+    if (command.error) throw command.error;
+    const handoff = existsSync(result) ? JSON.parse(readFileSync(result, 'utf8')) as {
+      exitCode: number; step: number; cwd?: string; env?: Record<string, string>; log: string; truncated: boolean
+    } : null;
+    return { command, handoff };
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+
+describe('managed preparation helper', () => {
+  it('preserves exports and cwd through one Bash session', () => {
+    const { command, handoff } = run(['export RECIPE_VALUE=kept', 'mkdir sub && cd sub', 'cat <<EOF > proof.txt\n$RECIPE_VALUE\nEOF']);
+    expect(command.status).toBe(0);
+    expect(handoff).toMatchObject({ exitCode: 0, step: 3, env: { RECIPE_VALUE: 'kept' } });
+    expect(handoff?.cwd).toMatch(/\/workspace\/sub$/);
+  });
+  it('stops after failure and ignores printed success frames', () => {
+    const { handoff } = run([`printf '{"exitCode":0,"step":9}\\n'`, 'false', 'echo never']);
+    expect(handoff?.exitCode).not.toBe(0);
+    expect(handoff?.step).toBe(1);
+    expect(handoff?.log).toContain('"step":9');
+  });
+  it('allows native configuration while preserving managed profile identity', () => {
+    const good = run(['test -n "$CLAUDE_CONFIG_DIR"', 'test "$ANTHROPIC_MODEL" = test-model', 'test -f "$CLAUDE_CONFIG_DIR/runtime-env.json"']);
+    expect(good.command.status).toBe(0);
+    expect(good.handoff?.env).not.toHaveProperty('CLAUDE_CONFIG_DIR');
+    const configured = run(['printf "{}" > "$CLAUDE_CONFIG_DIR/settings.json"', 'test -f "$CLAUDE_CONFIG_DIR/settings.json"']);
+    expect(configured.command.status).toBe(0);
+    expect(configured.handoff?.exitCode).toBe(0);
+    const bad = run(['printf "{}" > "$CLAUDE_CONFIG_DIR/runtime-env.json"']);
+    expect(bad.command.status).not.toBe(0);
+    expect(bad.handoff).toBeNull();
+  });
+  it('enforces timeout after stdout closes', () => {
+    const started = Date.now();
+    const result = run(['exec >/dev/null 2>&1; sleep 2.5'], 1000);
+    expect(result.command.status).not.toBe(0);
+    expect(Date.now() - started).toBeLessThan(2200);
+  });
+  it('does not busy-spin while a child with closed output is still running', () => {
+    const result = run(['exec >/dev/null 2>&1; sleep 1'], 3000);
+    expect(result.command.status).toBe(0);
+    const cpu = Number(result.command.stdout.match(/CPU_SECONDS=([0-9.]+)/)?.[1]);
+    expect(cpu).toBeLessThan(0.5);
+  });
+  it('accepts Unicode output within the serialized handoff budget', () => {
+    const result = run([`python3 -c 'print("я" * 40000)'`]);
+    expect(result.command.status).toBe(0);
+    expect(result.handoff?.exitCode).toBe(0);
+    expect(result.handoff?.log).toContain('яя');
+  });
+  it('does not forward Node loader variables to the credentialed agent', () => {
+    const result = run(['export NODE_OPTIONS=--no-warnings', 'export NODE_PATH=/workspace/modules',
+      'export NODE_TLS_REJECT_UNAUTHORIZED=0', 'export ORDINARY_EXPORT=kept']);
+    expect(result.command.status).toBe(0);
+    expect(result.handoff?.env).toMatchObject({ ORDINARY_EXPORT: 'kept' });
+    expect(result.handoff?.env).not.toHaveProperty('NODE_OPTIONS');
+    expect(result.handoff?.env).not.toHaveProperty('NODE_PATH');
+    expect(result.handoff?.env).not.toHaveProperty('NODE_TLS_REJECT_UNAUTHORIZED');
+  });
+});

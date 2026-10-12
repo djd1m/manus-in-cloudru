@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '@/lib/api-client';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Download, StopCircle, Wifi, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import type { TaskTemplate } from '@/types/api';
 export default function TaskDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const [cleanupError, setCleanupError] = useState<string | null>(null);
   const {
     currentTask,
     events,
@@ -109,9 +111,13 @@ export default function TaskDetailPage() {
           <p>Claude · {currentTask.executionSnapshot.harnessName}</p>
           <p className="text-muted-foreground">Ревизия инструкций: {currentTask.executionSnapshot.harnessRevisionId}</p>
           <p className="whitespace-pre-wrap">{currentTask.executionSnapshot.instructions || 'Без дополнительных инструкций'}</p>
-          {currentTask.executionSnapshot.templateIdentityKind === 'alias' && <p className="text-amber-700">Версия среды не закреплена</p>}
+          {currentTask.executionSnapshot.schemaVersion === 3 ? <p className="text-muted-foreground">Команды подготовки проверены для наблюдаемой сборки. {currentTask.preparationState === 'succeeded' ? 'В этой задаче команды успешно повторены.' : 'Повтор команд в этой задаче ещё не подтверждён.'} Идентичность образа подтверждается оператором.</p> : currentTask.executionSnapshot.templateIdentityKind === 'alias' && <p className="text-amber-700">Версия среды не закреплена</p>}
         </> : <p className="text-muted-foreground">Для исторической задачи выбор среды неизвестен.</p>}
       </CardContent></Card>
+
+      {currentTask.executionSnapshot?.schemaVersion === 3 && <p role="status" className="text-sm text-muted-foreground">Подготовка: {({ not_required: 'не требуется', running: 'выполняется', succeeded: 'завершена', failed: 'ошибка' } as Record<string, string>)[currentTask.preparationState ?? ''] ?? 'ожидание'}</p>}
+      {!isRunning && currentTask.status !== 'pending' && currentTask.cleanupState && !['confirmed', 'not_needed'].includes(currentTask.cleanupState) && <div role="status" className="rounded-md border border-amber-500 p-3 text-sm">Очистка среды: {({ pending: 'выполняется', failed: 'ошибка', unknown: 'ожидает подтверждения' } as Record<string, string>)[currentTask.cleanupState] ?? currentTask.cleanupState}. {currentTask.cleanupReason ?? 'Удаление задачи временно недоступно.'} {currentTask.cleanupState === 'failed' && <Button type="button" variant="outline" onClick={() => void api.tasks.retryCleanup(currentTask.id).then(() => fetchTask(currentTask.id)).catch(() => setCleanupError('Не удалось повторить очистку'))}>Повторить очистку</Button>}</div>}
+      {cleanupError && <p role="alert" className="text-sm text-destructive">{cleanupError}</p>}
 
       {currentTask.error && (
         <Card className="workspace-panel border-destructive">

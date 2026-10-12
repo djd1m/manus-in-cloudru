@@ -19,6 +19,7 @@ export interface TaskRouteDeps {
   isSandboxConfigured: () => boolean;
   sandboxMode?: 'live' | 'demo';
   templateReference: string;
+  taskTimeoutMs?: number;
 }
 
 export async function taskRoutes(
@@ -113,7 +114,7 @@ export async function taskRoutes(
     try {
       task = await taskRepository.createWithSelection({
         userId, text: body.text, template: body.template, executionMode: opts.sandboxMode ?? 'live',
-        selection: body, templateReference: opts.templateReference, modelId: fm.model,
+        selection: body, templateReference: opts.templateReference, modelId: fm.model, taskTimeoutMs: opts.taskTimeoutMs, preparationAvailable: (opts.sandboxMode ?? 'live') === 'live',
       });
     } catch (error) {
       if (error instanceof HarnessConflict) return reply.status(409).send({ error: 'SELECTION_STALE', message: error.message });
@@ -221,6 +222,7 @@ export async function taskRoutes(
         artifacts: task.artifacts,
         demo: task.executionMode === 'demo',
         executionSnapshot: task.executionSnapshot,
+        preparationState: task.preparationState, cleanupState: task.cleanupState, cleanupReason: task.cleanupReason, createOutcome: task.createOutcome,
       },
       events: task.events,
     });
@@ -278,6 +280,17 @@ export async function taskRoutes(
     app.log.info({ taskId: params.id }, 'Task deleted');
 
     return reply.status(204).send();
+  });
+
+  app.post('/:id/retry-cleanup', { preHandler: [app.authenticate] }, async (req, reply) => {
+    const params = TaskParamsSchema.parse(req.params);
+    const sandboxId = await taskRepository.beginCleanupRetry(params.id, req.user!.id);
+    if (!sandboxId) return reply.status(409).send({ error: 'CLEANUP_NOT_RETRYABLE' });
+    let killFailed = false;
+    try { await sandboxManager.killById(sandboxId); }
+    catch { killFailed = true; }
+    await taskRepository.lifecycleCleanup(params.id, killFailed ? 'failed' : 'confirmed');
+    return reply.send({ taskId: params.id, cleanupState: (await taskRepository.getById(params.id))?.cleanupState });
   });
 
   /**

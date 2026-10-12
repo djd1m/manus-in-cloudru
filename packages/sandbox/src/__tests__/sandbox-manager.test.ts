@@ -72,7 +72,7 @@ describe('SandboxManager', () => {
       envs: { FM_API_KEY: credential.apiKey, FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '524288' },
       timeoutMs: 5_400_000,
     }));
-    expect(sandbox.commands.run).toHaveBeenCalledWith('/tmp/run-claude.sh', expect.objectContaining({ timeoutMs: 5_400_000 }));
+    expect(sandbox.commands.run).toHaveBeenCalledWith('/tmp/run-claude.sh', expect.objectContaining({ timeoutMs: expect.any(Number) }));
     const context = vi.mocked(sandbox.files.write).mock.calls.find(([path]) => path === '/workspace/CLAUDE.md')?.[1];
     expect(context).toContain('90 мин');
     expect(context).not.toContain('10 мин');

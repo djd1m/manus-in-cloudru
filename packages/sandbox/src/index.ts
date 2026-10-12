@@ -7,3 +7,8 @@ export { generateClaudeMd } from './claude-md-generator.js';
 export { ArtifactCollector } from './artifact-collector.js';
 export { SandboxError } from './sandbox-error.js';
 export { demoSandboxFactory } from './demo-sandbox.js';
+
+export * from './harness-preparation.js';
+export * from './create-outcome.js';
+export * from './deadline.js';
+export * from './harness-source-staging.js';

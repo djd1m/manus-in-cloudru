@@ -1,0 +1,44 @@
+import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+test.skip(process.env.S3_E2E !== '1', 'Run with S3_E2E=1 and the injected keyless browser fixture');
+
+test('saved recipe becomes eligible through real API and is repeated in a task', async ({ page }) => {
+  await page.goto('/register');
+  await page.getByLabel('Имя').fill('S3 API UI');
+  await page.getByLabel('Email').fill(`s3-api-${randomUUID()}@example.test`);
+  await page.getByLabel('Пароль').fill('E2eTestPassword!42');
+  await page.getByRole('button', { name: 'Зарегистрироваться' }).click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await page.goto('/settings');
+  await page.getByLabel('ID модели').fill('MiniMaxAI/MiniMax-M2.5');
+  await page.getByLabel('API-ключ').fill(`synthetic-e2e-${randomUUID()}`);
+  await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+  await expect(page.getByText('Ключ сохранён', { exact: true })).toBeVisible();
+  await page.getByLabel('Название').fill('S3 проверка');
+  await page.getByLabel('Текст инструкций').fill('Ответь кратко');
+  await page.getByRole('button', { name: 'Добавить', exact: true }).click();
+  const editor = page.getByRole('group', { name: 'Набор S3 проверка' });
+  await editor.getByText('Дополнительно · команды запуска').click();
+  await editor.getByLabel('Команда 1').fill('export TEST_VALUE=fixture');
+  await editor.getByRole('button', { name: 'Сохранить команды' }).click();
+  await expect(editor.getByRole('button', { name: 'Проверить синтаксис' })).toBeEnabled();
+  await editor.getByRole('button', { name: 'Проверить синтаксис' }).click();
+  await expect(editor.getByRole('status')).toContainText('успешно');
+  await expect(editor.getByRole('status')).toContainText('подтверждена');
+  await editor.getByRole('button', { name: 'Проверить в новой среде' }).click();
+  await expect(editor.getByRole('status')).toContainText('Проверка в новой среде');
+  await expect(editor.getByRole('status')).toContainText('подтверждена');
+  await expect(editor.getByRole('button', { name: 'По умолчанию' })).toBeEnabled();
+  await editor.getByRole('button', { name: 'По умолчанию' }).click();
+  await page.goto('/tasks');
+  await page.getByLabel('Что нужно сделать?').fill('Создай результат');
+  await page.getByLabel('Среда и инструкции для задачи').selectOption({ label: 'Claude · S3 проверка' });
+  await page.getByRole('button', { name: 'Запустить' }).click();
+  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
+  await expect(page.getByText('В этой задаче команды успешно повторены.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Скачать \/artifacts\/result\.md/ })).toBeVisible();
+  await expect.poll(async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json()).kills).toBe(3);
+  const stats = await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json();
+  expect(stats).toMatchObject({ creates: 3, kills: 3, preparationRuns: 2, agentRuns: 1 });
+});

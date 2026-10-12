@@ -40,7 +40,8 @@ export const TaskInputSchema = z.object({
   files: z.array(TaskFileSchema).max(10).default([]),
   template: TaskTemplate.nullable().default(null),
   executionSnapshot: ExecutionSnapshotSchema.optional(),
-  harnessSource: z.object({ revisionId: z.string().uuid(), entries: z.array(z.string()).min(1), files: z.array(z.object({ path: z.string(), bytes: z.instanceof(Buffer) })).max(200) }).optional(),
+  deadlineAt: z.number().int().positive().optional(),
+  harnessSource: z.object({ revisionId: z.string().uuid(), entries: z.array(z.string()), files: z.array(z.object({ path: z.string(), bytes: z.instanceof(Buffer) })).max(200) }).optional(),
 });
 export type TaskInput = z.infer<typeof TaskInputSchema>;
 

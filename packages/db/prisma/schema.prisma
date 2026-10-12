@@ -64,6 +64,7 @@ model User {
   harnessSources HarnessSource[]
   harnessImportPreviews HarnessImportPreview[]
   runtimePreference RuntimePreference?
+  harnessValidations HarnessValidation[]
 
   @@map("users")
 }
@@ -95,6 +96,17 @@ model Task {
   completedAt DateTime?     @map("completed_at")
   createdAt   DateTime      @default(now()) @map("created_at")
   executionSnapshot Json?   @map("execution_snapshot")
+  lifecycleVersion Int @default(1) @map("lifecycle_version")
+  executionDeadlineAt DateTime? @map("execution_deadline_at")
+  preparationState String @default("not_required") @map("preparation_state")
+  createOutcome String @default("not_started") @map("create_outcome")
+  ownerProcessId String? @map("owner_process_id")
+  cleanupState String @default("unknown") @map("cleanup_state")
+  cleanupAttemptedAt DateTime? @map("cleanup_attempted_at")
+  cleanupAttemptCount Int @default(0) @map("cleanup_attempt_count")
+  cleanupNextAttemptAt DateTime? @map("cleanup_next_attempt_at")
+  cleanupReason String? @map("cleanup_reason")
+  cancelRequestedAt DateTime? @map("cancel_requested_at")
 
   user   User        @relation(fields: [userId], references: [id])
   events TaskEvent[]
@@ -175,11 +187,46 @@ model HarnessRevision {
   digest String
   sourceId String? @map("source_id") @db.Uuid
   selectedSourceEntries Json @default("[]") @map("selected_source_entries")
+  recipe Json? @map("recipe")
   createdAt DateTime @default(now()) @map("created_at")
   harness Harness @relation(fields: [harnessId], references: [id], onDelete: Cascade)
   source HarnessSource? @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  validations HarnessValidation[]
   @@index([harnessId])
   @@map("harness_revisions")
+}
+
+model HarnessValidation {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  harnessRevisionId String @map("harness_revision_id") @db.Uuid
+  kind String
+  fingerprint String
+  expectedConfig Json @map("expected_config")
+  status String @default("queued")
+  cancelRequestedAt DateTime? @map("cancel_requested_at")
+  currentStep Int @default(0) @map("current_step")
+  exitCode Int? @map("exit_code")
+  startedAt DateTime? @map("started_at")
+  completedAt DateTime? @map("completed_at")
+  deadlineAt DateTime @map("deadline_at")
+  ownerProcessId String? @map("owner_process_id")
+  createOutcome String @default("not_started") @map("create_outcome")
+  sandboxId String? @map("sandbox_id")
+  cleanupState String @default("not_needed") @map("cleanup_state")
+  cleanupAttemptedAt DateTime? @map("cleanup_attempted_at")
+  cleanupAttemptCount Int @default(0) @map("cleanup_attempt_count")
+  cleanupNextAttemptAt DateTime? @map("cleanup_next_attempt_at")
+  cleanupReason String? @map("cleanup_reason")
+  log Json @default("[]")
+  logCursor Int @default(0) @map("log_cursor")
+  logTruncated Boolean @default(false) @map("log_truncated")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision HarnessRevision @relation(fields: [harnessRevisionId], references: [id], onDelete: Restrict)
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, cleanupState])
+  @@map("harness_validations")
 }
 
 model HarnessSource {

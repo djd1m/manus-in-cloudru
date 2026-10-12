@@ -1,3 +1,4 @@
+import { HarnessRecipeSchema, RuntimeAssetSchema } from './harness-preparation-contracts.js';
 import { z } from 'zod';
 
 export const ExecutionSnapshotV1Schema = z.object({
@@ -27,7 +28,16 @@ export const ExecutionSnapshotV2Schema = ExecutionSnapshotV1Schema.omit({ schema
   format: z.enum(['skill', 'markdown', 'archive']), eligibility: z.literal('passive'),
 });
 export type ExecutionSnapshotV2 = z.infer<typeof ExecutionSnapshotV2Schema>;
-export const ExecutionSnapshotSchema = z.union([ExecutionSnapshotV1Schema, ExecutionSnapshotV2Schema]);
+export const ExecutionSnapshotV3Schema = ExecutionSnapshotV1Schema.omit({ schemaVersion: true, adapterVersion: true }).extend({
+  schemaVersion: z.literal(3), adapterVersion: z.literal('s3-claude-preparation'),
+  recipe: HarnessRecipeSchema, asset: RuntimeAssetSchema,
+  sourceBinding: z.object({ sourceId: z.string().uuid(), contentDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    sourceKind: z.enum(['catalogue', 'upload', 'git']), resolvedCommit: z.string().nullable(),
+    selectedSourceEntries: z.array(z.string()).max(200), format: z.enum(['skill', 'markdown', 'archive']),
+    sourceEligibility: z.enum(['passive', 'preparation_required']) }).nullable(),
+  preparationValidationId: z.string().uuid(), preparationMaxMs: z.number().int().positive(), networkProfile: z.literal('npm-bootstrap-v1'),
+});
+export const ExecutionSnapshotSchema = z.union([ExecutionSnapshotV1Schema, ExecutionSnapshotV2Schema, ExecutionSnapshotV3Schema]);
 export type ExecutionSnapshot = z.infer<typeof ExecutionSnapshotSchema>;
 
 export const ExecutionSelectionSchema = z.object({

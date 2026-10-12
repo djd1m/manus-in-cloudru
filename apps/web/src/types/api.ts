@@ -54,17 +54,22 @@ export interface TaskDetail {
   artifacts: Array<{ path: string; size: number }>;
   demo?: boolean;
   executionSnapshot?: ExecutionSnapshot | null;
+  preparationState?: string; cleanupState?: string; cleanupReason?: string | null; createOutcome?: string;
 }
 
 export interface ExecutionSnapshot {
+  schemaVersion?: 1 | 2 | 3;
   runtimeId: 'claude'; harnessId: string; harnessName: string; harnessRevisionId: string;
   instructions: string; templateReference: string; templateIdentityKind: 'alias' | 'immutable';
   imageDigest: string | null; runtimeVersion: string | null; modelId: string;
 }
 
+export interface HarnessRecipe { schemaVersion: 1; steps: string[]; cwd: string; timeoutMs: number }
+export interface HarnessValidation { id: string; kind: 'syntax' | 'preparation'; status: string; cleanupState: string; currentStep: number; exitCode: number | null; log: string[]; logTruncated: boolean }
 export interface HarnessList {
+  preparationConfigured?: boolean; preparationReason?: string | null;
   preference: { runtimeId: 'claude'; harnessId: string; version: number };
-  harnesses: Array<{ id: string; name: string; currentRevisionId: string; currentRevision: { id: string; instructions: string; sourceId?: string | null; selectedSourceEntries?: string[]; source?: null | { sourceKind: string; sourceRef: string; resolvedCommit: string | null; contentDigest: string; manifest: { eligibility: 'passive' | 'preparation_required'; reason: string | null } } } }>;
+  harnesses: Array<{ id: string; name: string; currentRevisionId: string; preparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; currentRevision: { id: string; instructions: string; recipe?: HarnessRecipe | null; sourceId?: string | null; selectedSourceEntries?: string[]; source?: null | { sourceKind: string; sourceRef: string; resolvedCommit: string | null; contentDigest: string; manifest: { eligibility: 'passive' | 'preparation_required'; reason: string | null } } } }>;
 }
 
 export interface RuntimeList { runtimes: Array<{ id: string; label: string; status: 'available' | 'demo' | 'unavailable' | 'pending'; reason?: string }> }

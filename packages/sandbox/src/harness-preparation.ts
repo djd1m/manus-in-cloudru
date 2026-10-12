@@ -1,0 +1,60 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+import { recipeShellScript, type HarnessRecipe } from '@manusru/shared';
+import type { E2BSandbox } from './sandbox-manager.js';
+import { withinDeadline } from './deadline.js';
+
+const handoffSchema = z.object({ exitCode: z.number().int(), step: z.number().int().min(0),
+  log: z.string().max(262144), truncated: z.boolean(), cwd: z.string().optional(),
+  env: z.record(z.string()).optional() });
+export type PreparationHandoff = z.infer<typeof handoffSchema>;
+export function helperBytes() {
+  const packaged = fileURLToPath(new URL('./assets/harness-prepare.py', import.meta.url));
+  const source = fileURLToPath(new URL('../assets/harness-prepare.py', import.meta.url));
+  return readFileSync(existsSync(packaged) ? packaged : source);
+}
+export function helperDigest() { return createHash('sha256').update(helperBytes()).digest('hex'); }
+
+export async function runSyntaxCheck(sandbox: E2BSandbox, recipe: HarnessRecipe, deadlineAt: number) {
+  await withinDeadline(() => sandbox.files.write('/tmp/manus-recipe-syntax.sh', recipeShellScript(recipe)), deadlineAt);
+  const result = await withinDeadline(() => sandbox.commands.run('bash -n /tmp/manus-recipe-syntax.sh', { timeoutMs: Math.max(1, deadlineAt - Date.now()) }), deadlineAt);
+  return { exitCode: result.exitCode, log: (result.stdout + result.stderr).slice(0, 262144) };
+}
+
+export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe, modelId: string, deadlineAt: number, onProgress?: (step: number, log: string) => Promise<void>): Promise<PreparationHandoff> {
+  if (!modelId || /[\x00-\x1f]/.test(modelId)) throw new Error('Invalid model identity');
+  await withinDeadline(() => sandbox.files.write('/tmp/manus-harness-prepare.py', helperBytes()), deadlineAt);
+  const remaining = Math.min(recipe.timeoutMs, deadlineAt - Date.now());
+  if (remaining <= 0) throw new Error('Preparation deadline elapsed');
+  await withinDeadline(() => sandbox.files.write('/tmp/manus-recipe.json', JSON.stringify({ ...recipe, timeoutMs: remaining })), deadlineAt);
+  let finished = false;
+  let progressWrites: Promise<void> = Promise.resolve();
+  const timer = onProgress ? setInterval(() => {
+    void sandbox.commands.run("if test -f /tmp/manus-recipe-step; then cat /tmp/manus-recipe-step; else printf '0\\n'; fi; if test -f /tmp/manus-recipe-log; then head -c 131072 /tmp/manus-recipe-log; fi", { timeoutMs: 2000 })
+      .then((progress) => {
+        if (finished) return;
+        const first = progress.stdout.indexOf('\n');
+        const step = first < 0 ? 0 : Number(progress.stdout.slice(0, first));
+        progressWrites = progressWrites.then(() => onProgress(Number.isInteger(step) ? step : 0, first < 0 ? progress.stdout : progress.stdout.slice(first + 1)));
+        return progressWrites;
+      }).catch(() => {});
+  }, 1000) : null;
+  let result;
+  try {
+    result = await withinDeadline(() => sandbox.commands.run('python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json',
+      { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: '196608' }, timeoutMs: remaining }), deadlineAt);
+  } finally { finished = true; if (timer) clearInterval(timer); await withinDeadline(progressWrites, deadlineAt).catch(() => {}); }
+  const raw = await withinDeadline(() => sandbox.files.read('/tmp/manus-handoff.json'), deadlineAt);
+  if (Buffer.byteLength(raw) > 196608) throw new Error('Preparation handoff too large');
+  const handoff = handoffSchema.parse(JSON.parse(raw));
+  if (handoff.exitCode !== result.exitCode) throw new Error('Preparation status mismatch');
+  if (handoff.exitCode !== 0) return handoff;
+  if (handoff.step !== recipe.steps.length || !handoff.cwd || !handoff.env) throw new Error('Incomplete preparation handoff');
+  if (handoff.cwd !== '/workspace' && !handoff.cwd.startsWith('/workspace/')) throw new Error('Invalid handoff cwd');
+  if (Object.entries(handoff.env).some(([key, value]) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)
+      || /^(FM_|ANTHROPIC_|CLAUDE_|E2B_|BASH_ENV$|ENV$|PYTHON|NODE_|LD_|DYLD_|HOME$)/.test(key)
+      || Buffer.byteLength(value) > 16384)) throw new Error('Protected preparation environment');
+  return handoff;
+}

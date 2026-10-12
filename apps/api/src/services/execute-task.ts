@@ -32,11 +32,12 @@ export async function executeTask(
   });
 
   try {
-    const harnessSource = executionSnapshot?.schemaVersion === 2 ? (() => {
-      return taskRepository.loadSelectedSource(taskId, executionSnapshot).then((bundle) => {
-        const inspected = decodeSourceBundle(Buffer.from(bundle), executionSnapshot.contentDigest);
-        if (executionSnapshot.selectedSourceEntries.some((entry) => !inspected.files.some((file) => file.path === entry))) throw new Error('Selected entry unavailable');
-        return { revisionId: executionSnapshot.harnessRevisionId, entries: executionSnapshot.selectedSourceEntries, files: inspected.files };
+    const binding = executionSnapshot?.schemaVersion === 2 ? executionSnapshot : executionSnapshot?.schemaVersion === 3 ? executionSnapshot.sourceBinding : null;
+    const harnessSource = binding ? (() => {
+      return taskRepository.loadSelectedSource(taskId, executionSnapshot as Extract<ExecutionSnapshot, { schemaVersion: 2 | 3 }>).then((bundle) => {
+        const inspected = decodeSourceBundle(Buffer.from(bundle), binding.contentDigest);
+        if (binding.selectedSourceEntries.some((entry) => !inspected.files.some((file) => file.path === entry))) throw new Error('Selected entry unavailable');
+        return { revisionId: executionSnapshot!.harnessRevisionId, entries: binding.selectedSourceEntries, files: inspected.files };
       });
     })() : undefined;
     const selectedSource = await harnessSource;
@@ -47,6 +48,7 @@ export async function executeTask(
       template: template as 'research' | 'code' | 'browse' | 'webapp' | 'document' | null,
       executionSnapshot,
       harnessSource: selectedSource,
+      deadlineAt: (await taskRepository.getById(taskId))?.executionDeadlineAt?.getTime(),
     };
 
     const executing = await taskRepository.updateStatus(taskId, 'executing');
@@ -60,6 +62,9 @@ export async function executeTask(
     let finalEvent: SandboxEvent | undefined;
     for await (const event of sandboxManager.createAndExecute(
       taskInput, fm, (artifacts) => taskRepository.persistArtifacts(taskId, artifacts),
+      { pending: () => taskRepository.lifecyclePending(taskId), notCreated: () => taskRepository.lifecycleNotCreated(taskId), known: (id) => taskRepository.lifecycleKnown(taskId, id),
+        unknown: () => taskRepository.lifecycleUnknown(taskId), cleanup: (state) => taskRepository.lifecycleCleanup(taskId, state),
+        preparation: (state) => taskRepository.lifecyclePreparation(taskId, state) },
     )) {
       // Check if task was interrupted externally
       const task = await taskRepository.getById(taskId);

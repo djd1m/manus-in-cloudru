@@ -57,10 +57,10 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S2 owned immutable imports on
     const id = await user(); const inspected = passive();
     const expired = await service.create(id, input(inspected));
     await db.harnessImportPreview.update({ where: { id: expired.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
-    const before = await db.harnessRevision.count();
+    const before = await db.harnessRevision.count({ where: { harness: { userId: id } } });
     await expect(service.get(id, expired.id)).rejects.toBeInstanceOf(PreviewExpired);
     await expect(service.confirm(id, expired.id, { expectedContentDigest: inspected.contentDigest })).rejects.toBeInstanceOf(PreviewExpired);
-    expect(await db.harnessRevision.count()).toBe(before);
+    expect(await db.harnessRevision.count({ where: { harness: { userId: id } } })).toBe(before);
     const valid = await service.create(id, input(inspected));
     const result = await service.confirm(id, valid.id, { expectedContentDigest: inspected.contentDigest, displayName: 'Chosen', selectedSourceEntries: ['SKILL.md'] });
     expect((await service.get(id, valid.id)).confirmedSelection).toEqual({ displayName: 'Chosen', selectedSourceEntries: ['SKILL.md'] });
