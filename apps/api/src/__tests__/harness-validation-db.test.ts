@@ -91,32 +91,34 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
       expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
       operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
       launcherSha256: 'a'.repeat(64), configuratorSha256: 'b'.repeat(64), helperSha256: helperDigest(), imageDigest: null };
-    let release!: (sandbox: E2BSandbox) => void;
-    const factory = { create: () => new Promise<E2BSandbox>((resolve) => { release = resolve; }) };
+    let release: ((sandbox: E2BSandbox) => void) | undefined;
+    let signalEntered!: () => void;
+    const factoryEntered = new Promise<void>((resolve) => { signalEntered = resolve; });
+    const factory = { create: () => new Promise<E2BSandbox>((resolve) => { release = resolve; signalEntered(); }) };
     const control = { getTags: async () => [{ tag: 'build-' + asset.expectedBuildId, buildId: asset.expectedBuildId }],
       getBuildStatus: async () => ({ templateID: 'template', buildID: asset.expectedBuildId, status: 'ready' }) };
     const late = new HarnessValidationService(db, factory as never, control, { asset, maxMs: 900000, reason: null });
     const job = await late.admit(a, harness.id, saved.id, 'preparation');
-    for (let i = 0; i < 100; i++) {
-      if ((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).createOutcome === 'pending') break;
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    await late.cancel(a, job.id);
     const sandbox = { sandboxId: 'late-owned', kill: async () => { throw new Error('kill failed'); },
       commands: { run: async () => { throw new Error('user code must not run'); } },
       files: { write: async () => {}, read: async () => '' } };
-    release(sandbox);
-    for (let i = 0; i < 100; i++) {
+    try {
+      await factoryEntered;
+      await late.cancel(a, job.id);
+      release!(sandbox);
+      await vi.waitFor(async () => {
+        expect((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).cleanupState).toBe('failed');
+      });
       const row = await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } });
-      if (row.cleanupState === 'failed') break;
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(row.sandboxId).toBe('late-owned');
+      expect(row.status).toBe('cancelled');
+      expect(row.cleanupState).toBe('failed');
+      await expect(late.admit(a, harness.id, saved.id, 'syntax')).rejects.toBeInstanceOf(HarnessConflict);
+      await expect(library.remove(a, harness.id, saved.id, 'Late')).rejects.toBeInstanceOf(HarnessConflict);
+    } finally {
+      release?.(sandbox);
+      await vi.waitFor(() => expect((late as unknown as { runningIds: Set<string> }).runningIds.has(job.id)).toBe(false));
     }
-    const row = await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } });
-    expect(row.sandboxId).toBe('late-owned');
-    expect(row.status).toBe('cancelled');
-    expect(row.cleanupState).toBe('failed');
-    await expect(late.admit(a, harness.id, saved.id, 'syntax')).rejects.toBeInstanceOf(HarnessConflict);
-    await expect(library.remove(a, harness.id, saved.id, 'Late')).rejects.toBeInstanceOf(HarnessConflict);
   });
   it.each([false, true])('recovers a normal known identity after a temporary persistence failure (kill fails: %s)', async (killFails) => {
     const a = await user(); const harness = await library.create(a, 'Late recover', '');
@@ -130,31 +132,36 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
       if (failWrite && args.data.sandboxId === 'late-recovered-id') { failWrite = false; throw new Error('temporary database failure'); }
       return query(args);
     } } } });
-    let release!: (sandbox: E2BSandbox) => void;
+    let release: ((sandbox: E2BSandbox) => void) | undefined;
+    let signalEntered!: () => void;
+    const factoryEntered = new Promise<void>((resolve) => { signalEntered = resolve; });
     let kills = 0;
     const kill = async () => { kills++; if (killFails) throw new Error('kill failed'); };
     const control = { getTags: async () => [{ tag: 'build-' + asset.expectedBuildId, buildId: asset.expectedBuildId }],
       getBuildStatus: async () => ({ templateID: 'template', buildID: asset.expectedBuildId, status: 'ready' }) };
     const recovery = new HarnessValidationService(flaky as unknown as PrismaClient,
-      { create: () => new Promise<E2BSandbox>((resolve) => { release = resolve; }) }, control,
+      { create: () => new Promise<E2BSandbox>((resolve) => { release = resolve; signalEntered(); }) }, control,
       { asset, maxMs: 900000, reason: null });
     const job = await recovery.admit(a, harness.id, saved.id, 'syntax');
-    for (let index = 0; index < 100; index++) {
-      if ((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).createOutcome === 'pending') break;
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    await recovery.cancel(a, job.id);
-    release({ sandboxId: 'late-recovered-id', kill,
+    const sandbox = { sandboxId: 'late-recovered-id', kill,
       files: { write: async () => {}, read: async () => '' },
-      commands: { run: async () => { throw new Error('must not execute after cancellation'); } } });
-    for (let index = 0; index < 100; index++) {
-      if ((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).cleanupState === (killFails ? 'failed' : 'confirmed')) break;
-      await new Promise((resolve) => setTimeout(resolve, 10));
+      commands: { run: async () => { throw new Error('must not execute after cancellation'); } } };
+    try {
+      await factoryEntered;
+      await recovery.cancel(a, job.id);
+      release!(sandbox);
+      await vi.waitFor(async () => {
+        expect((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).cleanupState)
+          .toBe(killFails ? 'failed' : 'confirmed');
+      });
+      expect(failWrite).toBe(false);
+      expect(kills).toBe(1);
+      expect(await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } }))
+        .toMatchObject({ sandboxId: 'late-recovered-id', createOutcome: 'known', cleanupState: killFails ? 'failed' : 'confirmed' });
+    } finally {
+      release?.(sandbox);
+      await vi.waitFor(() => expect((recovery as unknown as { runningIds: Set<string> }).runningIds.has(job.id)).toBe(false));
     }
-    expect(failWrite).toBe(false);
-    expect(kills).toBe(1);
-    expect(await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } }))
-      .toMatchObject({ sandboxId: 'late-recovered-id', createOutcome: 'known', cleanupState: killFails ? 'failed' : 'confirmed' });
   });
   it('releases admission after an authoritative create rejection', async () => {
     const a = await user(); const harness = await library.create(a, 'Rejected', '');
