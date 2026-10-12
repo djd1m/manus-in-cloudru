@@ -87,3 +87,39 @@ None.
 - S3 recipes and S4 native activation: explicitly outside S2.
 - No new internet-isolation requirement: owner-approved trusted instructions remain accepted behavior.
 - No application edits or commits; only this review artifact was written to the main planning workspace.
+
+## Root reproduction addendum for the original snapshot
+
+Root reported these actual reproductions; this reviewer did not rerun them:
+
+- **SRC-1 confirmed:** actual default HTTPS connector failed before completion with `ERR_INVALID_IP_ADDRESS` / undefined IP (details above).
+- **SRC-2 confirmed:** root changed both local-header and central-directory occurrences of `dir/SKILL.md` to the same-length `dir\\SKILL.md` (two replacements). `inspectHarnessArchive` accepted the malformed path and returned `SKILL.md`.
+- **SRC-5 confirmed:** a ZIP containing regular file `a` and explicit directory `a/b/` was accepted, with output file `a`.
+
+## Fix-delta review: snapshot d10a80df-57d8-543b-bca7-74432f842de2
+
+Reviewed the fixed 44-file snapshot applied to the same base `8b7f5ddd` in `/tmp/cloudru-manus-s2-review`, including new production code and actual test assertions. **Scoped verdict: CHANGES REQUIRED — SRC-7 and the remaining portion of SRC-6.** This verdict supersedes the original source-code finding statuses; historical reproductions above refer only to the original snapshot. Test outcomes and live acceptance remain root-owned.
+
+| Finding | Static fix-review status |
+| --- | --- |
+| SRC-1 | Code corrected: lookup returns an address array when `options.all` is true. A new local TLS fixture calls the real connector with a trusted fixture CA and checks body, Host and SNI without disabling TLS validation. Await root's execution evidence. |
+| SRC-2 | Code corrected: yauzl now uses `strictFileNames: true`; the new test mutates both raw ZIP filenames and requires refusal. |
+| SRC-3 | Code corrected: candidate choices retain validated commit IDs and the archive uses the selected ID without resolving its floating ref again. New moving-ref test would fail the original implementation. |
+| SRC-4 | Code corrected: links exceeding the bounded four-prefix ambiguity search are refused before outbound requests. A new test checks both refusal and zero requests. |
+| SRC-5 | Code corrected: explicit directory types are retained for ancestor checks, in either order, and mode/trailing-slash disagreements are refused. New tests cover file/empty-directory conflicts and case aliases. |
+| SRC-6 | Partially corrected: real TLS/Host/SNI, deterministic mandatory CRC corruption, symlink, lying expanded size, oversize archive/file/entries/expanded total, rebind, shared deadline and throttling fixtures added. Remaining explicit S2 evidence below is absent. |
+| Original classifier question | Partly resolved: JSON/YAML references now require preparation, and a bounded descriptive frontmatter subset is inspected. The new inspection has an encoding-variant bypass, SRC-7. |
+
+### SRC-7 — HIGH: ordinary CRLF/BOM encoding changes native metadata eligibility
+
+`apps/api/src/services/harness-archive.ts:30-38,59` recognizes native frontmatter only when raw decoded bytes begin exactly with `---\n`. The very same `SKILL.md` declaration `---\nname: demo\nrequires:\n - python\n---\n# Demo` is refused as preparation-required under the new test, but CRLF line endings (`---\r\n...`) or a leading UTF-8 BOM skip the metadata check entirely and reach passive eligibility. These are ordinary valid UTF-8 text representations and are accepted by `assertText`; the unknown dependency declaration has not disappeared. A source that requires preparation can therefore become runnable merely by changing its text encoding convention. This violates the classifier's chosen positive-subset/dependency contract; it is not an assertion that Markdown should sandbox the agent.
+
+Fix direction: inspect a normalized text view supporting the declared newline/BOM conventions while retaining original bytes/digest; reject unrecognized native metadata forms conservatively and cover LF, CRLF and BOM variants with equivalent eligibility tests.
+
+### Remaining SRC-6 — HIGH: streaming abort and aggregate-budget boundary evidence
+
+`apps/api/src/__tests__/harness-source.test.ts:117-138` sends a seven-byte chunked success response to the production connector. It establishes socket behavior, but does not exercise exceeding the actual streamed byte limit or verify upstream socket termination on timeout/oversize. The deadline test at lines 181-189 injects a connector that advances fake time and cannot establish abort of the production stream. The tests named “shared ... request ...” stop at six metadata responses or four redirects; neither reaches the eight-request boundary. No fixture combines metadata plus pinned archive bytes against the total 10 MiB budget. Archive limit tests at lines 94-104 only check over-limit cases, without corresponding accepted exact-boundary cases for 200 entries, 25 MiB expanded total and 256 KiB file size. These remain specifically required S2 checks, rather than newly invented requirements.
+
+Fix direction: finish focused streamed-oversize/deadline-abort, eight-versus-nine request, metadata-plus-archive total, and accepted/refused exact-boundary fixtures. Keep the TLS fixture's real connector and test-only CA; do not weaken production DNS policy.
+
+No new staging/digest regression was found in this delta. The new corrupt-bundle execution test checks that allocation is not reached. Source ownership and durable snapshot consistency remain the sibling reviewer's scope. No application edits or tests were performed by this reviewer.

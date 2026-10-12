@@ -36,3 +36,9 @@ This does not prove dependency installation, package/lifecycle execution, arbitr
 5. Only passing tested S3 behavior updates OpenSpec/evidence/docs. Offline-only preparation is useful progress but does not close the full requested package-install outcome. S4 adapters/personal runtime checks and S5 web activation retain their own gates.
 
 No unresolved design blocker remains after the bounded lifecycle amendments. Concrete source-head and live gates remain intentionally open.
+
+## Accepted template-identity refinement
+
+Reviewed `S3-TEMPLATE-IDENTITY.md` and amended draft after root's explicit acceptance of `operator-observed-build-v1`. The earlier requirement here for usable immutable actual-image identity is **superseded for this MVP**: future dispatch may use the documented operator-observed asset manifest, exact selector/expected template/build, operator revision, CLI version and observed launcher/configurator hashes, with pre/post metadata and keyless guest checks before user recipe execution. Mismatch fails/stales and enters normal cleanup; `imageDigest` remains null.
+
+**Conditional S3 design GO remains valid under that practical contract.** This does not supply cryptographic attestation or remove mutable-tag TOCTOU/ABA risk; operator lifecycle control is the explicitly accepted trust assumption. Hashing the manifest is a configuration fingerprint, never an actual guest-image digest, and base OCI receipts cannot be relabelled as a derived template digest. No new VM/service/build architecture is required to close this review. Accepted S2-head refresh, concrete target/gates, actual lifecycle/network/installer/handoff tests and live evidence remain open as above.
