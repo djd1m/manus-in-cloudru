@@ -553,6 +553,122 @@
         "build:web"
       ],
       "mode": "S2 passive Claude source imports; final f4385bd local API/DB/browser checks; product9b live ZIP/reference exact55-byte artifact PASS attempt2 with prior failure retained; executable preparation/other adapters/MCP pending"
+    },
+    {
+      "id": "harness-preparation",
+      "acceptance": {
+        "AC-038": [
+          "apps/api/src/__tests__/harness-validation-db.test.ts",
+          "apps/api/src/__tests__/harness-preparation-state.test.ts"
+        ],
+        "AC-039": [
+          "apps/api/src/__tests__/e2b-asset-observer.test.ts",
+          "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+          "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts"
+        ],
+        "AC-040": [
+          "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts",
+          "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+          "packages/sandbox/src/__tests__/workspace-preflight.test.ts"
+        ],
+        "AC-041": [
+          "packages/sandbox/src/__tests__/deadline.test.ts",
+          "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+          "apps/api/src/__tests__/harness-validation-db.test.ts"
+        ],
+        "AC-042": [
+          "apps/api/src/__tests__/harness-validation-db.test.ts"
+        ],
+        "AC-043": [
+          "e2e/harness-preparation.spec.ts",
+          "e2e/runtime-harness-preparation-api.spec.ts",
+          "e2e/settings-load-race.spec.ts"
+        ],
+        "AC-044": [
+          "e2e/runtime-harness-preparation-api.spec.ts",
+          "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/harness-preparation/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/tasks.md",
+        "features/runtime-harness-preparation/01_requirements.md",
+        "features/runtime-harness-preparation/03_adr/001-reuse-owned-preparation-lifecycle.md",
+        "features/runtime-harness-preparation/04_domain_model.md",
+        "features/runtime-harness-preparation/05_architecture.md",
+        "features/runtime-harness-preparation/06_implementation_plan.md",
+        "features/runtime-harness-preparation/AUTOPILOT.md",
+        "features/runtime-harness-preparation/RACE-FIX-API-UI-REVIEW.md",
+        "features/runtime-harness-preparation/RACE-FIX-RUNNER-REVIEW.md",
+        "features/runtime-harness-preparation/PATH-FIX-REVIEW.md",
+        "features/runtime-harness-preparation/PATH-FIX-FIXTURE-REVIEW.md",
+        "features/runtime-harness-preparation/LIVE-ATTEMPT-1.md",
+        "features/runtime-harness-preparation/LIVE-ATTEMPT-2.md",
+        "features/runtime-harness-preparation/LIVE-ATTEMPT-3.md",
+        "features/runtime-harness-preparation/LIVE-L4-L6-SUPPLEMENT.md",
+        "features/runtime-harness-preparation/evidence/accepted-9dcf430-validation.json",
+        "docs/evidence/runtime-harness-s3-validation.md",
+        "docs/evidence/s3-main-activation.json",
+        "docs/evidence/runtime-harness-s3-live-ui-attempt1.json",
+        "docs/evidence/runtime-harness-s3-live-ui-attempt2.json",
+        "docs/evidence/runtime-harness-s3-live-ui-attempt3.json",
+        "docs/evidence/runtime-harness-s3-supplemental.json",
+        "docs/evidence/runtime-harness-s3-timeout-supplement.json",
+        "docs/evidence/s3-path-handoff-layer-probe.json",
+        "docs/evidence/s3-preparation-overview-attempt3.png",
+        "docs/evidence/s3-preparation-ready-attempt3.png",
+        "docs/evidence/s3-preparation-progress-attempt2.png",
+        "docs/evidence/package-egress-security-group.json",
+        "docs/evidence/preparation-egress-enabled-probe.json",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "features/runtime-harness-preparation/FINAL-DB-RACE-DIAGNOSIS.md",
+        "features/runtime-harness-preparation/FINAL-DB-ISOLATION-REVIEW.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/assets/harness-prepare.py",
+        "scripts/copy-sandbox-asset.mjs",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".env.example"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:web",
+        "test:e2e",
+        "test:e2e:preparation",
+        "typecheck",
+        "build:api",
+        "build:web"
+      ],
+      "mode": "S3 accepted product971b455/browser9dcf430/test-isolationb4299d1; final local gates incl mandatory S3_E2E; live L2/L3 attempt3 exact48bytes/no env repair/cleanup404; L1/L4-L6 lineage on unchanged validation code; main activation health/browser smoke PASS; Claude only"
     }
   ]
 }

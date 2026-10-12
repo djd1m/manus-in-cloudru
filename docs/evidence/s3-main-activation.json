@@ -1,0 +1,73 @@
+{
+  "schema": "s3-main-activation/1",
+  "startedAt": "2026-10-12T21:46:06.973Z",
+  "sourceCommit": "7c7502f3a0f7180e594d7aa95c56d29546530707",
+  "acceptedSource": "9dcf43057a121764335fbce69223ecc9ed66d1ca",
+  "preflight": {
+    "activeTasks": 0,
+    "unsettledValidations": 0,
+    "appliedMigrations": 7,
+    "ownerModel": "MiniMaxAI/MiniMax-M2.5"
+  },
+  "status": "PASS",
+  "downtimeStartedAt": "2026-10-12T21:46:37.188015+00:00",
+  "oldApiStopped": true,
+  "backup": {
+    "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/backups/pre-s3-20261012T214637Z",
+    "directoryMode": "0o700",
+    "cleanPostgresStopConfirmed": true,
+    "filesVerified": 1731,
+    "allFileChecksumsMatch": true,
+    "restoreTested": false,
+    "bytes": 76532074
+  },
+  "postgresRestarted": true,
+  "migration": {
+    "count": 8,
+    "last": "20261012010100_harness_preparation",
+    "status": "PASS"
+  },
+  "postflight": {
+    "ownerModel": "MiniMaxAI/MiniMax-M2.5",
+    "ownerModelUnchanged": true,
+    "activeTasks": 0,
+    "unsettledValidations": 0,
+    "apiHealthHttp": 200,
+    "webLoginHttp": 200,
+    "realBrowserLoginFieldVisible": true,
+    "assetHelperMatches": true,
+    "operatorAssetRevision": "s3-qa-971b455-20261013-v3",
+    "imageDigest": null
+  },
+  "builds": {
+    "dbSharedSandboxApi": "PASS",
+    "web": "PASS after explicit NODE_ENV=production",
+    "webDist": ".next-s3-publish",
+    "priorWebBuildFailure": "Nonproduction environment; corrected before downtime"
+  },
+  "completedAt": "2026-10-12T21:47:47.594Z",
+  "databaseResetPerformed": false,
+  "ownerSettingsMutationPerformed": false,
+  "restoreTested": false,
+  "newFmOrSandboxAcceptanceRun": false,
+  "services": {
+    "api": {
+      "pid": 85406,
+      "port": 4210,
+      "toolSession": 55794
+    },
+    "web": {
+      "pid": 85554,
+      "port": 3210,
+      "toolSession": 96160,
+      "distDir": ".next-s3-publish"
+    },
+    "postgres": {
+      "pid": 84859,
+      "port": 55433
+    }
+  },
+  "environmentFileEdited": false,
+  "tlsVerificationEnabled": true,
+  "corporateCaExplicit": true
+}

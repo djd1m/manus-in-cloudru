@@ -36,3 +36,6 @@ Scenario: task prompt contains no marker; imported SKILL instructs exact byte-co
 Manual S1 and historical tasks remain readable/runnable under their existing contracts. Source import must not require every task to have source metadata, mutate manual/default selection, or mislabel demo as live. Existing task/error/cancellation/artifact checks remain regression gates. The new browser test settles its own demo task so later tests retain exact pending/released assertions.
 
 Scenario: full fresh browser suite includes original workspace/manual cases and import cases without leftover demo runners; historical/manual snapshot behavior remains available.
+
+## S3 current-source extension
+S2-only restrictions above describe import admission without preparation. Accepted [S3](../harness-preparation/spec.md) adds explicit checked recipe eligibility while preserving source classification and unchanged passive/manual paths; import itself still never executes code. S3 source/live QA is accepted but main is activated with recorded health/browser smoke. No universal native/plugin/runtime availability follows from this extension.

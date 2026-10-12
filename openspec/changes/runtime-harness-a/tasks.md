@@ -1,11 +1,10 @@
-# Proposed tasks
-- [ ] S1 owned library/defaults/task snapshots/A UI with manual Claude harness.
-- [ ] S2 bounded source-first imports and provenance.
-- [ ] S3 keyless startup validation, staleness and truthful cleanup.
-- [ ] S4 real native Claude/Codex/OpenCode/Hermes adapter acceptance.
+# Runtime/harness A delivery tasks
+
+- [x] S1 owned manual Claude library/defaults/task snapshots and A UI; scoped acceptance recorded.
+- [x] S2 bounded source-first imports/provenance/passive Claude consumption; scoped acceptance recorded.
+- [x] S3 selected Claude startup recipe, keyless validation, staleness and truthful cleanup: accepted source/live QA; main activated with recorded health/browser smoke.
+- [ ] S4 four production adapters with personal account runtime checks.
 - [ ] S5 separately gated external MCP search/fetch capability.
-- [ ] Per-slice independent review, real UI/live receipt, docs alignment.
+- [ ] Remaining programme acceptance/docs closure; full A is not complete.
 
-## S1 local evidence (partial, 2026-10-12)
-
-The manual Claude instruction handoff and unchanged sandbox terminal/artifact regressions passed in `npm run test:sandbox` (90 tests). The task-only picker behavior passed in `npm run test:web` (5 tests), and `npm run build:web` passed. A targeted API suite excluding DB/client-dependent tests passed (192 tests), including task selection validation, auth and terminal/artifact regressions. S1 acceptance remains open: Prisma engine downloads returned HTTP 403 in this sandbox, so full API, real PostgreSQL, migration and browser E2E checks have not passed here. No live FM/E2B acceptance is claimed.
+Current contracts: [manual](specs/runtime-harness-manual/spec.md), [source imports](specs/harness-source-import/spec.md), [preparation](specs/harness-preparation/spec.md). S3 evidence/failed-attempt lineage: [ledger](../../../docs/evidence/runtime-harness-s3-validation.md). Earlier remote-local partial checks were superseded by root accepted final source/testing; their original receipts remain preserved, not restated as current blockers. B/C renderers remain future.

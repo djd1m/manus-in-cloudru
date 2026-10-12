@@ -1,0 +1,39 @@
+{
+  "schema": "s3-final-validation/1",
+  "at": "2026-10-12T22:12:52.773470+00:00",
+  "status": "PASS",
+  "autopilotFinal": "b4299d193324f824c02ea11d1fa5b144eaabe039",
+  "integratedHead": "b562bc66afd570f3a79477fb39c8213e5dafd37d",
+  "productSource": "971b4558acd9f2496362cfe7679bc5144c480f97",
+  "browserFixture": "9dcf43057a121764335fbce69223ecc9ed66d1ca",
+  "localCounts": {
+    "api": 261,
+    "db": 36,
+    "sandbox": 126,
+    "web": 5,
+    "defaultBrowser": 19,
+    "defaultConditionalSkipped": 1,
+    "explicitPreparationBrowser": 1,
+    "explicitPreparationSkipped": 0
+  },
+  "requiredBuildsAndTypecheck": "PASS",
+  "docsRecord": "PASS all9features",
+  "docsCheck": {
+    "status": "PASS",
+    "features": 9,
+    "acceptanceIds": 44
+  },
+  "logSha256": "62f060189bd8a19b0420dcd8c9e00148936449fa1be3d35c9b239097aa202dc4",
+  "failedEarlierRecordAttemptsRetained": [
+    "/tmp/cloudru-manus-s3-docs-record.log",
+    "/tmp/cloudru-manus-s3-docs-record-attempt2.log"
+  ],
+  "liveLineage": "runtime-harness-s3-live-ui-attempt3.json L2/L3 product971; L1/L4-L6 on unchanged validation/helper ef389; exact48byte artifact and404; later commits test-only",
+  "mainActivation": "docs/evidence/s3-main-activation.json",
+  "newProviderRunForTestOnlyFix": false,
+  "remaining": [
+    "S4 personal runtimes",
+    "S5 external MCP",
+    "B/C UI views"
+  ]
+}

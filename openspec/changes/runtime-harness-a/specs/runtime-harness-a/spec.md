@@ -1,6 +1,6 @@
 # Proposed requirements delta
 
-No scenario below is accepted evidence yet. The implementation SHALL use shared server-owned domain contracts for A and future B/C.
+These umbrella scenarios are planning summaries, not acceptance evidence. Accepted S1/S2 and source/live-accepted S3 are defined by the separate runtime-harness-manual, harness-source-import and harness-preparation scoped specs; S3 main is activated with recorded health/browser smoke. S4/S5/B/C remain future. The implementation SHALL use shared server-owned domain contracts for A and future B/C.
 
 Scenario RH-1: Given two users, when one reads/changes/selects another's revision or validation, then access is refused before execution and no content is returned.
 Scenario RH-2: Given saved defaults, when task overrides a pair and reloads, then next default remains unchanged; running snapshot survives edit/delete.

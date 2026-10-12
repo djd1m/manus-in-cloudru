@@ -1,0 +1,38 @@
+{
+  "schema": "s3-main-readonly-preflight/1",
+  "observedAt": "2026-10-12T21:30:25.058173+00:00",
+  "activeTaskCount": 0,
+  "ownerModel": "MiniMaxAI/MiniMax-M2.5",
+  "ownerId": "c8fd6695-4c99-4fb2-a024-c8e0751e87a9",
+  "appliedMigrationCount": 7,
+  "lastAppliedMigration": "202610120002_harness_sources",
+  "allMigrationsFinished": true,
+  "rolledBackMigrationCount": 0,
+  "mainDatabaseLogicalBytes": 8591027,
+  "postgresVersion": "17.10",
+  "postgresPort": 55433,
+  "pgdata": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/postgres",
+  "pgdataRootSymlink": false,
+  "pgdataNestedSymlinks": [],
+  "tablespaces": [
+    {
+      "name": "pg_default",
+      "externalLocation": false
+    },
+    {
+      "name": "pg_global",
+      "externalLocation": false
+    }
+  ],
+  "pgdataFileLogicalBytes": 76401220,
+  "pgdataAllocatedKiB": 74692,
+  "pgdataFileCount": 1731,
+  "servicePids": {
+    "api4210": 21019,
+    "web3210": 21063,
+    "postgres": 12177
+  },
+  "mainMutationPerformed": false,
+  "backupPerformed": false,
+  "migrationApplied": false
+}
