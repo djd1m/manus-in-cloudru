@@ -64,7 +64,7 @@ export interface ExecutionSnapshot {
 
 export interface HarnessList {
   preference: { runtimeId: 'claude'; harnessId: string; version: number };
-  harnesses: Array<{ id: string; name: string; currentRevisionId: string; currentRevision: { id: string; instructions: string } }>;
+  harnesses: Array<{ id: string; name: string; currentRevisionId: string; currentRevision: { id: string; instructions: string; sourceId?: string | null; selectedSourceEntries?: string[]; source?: null | { sourceKind: string; sourceRef: string; resolvedCommit: string | null; contentDigest: string; manifest: { eligibility: 'passive' | 'preparation_required'; reason: string | null } } } }>;
 }
 
 export interface RuntimeList { runtimes: Array<{ id: string; label: string; status: 'available' | 'demo' | 'unavailable' | 'pending'; reason?: string }> }
@@ -133,3 +133,11 @@ export const EVENT_TYPE_LABELS: Record<SandboxEventType, string> = {
   task_state: 'Состояние задачи',
   unknown: 'Событие',
 };
+
+export interface HarnessImportPreview {
+  id: string; proposedName: string; expiresAt: string; confirmedHarnessId: string | null; confirmedRevisionId: string | null; targetHarnessId: string | null;
+  confirmedSelection?: { displayName: string; selectedSourceEntries: string[] } | null;
+  source: { sourceKind: 'catalogue' | 'upload' | 'git'; sourceRef: string; resolvedCommit: string | null; contentDigest: string;
+    manifest: { format: string; eligibility: 'passive' | 'preparation_required'; reason: string | null; entries: string[]; candidates: string[]; fileCount: number;
+      composition: { instructions: number; references: number; scripts: number; hooks: number; mcp: number; unknown: number } } };
+}

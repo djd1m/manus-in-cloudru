@@ -5,7 +5,7 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node ../../scripts/copy-api-catalog.mjs",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "test": "vitest run",
@@ -15,6 +15,7 @@
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
     "@fastify/cors": "^11.0.0",
+    "@fastify/multipart": "^9.4.0",
     "@fastify/rate-limit": "^10.2.0",
     "@fastify/websocket": "^11.0.0",
     "@lucia-auth/adapter-prisma": "^4.0.1",
@@ -22,20 +23,26 @@
     "@manusru/sandbox": "file:../../packages/sandbox",
     "@manusru/shared": "file:../../packages/shared",
     "@node-rs/argon2": "^2.0.2",
+    "buffer-crc32": "^1.0.0",
     "dotenv": "^17.3.1",
     "e2b": "2.46.1",
     "fastify": "^5.2.0",
     "fastify-plugin": "^5.1.0",
+    "ipaddr.js": "^2.5.0",
     "lucia": "^3.2.2",
     "pino": "^9.6.0",
+    "yauzl": "^3.4.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "@types/ws": "^8.18.1",
+    "@types/yauzl": "^2.10.3",
+    "@types/yazl": "^3.3.1",
     "pino-pretty": "^13.1.3",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "yazl": "^3.3.1"
   }
 }

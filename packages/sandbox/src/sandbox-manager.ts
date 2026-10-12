@@ -5,6 +5,7 @@ import { generateClaudeMd } from './claude-md-generator.js';
 import { ArtifactCollector } from './artifact-collector.js';
 import { SandboxError } from './sandbox-error.js';
 import { createHash } from 'node:crypto';
+import { stageHarnessSource } from './harness-source-staging.js';
 
 export interface E2BSandbox {
   files: { write(path: string, content: string | Buffer): Promise<void>; read(path: string): Promise<string> };
@@ -134,6 +135,7 @@ export class SandboxManager {
         }
         await sandbox.files.write(`/workspace/${file.name}`, file.content);
       }
+      await stageHarnessSource(sandbox, task);
       await sandbox.files.write('/workspace/CLAUDE.md', generateClaudeMd(task, this.config.taskTimeoutMs, fm.model));
       let prompt = task.text;
       if (task.files.length) prompt += '\n\nFiles available in /workspace/:\n' + task.files.map((f) => `- ${f.name}`).join('\n');

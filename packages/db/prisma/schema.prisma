@@ -61,6 +61,8 @@ model User {
   fmSettings    FmSettings?
   sessions      Session[]
   harnesses     Harness[]
+  harnessSources HarnessSource[]
+  harnessImportPreviews HarnessImportPreview[]
   runtimePreference RuntimePreference?
 
   @@map("users")
@@ -171,10 +173,51 @@ model HarnessRevision {
   harnessId String @map("harness_id") @db.Uuid
   instructions String
   digest String
+  sourceId String? @map("source_id") @db.Uuid
+  selectedSourceEntries Json @default("[]") @map("selected_source_entries")
   createdAt DateTime @default(now()) @map("created_at")
   harness Harness @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+  source HarnessSource? @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   @@index([harnessId])
   @@map("harness_revisions")
+}
+
+model HarnessSource {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  sourceKind String @map("source_kind")
+  sourceRef String @map("source_ref")
+  resolvedCommit String? @map("resolved_commit")
+  transportDigest String @map("transport_digest")
+  contentDigest String @map("content_digest")
+  manifest Json
+  bundle Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revisions HarnessRevision[]
+  previews HarnessImportPreview[]
+  @@index([userId])
+  @@map("harness_sources")
+}
+
+model HarnessImportPreview {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  sourceId String @map("source_id") @db.Uuid
+  proposedName String @map("proposed_name")
+  targetHarnessId String? @map("target_harness_id") @db.Uuid
+  expectedRevisionId String? @map("expected_revision_id") @db.Uuid
+  expectedName String? @map("expected_name")
+  expiresAt DateTime @map("expires_at")
+  confirmedHarnessId String? @map("confirmed_harness_id") @db.Uuid
+  confirmedRevisionId String? @map("confirmed_revision_id") @db.Uuid
+  confirmedDisplayName String? @map("confirmed_display_name")
+  confirmationFingerprint String? @map("confirmation_fingerprint")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source HarnessSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+  @@map("harness_import_previews")
 }
 
 model RuntimePreference {

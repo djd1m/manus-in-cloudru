@@ -61,6 +61,14 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
 export class TaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  async loadSelectedSource(taskId: string, snapshot: Extract<ExecutionSnapshot, { schemaVersion: 2 }>) {
+    const task = await this.prisma.task.findUnique({ where: { id: taskId }, select: { userId: true } });
+    if (!task) throw new Error('Task unavailable');
+    const source = await this.prisma.harnessSource.findFirst({ where: { id: snapshot.sourceId, userId: task.userId } });
+    if (!source || source.contentDigest !== snapshot.contentDigest || (source.manifest as { eligibility?: string }).eligibility !== 'passive') throw new Error('Selected source unavailable');
+    return source.bundle;
+  }
+
   async createWithSelection(input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo'; selection: ExecutionSelection; templateReference: string; modelId: string }) {
     const { task } = await createSelectedTask(this.prisma, input);
     return taskToRecord(task);

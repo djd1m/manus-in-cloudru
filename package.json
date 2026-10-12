@@ -45,6 +45,8 @@
   "devDependencies": {
     "@dzhechkov/p-replicator": "^1.13.5",
     "@dzhechkov/skills-feature-adr": "^1.5.19",
-    "@playwright/test": "^1.56.1"
+    "@playwright/test": "^1.56.1",
+    "@types/yazl": "^3.3.1",
+    "yazl": "^3.3.1"
   }
 }

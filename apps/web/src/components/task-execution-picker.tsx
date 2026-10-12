@@ -13,7 +13,7 @@ export function TaskExecutionPicker({ library, value, onChange }: {
       onChange(revisionId ? { runtimeId: 'claude', harnessRevisionId: revisionId, preferenceVersion: library.preference.version } : undefined);
     }}>
       <option value="">Claude · по умолчанию ({library.harnesses.find((h) => h.id === library.preference.harnessId)?.name ?? 'выбор недоступен'})</option>
-      {library.harnesses.map((h) => <option key={h.id} value={h.currentRevision.id}>Claude · {h.name}</option>)}
+      {library.harnesses.filter((h) => h.currentRevision.source?.manifest.eligibility !== 'preparation_required').map((h) => <option key={h.id} value={h.currentRevision.id}>Claude · {h.name}</option>)}
     </select>
     <p className="text-xs text-muted-foreground">Выбор здесь действует только для этой задачи. Codex, OpenCode и Hermes пока недоступны.</p>
   </div>;

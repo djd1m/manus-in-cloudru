@@ -5,7 +5,7 @@ import type {
   CreateTaskResponse,
   TaskTemplate,
   FmSettings,
-  HarnessList, ExecutionSelection, RuntimeList,
+  HarnessList, ExecutionSelection, RuntimeList, HarnessImportPreview,
 } from '@/types/api';
 
 export class ApiError extends Error {
@@ -104,6 +104,20 @@ export const api = {
     edit: (id: string, body: { name: string; instructions: string; expectedRevisionId: string; expectedName: string }) => apiFetch(`/api/harnesses/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
     remove: (id: string, expectedRevisionId: string, expectedName: string) => apiFetch<void>(`/api/harnesses/${id}`, { method: 'DELETE', body: JSON.stringify({ expectedRevisionId, expectedName }) }),
     setDefault: (harnessId: string, expectedVersion: number) => apiFetch('/api/runtime-preferences', { method: 'PUT', body: JSON.stringify({ runtimeId: 'claude', harnessId, expectedVersion }) }),
+  },
+  imports: {
+    catalog: () => apiFetch<{ items: Array<{ id: string; name: string; contentDigest: string }> }>('/api/harness-catalog'),
+    previewCatalogue: (catalogueId: string, target?: { targetHarnessId: string; expectedRevisionId: string; expectedName: string }) => apiFetch<HarnessImportPreview>('/api/harness-imports/preview', { method: 'POST', body: JSON.stringify({ catalogueId, ...target }) }),
+    previewUrl: (url: string, target?: { targetHarnessId: string; expectedRevisionId: string; expectedName: string }) => apiFetch<HarnessImportPreview>('/api/harness-imports/preview', { method: 'POST', body: JSON.stringify({ url, ...target }) }),
+    previewFile: async (file: File, target?: { targetHarnessId: string; expectedRevisionId: string; expectedName: string }) => {
+      const form = new FormData(); form.append('file', file);
+      if (target) form.append('metadata', JSON.stringify(target));
+      const res = await fetch('/api/harness-imports/preview', { method: 'POST', body: form, credentials: 'include' });
+      if (!res.ok) { const body = await res.json().catch(() => ({})) as { message?: string }; throw new ApiError(body.message ?? 'Не удалось прочитать файл', res.status); }
+      return res.json() as Promise<HarnessImportPreview>;
+    },
+    get: (id: string) => apiFetch<HarnessImportPreview>(`/api/harness-imports/${id}`),
+    confirm: (id: string, expectedContentDigest: string, displayName: string, selectedSourceEntries: string[]) => apiFetch<{ harnessId: string; revisionId: string }>(`/api/harness-imports/${id}/confirm`, { method: 'POST', body: JSON.stringify({ expectedContentDigest, displayName, selectedSourceEntries }) }),
   },
   runtimes: { list: () => apiFetch<RuntimeList>('/api/runtimes') },
 };

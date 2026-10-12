@@ -3,6 +3,8 @@ import { executeTask } from '../services/execute-task.js';
 import type { TaskRepository, TaskRecord } from '../services/task-repository.js';
 import { WsManager } from '../services/ws-manager.js';
 import type { SandboxEvent } from '@manusru/shared';
+import type { ExecutionSnapshot } from '@manusru/shared';
+import type { SandboxManager } from '@manusru/sandbox';
 
 // ── Mock logger ────────────────────────────────────────────────────────────
 
@@ -285,5 +287,23 @@ describe('executeTask', () => {
     ]) as never, taskRepository, wsManager, logger, fm);
     expect((await taskRepository.getById(task.id))?.status).toBe('failed');
     expect(broadcast.mock.calls.some(([, event]) => event.type === 'task_complete')).toBe(false);
+  });
+  it('rejects corrupt selected source before allocating a sandbox', async () => {
+    const task = await taskRepository.create('user-1', 'task', null);
+    const repo = Object.assign(taskRepository, { loadSelectedSource: vi.fn().mockResolvedValue(Buffer.from('corrupt bundle')) });
+    const allocate = vi.fn();
+    const sandbox = { createAndExecute: allocate };
+    const snapshot: ExecutionSnapshot = {
+      schemaVersion: 2, runtimeId: 'claude', adapterVersion: 's2-source-bridge', runtimeVersion: null,
+      templateReference: 'alias', registryVersion: 'a', templateIdentityKind: 'alias', imageDigest: null,
+      harnessId: crypto.randomUUID(), harnessName: 'Fixture', harnessRevisionId: crypto.randomUUID(),
+      instructionDigest: 'b', instructions: '', preparationFingerprint: 'c', modelId: 'demo',
+      sourceId: crypto.randomUUID(), contentDigest: '0'.repeat(64), sourceKind: 'upload', resolvedCommit: null,
+      selectedSourceEntries: ['SKILL.md'], format: 'skill', eligibility: 'passive',
+    };
+    await executeTask(task.id, 'task', null, sandbox as unknown as SandboxManager, repo, wsManager, logger, fm, snapshot);
+    expect(repo.loadSelectedSource).toHaveBeenCalledOnce();
+    expect(allocate).not.toHaveBeenCalled();
+    expect((await repo.getById(task.id))?.status).toBe('failed');
   });
 });

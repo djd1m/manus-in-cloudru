@@ -252,5 +252,49 @@
       }
     ],
     "reason": "all 29 name(s) are free"
+  },
+  "implementationNameDelta": {
+    "sourceHead": "8b7f5ddd377580e50f819f383eaa5999f2bf8c6c",
+    "status": "local implementation names only; historical accepted-S1 name gate above was not rerun",
+    "addedModules": [
+      "apps/api/src/routes/harness-import.ts",
+      "apps/api/src/services/harness-import.ts",
+      "apps/api/src/services/external-source-fetch.ts",
+      "apps/api/src/services/public-git-source.ts",
+      "apps/api/src/services/harness-archive.ts",
+      "apps/api/src/services/harness-catalog.ts",
+      "apps/web/src/components/harness-import-dialog.tsx",
+      "packages/sandbox/src/harness-source-staging.ts",
+      "packages/shared/src/harness-source-contracts.ts",
+      "scripts/copy-api-catalog.mjs",
+      "apps/api/src/__tests__/harness-source.test.ts",
+      "apps/api/src/__tests__/public-git-source.test.ts",
+      "apps/api/src/__tests__/harness-import-db.test.ts",
+      "packages/sandbox/src/__tests__/harness-source-staging.test.ts"
+    ],
+    "nameChanges": [
+      "HarnessSourceDialog -> HarnessImportDialog",
+      "HarnessSourceStore folded into HarnessImportService",
+      "fetchPinnedSourceBytes -> ExternalSourceFetch.get",
+      "ExecutionSnapshotV2Schema exported from existing harness-contracts.ts"
+    ],
+    "additionalExports": [
+      "ExecutionSnapshotV1Schema",
+      "ExternalSourceFetch",
+      "assertPublicAddresses",
+      "SourceInputError",
+      "inspectSourceFiles",
+      "decodeSourceBundle",
+      "catalogueSource",
+      "HarnessImportDialog",
+      "PreviewExpired",
+      "SourceTransportDeps",
+      "connectPinnedHttps",
+      "SourceFile",
+      "InspectedSource",
+      "validSourcePath",
+      "ResolvedPublicGit",
+      "SourceEntrySchema"
+    ]
   }
 }

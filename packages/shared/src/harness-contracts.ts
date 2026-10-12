@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ExecutionSnapshotSchema = z.object({
+export const ExecutionSnapshotV1Schema = z.object({
   schemaVersion: z.literal(1),
   runtimeId: z.literal('claude'),
   adapterVersion: z.literal('s1-claude'),
@@ -17,6 +17,17 @@ export const ExecutionSnapshotSchema = z.object({
   preparationFingerprint: z.string(),
   modelId: z.string(),
 });
+
+
+export const ExecutionSnapshotV2Schema = ExecutionSnapshotV1Schema.omit({ schemaVersion: true, adapterVersion: true }).extend({
+  schemaVersion: z.literal(2), adapterVersion: z.literal('s2-source-bridge'),
+  sourceId: z.string().uuid(), contentDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  sourceKind: z.enum(['catalogue', 'upload', 'git']), resolvedCommit: z.string().nullable(),
+  selectedSourceEntries: z.array(z.string().min(1).max(512)).min(1).max(200),
+  format: z.enum(['skill', 'markdown', 'archive']), eligibility: z.literal('passive'),
+});
+export type ExecutionSnapshotV2 = z.infer<typeof ExecutionSnapshotV2Schema>;
+export const ExecutionSnapshotSchema = z.union([ExecutionSnapshotV1Schema, ExecutionSnapshotV2Schema]);
 export type ExecutionSnapshot = z.infer<typeof ExecutionSnapshotSchema>;
 
 export const ExecutionSelectionSchema = z.object({

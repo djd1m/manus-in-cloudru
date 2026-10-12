@@ -56,6 +56,17 @@ export function TaskCreateDialog() {
     return () => { active = false; };
   }, [refreshLibrary]);
 
+  useEffect(() => {
+    if (!library) return;
+    const requested = new URL(window.location.href).searchParams.get('harnessRevisionId');
+    if (!requested) return;
+    const chosen = library.harnesses.find((h) => h.currentRevision.id === requested && h.currentRevision.source?.manifest.eligibility !== 'preparation_required');
+    if (chosen) setSelection({ runtimeId: 'claude', harnessRevisionId: chosen.currentRevision.id, preferenceVersion: library.preference.version });
+    else { setNeedsReselection(true); setError('Выбранные инструкции недоступны. Выберите актуальный набор.'); }
+    const next = new URL(window.location.href); next.searchParams.delete('harnessRevisionId');
+    window.history.replaceState(window.history.state, '', next.pathname + next.search + next.hash);
+  }, [library]);
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!text.trim()) return;

@@ -1,3 +1,7 @@
 NOTE  C9: twin scan over 69 target(s), 36 on disk, 0 unlisted twins (byte-identical only; drifted copies need identity tests)
 NOTE  C8: all 15 requirement ids referenced
 K2 plan-completeness: PASS (0 failure(s), 0 warning(s), 0 skip(s)) over 3 ADRs, tier XL, in /Users/dpzhechkov/Documents/cloudru-manus/features/runtime-harness-a
+
+Implementation name receipt, 2026-10-12: HarnessImportDialog replaces planned HarnessSourceDialog; HarnessSourceStore is folded into HarnessImportService; ExternalSourceFetch.get replaces planned fetchPinnedSourceBytes; ExecutionSnapshotV2Schema is exported from existing harness-contracts.ts. Historical K2 PASS above was on the pre-code plan and has not been rerun on implementation.
+Additional implementation exports: ExecutionSnapshotV1Schema, ExternalSourceFetch, assertPublicAddresses, SourceInputError, inspectSourceFiles, decodeSourceBundle, catalogueSource, HarnessImportDialog, PreviewExpired. New scoped test modules: harness-source.test, public-git-source.test, harness-import-db.test, harness-source-staging.test. This is a name delta receipt, not a rerun of K2.
+Feedback round name delta: added connectPinnedHttps; additional exports SourceTransportDeps, SourceFile, InspectedSource, validSourcePath, ResolvedPublicGit, SourceEntrySchema are recorded in k1-s2-source-census.json. No new module name was introduced. Historical K2 verdict remains plan-only evidence.

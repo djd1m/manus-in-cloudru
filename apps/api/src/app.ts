@@ -2,6 +2,10 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import cookie from '@fastify/cookie';
 import websocket from '@fastify/websocket';
+import multipart from '@fastify/multipart';
+import { HarnessImportService } from './services/harness-import.js';
+import { harnessImportRoutes } from './routes/harness-import.js';
+import type { ExternalSourceFetch } from './services/external-source-fetch.js';
 import { config, liveSandboxConfigMissing } from './config.js';
 import type { HealthResponse } from './schemas.js';
 import { prisma } from '@manusru/db';
@@ -21,7 +25,7 @@ import { HarnessLibrary } from './services/harness-library.js';
 import { harnessLibraryRoutes } from './routes/harness-library.js';
 import { wsStreamRoutes } from './routes/ws-stream.js';
 
-export async function createApp(options: { sandboxFactory?: E2BSandboxFactory; mode?: 'live' | 'demo' } = {}) {
+export async function createApp(options: { sandboxFactory?: E2BSandboxFactory; mode?: 'live' | 'demo'; publicGitTransportFactory?: (hosts: Set<string>) => ExternalSourceFetch } = {}) {
 const mode = options.mode ?? config.SANDBOX_MODE;
 if (mode === 'demo' && config.NODE_ENV === 'production') throw new Error('Demo sandbox is unavailable in production');
 const missingLiveConfig = liveSandboxConfigMissing(config);
@@ -50,6 +54,7 @@ await app.register(cookie, {
 });
 
 await app.register(websocket);
+await app.register(multipart);
 
 // --- Auth ---
 
@@ -60,6 +65,7 @@ await app.register(authPlugin, { lucia, allowedOrigins: config.CORS_ORIGINS } as
 
 const taskRepository = new TaskRepository(prisma);
 const harnessLibrary = new HarnessLibrary(prisma);
+const harnessImports = new HarnessImportService(prisma);
 const fmSettings = new FmSettingsService(prisma, config.FM_ENCRYPTION_KEY);
 const wsManager = createWsManager(app.log);
 const rateLimiter = new RateLimiter({ windowMs: 60_000, maxRequests: 10 });
@@ -114,6 +120,7 @@ await app.register(
 
     await routeApp.register(fmSettingsRoutes, { prefix: '/settings/fm', fmSettings } as never);
     await routeApp.register(harnessLibraryRoutes, { library: harnessLibrary, runtimeStatus: mode === 'demo' ? 'demo' : configured ? 'available' : 'unavailable' });
+    await routeApp.register(harnessImportRoutes, { service: harnessImports, limiter: rateLimiter, transportFactory: options.publicGitTransportFactory });
 
     // Task CRUD routes
     await routeApp.register(taskRoutes, {

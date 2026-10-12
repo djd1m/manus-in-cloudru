@@ -25,7 +25,7 @@ export class HarnessLibrary {
   async list(userId: string) {
     return this.db.$transaction(async (tx) => {
       const preference = await ensureBase(tx, userId);
-      const harnesses = await tx.harness.findMany({ where: { userId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { revisions: true } });
+      const harnesses = await tx.harness.findMany({ where: { userId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { revisions: { include: { source: { select: { sourceKind: true, sourceRef: true, resolvedCommit: true, contentDigest: true, manifest: true } } } } } });
       return { preference, harnesses: harnesses.map(({ revisions, ...h }) => ({ ...h, currentRevision: revisions.find((r) => r.id === h.currentRevisionId)! })) };
     });
   }
@@ -50,7 +50,7 @@ export class HarnessLibrary {
       if (current.instructions === instructions) {
         return harness.name === name ? harness : tx.harness.update({ where: { id }, data: { name } });
       }
-      const revision = await tx.harnessRevision.create({ data: { harnessId: id, instructions, digest: instructionDigest(instructions) } });
+      const revision = await tx.harnessRevision.create({ data: { harnessId: id, instructions, digest: instructionDigest(instructions), sourceId: current.sourceId, selectedSourceEntries: current.selectedSourceEntries as Prisma.InputJsonValue } });
       return tx.harness.update({ where: { id }, data: { name, currentRevisionId: revision.id } });
     });
   }
@@ -73,6 +73,8 @@ export class HarnessLibrary {
       if (preference.version !== expectedVersion) throw new HarnessConflict('Настройки изменились');
       const harness = await tx.harness.findFirst({ where: { id: harnessId, userId, deletedAt: null } });
       if (!harness) throw new HarnessConflict('Harness недоступен');
+      const revision = await tx.harnessRevision.findUniqueOrThrow({ where: { id: harness.currentRevisionId! }, include: { source: true } });
+      if (revision.source && (revision.source.manifest as { eligibility?: string }).eligibility !== 'passive') throw new HarnessConflict('Источник требует подготовки');
       return tx.runtimePreference.update({ where: { userId }, data: { harnessId, runtimeId: 'claude', version: { increment: 1 } } });
     });
   }

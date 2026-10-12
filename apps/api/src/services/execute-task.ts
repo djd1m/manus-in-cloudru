@@ -5,6 +5,7 @@ import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { SandboxError } from '@manusru/sandbox';
 import type { TaskRepository } from './task-repository.js';
 import type { WsManager } from './ws-manager.js';
+import { decodeSourceBundle } from './harness-archive.js';
 
 interface ExecuteTaskLogger {
   info(obj: Record<string, unknown>, msg: string): void;
@@ -31,12 +32,21 @@ export async function executeTask(
   });
 
   try {
+    const harnessSource = executionSnapshot?.schemaVersion === 2 ? (() => {
+      return taskRepository.loadSelectedSource(taskId, executionSnapshot).then((bundle) => {
+        const inspected = decodeSourceBundle(Buffer.from(bundle), executionSnapshot.contentDigest);
+        if (executionSnapshot.selectedSourceEntries.some((entry) => !inspected.files.some((file) => file.path === entry))) throw new Error('Selected entry unavailable');
+        return { revisionId: executionSnapshot.harnessRevisionId, entries: executionSnapshot.selectedSourceEntries, files: inspected.files };
+      });
+    })() : undefined;
+    const selectedSource = await harnessSource;
     const taskInput = {
       taskId,
       text,
       files: [] as Array<{ name: string; content: Buffer; size: number }>,
       template: template as 'research' | 'code' | 'browse' | 'webapp' | 'document' | null,
       executionSnapshot,
+      harnessSource: selectedSource,
     };
 
     const executing = await taskRepository.updateStatus(taskId, 'executing');
