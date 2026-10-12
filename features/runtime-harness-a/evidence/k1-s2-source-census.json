@@ -1,0 +1,212 @@
+{
+  "date": "2026-10-12",
+  "source": "/tmp/cloudru-manus-s1-review",
+  "base": "09671534 + provisional S1 c3005ec3 snapshot; includes untracked files",
+  "status": "pre-dispatch provisional census; must refresh on accepted S1 source head",
+  "nativeCli": "layout-specific scanner NOT ESTABLISHED; same installed decision engine over recursive project source census",
+  "files": 111,
+  "exports": 194,
+  "reused": [
+    {
+      "name": "harness-contracts",
+      "existingPath": "packages/shared/src/harness-contracts.ts"
+    },
+    {
+      "name": "harness-library",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "harness-selection",
+      "existingPath": "apps/api/src/services/harness-selection.ts"
+    },
+    {
+      "name": "runtime-settings-a",
+      "existingPath": "apps/web/src/components/runtime-settings-a.tsx"
+    },
+    {
+      "name": "task-execution-picker",
+      "existingPath": "apps/web/src/components/task-execution-picker.tsx"
+    }
+  ],
+  "decision": {
+    "outcome": "free",
+    "exit": 0,
+    "results": [
+      {
+        "kind": "module",
+        "name": "harness-source-contracts",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-import",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-store",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "external-source-fetch",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "public-git-source",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-archive",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-catalog",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-staging",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-dialog",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-import.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-import-db.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "external-source-fetch.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-archive.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "public-git-source.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-staging.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-dialog.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-import.spec",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessSourceManifestSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessImportPreviewSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "ExecutionSnapshotV2Schema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessImportService",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessSourceStore",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "fetchPinnedSourceBytes",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "resolvePublicGitSource",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "inspectHarnessArchive",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "listHarnessCatalog",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "harnessImportRoutes",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "stageHarnessSource",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessSourceDialog",
+        "verdict": "free",
+        "where": ""
+      }
+    ],
+    "reason": "all 29 name(s) are free"
+  }
+}
