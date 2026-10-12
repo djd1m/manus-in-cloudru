@@ -35,6 +35,7 @@
     "test:web": "npm run test -w @manusru/web",
     "test:db": "node --env-file=.env scripts/test-db.mjs",
     "test:e2e": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && playwright test",
+    "test:e2e:preparation": "S3_E2E=1 npm run test:e2e -- e2e/runtime-harness-preparation-api.spec.ts",
     "typecheck": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && npm run typecheck -w @manusru/db && npm run typecheck -w @manusru/shared && npm run typecheck -w @manusru/sandbox && npm run typecheck -w @manusru/api && npm run typecheck -w @manusru/web",
     "docs:check": "node scripts/docs-drift.mjs check",
     "docs:record": "node scripts/docs-drift.mjs record"
