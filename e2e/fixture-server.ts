@@ -71,7 +71,10 @@ async function main() {
         }
         if (command === '/tmp/run-claude.sh') {
           s3Stats.agentRuns++;
-          if (!options?.envs?.FM_API_KEY || options.envs.TEST_VALUE !== 'fixture') throw new Error('Agent handoff missing');
+          if (!options?.envs?.FM_API_KEY || !options.envs.FM_MODEL || options.envs.FM_CONTEXT_LENGTH !== '196608'
+            || Object.keys(options.envs).sort().join(',') !== 'FM_API_KEY,FM_CONTEXT_LENGTH,FM_MODEL') {
+            throw new Error('Agent SDK credential phase mismatch');
+          }
         }
         return sandbox.commands.run(command, options);
       } },
