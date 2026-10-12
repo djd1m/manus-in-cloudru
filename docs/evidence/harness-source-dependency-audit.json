@@ -1,0 +1,14 @@
+{
+  "command": "npm audit --omit=dev --json",
+  "capturedAt": "2026-10-12T17:56:03.181673+00:00",
+  "packageLockSha256": "341c5d8c99254d165303a7af0c872eb99307d1d264067f4d35d793549a427018",
+  "vulnerabilities": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "scope": "runtime dependency advisories only; not source security acceptance"
+}

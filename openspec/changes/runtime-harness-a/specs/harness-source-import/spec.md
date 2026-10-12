@@ -1,6 +1,6 @@
 # Harness source import — S2
 
-Status2026-10-12: reviewed candidate, product9b552cf with test-only follow-up f4385bd. Fresh complete browser15/15 PASS on final f4385bd; main integration and recorded baseline pending root. This contract scopes passive Claude imports; it does not activate recipes/native plugins/other runtimes/MCP.
+Status2026-10-12: product9b552cf with test-only follow-up f4385bd integrated locally through dc87de8. Fresh complete browser15/15 PASS on final f4385bd; verification baseline is recorded by the existing test-running script. This contract scopes passive Claude imports; it does not activate recipes/native plugins/other runtimes/MCP.
 
 ## AC-801 — Owned preview and confirmation
 Authenticated users can preview catalogue, uploaded SKILL.md/ZIP and supported public Git sources. Preview/source/confirm/replacement are owner-scoped. Confirmation pins the expected content digest and explicit eligible entries, is idempotent for the same confirmation, and rejects stale target name/revision or conflicting retry. Unconfirmed preview expires after30minutes; maximum5 live previews per owner is atomically enforced. Expired unreferenced source bytes may be reclaimed, while revision-referenced sources remain.
