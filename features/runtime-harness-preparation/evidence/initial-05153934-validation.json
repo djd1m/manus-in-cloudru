@@ -42,5 +42,32 @@
     }
   ],
   "liveApplicationAcceptance": "NOT_RUN",
-  "autopilotFeedback": "s3-root-05153934-review-api-and-reproductions input_seq135 accepted"
+  "autopilotFeedback": "s3-root-05153934-review-api-and-reproductions input_seq135 accepted",
+  "apiExplicitTestEnvDiagnostic": {
+    "passed": 257,
+    "skipped": 21,
+    "command": "node --env-file=.env scripts/run-workspace.mjs @manusru/api test",
+    "meaning": "Isolates new global-config import coupling; does not close plain test:api regression"
+  },
+  "additionalReproductions": [
+    {
+      "case": "unicode-envelope",
+      "exit": 0,
+      "handoffBytes": 240303,
+      "consumerLimitBytes": 196608,
+      "nodeOptionsPassed": false
+    },
+    {
+      "case": "node-loader",
+      "exit": 0,
+      "handoffBytes": 336,
+      "consumerLimitBytes": 196608,
+      "nodeOptionsPassed": true
+    }
+  ],
+  "dbDiagnostic": {
+    "allApiAndDbRerun": 278,
+    "isolatedImportSuite": 8,
+    "interpretation": "Original global-count failure is concurrent/flaky; owner-scoped assertion still needed"
+  }
 }
