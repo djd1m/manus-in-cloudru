@@ -20,8 +20,8 @@ test('registration, FM key lifecycle, task stream, result, artifact, logout and 
   await register(page, email, 'Тестовый пользователь');
 
   await page.getByLabel('Что нужно сделать?').fill('Подготовь краткий отчёт');
-  await page.getByRole('button', { name: 'Запустить' }).click();
-  await expect(page.getByText('Сначала добавьте ключ Cloud.ru Foundation Models')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Запустить' })).toBeDisabled();
+  await expect(page.getByText('Нет проверенной личной среды.', { exact: false })).toBeVisible();
   const before = await page.request.get('/api/tasks');
   expect((await before.json()).tasks).toHaveLength(0);
 
@@ -44,13 +44,16 @@ test('registration, FM key lifecycle, task stream, result, artifact, logout and 
   await expect(page.getByText('Ключ сохранён', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel('ID модели')).toHaveValue('MiniMaxAI/MiniMax-M3.1');
+  await page.getByLabel('ID модели').fill('MiniMaxAI/MiniMax-M2.5');
+  await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
 
   await page.goto('/tasks');
   await page.getByLabel('Что нужно сделать?').fill('Подготовь краткий отчёт');
   await page.getByRole('button', { name: 'Запустить' }).click();
   await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
   const taskId = page.url().split('/').pop()!;
-  await expect(page.getByText('Демо-режим:')).toBeVisible();
   await expect(page.getByText('Артефакты')).toHaveCount(0);
   await expect.poll(async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/pending')).json()).count).toBe(1);
   const release = await page.request.post('http://127.0.0.1:4211/__e2e/release');
@@ -73,8 +76,7 @@ test('registration, FM key lifecycle, task stream, result, artifact, logout and 
   await expect(page.getByText('Ключ не задан')).toBeVisible();
   await page.goto('/tasks');
   await page.getByLabel('Что нужно сделать?').fill('Ещё одна задача');
-  await page.getByRole('button', { name: 'Запустить' }).click();
-  await expect(page.getByText('Сначала добавьте ключ Cloud.ru Foundation Models')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Запустить' })).toBeDisabled();
   const after = await page.request.get('/api/tasks');
   expect((await after.json()).tasks).toHaveLength(1);
 
@@ -108,12 +110,13 @@ test('another user cannot read a task or artifact', async ({ browser }) => {
     await ownerPage.getByLabel('API-ключ').fill(`key-${randomUUID()}`);
     await ownerPage.getByRole('button', { name: 'Сохранить настройки' }).click();
     await expect(ownerPage.getByText('Ключ сохранён', { exact: true })).toBeVisible();
+    await ownerPage.getByRole('button', { name: 'Проверить Claude' }).click();
+    await expect(ownerPage.getByText('Проверена и доступна для задач')).toBeVisible();
     await ownerPage.goto('/tasks');
     await ownerPage.getByLabel('Что нужно сделать?').fill('Личный отчёт');
     await ownerPage.getByRole('button', { name: 'Запустить' }).click();
     await expect(ownerPage).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
     const taskId = ownerPage.url().split('/').pop()!;
-    await expect(ownerPage.getByText('Демо-режим:')).toBeVisible();
     await expect.poll(async () => (await (await ownerPage.request.get('http://127.0.0.1:4211/__e2e/pending')).json()).count).toBe(1);
     const release = await ownerPage.request.post('http://127.0.0.1:4211/__e2e/release');
     expect((await release.json()).released).toBe(1);

@@ -14,6 +14,7 @@ import { taskRoutes } from '../routes/tasks.js';
 import { RateLimiter } from '../middleware/rate-limiter.js';
 import type { TaskRecord } from '../services/task-repository.js';
 import type { SandboxEvent } from '@manusru/shared';
+import { RuntimeUnavailable } from '../services/runtime-admission.js';
 
 // ---------------------------------------------------------------------------
 // Mock Lucia auth
@@ -154,6 +155,7 @@ export function mockTaskRepository() {
       const record: TaskRecord = {
         id,
         userId,
+        purpose: 'user',
         text,
         template,
         executionMode,
@@ -172,7 +174,7 @@ export function mockTaskRepository() {
     createWithSelection: vi.fn(async (input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo' }) => {
       const id = crypto.randomUUID();
       const record: TaskRecord = {
-        id, userId: input.userId, text: input.text, template: input.template,
+        id, userId: input.userId, purpose: 'user', text: input.text, template: input.template,
         executionMode: input.executionMode, status: 'pending', createdAt: new Date(),
         completedAt: null, error: null, sessionId: null, artifacts: [], events: [],
       };
@@ -266,7 +268,7 @@ export function mockTaskRepository() {
     listByUser: vi.fn(async (userId: string, status?: TaskRecord['status']) => {
       const result: TaskRecord[] = [];
       for (const task of tasks.values()) {
-        if (task.userId === userId && (status === undefined || task.status === status)) {
+        if (task.userId === userId && task.purpose === 'user' && (status === undefined || task.status === status)) {
           result.push({ ...task, events: [...(eventBuffers.get(task.id) ?? [])] });
         }
       }
@@ -375,7 +377,18 @@ export async function createTestApp(options: {
         wsManager: wsMgr,
         rateLimiter,
         sandboxManager: sandboxMgr,
-        resolveFmCredential: options.resolveFmCredential ?? (async () => ({ apiKey: 'fm-test-key', model: 'MiniMaxAI/MiniMax-M3' })),
+        authorizeLaunch: async (input: Parameters<typeof taskRepo.createWithSelection>[0]) => {
+          const credential = await (options.resolveFmCredential ?? (async () => ({ apiKey: 'fm-test-key', model: 'MiniMaxAI/MiniMax-M2.5' })))(input.userId);
+          if (!credential) throw new RuntimeUnavailable('Добавьте личный ключ FM');
+          const task = await taskRepo.createWithSelection(input);
+          const snapshot = { schemaVersion: 1 as const, runtimeId: 'claude' as const, adapterVersion: 's1-claude' as const,
+            runtimeVersion: null, templateReference: 'test-template', registryVersion: 'test',
+            templateIdentityKind: 'alias' as const, imageDigest: null, harnessId: crypto.randomUUID(),
+            harnessName: 'test', harnessRevisionId: crypto.randomUUID(), instructionDigest: 'test',
+            instructions: '', preparationFingerprint: 'test', modelId: credential.model };
+          task.executionSnapshot = snapshot;
+          return { task, snapshot, credential };
+        },
         isSandboxConfigured: options.isSandboxConfigured ?? (() => true),
         templateReference: 'test-template',
       } as never);
@@ -405,6 +418,7 @@ export function buildTaskRecord(overrides: Partial<TaskRecord> = {}): TaskRecord
   return {
     id: crypto.randomUUID(),
     userId: 'default-user-id',
+    purpose: 'user',
     text: 'Тестовая задача',
     template: null,
     status: 'pending',

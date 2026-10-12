@@ -57,11 +57,20 @@ export interface TaskDetail {
   preparationState?: string; cleanupState?: string; cleanupReason?: string | null; createOutcome?: string;
 }
 
-export interface ExecutionSnapshot {
+export interface LegacyExecutionSnapshot {
   schemaVersion?: 1 | 2 | 3;
   runtimeId: 'claude'; harnessId: string; harnessName: string; harnessRevisionId: string;
   instructions: string; templateReference: string; templateIdentityKind: 'alias' | 'immutable';
   imageDigest: string | null; runtimeVersion: string | null; modelId: string;
+}
+export type ExecutionSnapshot = LegacyExecutionSnapshot | { schemaVersion: 4; runtimeId: 'claude'; modelId: string;
+  executionPlan: LegacyExecutionSnapshot | null };
+
+export interface PersonalRuntimeState {
+  runtimeId: string; enabled: boolean; available: boolean; ready: boolean;
+  settingsVersion?: number; defaultHarnessId?: string | null; reason?: string | null;
+  latestCheck?: { id: string; status: string; reason: string | null; checkedAt: string | null;
+    cleanupState: string; cancellable: boolean } | null;
 }
 
 export interface HarnessRecipe { schemaVersion: 1; steps: string[]; cwd: string; timeoutMs: number }

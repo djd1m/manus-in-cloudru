@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { HarnessRecipeSchema } from '@manusru/shared';
 import { HarnessConflict, HarnessLibrary, HarnessMissing } from '../services/harness-library.js';
+import { RuntimeUnavailable } from '../services/runtime-admission.js';
 
 const harnessInput = z.object({ name: z.string().trim().min(1).max(100), instructions: z.string().max(20000) });
 const editInput = harnessInput.extend({ expectedRevisionId: z.string().uuid(), expectedName: z.string().trim().min(1).max(100) });
@@ -12,6 +13,7 @@ export async function harnessLibraryRoutes(app: FastifyInstance, opts: { library
     if (error instanceof z.ZodError) return reply.status(400).send({ error: 'VALIDATION_ERROR', message: 'Неверные данные' });
     if (error instanceof HarnessMissing) return reply.status(404).send({ error: 'NOT_FOUND' });
     if (error instanceof HarnessConflict) return reply.status(409).send({ error: 'SELECTION_STALE', message: error.message });
+    if (error instanceof RuntimeUnavailable) return reply.status(409).send({ error: 'RUNTIME_UNAVAILABLE', message: error.message });
     return reply.send(error);
   });
   app.get('/runtimes', { preHandler: [app.authenticate] }, async () => ({ runtimes: [

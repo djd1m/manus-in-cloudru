@@ -108,7 +108,7 @@ describe('parseClaudeStreamJson', () => {
 
   describe('result event', () => {
     it('parses result event with result text', () => {
-      const line = ndjson({ type: 'result', result: 'Task completed successfully.' });
+      const line = ndjson({ type: 'result', subtype: 'success', is_error: false, result: 'Task completed successfully.' });
       const events = parseClaudeStreamJson(line);
 
       expect(events).toHaveLength(1);
@@ -117,7 +117,7 @@ describe('parseClaudeStreamJson', () => {
     });
 
     it('parses result event with empty result', () => {
-      const line = ndjson({ type: 'result', result: '' });
+      const line = ndjson({ type: 'result', subtype: 'success', is_error: false, result: '' });
       const events = parseClaudeStreamJson(line);
 
       expect(events).toHaveLength(1);
@@ -125,12 +125,12 @@ describe('parseClaudeStreamJson', () => {
       expect(events[0]!.data['result']).toBe('');
     });
 
-    it('parses result event with non-string result as empty string', () => {
-      const line = ndjson({ type: 'result', result: { text: 'done' } });
+    it('rejects a malformed non-string terminal result', () => {
+      const line = ndjson({ type: 'result', subtype: 'success', is_error: false, result: { text: 'done' } });
       const events = parseClaudeStreamJson(line);
 
       expect(events).toHaveLength(1);
-      expect(events[0]!.data['result']).toBe('');
+      expect(events[0]!.type).toBe('error');
     });
   });
 
@@ -257,7 +257,7 @@ describe('parseClaudeStreamJson', () => {
 
   describe('edge cases', () => {
     it('strips ANSI escape sequences before parsing', () => {
-      const raw = '\x1b[32m' + ndjson({ type: 'result', result: 'done' }) + '\x1b[0m';
+      const raw = '\x1b[32m' + ndjson({ type: 'result', subtype: 'success', is_error: false, result: 'done' }) + '\x1b[0m';
       const events = parseClaudeStreamJson(raw);
 
       expect(events).toHaveLength(1);

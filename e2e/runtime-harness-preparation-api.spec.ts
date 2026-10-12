@@ -16,6 +16,8 @@ test('saved recipe becomes eligible through real API and is repeated in a task',
   await page.getByLabel('API-ключ').fill(`synthetic-e2e-${randomUUID()}`);
   await page.getByRole('button', { name: 'Сохранить настройки' }).click();
   await expect(page.getByText('Ключ сохранён', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
   await page.getByLabel('Название').fill('S3 проверка');
   await page.getByLabel('Текст инструкций').fill('Ответь кратко');
   await page.getByRole('button', { name: 'Добавить', exact: true }).click();
@@ -45,7 +47,7 @@ test('saved recipe becomes eligible through real API and is repeated in a task',
   const download = await downloadReady;
   expect(download.suggestedFilename()).toBe('result.md');
   expect(await readFile(await download.path(), 'utf8')).toBe('# Демо-результат\n\nДемо-результат для задачи: Создай результат\n');
-  await expect.poll(async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json()).kills).toBe(3);
+  await expect.poll(async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json()).kills).toBe(4);
   const stats = await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json();
-  expect(stats).toMatchObject({ creates: 3, kills: 3, preparationRuns: 2, agentRuns: 1 });
+  expect(stats).toMatchObject({ creates: 4, kills: 4, preparationRuns: 3, agentRuns: 2 });
 });

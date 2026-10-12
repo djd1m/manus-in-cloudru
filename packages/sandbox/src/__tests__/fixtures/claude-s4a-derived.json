@@ -1,0 +1,11 @@
+{
+  "provenance": [
+    "docs/evidence/runtime-native-event-shapes.json: runtimes[claude-code].events[type=user]",
+    "docs/evidence/runtime-native-auth-failure-shapes.json: runtimes[claude-code].events[type=result]"
+  ],
+  "derivation": "Synthetic JSONL envelopes. Sanitized {kind:string,utf8Bytes:N} descriptors are replaced with harmless strings of the same shape; id-3/id-5 are retained as pseudonyms. These are not raw native captures.",
+  "recoveredTool": { "type": "user", "message": { "content": [{ "type": "tool_result", "tool_use_id": "id-5", "content": "exit code 17; recovered by retry", "is_error": true }] }, "tool_use_result": "exit code 17; recovered by retry" },
+  "nestedBlocks": { "type": "user", "message": { "content": [{ "type": "tool_result", "tool_use_id": "id-3", "content": [{ "type": "text", "text": "ok" }], "is_error": false }] } },
+  "fatalTerminal": { "type": "result", "subtype": "success", "is_error": true, "result": "request rejected" },
+  "successfulTerminal": { "type": "result", "subtype": "success", "is_error": false, "result": "done" }
+}

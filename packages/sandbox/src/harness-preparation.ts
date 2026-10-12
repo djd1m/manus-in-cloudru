@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { recipeShellScript, type HarnessRecipe } from '@manusru/shared';
+import { modelContextLength } from '@manusru/shared';
 import type { E2BSandbox } from './sandbox-manager.js';
 import { withinDeadline } from './deadline.js';
 
@@ -30,6 +31,8 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   onProgress?: (step: number, log: string) => Promise<void>, beforeDispatch?: () => void | Promise<void>,
   atDispatch?: () => void): Promise<PreparationHandoff> {
   if (!modelId || /[\x00-\x1f]/.test(modelId)) throw new Error('Invalid model identity');
+  const contextLength = modelContextLength(modelId);
+  if (contextLength === null) throw new Error('Model context metadata unavailable');
   await withinDeadline(() => sandbox.files.write('/tmp/manus-harness-prepare.py', helperBytes()), deadlineAt);
   const remaining = Math.min(recipe.timeoutMs, deadlineAt - Date.now());
   if (remaining <= 0) throw new Error('Preparation deadline elapsed');
@@ -51,7 +54,7 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   try {
     result = await withinDeadline(() => { atDispatch?.(); return sandbox.commands.run(
       'python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json',
-      { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: '196608' }, timeoutMs: remaining }); }, deadlineAt);
+      { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: String(contextLength) }, timeoutMs: remaining }); }, deadlineAt);
   } finally { finished = true; if (timer) clearInterval(timer); await withinDeadline(progressWrites, deadlineAt).catch(() => {}); }
   const raw = await withinDeadline(() => sandbox.files.read('/tmp/manus-handoff.json'), deadlineAt);
   if (Buffer.byteLength(raw) > 196608) throw new Error('Preparation handoff too large');
@@ -63,5 +66,15 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   if (Object.entries(handoff.env).some(([key, value]) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)
       || /^(FM_|ANTHROPIC_|CLAUDE_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)/.test(key)
       || Buffer.byteLength(value) > 16384)) throw new Error('Protected preparation environment');
+  return handoff;
+}
+
+/** Initialize and verify the managed native profile without executing a user recipe. */
+export async function initializeClaudeProfile(sandbox: E2BSandbox, modelId: string, deadlineAt: number,
+  beforeDispatch?: () => void): Promise<PreparationHandoff> {
+  const handoff = await runPreparation(sandbox, { schemaVersion: 1, steps: [], cwd: '/workspace',
+    timeoutMs: Math.max(1000, Math.min(120_000, deadlineAt - Date.now())) }, modelId, deadlineAt,
+    undefined, beforeDispatch, beforeDispatch);
+  if (handoff.exitCode !== 0) throw new Error('Managed native profile initialization failed');
   return handoff;
 }

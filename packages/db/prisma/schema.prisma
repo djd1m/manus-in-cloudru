@@ -64,6 +64,8 @@ model User {
   harnessSources HarnessSource[]
   harnessImportPreviews HarnessImportPreview[]
   runtimePreference RuntimePreference?
+  runtimeSettings UserRuntimeSetting[]
+  personalRuntimeValidations PersonalRuntimeValidation[]
   harnessValidations HarnessValidation[]
 
   @@map("users")
@@ -86,6 +88,7 @@ model Task {
   inputFiles  Json          @default("[]") @map("input_files")
   template    TaskTemplate?
   executionMode String        @default("live") @map("execution_mode")
+  purpose     String        @default("user")
   status      TaskStatus    @default(pending)
   sandboxId   String?       @map("sandbox_id")
   sessionId   String?       @map("session_id")
@@ -111,6 +114,7 @@ model Task {
   user   User        @relation(fields: [userId], references: [id])
   events TaskEvent[]
   storedArtifacts StoredArtifact[]
+  personalRuntimeValidation PersonalRuntimeValidation?
 
   @@index([userId, createdAt(sort: Desc)], name: "idx_task_user_created")
   @@index([status], name: "idx_task_status")
@@ -138,10 +142,41 @@ model FmSettings {
   nonce      Bytes    @map("nonce")
   tag        Bytes    @map("tag")
   model      String
+  configurationGeneration String @default(uuid()) @map("configuration_generation") @db.Uuid
   updatedAt  DateTime @updatedAt @map("updated_at")
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("fm_settings")
+}
+
+model UserRuntimeSetting {
+  userId String @map("user_id") @db.Uuid
+  runtimeId String @map("runtime_id")
+  enabled Boolean @default(true)
+  settingsVersion Int @default(1) @map("settings_version")
+  latestCheckId String? @map("latest_check_id") @db.Uuid
+  defaultHarnessId String? @map("default_harness_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([userId, runtimeId])
+  @@map("user_runtime_settings")
+}
+
+model PersonalRuntimeValidation {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  runtimeId String @map("runtime_id")
+  taskId String @unique @map("task_id") @db.Uuid
+  settingsVersion Int @map("settings_version")
+  configurationGeneration String @map("configuration_generation") @db.Uuid
+  modelId String @map("model_id")
+  status String @default("pending")
+  reason String?
+  checkedAt DateTime? @map("checked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  @@index([userId, runtimeId, createdAt(sort: Desc)])
+  @@map("personal_runtime_validations")
 }
 
 model StoredArtifact {

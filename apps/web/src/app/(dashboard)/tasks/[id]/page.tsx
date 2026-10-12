@@ -108,14 +108,14 @@ export default function TaskDetailPage() {
 
       <Card className="workspace-panel"><CardHeader><CardTitle className="text-base">Среда задачи</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
         {currentTask.executionSnapshot ? <>
-          <p>Claude · {currentTask.executionSnapshot.harnessName}</p>
-          <p className="text-muted-foreground">Ревизия инструкций: {currentTask.executionSnapshot.harnessRevisionId}</p>
-          <p className="whitespace-pre-wrap">{currentTask.executionSnapshot.instructions || 'Без дополнительных инструкций'}</p>
-          {currentTask.executionSnapshot.schemaVersion === 3 ? <p className="text-muted-foreground">Команды подготовки проверены для наблюдаемой сборки. {currentTask.preparationState === 'succeeded' ? 'В этой задаче команды успешно повторены.' : 'Повтор команд в этой задаче ещё не подтверждён.'} Идентичность образа подтверждается оператором.</p> : currentTask.executionSnapshot.templateIdentityKind === 'alias' && <p className="text-amber-700">Версия среды не закреплена</p>}
+          <p>Claude · {(currentTask.executionSnapshot.schemaVersion === 4 ? currentTask.executionSnapshot.executionPlan : currentTask.executionSnapshot)?.harnessName}</p>
+          <p className="text-muted-foreground">Ревизия инструкций: {(currentTask.executionSnapshot.schemaVersion === 4 ? currentTask.executionSnapshot.executionPlan : currentTask.executionSnapshot)?.harnessRevisionId}</p>
+          <p className="whitespace-pre-wrap">{(currentTask.executionSnapshot.schemaVersion === 4 ? currentTask.executionSnapshot.executionPlan : currentTask.executionSnapshot)?.instructions || 'Без дополнительных инструкций'}</p>
+          {(currentTask.executionSnapshot.schemaVersion === 4 ? currentTask.executionSnapshot.executionPlan : currentTask.executionSnapshot)?.schemaVersion === 3 ? <p className="text-muted-foreground">Команды подготовки проверены для наблюдаемой сборки. {currentTask.preparationState === 'succeeded' ? 'В этой задаче команды успешно повторены.' : 'Повтор команд в этой задаче ещё не подтверждён.'} Идентичность образа подтверждается оператором.</p> : <p className="text-amber-700">Версия среды не закреплена</p>}
         </> : <p className="text-muted-foreground">Для исторической задачи выбор среды неизвестен.</p>}
       </CardContent></Card>
 
-      {currentTask.executionSnapshot?.schemaVersion === 3 && <p role="status" className="text-sm text-muted-foreground">Подготовка: {({ not_required: 'не требуется', running: 'выполняется', succeeded: 'завершена', failed: 'ошибка' } as Record<string, string>)[currentTask.preparationState ?? ''] ?? 'ожидание'}</p>}
+      {(currentTask.executionSnapshot?.schemaVersion === 3 || (currentTask.executionSnapshot?.schemaVersion === 4 && currentTask.executionSnapshot.executionPlan?.schemaVersion === 3)) && <p role="status" className="text-sm text-muted-foreground">Подготовка: {({ not_required: 'не требуется', running: 'выполняется', succeeded: 'завершена', failed: 'ошибка' } as Record<string, string>)[currentTask.preparationState ?? ''] ?? 'ожидание'}</p>}
       {!isRunning && currentTask.status !== 'pending' && currentTask.cleanupState && !['confirmed', 'not_needed'].includes(currentTask.cleanupState) && <div role="status" className="rounded-md border border-amber-500 p-3 text-sm">Очистка среды: {({ pending: 'выполняется', failed: 'ошибка', unknown: 'ожидает подтверждения' } as Record<string, string>)[currentTask.cleanupState] ?? currentTask.cleanupState}. {currentTask.cleanupReason ?? 'Удаление задачи временно недоступно.'} {currentTask.cleanupState === 'failed' && <Button type="button" variant="outline" onClick={() => void api.tasks.retryCleanup(currentTask.id).then(() => fetchTask(currentTask.id)).catch(() => setCleanupError('Не удалось повторить очистку'))}>Повторить очистку</Button>}</div>}
       {cleanupError && <p role="alert" className="text-sm text-destructive">{cleanupError}</p>}
 

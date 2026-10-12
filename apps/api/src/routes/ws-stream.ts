@@ -46,7 +46,7 @@ export async function wsStreamRoutes(
 
     const task = await taskRepository.getById(taskId);
 
-    if (task === undefined) {
+    if (task === undefined || task.purpose !== 'user') {
       app.log.warn({ taskId }, 'WebSocket stream requested for unknown task');
       socket.close(4004, 'Task not found');
       return;
@@ -77,7 +77,7 @@ export async function wsStreamRoutes(
       wsManager.unsubscribe(taskId, socket);
       return;
     }
-    if (!current || current.userId !== req.user.id) {
+    if (!current || current.purpose !== 'user' || current.userId !== req.user.id) {
       wsManager.unsubscribe(taskId, socket);
       socket.close(4003, 'Forbidden');
       return;

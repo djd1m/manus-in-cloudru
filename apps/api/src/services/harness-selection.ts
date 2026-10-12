@@ -5,21 +5,25 @@ import { loadPreparationConfig, type PreparationConfig } from './harness-prepara
 import { preparationFingerprint, currentRecipe } from './harness-preparation-state.js';
 import { helperDigest } from '@manusru/sandbox';
 import { ensureBase, HarnessConflict } from './harness-library.js';
+import { ownerValidationSlotBusy } from './validation-admission.js';
 
 export function registryVersion(reference: string) {
   return createHash('sha256').update(reference).digest('hex');
 }
 
-export async function createSelectedTask(db: PrismaClient, input: {
+export interface SelectedTaskInput {
   userId: string; text: string; template: string | null; executionMode: 'live' | 'demo';
   selection: ExecutionSelection; templateReference: string; modelId: string; taskTimeoutMs?: number; preparationAvailable?: boolean;
   preparationConfig?: PreparationConfig;
-}) {
-  return db.$transaction(async (tx) => {
+}
+
+export async function createSelectedTask(db: PrismaClient, input: SelectedTaskInput) {
+  return db.$transaction((tx) => createSelectedTaskInTransaction(tx, input));
+}
+
+export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClient, input: SelectedTaskInput) {
     const preference = await ensureBase(tx, input.userId);
-    const orphan = await tx.task.findFirst({ where: { userId: input.userId, lifecycleVersion: 2,
-      status: { in: ['completed', 'failed', 'interrupted'] }, cleanupState: { in: ['unknown', 'pending', 'failed'] } }, select: { id: true } });
-    if (orphan) throw new HarnessConflict('Сначала завершите очистку предыдущей среды');
+    if (await ownerValidationSlotBusy(tx, input.userId)) throw new HarnessConflict('Сначала завершите проверку и очистку предыдущей среды');
     if (input.selection.preferenceVersion !== undefined && input.selection.preferenceVersion !== preference.version) {
       throw new HarnessConflict('Настройки изменились');
     }
@@ -71,5 +75,4 @@ export async function createSelectedTask(db: PrismaClient, input: {
       lifecycleVersion: 2, cleanupState: 'not_needed', executionDeadlineAt: new Date(Date.now() + (input.taskTimeoutMs ?? DEFAULT_TASK_TIMEOUT_MS)),
     } });
     return { task, snapshot };
-  });
 }

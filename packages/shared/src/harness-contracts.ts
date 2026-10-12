@@ -37,8 +37,23 @@ export const ExecutionSnapshotV3Schema = ExecutionSnapshotV1Schema.omit({ schema
     sourceEligibility: z.enum(['passive', 'preparation_required']) }).nullable(),
   preparationValidationId: z.string().uuid(), preparationMaxMs: z.number().int().positive(), networkProfile: z.literal('npm-bootstrap-v1'),
 });
-export const ExecutionSnapshotSchema = z.union([ExecutionSnapshotV1Schema, ExecutionSnapshotV2Schema, ExecutionSnapshotV3Schema]);
+export const ExecutionPlanSchema = z.union([ExecutionSnapshotV1Schema, ExecutionSnapshotV2Schema, ExecutionSnapshotV3Schema]);
+export const ExecutionSnapshotV4Schema = z.object({
+  schemaVersion: z.literal(4), runtimeId: z.literal('claude'), purpose: z.enum(['user', 'runtime_validation']),
+  templateReference: z.string(), registryVersion: z.string(), modelId: z.string(),
+  contextLength: z.number().int().positive(), modelMetadataVersion: z.string(),
+  adapterVersion: z.string(), parserVersion: z.string(),
+  authorization: z.object({ checkId: z.string().uuid(), settingsVersion: z.number().int().positive(),
+    configurationGeneration: z.string().uuid() }),
+  executionPlan: ExecutionPlanSchema.nullable(), asset: RuntimeAssetSchema,
+  nonce: z.string().optional(),
+});
+export const ExecutionSnapshotSchema = z.union([ExecutionPlanSchema, ExecutionSnapshotV4Schema]);
 export type ExecutionSnapshot = z.infer<typeof ExecutionSnapshotSchema>;
+export type ExecutionPlan = z.infer<typeof ExecutionPlanSchema>;
+export function executionPlanOf(snapshot: ExecutionSnapshot | undefined): ExecutionPlan | null {
+  return snapshot?.schemaVersion === 4 ? snapshot.executionPlan : snapshot ?? null;
+}
 
 export const ExecutionSelectionSchema = z.object({
   runtimeId: z.literal('claude').nullable().optional(),

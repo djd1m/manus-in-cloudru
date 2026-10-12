@@ -19,6 +19,7 @@ async function user() { const value = await db.user.create({ data: { email: `${r
 const config = { asset: null, maxMs: 900000, reason: 'operator asset unavailable' };
 const service = new HarnessValidationService(db, { create: async () => { throw new Error('syntax must stay local'); } }, null, config);
 const recipe = { schemaVersion: 1 as const, steps: ['echo syntax'], cwd: '/workspace', timeoutMs: 300000 };
+const knownModel = 'MiniMaxAI/MiniMax-M2.5';
 
 describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and cleanup on PostgreSQL', () => {
   beforeAll(async () => { await db.$connect(); });
@@ -86,7 +87,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
   it('records a late sandbox ID after cancellation and retains failed cleanup admission', async () => {
     const a = await user(); const harness = await library.create(a, 'Late', '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, 'Late', recipe);
-    await db.fmSettings.create({ data: { userId: a, model: 'model', ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
+    await db.fmSettings.create({ data: { userId: a, model: knownModel, ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
     const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
       expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
       operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
@@ -218,7 +219,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
   it.each(['syntax', 'preparation'] as const)('does not dispatch %s after cancellation during helper upload', async (kind) => {
     const a = await user(); const harness = await library.create(a, `Cancel upload ${kind}`, '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, `Cancel upload ${kind}`, recipe);
-    if (kind === 'preparation') await db.fmSettings.create({ data: { userId: a, model: 'model',
+    if (kind === 'preparation') await db.fmSettings.create({ data: { userId: a, model: knownModel,
       ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
     const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
       expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
@@ -251,7 +252,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
   it.each(['repair', 'unsafe', 'repair-failed'] as const)('preflights validation workspace before recipe: %s', async (mode) => {
     const a = await user(); const harness = await library.create(a, `Preflight ${mode}`, '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, `Preflight ${mode}`, recipe);
-    await db.fmSettings.create({ data: { userId: a, model: 'model', ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
+    await db.fmSettings.create({ data: { userId: a, model: knownModel, ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
     const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
       expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
       operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
@@ -330,7 +331,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
   it('keeps eligibility after more than 100 unrelated newer checks', async () => {
     const a = await user(); const harness = await library.create(a, 'Stable', '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, 'Stable', recipe);
-    await db.fmSettings.create({ data: { userId: a, model: 'model', ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
+    await db.fmSettings.create({ data: { userId: a, model: knownModel, ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
     const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
       expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
       operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
@@ -339,7 +340,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
     const prior = process.env.HARNESS_RUNTIME_ASSET_FILE;
     try {
       const file = join(folder, 'asset.json'); writeFileSync(file, JSON.stringify(asset)); process.env.HARNESS_RUNTIME_ASSET_FILE = file;
-      const fingerprint = preparationFingerprint({ harnessId: harness.id, recipe, sourceDigest: null, entries: [], asset, modelId: 'model' });
+      const fingerprint = preparationFingerprint({ harnessId: harness.id, recipe, sourceDigest: null, entries: [], asset, modelId: knownModel });
       await db.harnessValidation.create({ data: { userId: a, harnessRevisionId: saved.id, kind: 'preparation', fingerprint,
         expectedConfig: {}, status: 'succeeded', cleanupState: 'confirmed', deadlineAt: new Date() } });
       for (let index = 0; index < 101; index++) await db.harnessValidation.create({ data: { userId: a, harnessRevisionId: saved.id,

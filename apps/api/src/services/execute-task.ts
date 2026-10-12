@@ -1,5 +1,6 @@
 import type { SandboxEvent } from '@manusru/shared';
 import type { ExecutionSnapshot } from '@manusru/shared';
+import { executionPlanOf } from '@manusru/shared';
 import type { SandboxManager } from '@manusru/sandbox';
 import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { SandboxError } from '@manusru/sandbox';
@@ -22,6 +23,7 @@ export async function executeTask(
   logger: ExecuteTaskLogger,
   fm: FmRuntimeCredential,
   executionSnapshot?: ExecutionSnapshot,
+  onPreciseCredentialFailure?: () => Promise<void>,
 ): Promise<void> {
   const creating = await taskRepository.updateStatus(taskId, 'creating_sandbox');
   if (creating === false) return;
@@ -31,13 +33,15 @@ export async function executeTask(
     timestamp: Date.now(),
   });
 
+  let preciseCredentialFailure = false;
   try {
-    const binding = executionSnapshot?.schemaVersion === 2 ? executionSnapshot : executionSnapshot?.schemaVersion === 3 ? executionSnapshot.sourceBinding : null;
+    const plan = executionPlanOf(executionSnapshot);
+    const binding = plan?.schemaVersion === 2 ? plan : plan?.schemaVersion === 3 ? plan.sourceBinding : null;
     const harnessSource = binding ? (() => {
-      return taskRepository.loadSelectedSource(taskId, executionSnapshot as Extract<ExecutionSnapshot, { schemaVersion: 2 | 3 }>).then((bundle) => {
+      return taskRepository.loadSelectedSource(taskId, plan as Extract<NonNullable<typeof plan>, { schemaVersion: 2 | 3 }>).then((bundle) => {
         const inspected = decodeSourceBundle(Buffer.from(bundle), binding.contentDigest);
         if (binding.selectedSourceEntries.some((entry) => !inspected.files.some((file) => file.path === entry))) throw new Error('Selected entry unavailable');
-        return { revisionId: executionSnapshot!.harnessRevisionId, entries: binding.selectedSourceEntries, files: inspected.files };
+        return { revisionId: plan!.harnessRevisionId, entries: binding.selectedSourceEntries, files: inspected.files };
       });
     })() : undefined;
     const selectedSource = await harnessSource;
@@ -77,6 +81,7 @@ export async function executeTask(
         finalEvent = event;
         continue;
       }
+      if (event.type === 'error' && ['invalid_api_key', 'authentication_error'].includes(String(event.data['code'] ?? ''))) preciseCredentialFailure = true;
 
       // Buffer event (capped at 500) and fan out after persistence.
       await taskRepository.addEvent(taskId, event);
@@ -117,6 +122,7 @@ export async function executeTask(
     }
     const failed = await taskRepository.failWithEvent(taskId, storedMessage, publicEvent);
     if (failed) wsManager.broadcast(taskId, publicEvent);
+    if (preciseCredentialFailure) await onPreciseCredentialFailure?.();
   } finally {
     wsManager.cleanup(taskId);
   }

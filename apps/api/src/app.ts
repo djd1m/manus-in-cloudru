@@ -28,6 +28,8 @@ import { e2bAssetControl, observeAssetControl, observeGuest, type AssetControl }
 import { harnessValidationRoutes } from './routes/harness-validation.js';
 import { harnessLibraryRoutes } from './routes/harness-library.js';
 import { wsStreamRoutes } from './routes/ws-stream.js';
+import { personalRuntimeRoutes } from './routes/personal-runtime.js';
+import { authorizeRuntimeLaunch } from './services/runtime-admission.js';
 
 export async function createApp(options: { sandboxFactory?: E2BSandboxFactory; mode?: 'live' | 'demo';
   publicGitTransportFactory?: (hosts: Set<string>) => ExternalSourceFetch;
@@ -73,7 +75,7 @@ await app.register(authPlugin, { lucia, allowedOrigins: config.CORS_ORIGINS } as
 // --- Services (singletons) ---
 
 const preparationConfig = options.testPreparation?.config ?? loadPreparationConfig();
-const taskRepository = new TaskRepository(prisma, preparationConfig);
+const taskRepository = new TaskRepository(prisma);
 const harnessLibrary = new HarnessLibrary(prisma, templateReference, configured && mode === 'live', preparationConfig);
 const harnessImports = new HarnessImportService(prisma);
 const fmSettings = new FmSettingsService(prisma, config.FM_ENCRYPTION_KEY);
@@ -140,6 +142,8 @@ await app.register(
     } as never);
 
     await routeApp.register(fmSettingsRoutes, { prefix: '/settings/fm', fmSettings } as never);
+    await routeApp.register(personalRuntimeRoutes, { db: prisma, fmSettings, taskRepository, sandboxManager,
+      wsManager, preparationConfig, templateReference, liveAvailable: configured && mode === 'live' });
     await routeApp.register(harnessValidationRoutes, { service: validationService });
     await routeApp.register(harnessLibraryRoutes, { library: harnessLibrary, runtimeStatus: mode === 'demo' ? 'demo' : configured ? 'available' : 'unavailable' });
     await routeApp.register(harnessImportRoutes, { service: harnessImports, limiter: rateLimiter, transportFactory: options.publicGitTransportFactory });
@@ -147,11 +151,12 @@ await app.register(
     // Task CRUD routes
     await routeApp.register(taskRoutes, {
       prefix: '/tasks',
+      db: prisma,
       taskRepository,
       wsManager,
       rateLimiter,
       sandboxManager,
-      resolveFmCredential: (userId: string) => fmSettings.resolveForTask(userId),
+      authorizeLaunch: (input: Parameters<typeof authorizeRuntimeLaunch>[2]) => authorizeRuntimeLaunch(prisma, fmSettings, input, preparationConfig),
       isSandboxConfigured: () => configured,
       sandboxMode: mode,
       templateReference,

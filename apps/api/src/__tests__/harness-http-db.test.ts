@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { FmSettingsService } from '../services/fm-settings.js';
+import { testProbeSnapshot, testRuntimeAsset, testRuntimeConfig } from './personal-runtime-fixture.js';
 
 describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S1 HTTP wiring through createApp and real PostgreSQL', () => {
   it('loads the owned library and runs CRUD/default routes through the application registration', async () => {
     const { createApp } = await import('../app.js');
     const { config } = await import('../config.js');
     const { prisma } = await import('@manusru/db');
-    const app = await createApp({ mode: 'demo' });
+    const app = await createApp({ mode: 'live', sandboxFactory: { create: async () => { throw new Error('No sandbox needed'); } },
+      testPreparation: { config: testRuntimeConfig, assetControl: {
+        getTags: async () => [{ tag: `build-${testRuntimeAsset.expectedBuildId}`, buildId: testRuntimeAsset.expectedBuildId }],
+        getBuildStatus: async () => ({ templateID: testRuntimeAsset.expectedTemplateId,
+          buildID: testRuntimeAsset.expectedBuildId, status: 'ready' }),
+      } } });
     const email = `s1-http-${randomUUID()}@example.test`;
     try {
       const registered = await app.inject({ method: 'POST', url: '/api/auth/register',
@@ -37,6 +44,20 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S1 HTTP wiring through create
       const preference = await app.inject({ method: 'GET', url: '/api/runtime-preferences', headers });
       expect(preference.statusCode).toBe(200);
       expect(preference.json().harnessId).toBe(base.id);
+      const account = await prisma.user.findUniqueOrThrow({ where: { email } });
+      await new FmSettingsService(prisma, config.FM_ENCRYPTION_KEY).put(account.id, 'http-test-key', 'MiniMaxAI/MiniMax-M2.5');
+      const credential = await prisma.fmSettings.findUniqueOrThrow({ where: { userId: account.id } });
+      const checkId = randomUUID();
+      const checkTask = await prisma.task.create({ data: { userId: account.id, purpose: 'runtime_validation',
+        inputText: 'test probe', status: 'completed', cleanupState: 'confirmed', executionSnapshot: testProbeSnapshot(checkId, 1,
+          credential.configurationGeneration, credential.model) } });
+      const check = await prisma.personalRuntimeValidation.create({ data: { userId: account.id,
+        id: checkId, runtimeId: 'claude', taskId: checkTask.id, settingsVersion: 1,
+        configurationGeneration: credential.configurationGeneration, modelId: credential.model,
+        status: 'succeeded', checkedAt: new Date() } });
+      await prisma.userRuntimeSetting.upsert({ where: { userId_runtimeId: { userId: account.id, runtimeId: 'claude' } },
+        create: { userId: account.id, runtimeId: 'claude', defaultHarnessId: base.id, latestCheckId: check.id },
+        update: { latestCheckId: check.id } });
       const changed = await app.inject({ method: 'PUT', url: '/api/runtime-preferences', headers,
         payload: { runtimeId: 'claude', harnessId: own.id, expectedVersion: preference.json().version } });
       expect(changed.statusCode).toBe(200);

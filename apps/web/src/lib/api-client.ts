@@ -5,7 +5,7 @@ import type {
   CreateTaskResponse,
   TaskTemplate,
   FmSettings,
-  HarnessList, ExecutionSelection, RuntimeList, HarnessImportPreview, HarnessRecipe, HarnessValidation,
+  HarnessList, ExecutionSelection, RuntimeList, HarnessImportPreview, HarnessRecipe, HarnessValidation, PersonalRuntimeState,
 } from '@/types/api';
 
 export class ApiError extends Error {
@@ -126,4 +126,13 @@ export const api = {
     confirm: (id: string, expectedContentDigest: string, displayName: string, selectedSourceEntries: string[]) => apiFetch<{ harnessId: string; revisionId: string }>(`/api/harness-imports/${id}/confirm`, { method: 'POST', body: JSON.stringify({ expectedContentDigest, displayName, selectedSourceEntries }) }),
   },
   runtimes: { list: () => apiFetch<RuntimeList>('/api/runtimes') },
+  personalRuntime: {
+    list: () => apiFetch<{ runtimes: PersonalRuntimeState[] }>('/api/runtime-settings'),
+    setEnabled: (enabled: boolean, expectedSettingsVersion: number) => apiFetch<PersonalRuntimeState>('/api/runtime-settings/claude',
+      { method: 'PATCH', body: JSON.stringify({ enabled, expectedSettingsVersion }) }),
+    check: (expectedSettingsVersion: number) => apiFetch<{ id: string; status: string }>('/api/runtime-validations',
+      { method: 'POST', body: JSON.stringify({ runtimeId: 'claude', expectedSettingsVersion }) }),
+    cancel: (id: string) => apiFetch<PersonalRuntimeState>(`/api/runtime-validations/${id}/cancel`, { method: 'POST' }),
+    cleanup: (id: string) => apiFetch<PersonalRuntimeState>(`/api/runtime-validations/${id}/cleanup`, { method: 'POST' }),
+  },
 };

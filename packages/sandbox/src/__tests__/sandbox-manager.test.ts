@@ -5,10 +5,10 @@ import { SandboxManager, type E2BSandbox, type E2BSandboxFactory } from '../sand
 import { createHash } from 'node:crypto';
 
 const task: TaskInput = { taskId: '11111111-2222-4333-8444-555555555555', text: 'Сделай отчёт', files: [], template: null };
-const credential = { apiKey: 'sensitive-fm-key', model: 'MiniMaxAI/MiniMax-M3' };
+const credential = { apiKey: 'sensitive-fm-key', model: 'MiniMaxAI/MiniMax-M2.5' };
 const logger = { info: vi.fn(), error: vi.fn() } as unknown as Logger;
 
-function fixture(exitCode = 0, result = { type: 'result', result: 'готово' }): {
+function fixture(exitCode = 0, result = { type: 'result', subtype: 'success', is_error: false, result: 'готово' }): {
   sandbox: E2BSandbox; factory: E2BSandboxFactory; killed: ReturnType<typeof vi.fn>;
   calls: string[];
 } {
@@ -69,7 +69,7 @@ describe('SandboxManager', () => {
     let persisted: Artifact[] = [];
     const events = await drain(manager, async (artifacts) => { persisted = artifacts; calls.push('persist'); });
     expect(factory.create).toHaveBeenCalledWith('private-template', expect.objectContaining({
-      envs: { FM_API_KEY: credential.apiKey, FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '524288' },
+      envs: { FM_API_KEY: credential.apiKey, FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' },
       timeoutMs: 5_400_000,
     }));
     expect(sandbox.commands.run).toHaveBeenCalledWith('/tmp/run-claude.sh', expect.objectContaining({ timeoutMs: expect.any(Number) }));
@@ -226,7 +226,7 @@ describe('SandboxManager', () => {
         opts?.onStdout?.(line.slice(24));
         opts?.onStderr?.('problem ' + credential.apiKey.slice(0, 5));
         opts?.onStderr?.(credential.apiKey.slice(5) + '\n');
-        opts?.onStdout?.(JSON.stringify({ type: 'result', result: 'ok' }) + '\n');
+        opts?.onStdout?.(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'ok' }) + '\n');
       }
       if (cmd.startsWith('find /artifacts')) return { stdout: `/artifacts/leak.txt\t${credential.apiKey.length}\n`, stderr: '', exitCode: 0 };
       if (cmd.startsWith('base64 -w0')) return { stdout: Buffer.from(credential.apiKey).toString('base64'), stderr: '', exitCode: 0 };
@@ -248,7 +248,7 @@ describe('SandboxManager', () => {
       if (cmd === '/tmp/run-claude.sh') {
         const escaped = [...credential.apiKey].map((char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`).join('');
         opts?.onStdout?.(`{"type":"assistant","message":{"content":[{"type":"text","text":"${escaped}"}]}}\n`);
-        opts?.onStdout?.('{"type":"result","result":"done"}\n');
+        opts?.onStdout?.('{"type":"result","subtype":"success","is_error":false,"result":"done"}\n');
       }
       if (cmd.startsWith('find /artifacts')) return { stdout: '', stderr: '', exitCode: 0 };
       return { stdout: '', stderr: '', exitCode: 0 };
@@ -261,7 +261,7 @@ describe('SandboxManager', () => {
   it('rejects a credential-bearing artifact filename before persistence or event emission', async () => {
     const sample = fixture();
     sample.sandbox.commands.run = vi.fn(async (cmd: string, opts?: { onStdout?: (v: string) => void }) => {
-      if (cmd === '/tmp/run-claude.sh') opts?.onStdout?.('{"type":"result","result":"done"}\n');
+      if (cmd === '/tmp/run-claude.sh') opts?.onStdout?.('{"type":"result","subtype":"success","is_error":false,"result":"done"}\n');
       if (cmd.startsWith('find /artifacts')) return { stdout: `/artifacts/${credential.apiKey}.txt\t3\n`, stderr: '', exitCode: 0 };
       if (cmd.startsWith('base64 -w0')) return { stdout: Buffer.from('abc').toString('base64'), stderr: '', exitCode: 0 };
       return { stdout: '', stderr: '', exitCode: 0 };

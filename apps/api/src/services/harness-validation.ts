@@ -2,13 +2,14 @@ import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@manusru/db';
 import type { E2BSandbox, E2BSandboxFactory } from '@manusru/sandbox';
 import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, isDefinitiveCreateRejection, withinDeadline, ensureWorkspacePaths } from '@manusru/sandbox';
-import { type RuntimeAsset } from '@manusru/shared';
+import { modelContextLength, type RuntimeAsset } from '@manusru/shared';
 import { HarnessConflict, HarnessMissing, lockHarnessOwner } from './harness-library.js';
 import { currentRecipe, preparationFingerprint } from './harness-preparation-state.js';
 import type { PreparationConfig } from './harness-preparation-config.js';
 import { decodeSourceBundle } from './harness-archive.js';
 import { observeAssetControl, observeGuest, type AssetControl } from './e2b-asset-observer.js';
 import { reserveCleanupAttempt } from './cleanup-retry.js';
+import { ownerValidationSlotBusy } from './validation-admission.js';
 
 const terminal = ['succeeded', 'failed', 'cancelled', 'timed_out'];
 const processId = randomUUID();
@@ -30,15 +31,13 @@ export class HarnessValidationService {
       const harness = await tx.harness.findFirst({ where: { id: harnessId, userId, deletedAt: null } });
       if (!harness) throw new HarnessMissing();
       if (harness.currentRevisionId !== revisionId) throw new HarnessConflict('Ревизия устарела');
-      const busy = await tx.harnessValidation.findFirst({ where: { userId, OR: [
-        { status: { notIn: terminal } }, { cleanupState: { in: ['pending', 'failed', 'unknown'] } },
-      ] } });
-      if (busy) throw new HarnessConflict('Сначала завершите очистку текущей проверки');
+      if (await ownerValidationSlotBusy(tx, userId)) throw new HarnessConflict('Сначала завершите очистку текущей проверки');
       const revision = await tx.harnessRevision.findUniqueOrThrow({ where: { id: revisionId }, include: { source: true } });
       const recipe = currentRecipe(revision.recipe);
       if (!recipe) throw new HarnessConflict('Команды подготовки не сохранены');
       const model = await tx.fmSettings.findUnique({ where: { userId }, select: { model: true } });
       if (!model && kind === 'preparation') throw new HarnessConflict('Модель FM не настроена');
+      if (kind === 'preparation' && model && modelContextLength(model.model) === null) throw new HarnessConflict('Контекст выбранной модели неизвестен');
       const asset = this.config.asset;
       if (!asset || !this.control || (this.templateReference && asset.selector !== this.templateReference)) throw new HarnessConflict(this.config.reason ?? 'Проверка среды недоступна');
       if (asset.helperSha256 !== helperDigest()) throw new HarnessConflict('Версия helper не совпадает с runtime asset');

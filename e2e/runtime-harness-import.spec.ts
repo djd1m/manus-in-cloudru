@@ -21,6 +21,10 @@ async function register(page: import('@playwright/test').Page) {
 test('каталог и SKILL.md сохраняются отдельно от default и доступны в выборе задачи', async ({ page }) => {
   await register(page);
   await page.goto('/settings');
+  await page.getByLabel('API-ключ').fill(`synthetic-e2e-${randomUUID()}`);
+  await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
   const before = await (await page.request.get('/api/runtime-preferences')).json();
   await page.getByRole('button', { name: 'Добавить набор из источника' }).click();
   const dialog = page.getByRole('dialog', { name: 'Добавить набор' });
@@ -75,6 +79,10 @@ test('закрытый диалог не восстанавливается по
 test('исполняемый ZIP остаётся для подготовки и запрещён в task/default', async ({ page }) => {
   await register(page);
   await page.goto('/settings');
+  await page.getByLabel('API-ключ').fill(`synthetic-e2e-${randomUUID()}`);
+  await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
   await page.getByRole('button', { name: 'Добавить набор из источника' }).click();
   const dialog = page.getByRole('dialog', { name: 'Добавить набор' });
   const archive = await zip([{ path: 'SKILL.md', content: '# Fixture' }, { path: 'scripts/run.sh', content: 'echo hi' }]);
@@ -95,6 +103,8 @@ test('ссылка Использовать в задаче сохраняет �
   await page.goto('/settings');
   await page.getByLabel('API-ключ').fill(`synthetic-e2e-${randomUUID()}`);
   await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
   await page.getByRole('button', { name: 'Добавить набор из источника' }).click();
   const dialog = page.getByRole('dialog', { name: 'Добавить набор' });
   await dialog.getByRole('button', { name: 'Структурированный документ' }).click();
@@ -121,7 +131,8 @@ test('ссылка Использовать в задаче сохраняет �
   try {
     await expect(page).toHaveURL(new RegExp(`/tasks/${taskId}$`));
     const task = await (await page.request.get(`/api/tasks/${taskId}`)).json();
-    expect(task.task.executionSnapshot.harnessRevisionId).toBe(chosen.currentRevision.id);
+    expect(task.task.executionSnapshot.schemaVersion).toBe(4);
+    expect(task.task.executionSnapshot.executionPlan.harnessRevisionId).toBe(chosen.currentRevision.id);
     const after = await (await page.request.get('/api/harnesses')).json();
     expect(after.preference.harnessId).toBe(before.preference.harnessId);
     await expect.poll(pendingCount).toBe(1);

@@ -4,9 +4,10 @@ import { PrismaClient } from '@manusru/db';
 import { HarnessLibrary, HarnessConflict } from '../services/harness-library.js';
 import { createSelectedTask } from '../services/harness-selection.js';
 import { CreateTaskBodySchema } from '../schemas.js';
+import { testProbeSnapshot, testRuntimeAsset, testRuntimeConfig } from './personal-runtime-fixture.js';
 
 const db = new PrismaClient();
-const library = new HarnessLibrary(db);
+const library = new HarnessLibrary(db, testRuntimeAsset.selector, true, testRuntimeConfig);
 const users: string[] = [];
 async function user() {
   const created = await db.user.create({ data: { email: `${randomUUID()}@example.test`, name: 'S1 test' } });
@@ -52,6 +53,16 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S1 selection with real Postgr
     await db.fmSettings.create({ data: { userId: id, ciphertext: Buffer.from('test'), nonce: Buffer.from('test'), tag: Buffer.from('test'), model: 'MiniMaxAI/MiniMax-M2.5' } });
     const created = await library.create(id, 'Рабочий', 'Первый текст');
     const prefs = await library.list(id);
+    const fm = await db.fmSettings.findUniqueOrThrow({ where: { userId: id } });
+    const checkId = randomUUID();
+    const checkTask = await db.task.create({ data: { userId: id, purpose: 'runtime_validation', inputText: 'test probe',
+      status: 'completed', cleanupState: 'confirmed', executionSnapshot: testProbeSnapshot(checkId, 1,
+        fm.configurationGeneration, fm.model) } });
+    await db.personalRuntimeValidation.create({ data: { id: checkId, userId: id, runtimeId: 'claude', taskId: checkTask.id,
+      settingsVersion: 1, configurationGeneration: fm.configurationGeneration, modelId: fm.model,
+      status: 'succeeded', checkedAt: new Date() } });
+    await db.userRuntimeSetting.create({ data: { userId: id, runtimeId: 'claude', enabled: true,
+      settingsVersion: 1, latestCheckId: checkId, defaultHarnessId: prefs.preference.harnessId } });
     await library.setDefault(id, created.id, prefs.preference.version);
     const first = await submit(id);
     const edited = await library.edit(id, created.id, created.currentRevisionId!, 'Рабочий', 'Рабочий', 'Новый текст');

@@ -16,6 +16,7 @@ test('reloads validation progress, cancels and keeps the default independent', a
     if (path === '/api/auth/me') return respond({ id: 'owner', email: 'owner@example.test', name: 'Owner' });
     if (path === '/api/settings/fm') return respond({ configured: false, model: 'model', updatedAt: null });
     if (path === '/api/runtimes') return respond({ runtimes: [{ id: 'claude', label: 'Claude', status: 'available' }] });
+    if (path === '/api/runtime-settings') return respond({ runtimes: [{ runtimeId: 'claude', enabled: true, available: true, ready: true, settingsVersion: 1, latestCheck: { id: 'fixture', status: 'succeeded', cleanupState: 'confirmed', checkedAt: null, reason: null, cancellable: false } }] });
     if (path === '/api/tasks') return respond({ tasks: [] });
     if (path === '/api/harnesses') return respond({ preparationConfigured: true,
       preference: { runtimeId: 'claude', harnessId: base.id, version: 1 },
@@ -55,6 +56,7 @@ test('requires saving the visible recipe before validation and refreshes eligibi
     if (path === '/api/auth/me') return respond({ id: 'owner', email: 'owner@example.test', name: 'Owner' });
     if (path === '/api/settings/fm') return respond({ configured: false, model: 'model', updatedAt: null });
     if (path === '/api/runtimes') return respond({ runtimes: [{ id: 'claude', label: 'Claude', status: 'available' }] });
+    if (path === '/api/runtime-settings') return respond({ runtimes: [{ runtimeId: 'claude', enabled: true, available: true, ready: true, settingsVersion: 1, latestCheck: { id: 'fixture', status: 'succeeded', cleanupState: 'confirmed', checkedAt: null, reason: null, cancellable: false } }] });
     if (path === '/api/harnesses' && route.request().method() === 'GET') return respond({ preparationConfigured: true,
       preference: { runtimeId: 'claude', harnessId: base.id, version: 1 },
       harnesses: [base, { ...custom, currentRevisionId: revisionId, currentRevision: { ...custom.currentRevision, id: revisionId, recipe },
@@ -100,6 +102,7 @@ test('observes late cleanup after cancellation without losing a dirty recipe', a
     if (path === '/api/auth/me') return respond({ id: 'owner', email: 'owner@example.test', name: 'Owner' });
     if (path === '/api/settings/fm') return respond({ configured: false, model: 'model', updatedAt: null });
     if (path === '/api/runtimes') return respond({ runtimes: [{ id: 'claude', label: 'Claude', status: 'available' }] });
+    if (path === '/api/runtime-settings') return respond({ runtimes: [{ runtimeId: 'claude', enabled: true, available: true, ready: true, settingsVersion: 1, latestCheck: { id: 'fixture', status: 'succeeded', cleanupState: 'confirmed', checkedAt: null, reason: null, cancellable: false } }] });
     if (path === '/api/tasks') return respond({ tasks: [] });
     if (path === '/api/harnesses') return respond({ preparationConfigured: true,
       preference: { runtimeId: 'claude', harnessId: base.id, version: 1 },

@@ -9,13 +9,20 @@ import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { FmCredentialUnavailableError } from '../services/fm-settings.js';
 import { executeTask } from '../services/execute-task.js';
 import { HarnessConflict } from '../services/harness-library.js';
+import { RuntimeUnavailable } from '../services/runtime-admission.js';
+import type { PrismaClient } from '@manusru/db';
+import { invalidateCurrentCredentialCheck } from '../services/runtime-admission.js';
+import type { ExecutionSnapshot, ExecutionSelection } from '@manusru/shared';
 
 export interface TaskRouteDeps {
+  db: PrismaClient;
   taskRepository: TaskRepository;
   wsManager: WsManager;
   rateLimiter: RateLimiter;
   sandboxManager: SandboxManager;
-  resolveFmCredential: (userId: string) => Promise<FmRuntimeCredential | null>;
+  authorizeLaunch: (input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo'; selection: ExecutionSelection;
+    templateReference: string; modelId: string; taskTimeoutMs?: number; preparationAvailable?: boolean }) => Promise<{
+      task: { id: string; createdAt: Date; executionMode: string; template: string | null }; snapshot: ExecutionSnapshot; credential: FmRuntimeCredential }>;
   isSandboxConfigured: () => boolean;
   sandboxMode?: 'live' | 'demo';
   templateReference: string;
@@ -99,27 +106,19 @@ export async function taskRoutes(
     if (!opts.isSandboxConfigured()) {
       return reply.status(409).send({ error: 'SANDBOX_NOT_CONFIGURED', message: 'Личный сервер E2B не настроен' });
     }
-    let fm: FmRuntimeCredential | null;
-    try {
-      fm = await opts.resolveFmCredential(userId);
-    } catch (error) {
-      if (error instanceof FmCredentialUnavailableError) {
-        return reply.status(409).send({ error: 'FM_KEY_INVALID', message: 'Ключ FM повреждён или недоступен' });
-      }
-      throw error;
-    }
-    if (!fm) return reply.status(409).send({ error: 'FM_KEY_REQUIRED', message: 'Добавьте ключ Cloud.ru FM в настройках' });
     rateLimiter.increment(req.ip);
-    let task;
+    let launch;
     try {
-      task = await taskRepository.createWithSelection({
+      launch = await opts.authorizeLaunch({
         userId, text: body.text, template: body.template, executionMode: opts.sandboxMode ?? 'live',
-        selection: body, templateReference: opts.templateReference, modelId: fm.model, taskTimeoutMs: opts.taskTimeoutMs, preparationAvailable: (opts.sandboxMode ?? 'live') === 'live',
+        selection: body, templateReference: opts.templateReference, modelId: '', taskTimeoutMs: opts.taskTimeoutMs, preparationAvailable: (opts.sandboxMode ?? 'live') === 'live',
       });
     } catch (error) {
       if (error instanceof HarnessConflict) return reply.status(409).send({ error: 'SELECTION_STALE', message: error.message });
+      if (error instanceof RuntimeUnavailable || error instanceof FmCredentialUnavailableError) return reply.status(409).send({ error: 'RUNTIME_UNAVAILABLE', message: error.message });
       throw error;
     }
+    const { task, snapshot, credential: fm } = launch;
 
     app.log.info(
       { taskId: task.id, userId, template: task.template },
@@ -137,7 +136,8 @@ export async function taskRoutes(
         wsManager,
         app.log,
         fm,
-        task.executionSnapshot!,
+        snapshot,
+        snapshot.schemaVersion === 4 ? () => invalidateCurrentCredentialCheck(opts.db, userId, snapshot.authorization) : undefined,
       ).catch((error) => {
         app.log.error({ taskId: task.id, err: error }, 'Unhandled error in executeTask');
       });
@@ -159,7 +159,7 @@ export async function taskRoutes(
       return reply.status(400).send({ error: 'VALIDATION_ERROR' });
     }
     const task = await taskRepository.getById(parsed.data.id);
-    if (!task) return reply.status(404).send({ error: 'NOT_FOUND' });
+    if (!task || task.purpose !== 'user') return reply.status(404).send({ error: 'NOT_FOUND' });
     if (task.userId !== req.user!.id) return reply.status(403).send({ error: 'FORBIDDEN' });
     const item = task.artifacts[index];
     if (!item) return reply.status(404).send({ error: 'NOT_FOUND' });
@@ -194,7 +194,7 @@ export async function taskRoutes(
     }
 
     const task = await taskRepository.getById(params.id);
-    if (task === undefined) {
+    if (task === undefined || task.purpose !== 'user') {
       return reply.status(404).send({
         statusCode: 404,
         error: 'NOT_FOUND',
@@ -249,7 +249,7 @@ export async function taskRoutes(
     }
 
     const task = await taskRepository.getById(params.id);
-    if (task === undefined) {
+    if (task === undefined || task.purpose !== 'user') {
       return reply.status(404).send({
         statusCode: 404,
         error: 'NOT_FOUND',
@@ -284,6 +284,8 @@ export async function taskRoutes(
 
   app.post('/:id/retry-cleanup', { preHandler: [app.authenticate] }, async (req, reply) => {
     const params = TaskParamsSchema.parse(req.params);
+    const task = await taskRepository.getById(params.id);
+    if (!task || task.purpose !== 'user' || task.userId !== req.user!.id) return reply.status(404).send({ error: 'NOT_FOUND' });
     const sandboxId = await taskRepository.beginCleanupRetry(params.id, req.user!.id);
     if (!sandboxId) return reply.status(409).send({ error: 'CLEANUP_NOT_RETRYABLE' });
     let killFailed = false;
@@ -314,7 +316,7 @@ export async function taskRoutes(
     }
 
     const task = await taskRepository.getById(params.id);
-    if (task === undefined) {
+    if (task === undefined || task.purpose !== 'user') {
       return reply.status(404).send({
         statusCode: 404,
         error: 'NOT_FOUND',
@@ -392,7 +394,7 @@ export async function taskRoutes(
     }
 
     const task = await taskRepository.getById(params.id);
-    if (task === undefined) {
+    if (task === undefined || task.purpose !== 'user') {
       return reply.status(404).send({
         statusCode: 404,
         error: 'NOT_FOUND',

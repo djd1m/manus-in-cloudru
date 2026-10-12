@@ -14,6 +14,8 @@ test('ручная библиотека, выбор только для зада
   await page.getByLabel('API-ключ').fill(`demo-test-only-${randomUUID()}`);
   await page.getByRole('button', { name: 'Сохранить настройки' }).click();
   await expect(page.getByText('Ключ сохранён', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
   await page.getByLabel('Название').fill('Мой текст');
   await page.getByLabel('Текст инструкций').fill('Создай краткий CSV.');
   const [savedHarness] = await Promise.all([
@@ -102,6 +104,8 @@ test('сбой загрузки библиотеки и устаревшая р�
   await page.getByLabel('ID модели').fill('MiniMaxAI/MiniMax-M2.5');
   await page.getByLabel('API-ключ').fill(`demo-test-only-${randomUUID()}`);
   await page.getByRole('button', { name: 'Сохранить настройки' }).click();
+  await page.getByRole('button', { name: 'Проверить Claude' }).click();
+  await expect(page.getByText('Проверена и доступна для задач')).toBeVisible();
   await page.getByLabel('Название').fill('Мой выбор');
   await page.getByLabel('Текст инструкций').fill('Первая версия');
   const [created] = await Promise.all([

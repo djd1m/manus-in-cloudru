@@ -761,7 +761,7 @@ describe('FM preflight and durable artifact download', () => {
     const cookie = createAuthHeaders(ctx.lucia, USER_ID_A, USER_A);
     const response = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie }, payload: { text: 'Задача' } });
     expect(response.statusCode).toBe(409);
-    expect(response.json()).toMatchObject({ error: 'FM_KEY_REQUIRED' });
+    expect(response.json()).toMatchObject({ error: 'RUNTIME_UNAVAILABLE' });
     expect(ctx.taskRepo.createWithSelection).not.toHaveBeenCalled();
   });
 

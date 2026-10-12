@@ -1,5 +1,6 @@
 import type { E2BSandbox } from './sandbox-manager.js';
 import type { TaskInput } from '@manusru/shared';
+import { executionPlanOf } from '@manusru/shared';
 import { SandboxError } from './sandbox-error.js';
 import { withinDeadline } from './deadline.js';
 
@@ -11,7 +12,7 @@ function shellQuote(value: string) { return "'" + value.replaceAll("'", "'\\''")
 export async function stageHarnessSource(sandbox: E2BSandbox, task: TaskInput) {
   const source = task.harnessSource;
   if (!source) return;
-  const snapshot = task.executionSnapshot;
+  const snapshot = executionPlanOf(task.executionSnapshot);
   if (!snapshot || (snapshot.schemaVersion !== 2 && snapshot.schemaVersion !== 3) || (snapshot.schemaVersion === 2 && snapshot.eligibility !== 'passive') || snapshot.harnessRevisionId !== source.revisionId) throw new SandboxError('Invalid source binding', 'STREAM_ERROR', task.taskId);
   const expectedEntries = snapshot.schemaVersion === 2 ? snapshot.selectedSourceEntries : snapshot.sourceBinding?.selectedSourceEntries;
   if (!expectedEntries || JSON.stringify(expectedEntries) !== JSON.stringify(source.entries)) throw new SandboxError('Invalid selected source entries', 'STREAM_ERROR', task.taskId);

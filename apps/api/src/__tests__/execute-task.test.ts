@@ -49,6 +49,7 @@ function createMockTaskRepository(): TaskRepository {
       const record: TaskRecord = {
         id,
         userId,
+        purpose: 'user',
         text,
         template,
         status: 'pending',

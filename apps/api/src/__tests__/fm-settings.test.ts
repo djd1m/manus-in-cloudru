@@ -26,6 +26,8 @@ function fixture() {
     }),
     deleteMany: vi.fn(async ({ where }: any) => { rows.delete(where.userId); }),
   } };
+  Object.assign(prisma, { $queryRaw: vi.fn(async () => [{ id: USER_A }]),
+    $transaction: vi.fn(async (fn: (tx: typeof prisma) => Promise<unknown>) => fn(prisma)) });
   return { rows, prisma, service: new FmSettingsService(prisma as never, '33'.repeat(32)) };
 }
 
@@ -33,10 +35,17 @@ describe('FM settings', () => {
   it('saves per-user encrypted keys, keeps key on model-only update, and deletes it', async () => {
     const { rows, service } = fixture();
     await service.put(USER_A, 'secret-a', 'MiniMaxAI/MiniMax-M3');
+    const generation = rows.get(USER_A).configurationGeneration;
+    await service.put(USER_A, 'secret-a', 'MiniMaxAI/MiniMax-M3');
+    expect(rows.get(USER_A).configurationGeneration).not.toBe(generation);
+    const replacementGeneration = rows.get(USER_A).configurationGeneration;
+    await service.put(USER_A, undefined, 'MiniMaxAI/MiniMax-M3');
+    expect(rows.get(USER_A).configurationGeneration).toBe(replacementGeneration);
     expect(JSON.stringify(rows.get(USER_A))).not.toContain('secret-a');
     expect(await service.resolveForTask(USER_A)).toEqual({ apiKey: 'secret-a', model: 'MiniMaxAI/MiniMax-M3' });
     expect(await service.resolveForTask(USER_B)).toBeNull();
     await service.put(USER_A, undefined, 'another/model');
+    expect(rows.get(USER_A).configurationGeneration).not.toBe(generation);
     expect(await service.resolveForTask(USER_A)).toEqual({ apiKey: 'secret-a', model: 'another/model' });
     await service.delete(USER_A);
     expect(await service.resolveForTask(USER_A)).toBeNull();

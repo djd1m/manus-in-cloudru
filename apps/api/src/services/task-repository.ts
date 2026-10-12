@@ -3,9 +3,7 @@ import { withinDeadline, type E2BSandboxFactory } from '@manusru/sandbox';
 import type { PrismaClient, Task, TaskEvent, Prisma } from '@manusru/db';
 import type { SandboxEvent } from '@manusru/shared';
 import type { Artifact } from '@manusru/shared';
-import { DEFAULT_TASK_TIMEOUT_MS, ExecutionSnapshotSchema, type ExecutionSnapshot, type ExecutionSelection } from '@manusru/shared';
-import { createSelectedTask } from './harness-selection.js';
-import type { PreparationConfig } from './harness-preparation-config.js';
+import { DEFAULT_TASK_TIMEOUT_MS, ExecutionSnapshotSchema, type ExecutionSnapshot } from '@manusru/shared';
 import { reserveCleanupAttempt } from './cleanup-retry.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -24,6 +22,7 @@ type TaskStatus =
 export interface TaskRecord {
   id: string;
   userId: string;
+  purpose: string;
   text: string;
   template: string | null;
   executionMode?: 'live' | 'demo';
@@ -49,6 +48,7 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
   return {
     id: task.id,
     userId: task.userId,
+    purpose: task.purpose,
     text: task.inputText,
     template: task.template,
     executionMode: task.executionMode as 'live' | 'demo',
@@ -71,7 +71,7 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
 // ── Repository ──────────────────────────────────────────────────────────────
 
 export class TaskRepository {
-  constructor(private readonly prisma: PrismaClient, private readonly preparationConfig?: PreparationConfig) {}
+  constructor(private readonly prisma: PrismaClient) {}
 
   async loadSelectedSource(taskId: string, snapshot: Extract<ExecutionSnapshot, { schemaVersion: 2 }> | Extract<ExecutionSnapshot, { schemaVersion: 3 }>) {
     const task = await this.prisma.task.findUnique({ where: { id: taskId }, select: { userId: true } });
@@ -83,11 +83,6 @@ export class TaskRepository {
     return source.bundle;
   }
 
-  async createWithSelection(input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo'; selection: ExecutionSelection; templateReference: string; modelId: string; taskTimeoutMs?: number; preparationAvailable?: boolean }) {
-    const { task } = await createSelectedTask(this.prisma, { ...input, preparationConfig: this.preparationConfig });
-    return taskToRecord(task);
-  }
-
   async create(
     userId: string,
     text: string,
@@ -96,7 +91,7 @@ export class TaskRepository {
   ): Promise<TaskRecord> {
     const task = await this.prisma.task.create({
       data: {
-        userId,
+        userId, purpose: 'user',
         inputText: text,
         template: template as Task['template'],
         executionMode,
@@ -335,7 +330,7 @@ export class TaskRepository {
   ): Promise<TaskRecord[]> {
     const tasks = await this.prisma.task.findMany({
       where: {
-        userId,
+        userId, purpose: 'user',
         ...(status ? { status: status as Task['status'] } : {}),
       },
       orderBy: { createdAt: 'desc' },

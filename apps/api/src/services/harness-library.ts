@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import { HarnessRecipeSchema, type HarnessRecipe } from '@manusru/shared';
+import { HarnessRecipeSchema, modelContextLength, type HarnessRecipe } from '@manusru/shared';
 import type { Prisma, PrismaClient } from '@manusru/db';
 import { loadPreparationConfig, type PreparationConfig } from './harness-preparation-config.js';
 import { preparationFingerprint, currentRecipe } from './harness-preparation-state.js';
 import { helperDigest } from '@manusru/sandbox';
+import { requirePersonalReady } from './runtime-admission.js';
 
 export class HarnessConflict extends Error {}
 export class HarnessMissing extends Error {}
@@ -33,11 +34,12 @@ export class HarnessLibrary {
       const harnesses = await tx.harness.findMany({ where: { userId, deletedAt: null }, orderBy: { createdAt: 'asc' }, include: { revisions: { include: { source: { select: { sourceKind: true, sourceRef: true, resolvedCommit: true, contentDigest: true, manifest: true } } } } } });
       const config = this.preparationConfig ?? loadPreparationConfig();
       const model = await tx.fmSettings.findUnique({ where: { userId }, select: { model: true } });
+      const metadataReason = model && modelContextLength(model.model) === null ? 'Контекст выбранной модели неизвестен' : null;
       const validations = await tx.harnessValidation.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 100, include: { revision: { select: { harnessId: true } } } });
       const fingerprints = harnesses.flatMap((h) => {
         const revision = h.revisions.find((r) => r.id === h.currentRevisionId);
         const recipe = revision && currentRecipe(revision.recipe);
-        return this.preparationRuntimeAvailable && revision && recipe && config.asset && model
+        return this.preparationRuntimeAvailable && revision && recipe && config.asset && model && !metadataReason
           && config.asset.helperSha256 === helperDigest() && (!this.templateReference || config.asset.selector === this.templateReference)
           ? [preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: revision.source?.contentDigest ?? null,
             entries: revision.selectedSourceEntries as string[], asset: config.asset, modelId: model.model })] : [];
@@ -46,11 +48,11 @@ export class HarnessLibrary {
         fingerprint: { in: fingerprints }, kind: 'preparation', status: 'succeeded', cleanupState: 'confirmed' },
         select: { fingerprint: true } }) : [];
       const eligibleFingerprints = new Set(eligible.map((v) => v.fingerprint));
-      return { preference, preparationConfigured: Boolean(this.preparationRuntimeAvailable && config.asset && config.asset.helperSha256 === helperDigest() && (!this.templateReference || config.asset.selector === this.templateReference)), preparationReason: !this.preparationRuntimeAvailable ? 'Реальная среда E2B недоступна' : config.reason ?? (config.asset?.helperSha256 !== helperDigest() ? 'Версия helper не совпадает с операторским asset' : config.asset && this.templateReference && config.asset.selector !== this.templateReference ? 'Версия среды не совпадает с операторским asset' : null),
+      return { preference, preparationConfigured: Boolean(this.preparationRuntimeAvailable && config.asset && config.asset.helperSha256 === helperDigest() && (!this.templateReference || config.asset.selector === this.templateReference)), preparationReason: metadataReason ?? (!this.preparationRuntimeAvailable ? 'Реальная среда E2B недоступна' : config.reason ?? (config.asset?.helperSha256 !== helperDigest() ? 'Версия helper не совпадает с операторским asset' : config.asset && this.templateReference && config.asset.selector !== this.templateReference ? 'Версия среды не совпадает с операторским asset' : null)),
         harnesses: harnesses.map(({ revisions, ...h }) => {
           const currentRevision = revisions.find((r) => r.id === h.currentRevisionId)!;
           const recipe = currentRecipe(currentRevision.recipe);
-          const fingerprint = this.preparationRuntimeAvailable && recipe && config.asset && model && config.asset.helperSha256 === helperDigest() && (!this.templateReference || config.asset.selector === this.templateReference)
+          const fingerprint = this.preparationRuntimeAvailable && recipe && config.asset && model && !metadataReason && config.asset.helperSha256 === helperDigest() && (!this.templateReference || config.asset.selector === this.templateReference)
             ? preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: currentRevision.source?.contentDigest ?? null,
               entries: currentRevision.selectedSourceEntries as string[], asset: config.asset, modelId: model.model }) : null;
           const checked = fingerprint ? eligibleFingerprints.has(fingerprint) : false;
@@ -115,6 +117,8 @@ export class HarnessLibrary {
       if (harness.currentRevisionId !== expectedRevisionId) throw new HarnessConflict('Ревизия устарела');
       if (harness.name !== expectedName) throw new HarnessConflict('Название изменилось');
       if (preference.harnessId === id) throw new HarnessConflict('Сначала выберите другой harness по умолчанию');
+      const runtimeDefault = await tx.userRuntimeSetting.findUnique({ where: { userId_runtimeId: { userId, runtimeId: 'claude' } }, select: { defaultHarnessId: true } });
+      if (runtimeDefault?.defaultHarnessId === id) throw new HarnessConflict('Сначала выберите другой harness по умолчанию');
       const outstanding = await tx.harnessValidation.findFirst({ where: { userId, revision: { harnessId: id }, OR: [
         { status: { notIn: ['succeeded', 'failed', 'cancelled', 'timed_out'] } },
         { cleanupState: { in: ['pending', 'failed', 'unknown'] } },
@@ -135,13 +139,20 @@ export class HarnessLibrary {
         const config = this.preparationConfig ?? loadPreparationConfig();
         const model = await tx.fmSettings.findUnique({ where: { userId }, select: { model: true } });
         const recipe = currentRecipe(revision.recipe);
+        if (model && modelContextLength(model.model) === null) throw new HarnessConflict('Контекст выбранной модели неизвестен');
         if (!this.preparationRuntimeAvailable || !config.asset || !model || !recipe || config.asset.helperSha256 !== helperDigest() || (this.templateReference && config.asset.selector !== this.templateReference)) throw new HarnessConflict('Подготовка среды недоступна');
         const fingerprint = preparationFingerprint({ harnessId: harness.id, recipe, sourceDigest: revision.source?.contentDigest ?? null,
           entries: revision.selectedSourceEntries as string[], asset: config.asset, modelId: model.model });
         const valid = await tx.harnessValidation.findFirst({ where: { userId, fingerprint, kind: 'preparation', status: 'succeeded', cleanupState: 'confirmed' } });
         if (!valid) throw new HarnessConflict('Сначала проверьте команды подготовки');
       } else if (revision.source && (revision.source.manifest as { eligibility?: string }).eligibility !== 'passive') throw new HarnessConflict('Источник требует подготовки');
-      return tx.runtimePreference.update({ where: { userId }, data: { harnessId, runtimeId: 'claude', version: { increment: 1 } } });
+      const runtimeConfig = this.preparationConfig ?? loadPreparationConfig();
+      await requirePersonalReady(tx, userId, this.templateReference ?? runtimeConfig.asset?.selector ?? '', runtimeConfig);
+      const updated = await tx.runtimePreference.updateMany({ where: { userId, version: expectedVersion },
+        data: { harnessId, runtimeId: 'claude', version: { increment: 1 } } });
+      if (updated.count !== 1) throw new HarnessConflict('Настройки изменились');
+      await tx.userRuntimeSetting.update({ where: { userId_runtimeId: { userId, runtimeId: 'claude' } }, data: { defaultHarnessId: harnessId } });
+      return tx.runtimePreference.findUniqueOrThrow({ where: { userId } });
     });
   }
 }

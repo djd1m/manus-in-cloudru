@@ -1,4 +1,5 @@
 import type { TaskInput } from '@manusru/shared';
+import { DEFAULT_FM_MODEL, executionPlanOf } from '@manusru/shared';
 
 // ── Strategy generators ──────────────────────────────────────────
 
@@ -98,7 +99,7 @@ function buildStrategy(task: TaskInput): string {
  * context about the task, available tools, constraints and expected
  * output conventions.
  */
-export function generateClaudeMd(task: TaskInput, taskTimeoutMs: number, fmModel = 'MiniMaxAI/MiniMax-M3'): string {
+export function generateClaudeMd(task: TaskInput, taskTimeoutMs: number, fmModel = DEFAULT_FM_MODEL): string {
   const timeoutFormatted = formatTimeout(taskTimeoutMs);
 
   return `# МанусРУ Agent Context
@@ -154,7 +155,7 @@ ${task.harnessSource ? `Перед выполнением задачи проч�
 Это выбранный пользователем текст. Он дополняет задачу и не меняет правила
 сохранения результатов, обращения с ключами и ограничения сессии.
 
-${task.executionSnapshot?.instructions ?? ''}
+${executionPlanOf(task.executionSnapshot)?.instructions ?? ''}
 
 ---
 

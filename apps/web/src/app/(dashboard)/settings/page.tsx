@@ -25,6 +25,7 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [fmRevision, setFmRevision] = useState(0);
   const loadGeneration = useRef(0);
   const modelVersion = useRef(0);
   const keyVersion = useRef(0);
@@ -62,6 +63,7 @@ export default function SettingsPage() {
     try {
       const result = await api.settings.saveFm({ model: model.trim(), ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) });
       setSettings(result);
+      setFmRevision((version) => version + 1);
       if (submittedModelVersion === modelVersion.current) setModel(result.model);
       if (submittedKeyVersion === keyVersion.current) setApiKey('');
       setNotice('Настройки сохранены.');
@@ -85,6 +87,7 @@ export default function SettingsPage() {
     try {
       const result = await api.settings.deleteFm();
       setSettings(result);
+      setFmRevision((version) => version + 1);
       if (submittedModelVersion === modelVersion.current) setModel(result.model);
       if (submittedKeyVersion === keyVersion.current) setApiKey('');
       setNotice('Ключ удалён. Для новых задач нужно добавить ключ.');
@@ -137,7 +140,7 @@ export default function SettingsPage() {
         {error && <div role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-[#FFE8E5] p-3 text-sm text-destructive">{error} {!settings && <button type="button" onClick={() => void load()} className="ml-2 font-medium underline">Повторить</button>}</div>}
         {notice && <p role="status" className="mt-4 rounded-lg bg-[#E8F8F0] p-3 text-sm text-[#146C43]">{notice}</p>}
       </section>
-      <RuntimeSettingsA />
+      <RuntimeSettingsA fmRevision={fmRevision} />
       <p className="flex items-center gap-2 text-xs text-muted-foreground"><KeyRound className="h-4 w-4" /> Ключ используется сервером только для ваших задач.</p>
     </div>
   );

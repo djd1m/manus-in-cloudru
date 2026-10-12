@@ -29,22 +29,6 @@ async function main() {
   for await (const chunk of writer.outputStream) archiveParts.push(chunk as Buffer);
   const archive = Buffer.concat(archiveParts);
   const pending = new Set<() => void>();
-  const controlledDemoFactory: E2BSandboxFactory = {
-    async create(...args) {
-      const sandbox = await demoSandboxFactory.create(...args);
-      return {
-        ...sandbox,
-        commands: {
-          run: async (command, options) => {
-            if (command === '/tmp/run-claude.sh') {
-              await new Promise<void>((resolve) => pending.add(resolve));
-            }
-            return sandbox.commands.run(command, options);
-          },
-        },
-      };
-    },
-  };
   const s3Asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'fixture-template',
     expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'fixture-template:build-00000000-0000-4000-8000-000000000000',
     operatorAssetRevision: 'fixture-v1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
@@ -54,7 +38,11 @@ async function main() {
     if (Object.keys(opts.envs).length) throw new Error('S3 fixture must create keylessly');
     s3Stats.creates++;
     const sandbox = await demoSandboxFactory.create('fixture', opts);
-    const files = sandbox.files;
+    const written = new Map<string, string>();
+    const files = { write: async (path: string, content: string | Buffer) => {
+      written.set(path, Buffer.isBuffer(content) ? content.toString('utf8') : content);
+      await sandbox.files.write(path, content);
+    }, read: sandbox.files.read };
     return { ...sandbox, sandboxId: `fixture-s3-${s3Stats.creates}`,
       getInfo: async () => ({ templateId: s3Asset.expectedTemplateId }),
       files,
@@ -75,16 +63,45 @@ async function main() {
             || Object.keys(options.envs).sort().join(',') !== 'FM_API_KEY,FM_CONTEXT_LENGTH,FM_MODEL') {
             throw new Error('Agent SDK credential phase mismatch');
           }
+          const prompt = await files.read('/tmp/prompt.txt');
+          const probe = prompt.match(/runtime-check\.txt, without a trailing newline: ([a-f0-9]{48})/);
+          if (probe) {
+            await files.write('/artifacts/runtime-check.txt', probe[1]!);
+            options?.onStdout?.('{"type":"result","subtype":"success","is_error":false,"result":"checked"}\n');
+            return { exitCode: 0, stdout: '', stderr: '' };
+          }
+          const selectedInstructions = written.get('/workspace/CLAUDE.md') ?? '';
+          const marker = 'S4A_HARNESS_ONLY_7B781BAC';
+          const source = [...written.entries()].find(([path, content]) => path.endsWith('/source/SKILL.md') && content.includes(marker));
+          if (process.env.S4A_PERSONAL_LOCAL === '1' && source && selectedInstructions.includes(source[0])) {
+            if (prompt.includes(marker)) throw new Error('Harness marker leaked into the task prompt');
+            await files.write('/artifacts/runtime-proof.txt', 's4a-selected-source-ok');
+            options?.onStdout?.('{"type":"result","subtype":"success","is_error":false,"result":"done"}\n');
+            return { exitCode: 0, stdout: '', stderr: '' };
+          }
+          if (process.env.S4A_PERSONAL_LOCAL === '1') throw new Error('Selected source was not staged into Claude context');
+          if (!s3) await new Promise<void>((resolve) => pending.add(resolve));
+          const result = `Демо-результат для задачи: ${prompt.split('\n')[0] ?? ''}`;
+          await files.write('/artifacts/result.md', `# Демо-результат\n\n${result}\n`);
+          options?.onStdout?.(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result }) + '\n');
+          return { exitCode: 0, stdout: '', stderr: '' };
+        }
+        if (command.startsWith('find /artifacts')) return { exitCode: 0, stdout: [...written.entries()]
+          .filter(([path]) => path.startsWith('/artifacts/')).map(([path, content]) => `${path}\t${Buffer.byteLength(content)}\n`).join(''), stderr: '' };
+        if (command.startsWith('base64 -w0')) {
+          const path = command.match(/'([^']+)'$/)?.[1];
+          if (!path || !written.has(path)) return { exitCode: 1, stdout: '', stderr: 'missing artifact' };
+          return { exitCode: 0, stdout: Buffer.from(written.get(path)!).toString('base64'), stderr: '' };
         }
         return sandbox.commands.run(command, options);
       } },
       kill: async () => { s3Stats.kills++; await sandbox.kill(); } };
   }, async killById() { s3Stats.kills++; } };
   const s3 = process.env.S3_E2E === '1';
-  const app = await createApp({ mode: s3 ? 'live' : 'demo', sandboxFactory: s3 ? s3Factory : controlledDemoFactory,
-    ...(s3 ? { testPreparation: { config: { asset: s3Asset, maxMs: 900000, reason: null },
+  const app = await createApp({ mode: 'live', sandboxFactory: s3Factory,
+    testPreparation: { config: { asset: s3Asset, maxMs: 900000, reason: null },
       assetControl: { getTags: async () => [{ tag: `build-${s3Asset.expectedBuildId}`, buildId: s3Asset.expectedBuildId }],
-        getBuildStatus: async () => ({ templateID: s3Asset.expectedTemplateId, buildID: s3Asset.expectedBuildId, status: 'ready' }) } } } : {}),
+        getBuildStatus: async () => ({ templateID: s3Asset.expectedTemplateId, buildID: s3Asset.expectedBuildId, status: 'ready' }) } },
     publicGitTransportFactory: (hosts) => new ExternalSourceFetch(hosts, {
     resolve: async () => [{ address: '8.8.8.8', family: 4 }],
     connect: async (url) => {

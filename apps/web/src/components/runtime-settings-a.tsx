@@ -1,15 +1,17 @@
 'use client';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError } from '@/lib/api-client';
-import type { HarnessList, RuntimeList } from '@/types/api';
+import type { HarnessList, RuntimeList, PersonalRuntimeState } from '@/types/api';
 import { Button } from '@/components/ui/button';
 import { HarnessRecipeEditor } from '@/components/harness-recipe-editor';
 import { HarnessImportDialog } from '@/components/harness-import-dialog';
+import { PersonalRuntimePanel } from '@/components/personal-runtime-panel';
 import Link from 'next/link';
 
-export function RuntimeSettingsA() {
+export function RuntimeSettingsA({ fmRevision = 0 }: { fmRevision?: number } = {}) {
   const [library, setLibrary] = useState<HarnessList | null>(null);
   const [runtimes, setRuntimes] = useState<RuntimeList['runtimes'] | null>(null);
+  const [personal, setPersonal] = useState<PersonalRuntimeState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [instructions, setInstructions] = useState('');
@@ -67,6 +69,7 @@ export function RuntimeSettingsA() {
   return <section className="workspace-panel space-y-5 p-5 sm:p-6" aria-labelledby="runtime-title">
     <div><h2 id="runtime-title" className="text-base font-semibold">Среда выполнения и инструкции</h2><p className="text-sm text-muted-foreground">Выберите инструкции для Claude. Другие среды появятся после проверки адаптеров.</p></div>
     <div className="rounded-md border p-3 text-sm">Claude · {runtimes === null ? 'статус неизвестен' : runtimes.find((r) => r.id === 'claude')?.status === 'unavailable' ? 'сервер E2B не настроен' : runtimes.find((r) => r.id === 'claude')?.status === 'demo' ? 'только демо' : runtimes.find((r) => r.id === 'claude')?.status === 'available' ? 'наборы инструкций' : 'статус неизвестен'}<br /><span className="text-muted-foreground">Выберите сохранённый набор для задачи или добавьте источник.</span></div>
+    <PersonalRuntimePanel onChanged={load} onStateChange={setPersonal} refreshToken={fmRevision} />
     <HarnessImportDialog onAdded={load} />
     {loadError && <div role="alert" className="text-sm text-destructive">{loadError} <Button type="button" variant="outline" onClick={() => void load()}>Повторить загрузку настроек среды</Button></div>}
     <div className="grid gap-2 sm:grid-cols-3">{runtimes?.filter((r) => r.id !== 'claude').map((runtime) =>
@@ -74,8 +77,8 @@ export function RuntimeSettingsA() {
     )}</div>
     {library?.harnesses.map((h) => <div key={h.id} role="group" aria-label={`Набор ${h.name}`} className="flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
       <div className="min-w-0 flex-1"><strong>{h.name}</strong>{h.id === library.preference.harnessId && <span className="ml-2 text-[#146C43]">По умолчанию</span>}<p className="whitespace-pre-wrap text-muted-foreground">{h.currentRevision.instructions || 'Без дополнительных инструкций'}</p>{h.currentRevision.source && <p className="text-muted-foreground">{h.currentRevision.source.sourceRef} · {h.currentRevision.source.manifest.eligibility === 'passive' ? 'Доступен для задачи' : `Требуется подготовка: ${h.currentRevision.source.manifest.reason}`}</p>}</div>
-      {h.id !== library.preference.harnessId && <Button type="button" variant="outline" disabled={Boolean(h.currentRevision.recipe && !h.preparation?.eligible) || (h.currentRevision.source?.manifest.eligibility === 'preparation_required' && !h.preparation?.eligible)} onClick={() => void changeDefault(h.id)}>По умолчанию</Button>}
-      {(h.currentRevision.recipe ? h.preparation?.eligible : h.currentRevision.source?.manifest.eligibility !== 'preparation_required') && <Link className="rounded-md border px-3 py-2" href={`/tasks?harnessRevisionId=${encodeURIComponent(h.currentRevision.id)}`}>Использовать в задаче</Link>}
+      {h.id !== library.preference.harnessId && <Button type="button" variant="outline" disabled={!personal?.ready || Boolean(h.currentRevision.recipe && !h.preparation?.eligible) || (h.currentRevision.source?.manifest.eligibility === 'preparation_required' && !h.preparation?.eligible)} onClick={() => void changeDefault(h.id)}>По умолчанию</Button>}
+      {personal?.ready && (h.currentRevision.recipe ? h.preparation?.eligible : h.currentRevision.source?.manifest.eligibility !== 'preparation_required') && <Link className="rounded-md border px-3 py-2" href={`/tasks?harnessRevisionId=${encodeURIComponent(h.currentRevision.id)}`}>Использовать в задаче</Link>}
       <HarnessImportDialog onAdded={load} target={{ targetHarnessId: h.id, expectedRevisionId: h.currentRevision.id, expectedName: h.name }} /><Button type="button" variant="outline" onClick={() => { setEditingId(h.id); setEditingRevisionId(h.currentRevision.id); setEditingOriginalName(h.name); setConflict(false); setError(null); setName(h.name); setInstructions(h.currentRevision.instructions); }}>Изменить</Button>
       {h.id !== library.preference.harnessId && <Button type="button" variant="outline" onClick={() => void remove(h.id, h.currentRevision.id, h.name)}>Удалить</Button>}
       <HarnessRecipeEditor harnessId={h.id} revisionId={h.currentRevision.id} name={h.name} recipe={h.currentRevision.recipe ?? null} validationId={h.preparation?.validation?.id} configured={Boolean(library.preparationConfigured)} unavailableReason={library.preparationReason} isDefault={h.id === library.preference.harnessId} onChanged={load} />

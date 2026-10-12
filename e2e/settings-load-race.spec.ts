@@ -22,6 +22,7 @@ test('a delayed older settings response cannot erase an entered FM key or model'
       return respond({ configured: true, model: saved?.model, updatedAt: new Date().toISOString() });
     }
     if (path === '/api/runtimes') return respond({ runtimes: [{ id: 'claude', label: 'Claude', status: 'available' }] });
+    if (path === '/api/runtime-settings') return respond({ runtimes: [{ runtimeId: 'claude', enabled: true, available: true, ready: true, settingsVersion: 1, latestCheck: { id: 'fixture', status: 'succeeded', cleanupState: 'confirmed', checkedAt: null, reason: null, cancellable: false } }] });
     if (path === '/api/tasks') return respond({ tasks: [] });
     if (path === '/api/harnesses') return respond({ preparationConfigured: false,
       preference: { runtimeId: 'claude', harnessId: 'base', version: 1 }, harnesses: [] });

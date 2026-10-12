@@ -42,9 +42,9 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
       if (Array.isArray(content)) {
         for (const block of content) {
           if (block?.type === 'text' && block.text) {
-            events.push(makeEvent('agent_message', { text: block.text as string }, timestamp));
+            events.push(makeEvent('agent_message', { text: boundedOutput(block.text) }, timestamp));
           } else if (block?.type === 'tool_use') {
-            events.push(makeEvent('tool_call', { tool: block.name ?? '', input: block.input ?? {} }, timestamp));
+            events.push(makeEvent('tool_call', { id: block.id ?? null, tool: block.name ?? '', input: block.input ?? {} }, timestamp));
           }
         }
       }
@@ -54,9 +54,9 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
     case 'content_block_start': {
       const block = parsed['content_block'] as Record<string, unknown> | undefined;
       if (block?.['type'] === 'tool_use') {
-        events.push(makeEvent('tool_call', { tool: block['name'] ?? '', input: block['input'] ?? {} }, timestamp));
+        events.push(makeEvent('tool_call', { id: block['id'] ?? null, tool: block['name'] ?? '', input: block['input'] ?? {} }, timestamp));
       } else if (block?.['type'] === 'text' && block['text']) {
-        events.push(makeEvent('agent_message', { text: block['text'] as string }, timestamp));
+        events.push(makeEvent('agent_message', { text: boundedOutput(block['text']) }, timestamp));
       }
       break;
     }
@@ -64,7 +64,24 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
     case 'content_block_delta': {
       const delta = parsed['delta'] as Record<string, unknown> | undefined;
       if (delta?.['type'] === 'text_delta' && delta['text']) {
-        events.push(makeEvent('agent_message', { text: delta['text'] as string }, timestamp));
+        events.push(makeEvent('agent_message', { text: boundedOutput(delta['text']) }, timestamp));
+      }
+      break;
+    }
+
+    case 'user': {
+      const message = parsed['message'] as Record<string, unknown> | undefined;
+      const content = message?.['content'];
+      if (Array.isArray(content)) {
+        for (const block of content) {
+          if (block?.type !== 'tool_result') continue;
+          const output = block.content ?? parsed['tool_use_result'] ?? '';
+          events.push(makeEvent('tool_result', {
+            toolUseId: block.tool_use_id ?? null,
+            output: boundedOutput(output),
+            isError: block.is_error === true,
+          }, timestamp));
+        }
       }
       break;
     }
@@ -72,21 +89,7 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
     case 'tool_result':
     case 'tool_output': {
       const output = parsed['output'] ?? parsed['content'] ?? '';
-      let text: string;
-      if (Array.isArray(output)) {
-        // MCP tools return content as array of blocks: [{type:'text', text:'...'}]
-        text = output
-          .map((block: unknown) => {
-            if (typeof block === 'object' && block !== null && 'text' in block) {
-              return (block as { text: string }).text;
-            }
-            return JSON.stringify(block);
-          })
-          .join('\n');
-      } else {
-        text = typeof output === 'string' ? output : JSON.stringify(output);
-      }
-      events.push(makeEvent('tool_result', { output: truncate(text, 10_000) }, timestamp));
+      events.push(makeEvent('tool_result', { toolUseId: parsed['tool_use_id'] ?? null, output: boundedOutput(output) }, timestamp));
       break;
     }
 
@@ -101,17 +104,18 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
     }
 
     case 'result': {
-      const result = typeof parsed['result'] === 'string' ? parsed['result'] : '';
-      if (parsed['is_error'] === true || parsed['subtype'] === 'error_during_execution') {
-        events.push(makeEvent('error', { message: result || 'Agent reported failure', code: 'AGENT_ERROR' }, timestamp));
-      } else {
+      const result = typeof parsed['result'] === 'string' ? boundedOutput(parsed['result']) : '';
+      if (parsed['subtype'] === 'success' && parsed['is_error'] === false && typeof parsed['result'] === 'string') {
         events.push(makeEvent('task_complete', { result }, timestamp));
+      } else {
+        events.push(makeEvent('error', { message: result || 'Agent terminal result was not a verified success',
+          code: parsed['is_error'] === true ? 'AGENT_ERROR' : 'AGENT_TERMINAL_UNVERIFIED' }, timestamp));
       }
       break;
     }
 
     case 'error': {
-      const message = (parsed['error'] ?? parsed['message'] ?? 'Unknown error') as string;
+      const message = boundedOutput(parsed['error'] ?? parsed['message'] ?? 'Unknown error');
       const code = (parsed['code'] ?? 'AGENT_ERROR') as string;
       events.push(makeEvent('error', { message, code }, timestamp));
       break;
@@ -132,4 +136,12 @@ function makeEvent(type: SandboxEventType, data: Record<string, unknown>, timest
 function truncate(str: string, maxLength: number): string {
   if (str.length <= maxLength) return str;
   return str.slice(0, maxLength - 15) + '... [truncated]';
+}
+
+function boundedOutput(value: unknown): string {
+  if (Array.isArray(value)) return truncate(value.slice(0, 32).map((block) => {
+    if (block && typeof block === 'object' && 'text' in block) return String(block.text);
+    return typeof block === 'string' ? block : JSON.stringify(block);
+  }).join('\n'), 10_000);
+  return truncate(typeof value === 'string' ? value : JSON.stringify(value) ?? '', 10_000);
 }

@@ -9,7 +9,7 @@ import type { TaskInput } from '@manusru/shared';
 import { SandboxManager, type E2BSandbox } from '../sandbox-manager.js';
 import { AuthenticationError, SandboxError as E2BSandboxError } from 'e2b';
 import { isDefinitiveCreateRejection } from '../create-outcome.js';
-const credential = { apiKey: 'fm-private', model: 'chosen-model' };
+const credential = { apiKey: 'fm-private', model: 'MiniMaxAI/MiniMax-M2.5' };
 const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
   expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
   operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
@@ -28,7 +28,7 @@ function sandbox(): E2BSandbox {
     ? JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false, cwd: '/workspace/sub',
       env: { TEST_VALUE: 'ok', NODE_ENV: 'production', PYTHONUNBUFFERED: '1' } }) : 'summary') },
   commands: { run: vi.fn(async (cmd, opts) => {
-    if (cmd === '/tmp/run-claude.sh') opts?.onStdout?.('{"type":"result","result":"ok"}\n');
+    if (cmd === '/tmp/run-claude.sh') opts?.onStdout?.('{"type":"result","subtype":"success","is_error":false,"result":"ok"}\n');
     if (cmd.startsWith('find /artifacts')) return { stdout: '', stderr: '', exitCode: 0 };
     return { stdout: '', stderr: '', exitCode: 0 };
   }) }, kill: vi.fn(async () => {}) };
