@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync, readFileSync, mkdirSync, existsSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { recipeShellScript } from '@manusru/shared';
 
 const helper = new URL('../../assets/harness-prepare.py', import.meta.url).pathname;
 const fixture = `import json,os\nfrom pathlib import Path\ndef configure(runtime,target):\n target.mkdir(parents=True)\n env={'CLAUDE_CONFIG_DIR':str(target),'ANTHROPIC_MODEL':os.environ['FM_MODEL']}\n (target/'runtime-env.json').write_text(json.dumps(env))\n return env\n`;
@@ -37,6 +38,32 @@ describe('managed preparation helper', () => {
     expect(handoff?.exitCode).not.toBe(0);
     expect(handoff?.step).toBe(1);
     expect(handoff?.log).toContain('"step":9');
+  });
+  it('does not let progress recording erase a failed AND-list step', () => {
+    const failed = run(['false && echo unreachable', 'printf next > next.txt']);
+    expect(failed.command.status).toBe(1);
+    expect(failed.handoff).toMatchObject({ exitCode: 1, step: 0 });
+    const recovered = run(['false || true', 'printf next > next.txt']);
+    expect(recovered.command.status).toBe(0);
+    expect(recovered.handoff).toMatchObject({ exitCode: 0, step: 2 });
+  });
+  it('keeps the same per-step failure rule in the syntax-check script', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'manus-syntax-')));
+    try {
+      const runScript = (first: string) => {
+        const script = recipeShellScript({ schemaVersion: 1, cwd: root, timeoutMs: 5000,
+          steps: [first, 'printf next > next.txt'] })
+          .replaceAll('/tmp/manus-recipe-', `${root}/manus-recipe-`);
+        return spawnSync('/bin/bash', ['-c', script], { cwd: root, encoding: 'utf8',
+          env: { PATH: '/usr/bin:/bin', HOME: root } });
+      };
+      expect(runScript('false && echo unreachable').status).toBe(1);
+      expect(existsSync(join(root, 'next.txt'))).toBe(false);
+      expect(existsSync(join(root, 'manus-recipe-step'))).toBe(false);
+      expect(runScript('false || true').status).toBe(0);
+      expect(readFileSync(join(root, 'manus-recipe-step'), 'utf8')).toBe('2\n');
+      expect(readFileSync(join(root, 'next.txt'), 'utf8')).toBe('next');
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
   it('allows native configuration while preserving managed profile identity', () => {
     const good = run(['test -n "$CLAUDE_CONFIG_DIR"', 'test "$ANTHROPIC_MODEL" = test-model', 'test -f "$CLAUDE_CONFIG_DIR/runtime-env.json"']);

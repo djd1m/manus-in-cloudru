@@ -86,6 +86,8 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
         script = 'set -e\nset -o pipefail\ncd -- ' + json.dumps(str(cwd)) + '\n'
         for index, step in enumerate(recipe['steps']):
             script += '\n' + step + '\n'
+            script += '__manus_step_status=$?\n'
+            script += 'if [ "$__manus_step_status" -ne 0 ]; then exit "$__manus_step_status"; fi\n'
             script += f'printf "%d\\n" {index + 1} > ' + json.dumps(str(WORK_DIR / 'manus-recipe-step')) + '\n'
         script += 'pwd -P > ' + json.dumps(str(diagnostic_dir / 'cwd')) + '\n'
         script += 'env -0 > ' + json.dumps(str(diagnostic_dir / 'env')) + '\n'

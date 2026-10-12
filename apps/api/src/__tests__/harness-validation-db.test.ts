@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@manusru/db';
 import { HarnessLibrary, HarnessConflict, HarnessMissing } from '../services/harness-library.js';
@@ -207,6 +207,48 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(commands).not.toContain('bash -n /tmp/manus-recipe-syntax.sh');
     expect((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).status).toBe('cancelled');
+  });
+  it.each(['repair', 'unsafe', 'repair-failed'] as const)('preflights validation workspace before recipe: %s', async (mode) => {
+    const a = await user(); const harness = await library.create(a, `Preflight ${mode}`, '');
+    const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, `Preflight ${mode}`, recipe);
+    await db.fmSettings.create({ data: { userId: a, model: 'model', ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
+    const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
+      expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
+      operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
+      launcherSha256: 'a'.repeat(64), configuratorSha256: 'b'.repeat(64), helperSha256: helperDigest(), imageDigest: null };
+    const control = { getTags: async () => [{ tag: `build-${asset.expectedBuildId}`, buildId: asset.expectedBuildId }],
+      getBuildStatus: async () => ({ templateID: 'template', buildID: asset.expectedBuildId, status: 'ready' }) };
+    const commands: string[] = [];
+    let writableChecks = 0;
+    const kill = vi.fn(async () => {});
+    const sandbox = { sandboxId: `preflight-${mode}`, getInfo: async () => ({ templateId: 'template' }), kill,
+      files: { write: async () => {}, read: async () => JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false,
+        cwd: '/workspace', env: {} }) },
+      commands: { run: async (command: string) => {
+        commands.push(command);
+        if (command.includes('sha256sum /opt/e2b-agent/run-agent.py')) return { exitCode: 0,
+          stdout: `${asset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${asset.configuratorSha256}  /opt/e2b-agent/configure.py\n${asset.cliVersion} (Claude Code)\n`, stderr: '' };
+        if (command.startsWith('test ! -L /workspace')) return { exitCode: mode === 'unsafe' ? 1 : 0, stdout: '', stderr: '' };
+        if (command.startsWith('test -d /workspace')) return { exitCode: writableChecks++ === 0 ? 1 : 0, stdout: '', stderr: '' };
+        if (command.startsWith('sudo -n install')) return { exitCode: mode === 'repair-failed' ? 1 : 0, stdout: '', stderr: '' };
+        return { exitCode: 0, stdout: '', stderr: '' };
+      } } };
+    const runner = new HarnessValidationService(db, { create: async () => sandbox }, control, { asset, maxMs: 900000, reason: null });
+    const job = await runner.admit(a, harness.id, saved.id, 'preparation');
+    let row = await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } });
+    for (let index = 0; index < 100 && !['succeeded', 'failed'].includes(row.status); index++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      row = await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } });
+    }
+    for (let index = 0; index < 100 && row.cleanupState !== 'confirmed'; index++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      row = await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } });
+    }
+    expect(row.status).toBe(mode === 'repair' ? 'succeeded' : 'failed');
+    expect(row.cleanupState).toBe('confirmed');
+    expect(kill).toHaveBeenCalledOnce();
+    expect(commands.some((command) => command.startsWith('sudo -n install'))).toBe(mode !== 'unsafe');
+    expect(commands.some((command) => command.startsWith('python3 /tmp/manus-harness-prepare.py'))).toBe(mode === 'repair');
   });
   it('refuses deletion of new unknown create even after a terminal task result', async () => {
     const a = await user(); const repo = new TaskRepository(db);

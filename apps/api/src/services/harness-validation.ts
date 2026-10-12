@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@manusru/db';
 import type { E2BSandbox, E2BSandboxFactory } from '@manusru/sandbox';
-import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, isDefinitiveCreateRejection, withinDeadline } from '@manusru/sandbox';
+import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, isDefinitiveCreateRejection, withinDeadline, ensureWorkspacePaths } from '@manusru/sandbox';
 import { type RuntimeAsset } from '@manusru/shared';
 import { HarnessConflict, HarnessMissing, lockHarnessOwner } from './harness-library.js';
 import { currentRecipe, preparationFingerprint } from './harness-preparation-state.js';
@@ -227,6 +227,8 @@ export class HarnessValidationService {
         await this.finish(id, result.exitCode === 0 ? 'succeeded' : 'failed');
         return;
       }
+      await ensureWorkspacePaths(sandbox, job.deadlineAt.getTime());
+      if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       const revision = await this.db.harnessRevision.findUniqueOrThrow({ where: { id: job.harnessRevisionId }, include: { source: true } });
       if (revision.source) {
         if (revision.source.userId !== job.userId) throw new Error('Source owner mismatch');

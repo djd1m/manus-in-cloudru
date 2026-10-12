@@ -9,6 +9,7 @@ import { stageHarnessSource } from './harness-source-staging.js';
 import { runPreparation } from './harness-preparation.js';
 import { isDefinitiveCreateRejection } from './create-outcome.js';
 import { withinDeadline } from './deadline.js';
+import { ensureWorkspacePaths } from './workspace-preflight.js';
 
 function shellQuote(value: string) { return "'" + value.replaceAll("'", "'\\''") + "'"; }
 async function boundedKill(sandbox: E2BSandbox) {
@@ -201,23 +202,7 @@ export class SandboxManager {
       remaining();
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
 
-      const safePaths = 'test ! -L /workspace && test ! -L /artifacts';
-      const writablePaths = 'test -d /workspace && test -w /workspace && test -d /artifacts && test -w /artifacts';
-      const preparationOptions = { timeoutMs: Math.min(10_000, remaining()) };
-      if ((await withinDeadline(() => sandbox!.commands.run(safePaths, preparationOptions), deadlineAt)).exitCode !== 0) {
-        throw new SandboxError('Workspace path is unsafe', 'STREAM_ERROR', task.taskId);
-      }
-      if ((await withinDeadline(() => sandbox!.commands.run(writablePaths, preparationOptions), deadlineAt)).exitCode !== 0) {
-        const repair = await withinDeadline(() => sandbox!.commands.run(
-          'sudo -n install -d -o "$(id -u)" -g "$(id -g)" -m 700 -- /workspace /artifacts',
-          preparationOptions,
-        ), deadlineAt);
-        if (repair.exitCode !== 0
-          || (await withinDeadline(() => sandbox!.commands.run(safePaths, preparationOptions), deadlineAt)).exitCode !== 0
-          || (await withinDeadline(() => sandbox!.commands.run(writablePaths, preparationOptions), deadlineAt)).exitCode !== 0) {
-          throw new SandboxError('Could not prepare workspace', 'STREAM_ERROR', task.taskId);
-        }
-      }
+      await ensureWorkspacePaths(sandbox, deadlineAt);
 
       for (const file of task.files) {
         if (!/^[^/\\.][^/\\]*$/.test(file.name) || file.name.includes('..')) {

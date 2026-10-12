@@ -12,3 +12,4 @@ export * from './harness-preparation.js';
 export * from './create-outcome.js';
 export * from './deadline.js';
 export * from './harness-source-staging.js';
+export * from './workspace-preflight.js';

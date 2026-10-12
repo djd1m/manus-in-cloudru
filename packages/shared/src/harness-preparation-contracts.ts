@@ -24,6 +24,6 @@ export type RuntimeAsset = z.infer<typeof RuntimeAssetSchema>;
 
 export function recipeShellScript(recipe: HarnessRecipe) {
   let script = `set -e\nset -o pipefail\ncd -- ${recipe.cwd}\n`;
-  recipe.steps.forEach((step, index) => { script += `\n${step}\nprintf "%d\\n" ${index + 1} > /tmp/manus-recipe-step\n`; });
+  recipe.steps.forEach((step, index) => { script += `\n${step}\n__manus_step_status=$?\nif [ "$__manus_step_status" -ne 0 ]; then exit "$__manus_step_status"; fi\nprintf "%d\\n" ${index + 1} > /tmp/manus-recipe-step\n`; });
   return script + 'pwd -P > /tmp/manus-recipe-cwd\nenv -0 > /tmp/manus-recipe-env\n';
 }

@@ -53,6 +53,40 @@ describe('keyless task preparation boundary', () => {
     expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain("cd '/workspace/sub'");
     expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain('exec /usr/bin/python3 /opt/e2b-agent/run-agent.py');
   });
+  it('repairs workspace before staging or recipe execution in a task', async () => {
+    const guest = sandbox();
+    let writableChecks = 0;
+    const commands: string[] = [];
+    const original = guest.commands.run;
+    guest.commands.run = vi.fn(async (command, options) => {
+      commands.push(command);
+      if (command.startsWith('test -d /workspace')) return { exitCode: writableChecks++ === 0 ? 1 : 0, stdout: '', stderr: '' };
+      return original(command, options);
+    });
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+      { create: async () => guest }, logger, { pre: async () => {}, guest: async () => {} });
+    for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ }
+    const repair = commands.findIndex((command) => command.startsWith('sudo -n install'));
+    const preparation = commands.findIndex((command) => command.startsWith('python3 /tmp/manus-harness-prepare.py'));
+    expect(repair).toBeGreaterThan(0);
+    expect(preparation).toBeGreaterThan(repair);
+    expect(guest.kill).toHaveBeenCalledOnce();
+  });
+  it('kills a task sandbox when workspace repair fails before user code', async () => {
+    const guest = sandbox();
+    const original = guest.commands.run;
+    guest.commands.run = vi.fn(async (command, options) => {
+      if (command.startsWith('test -d /workspace') || command.startsWith('sudo -n install')) {
+        return { exitCode: 1, stdout: '', stderr: '' };
+      }
+      return original(command, options);
+    });
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+      { create: async () => guest }, logger, { pre: async () => {}, guest: async () => {} });
+    await expect((async () => { for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ } })()).rejects.toThrow();
+    expect(guest.kill).toHaveBeenCalledOnce();
+    expect(vi.mocked(guest.commands.run).mock.calls.some(([command]) => command.startsWith('python3 /tmp/manus-harness-prepare.py'))).toBe(false);
+  });
   it('preserves TERM and CI exported by the selected recipe', async () => {
     const guest = sandbox();
     guest.files.read = vi.fn(async (path) => path === '/tmp/manus-handoff.json'
