@@ -1,5 +1,5 @@
 {
-  "localDatabase": "PostgreSQL 17.10 macOS universal binary, own loopback 127.0.0.1:55433",
+  "localDatabase": "PostgreSQL 17.10, persistent own data at Library/Application Support/cloudru-manus/postgres, loopback55433",
   "databaseScope": [
     "manusru",
     "manusru_e2e"
@@ -10,7 +10,7 @@
   },
   "dockerProof": {
     "initialUnprunedApiBuildAndRealDatabaseSmoke": "PASS before final dependency/prune refinements",
-    "finalPrunedApiAndWebImageRun": "NOT-CHECKED due Docker filesystem I/O failure"
+    "finalPrunedApiAndWebImageRun": "PASS after host space recovery and Docker startup; see pruned-docker-runtime.json"
   },
   "cloudLive": "NOT-CHECKED: retained PoC SSH connection timed out",
   "otherProjectsChanged": false,

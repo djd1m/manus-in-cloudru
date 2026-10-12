@@ -37,7 +37,8 @@
     }
   },
   "liveCloudRu": "NOT-CHECKED, SSH timeout",
-  "finalPrunedDockerImages": "NOT-CHECKED, host disk exhausted/Docker filesystem I/O error",
+  "finalPrunedDockerImages": "PASS: both final images built, web/API startup, proxy, real PostgreSQL registration/key storage/private E2B preflight",
   "localPreview": "http://localhost:3210",
-  "environmentEvidence": "docs/evidence/final-environment.json"
+  "environmentEvidence": "docs/evidence/final-environment.json",
+  "prunedDockerEvidence": "docs/evidence/pruned-docker-runtime.json"
 }

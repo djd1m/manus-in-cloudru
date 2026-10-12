@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-12T06:01:36.175Z",
+  "mode": "final pruned Linux Docker API+web, real persistent PostgreSQL, no live E2B",
+  "web": 200,
+  "proxyHealth": 200,
+  "registration": 201,
+  "keySave": 200,
+  "keyOmitted": true,
+  "privateSandboxPreflight": {
+    "status": 409,
+    "error": "SANDBOX_NOT_CONFIGURED"
+  },
+  "productionDependencyPrune": true,
+  "webStartInstalledDependencies": false
+}
