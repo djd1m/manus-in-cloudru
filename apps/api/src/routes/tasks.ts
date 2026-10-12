@@ -8,6 +8,7 @@ import type { SandboxManager } from '@manusru/sandbox';
 import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { FmCredentialUnavailableError } from '../services/fm-settings.js';
 import { executeTask } from '../services/execute-task.js';
+import { HarnessConflict } from '../services/harness-library.js';
 
 export interface TaskRouteDeps {
   taskRepository: TaskRepository;
@@ -17,6 +18,7 @@ export interface TaskRouteDeps {
   resolveFmCredential: (userId: string) => Promise<FmRuntimeCredential | null>;
   isSandboxConfigured: () => boolean;
   sandboxMode?: 'live' | 'demo';
+  templateReference: string;
 }
 
 export async function taskRoutes(
@@ -107,7 +109,16 @@ export async function taskRoutes(
     }
     if (!fm) return reply.status(409).send({ error: 'FM_KEY_REQUIRED', message: 'Добавьте ключ Cloud.ru FM в настройках' });
     rateLimiter.increment(req.ip);
-    const task = await taskRepository.create(userId, body.text, body.template, opts.sandboxMode ?? 'live');
+    let task;
+    try {
+      task = await taskRepository.createWithSelection({
+        userId, text: body.text, template: body.template, executionMode: opts.sandboxMode ?? 'live',
+        selection: body, templateReference: opts.templateReference, modelId: fm.model,
+      });
+    } catch (error) {
+      if (error instanceof HarnessConflict) return reply.status(409).send({ error: 'SELECTION_STALE', message: error.message });
+      throw error;
+    }
 
     app.log.info(
       { taskId: task.id, userId, template: task.template },
@@ -125,6 +136,7 @@ export async function taskRoutes(
         wsManager,
         app.log,
         fm,
+        task.executionSnapshot!,
       ).catch((error) => {
         app.log.error({ taskId: task.id, err: error }, 'Unhandled error in executeTask');
       });
@@ -208,6 +220,7 @@ export async function taskRoutes(
         error: task.error,
         artifacts: task.artifacts,
         demo: task.executionMode === 'demo',
+        executionSnapshot: task.executionSnapshot,
       },
       events: task.events,
     });

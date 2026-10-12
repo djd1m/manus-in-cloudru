@@ -53,6 +53,10 @@ EXPECTED_CODE_TARGETS:
 - apps/api/src/config.ts
 - apps/api/src/__tests__/harness-selection.test.ts
 - apps/api/src/__tests__/harness-library.test.ts
+- apps/api/src/__tests__/harness-http-db.test.ts
+- apps/api/src/__tests__/harness-route-validation.test.ts
+- apps/api/src/__tests__/test-helpers.ts
+- apps/api/src/__tests__/task-endpoints.test.ts
 - apps/api/src/__tests__/harness-import.test.ts
 - apps/api/src/__tests__/harness-validation.test.ts
 - apps/api/src/__tests__/web-capability.test.ts
@@ -73,6 +77,8 @@ EXPECTED_CODE_TARGETS:
 - e2b-template/run-agent.py
 - e2b-template/runtime-profile.py
 - scripts/diagnostics/e2b-live-ui.mjs
+- scripts/test-db.mjs
+- apps/web/vitest.config.ts
 - e2e/runtime-harness.spec.ts
 - packages/shared/src/harness-source-contracts.ts
 - apps/api/src/services/harness-source-store.ts

@@ -104,6 +104,15 @@ export default function TaskDetailPage() {
         </CardContent>
       </Card>
 
+      <Card className="workspace-panel"><CardHeader><CardTitle className="text-base">Среда задачи</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
+        {currentTask.executionSnapshot ? <>
+          <p>Claude · {currentTask.executionSnapshot.harnessName}</p>
+          <p className="text-muted-foreground">Ревизия инструкций: {currentTask.executionSnapshot.harnessRevisionId}</p>
+          <p className="whitespace-pre-wrap">{currentTask.executionSnapshot.instructions || 'Без дополнительных инструкций'}</p>
+          {currentTask.executionSnapshot.templateIdentityKind === 'alias' && <p className="text-amber-700">Версия среды не закреплена</p>}
+        </> : <p className="text-muted-foreground">Для исторической задачи выбор среды неизвестен.</p>}
+      </CardContent></Card>
+
       {currentTask.error && (
         <Card className="workspace-panel border-destructive">
           <CardContent className="pt-6">

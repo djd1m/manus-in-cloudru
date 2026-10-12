@@ -17,6 +17,8 @@ import { createLucia } from './lib/auth.js';
 import { authPlugin } from './plugins/auth.js';
 import { authRoutes } from './routes/auth.js';
 import { taskRoutes } from './routes/tasks.js';
+import { HarnessLibrary } from './services/harness-library.js';
+import { harnessLibraryRoutes } from './routes/harness-library.js';
 import { wsStreamRoutes } from './routes/ws-stream.js';
 
 export async function createApp(options: { sandboxFactory?: E2BSandboxFactory; mode?: 'live' | 'demo' } = {}) {
@@ -40,7 +42,7 @@ const app = Fastify({
 await app.register(cors, {
   origin: config.CORS_ORIGINS,
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 });
 
 await app.register(cookie, {
@@ -57,6 +59,7 @@ await app.register(authPlugin, { lucia, allowedOrigins: config.CORS_ORIGINS } as
 // --- Services (singletons) ---
 
 const taskRepository = new TaskRepository(prisma);
+const harnessLibrary = new HarnessLibrary(prisma);
 const fmSettings = new FmSettingsService(prisma, config.FM_ENCRYPTION_KEY);
 const wsManager = createWsManager(app.log);
 const rateLimiter = new RateLimiter({ windowMs: 60_000, maxRequests: 10 });
@@ -110,6 +113,7 @@ await app.register(
     } as never);
 
     await routeApp.register(fmSettingsRoutes, { prefix: '/settings/fm', fmSettings } as never);
+    await routeApp.register(harnessLibraryRoutes, { library: harnessLibrary, runtimeStatus: mode === 'demo' ? 'demo' : configured ? 'available' : 'unavailable' });
 
     // Task CRUD routes
     await routeApp.register(taskRoutes, {
@@ -121,6 +125,7 @@ await app.register(
       resolveFmCredential: (userId: string) => fmSettings.resolveForTask(userId),
       isSandboxConfigured: () => configured,
       sandboxMode: mode,
+      templateReference: config.E2B_TEMPLATE_ID ?? 'demo-template',
     } as never);
 
     // WebSocket stream routes

@@ -1,0 +1,20 @@
+'use client';
+import type { HarnessList, ExecutionSelection } from '@/types/api';
+
+export function TaskExecutionPicker({ library, value, onChange }: {
+  library: HarnessList | null; value: ExecutionSelection | undefined;
+  onChange: (value: ExecutionSelection | undefined) => void;
+}) {
+  if (!library) return <p className="text-sm text-muted-foreground">Загрузка среды выполнения…</p>;
+  return <div className="space-y-2">
+    <label htmlFor="task-harness" className="block text-sm font-medium">Среда и инструкции для задачи</label>
+    <select id="task-harness" className="w-full rounded-md border p-2 text-sm" value={value?.harnessRevisionId ?? ''} onChange={(event) => {
+      const revisionId = event.target.value;
+      onChange(revisionId ? { runtimeId: 'claude', harnessRevisionId: revisionId, preferenceVersion: library.preference.version } : undefined);
+    }}>
+      <option value="">Claude · по умолчанию ({library.harnesses.find((h) => h.id === library.preference.harnessId)?.name ?? 'выбор недоступен'})</option>
+      {library.harnesses.map((h) => <option key={h.id} value={h.currentRevision.id}>Claude · {h.name}</option>)}
+    </select>
+    <p className="text-xs text-muted-foreground">Выбор здесь действует только для этой задачи. Codex, OpenCode и Hermes пока недоступны.</p>
+  </div>;
+}

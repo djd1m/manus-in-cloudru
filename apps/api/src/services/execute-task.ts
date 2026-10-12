@@ -1,4 +1,5 @@
 import type { SandboxEvent } from '@manusru/shared';
+import type { ExecutionSnapshot } from '@manusru/shared';
 import type { SandboxManager } from '@manusru/sandbox';
 import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { SandboxError } from '@manusru/sandbox';
@@ -19,6 +20,7 @@ export async function executeTask(
   wsManager: WsManager,
   logger: ExecuteTaskLogger,
   fm: FmRuntimeCredential,
+  executionSnapshot?: ExecutionSnapshot,
 ): Promise<void> {
   const creating = await taskRepository.updateStatus(taskId, 'creating_sandbox');
   if (creating === false) return;
@@ -34,6 +36,7 @@ export async function executeTask(
       text,
       files: [] as Array<{ name: string; content: Buffer; size: number }>,
       template: template as 'research' | 'code' | 'browse' | 'webapp' | 'document' | null,
+      executionSnapshot,
     };
 
     const executing = await taskRepository.updateStatus(taskId, 'executing');

@@ -53,7 +53,23 @@ export interface TaskDetail {
   error: string | null;
   artifacts: Array<{ path: string; size: number }>;
   demo?: boolean;
+  executionSnapshot?: ExecutionSnapshot | null;
 }
+
+export interface ExecutionSnapshot {
+  runtimeId: 'claude'; harnessId: string; harnessName: string; harnessRevisionId: string;
+  instructions: string; templateReference: string; templateIdentityKind: 'alias' | 'immutable';
+  imageDigest: string | null; runtimeVersion: string | null; modelId: string;
+}
+
+export interface HarnessList {
+  preference: { runtimeId: 'claude'; harnessId: string; version: number };
+  harnesses: Array<{ id: string; name: string; currentRevisionId: string; currentRevision: { id: string; instructions: string } }>;
+}
+
+export interface RuntimeList { runtimes: Array<{ id: string; label: string; status: 'available' | 'demo' | 'unavailable' | 'pending'; reason?: string }> }
+
+export interface ExecutionSelection { runtimeId: 'claude'; harnessRevisionId: string; preferenceVersion: number }
 
 // Sandbox event from task detail or WebSocket
 export interface TaskEvent {

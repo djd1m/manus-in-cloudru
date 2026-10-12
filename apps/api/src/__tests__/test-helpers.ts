@@ -169,6 +169,17 @@ export function mockTaskRepository() {
       eventBuffers.set(id, []);
       return record;
     }),
+    createWithSelection: vi.fn(async (input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo' }) => {
+      const id = crypto.randomUUID();
+      const record: TaskRecord = {
+        id, userId: input.userId, text: input.text, template: input.template,
+        executionMode: input.executionMode, status: 'pending', createdAt: new Date(),
+        completedAt: null, error: null, sessionId: null, artifacts: [], events: [],
+      };
+      tasks.set(id, record);
+      eventBuffers.set(id, []);
+      return record;
+    }),
 
     getById: vi.fn(async (id: string) => {
       const task = tasks.get(id);
@@ -366,6 +377,7 @@ export async function createTestApp(options: {
         sandboxManager: sandboxMgr,
         resolveFmCredential: options.resolveFmCredential ?? (async () => ({ apiKey: 'fm-test-key', model: 'MiniMaxAI/MiniMax-M3' })),
         isSandboxConfigured: options.isSandboxConfigured ?? (() => true),
+        templateReference: 'test-template',
       } as never);
     },
     { prefix: '/api' },

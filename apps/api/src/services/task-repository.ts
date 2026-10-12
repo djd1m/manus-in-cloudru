@@ -1,6 +1,8 @@
 import type { PrismaClient, Task, TaskEvent, Prisma } from '@manusru/db';
 import type { SandboxEvent } from '@manusru/shared';
 import type { Artifact } from '@manusru/shared';
+import { ExecutionSnapshotSchema, type ExecutionSnapshot, type ExecutionSelection } from '@manusru/shared';
+import { createSelectedTask } from './harness-selection.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -27,6 +29,7 @@ export interface TaskRecord {
   sessionId: string | null;
   artifacts: Array<{ path: string; size: number }>;
   events: SandboxEvent[];
+  executionSnapshot?: ExecutionSnapshot | null;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -49,6 +52,7 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
       data: e.data as Record<string, unknown>,
       timestamp: e.createdAt.getTime(),
     })),
+    executionSnapshot: task.executionSnapshot ? ExecutionSnapshotSchema.parse(task.executionSnapshot) : null,
   };
 }
 
@@ -56,6 +60,11 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
 
 export class TaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async createWithSelection(input: { userId: string; text: string; template: string | null; executionMode: 'live' | 'demo'; selection: ExecutionSelection; templateReference: string; modelId: string }) {
+    const { task } = await createSelectedTask(this.prisma, input);
+    return taskToRecord(task);
+  }
 
   async create(
     userId: string,

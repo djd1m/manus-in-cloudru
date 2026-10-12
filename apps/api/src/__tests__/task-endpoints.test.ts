@@ -75,7 +75,7 @@ describe('POST /api/tasks', () => {
     expect(body.createdAt).toBeDefined();
   });
 
-  it('calls taskRepository.create with correct userId and text', async () => {
+  it('calls taskRepository.createWithSelection with correct owner, input and runtime reference', async () => {
     const cookie = createAuthHeaders(ctx.lucia, USER_ID_A, USER_A);
 
     await ctx.app.inject({
@@ -85,12 +85,10 @@ describe('POST /api/tasks', () => {
       payload: { text: 'Написать резюме', template: 'document' },
     });
 
-    expect(ctx.taskRepo.create).toHaveBeenCalledWith(
-      USER_ID_A,
-      'Написать резюме',
-      'document',
-      'live',
-    );
+    expect(ctx.taskRepo.createWithSelection).toHaveBeenCalledWith(expect.objectContaining({
+      userId: USER_ID_A, text: 'Написать резюме', template: 'document',
+      executionMode: 'live', templateReference: 'test-template',
+    }));
   });
 
   it('returns 201 when template is null (omitted)', async () => {
@@ -764,7 +762,7 @@ describe('FM preflight and durable artifact download', () => {
     const response = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie }, payload: { text: 'Задача' } });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({ error: 'FM_KEY_REQUIRED' });
-    expect(ctx.taskRepo.create).not.toHaveBeenCalled();
+    expect(ctx.taskRepo.createWithSelection).not.toHaveBeenCalled();
   });
 
   it('rejects missing private E2B configuration before creating a task', async () => {
@@ -777,7 +775,7 @@ describe('FM preflight and durable artifact download', () => {
     const response = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie }, payload: { text: 'Задача' } });
     expect(response.statusCode).toBe(409);
     expect(response.json()).toMatchObject({ error: 'SANDBOX_NOT_CONFIGURED' });
-    expect(ctx.taskRepo.create).not.toHaveBeenCalled();
+    expect(ctx.taskRepo.createWithSelection).not.toHaveBeenCalled();
   });
 
   it('downloads stored bytes only for the task owner', async () => {

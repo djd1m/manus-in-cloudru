@@ -52,6 +52,7 @@ test('registration, FM key lifecycle, task stream, result, artifact, logout and 
   const taskId = page.url().split('/').pop()!;
   await expect(page.getByText('Демо-режим:')).toBeVisible();
   await expect(page.getByText('Артефакты')).toHaveCount(0);
+  await expect.poll(async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/pending')).json()).count).toBe(1);
   const release = await page.request.post('http://127.0.0.1:4211/__e2e/release');
   expect((await release.json()).released).toBe(1);
   await expect(page.getByText('Демо-результат для задачи', { exact: false })).toBeVisible();
@@ -112,7 +113,9 @@ test('another user cannot read a task or artifact', async ({ browser }) => {
     await expect(ownerPage).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
     const taskId = ownerPage.url().split('/').pop()!;
     await expect(ownerPage.getByText('Демо-режим:')).toBeVisible();
-    await ownerPage.request.post('http://127.0.0.1:4211/__e2e/release');
+    await expect.poll(async () => (await (await ownerPage.request.get('http://127.0.0.1:4211/__e2e/pending')).json()).count).toBe(1);
+    const release = await ownerPage.request.post('http://127.0.0.1:4211/__e2e/release');
+    expect((await release.json()).released).toBe(1);
     await expect(ownerPage.getByRole('link', { name: /Скачать/ })).toBeVisible();
 
     const otherPage = await other.newPage();

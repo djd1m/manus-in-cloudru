@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ExecutionSelectionSchema } from '@manusru/shared';
 
 // ---------------------------------------------------------------------------
 // Task creation
@@ -11,7 +12,7 @@ export const CreateTaskBodySchema = z.object({
     .nullable()
     .default(null),
   // files handled separately via multipart
-});
+}).and(ExecutionSelectionSchema);
 
 export type CreateTaskBody = z.infer<typeof CreateTaskBodySchema>;
 

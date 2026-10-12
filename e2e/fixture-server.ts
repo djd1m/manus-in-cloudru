@@ -35,6 +35,7 @@ async function main() {
     },
   };
   const app = await createApp({ mode: 'demo', sandboxFactory: controlledDemoFactory });
+  app.get('/__e2e/pending', async () => ({ count: pending.size }));
   app.post('/__e2e/release', async () => {
     for (const resolve of pending) resolve();
     const released = pending.size;

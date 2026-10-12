@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ExecutionSnapshotSchema } from '../harness-contracts.js';
 
 // ── Task Status ─────────────────────────────────────────────────
 
@@ -38,6 +39,7 @@ export const TaskInputSchema = z.object({
   text: z.string().min(1).max(10_000),
   files: z.array(TaskFileSchema).max(10).default([]),
   template: TaskTemplate.nullable().default(null),
+  executionSnapshot: ExecutionSnapshotSchema.optional(),
 });
 export type TaskInput = z.infer<typeof TaskInputSchema>;
 

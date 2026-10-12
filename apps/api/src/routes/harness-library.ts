@@ -1,0 +1,46 @@
+import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
+import { HarnessConflict, HarnessLibrary, HarnessMissing } from '../services/harness-library.js';
+
+const harnessInput = z.object({ name: z.string().trim().min(1).max(100), instructions: z.string().max(20000) });
+const editInput = harnessInput.extend({ expectedRevisionId: z.string().uuid(), expectedName: z.string().trim().min(1).max(100) });
+const idInput = z.object({ id: z.string().uuid() });
+
+export async function harnessLibraryRoutes(app: FastifyInstance, opts: { library: HarnessLibrary; runtimeStatus: 'available' | 'demo' | 'unavailable' }) {
+  app.setErrorHandler((error, _req, reply) => {
+    if (error instanceof z.ZodError) return reply.status(400).send({ error: 'VALIDATION_ERROR', message: 'Неверные данные' });
+    if (error instanceof HarnessMissing) return reply.status(404).send({ error: 'NOT_FOUND' });
+    if (error instanceof HarnessConflict) return reply.status(409).send({ error: 'SELECTION_STALE', message: error.message });
+    return reply.send(error);
+  });
+  app.get('/runtimes', { preHandler: [app.authenticate] }, async () => ({ runtimes: [
+    { id: 'claude', label: 'Claude', status: opts.runtimeStatus,
+      ...(opts.runtimeStatus === 'unavailable' ? { reason: 'Сервер E2B не настроен' } : {}),
+      ...(opts.runtimeStatus === 'demo' ? { reason: 'Только тестовая среда без FM/E2B' } : {}) },
+    { id: 'codex', label: 'Codex', status: 'pending', reason: 'Адаптер появится в следующем этапе' },
+    { id: 'opencode', label: 'OpenCode', status: 'pending', reason: 'Адаптер появится в следующем этапе' },
+    { id: 'hermes', label: 'Hermes', status: 'pending', reason: 'Адаптер появится в следующем этапе' },
+  ] }));
+  app.get('/harnesses', { preHandler: [app.authenticate] }, async (req) => opts.library.list(req.user!.id));
+  app.get('/runtime-preferences', { preHandler: [app.authenticate] }, async (req) =>
+    (await opts.library.list(req.user!.id)).preference);
+  app.post('/harnesses', { preHandler: [app.authenticate] }, async (req, reply) => {
+    const body = harnessInput.parse(req.body);
+    return reply.status(201).send(await opts.library.create(req.user!.id, body.name, body.instructions));
+  });
+  app.patch('/harnesses/:id', { preHandler: [app.authenticate] }, async (req) => {
+    const { id } = idInput.parse(req.params);
+    const body = editInput.parse(req.body);
+    return opts.library.edit(req.user!.id, id, body.expectedRevisionId, body.expectedName, body.name, body.instructions);
+  });
+  app.delete('/harnesses/:id', { preHandler: [app.authenticate] }, async (req, reply) => {
+    const { id } = idInput.parse(req.params);
+    const { expectedRevisionId, expectedName } = z.object({ expectedRevisionId: z.string().uuid(), expectedName: z.string().trim().min(1).max(100) }).parse(req.body);
+    await opts.library.remove(req.user!.id, id, expectedRevisionId, expectedName);
+    return reply.status(204).send();
+  });
+  app.put('/runtime-preferences', { preHandler: [app.authenticate] }, async (req) => {
+    const body = z.object({ runtimeId: z.literal('claude'), harnessId: z.string().uuid(), expectedVersion: z.number().int().positive() }).parse(req.body);
+    return opts.library.setDefault(req.user!.id, body.harnessId, body.expectedVersion);
+  });
+}

@@ -224,5 +224,32 @@
     ],
     "reason": "all 35 name(s) are free"
   },
-  "limit": "Declaration census; alias reexports and new names added during coding require typecheck and refreshed census. Planned same basenames in routes/services are distinct paths."
+  "limit": "Declaration census; alias reexports and new names added during coding require typecheck and refreshed census. Planned same basenames in routes/services are distinct paths.",
+  "s1Refresh": {
+    "sourceHead": "09671534df7bffff6c06a6827e5728bde7b5f0a0",
+    "method": "git grep source at HEAD for newly added S1 exported names; no matches, exit 1; TypeScript build remains the alias/re-export collision gate",
+    "names": [
+      "ExecutionSnapshotSchema",
+      "ExecutionSelectionSchema",
+      "HarnessConflict",
+      "HarnessMissing",
+      "instructionDigest",
+      "lockHarnessOwner",
+      "ensureBase",
+      "registryVersion",
+      "createSelectedTask",
+      "harnessLibraryRoutes",
+      "RuntimeList"
+    ],
+    "newCodeTargets": [
+      "scripts/test-db.mjs",
+      "apps/web/vitest.config.ts",
+      "apps/api/src/__tests__/test-helpers.ts",
+      "apps/api/src/__tests__/task-endpoints.test.ts",
+      "apps/api/src/__tests__/harness-http-db.test.ts",
+      "apps/api/src/__tests__/harness-route-validation.test.ts"
+    ],
+    "k2": "PASS: 49 targets, 0 failures, 0 warnings, 0 skips",
+    "limitation": "Portable source census, not native dz CLI; source is pre-change HEAD. Prisma-dependent typecheck blocked by engine HTTP 403."
+  }
 }

@@ -4,6 +4,7 @@ import { parseClaudeStreamJson } from './claude-event-parser.js';
 import { generateClaudeMd } from './claude-md-generator.js';
 import { ArtifactCollector } from './artifact-collector.js';
 import { SandboxError } from './sandbox-error.js';
+import { createHash } from 'node:crypto';
 
 export interface E2BSandbox {
   files: { write(path: string, content: string | Buffer): Promise<void>; read(path: string): Promise<string> };
@@ -94,8 +95,12 @@ export class SandboxManager {
 
     try {
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
+      if (task.executionSnapshot && (
+        task.executionSnapshot.templateReference !== this.config.templateId ||
+        task.executionSnapshot.registryVersion !== createHash('sha256').update(this.config.templateId).digest('hex')
+      )) throw new SandboxError('Runtime registry changed after task submission', 'SANDBOX_CREATE_FAILED', task.taskId);
       try {
-        sandbox = await this.sandboxFactory.create(this.config.templateId, {
+        sandbox = await this.sandboxFactory.create(task.executionSnapshot?.templateReference ?? this.config.templateId, {
           envs: { FM_API_KEY: fm.apiKey, FM_MODEL: fm.model, FM_CONTEXT_LENGTH: '524288' },
           timeoutMs: this.config.taskTimeoutMs,
         });

@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import type { Logger } from 'pino';
 import type { SandboxEvent, Artifact, TaskInput } from '@manusru/shared';
 import { SandboxManager, type E2BSandbox, type E2BSandboxFactory } from '../sandbox-manager.js';
+import { createHash } from 'node:crypto';
 
 const task: TaskInput = { taskId: '11111111-2222-4333-8444-555555555555', text: 'Сделай отчёт', files: [], template: null };
 const credential = { apiKey: 'sensitive-fm-key', model: 'MiniMaxAI/MiniMax-M3' };
@@ -40,6 +41,28 @@ async function drain(manager: SandboxManager, onArtifacts = async (_: Artifact[]
 }
 
 describe('SandboxManager', () => {
+  it('uses pinned instructions in the Claude context and refuses a changed registry before creation', async () => {
+    const sample = fixture();
+    const snapshot = {
+      schemaVersion: 1 as const, runtimeId: 'claude' as const, adapterVersion: 's1-claude' as const,
+      runtimeVersion: null, templateReference: 'private-template',
+      registryVersion: createHash('sha256').update('private-template').digest('hex'),
+      templateIdentityKind: 'alias' as const, imageDigest: null,
+      harnessId: '11111111-2222-4333-8444-555555555556', harnessName: 'Мой',
+      harnessRevisionId: '11111111-2222-4333-8444-555555555557',
+      instructionDigest: 'digest', instructions: 'Пиши кратко и создай CSV.',
+      preparationFingerprint: 'fingerprint', modelId: credential.model,
+    };
+    const selected = { ...task, executionSnapshot: snapshot };
+    const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, sample.factory, logger);
+    for await (const _ of manager.createAndExecute(selected, credential)) { /* drain */ }
+    const context = vi.mocked(sample.sandbox.files.write).mock.calls.find(([path]) => path === '/workspace/CLAUDE.md')?.[1];
+    expect(context).toContain(snapshot.instructions);
+    const changed = new SandboxManager({ templateId: 'changed-template', taskTimeoutMs: 5_400_000 }, sample.factory, logger);
+    await expect((async () => { for await (const _ of changed.createAndExecute(selected, credential)) { /* drain */ } })())
+      .rejects.toMatchObject({ code: 'SANDBOX_CREATE_FAILED' });
+    expect(sample.factory.create).toHaveBeenCalledTimes(1);
+  });
   it('passes only FM runtime credentials and waits for durable artifacts before success and kill', async () => {
     const { sandbox, factory, killed, calls } = fixture();
     const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger);

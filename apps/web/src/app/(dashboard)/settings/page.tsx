@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { useAuthStore } from '@/stores/auth-store';
+import { RuntimeSettingsA } from '@/components/runtime-settings-a';
 
 export default function SettingsPage() {
   const user = useAuthStore((state) => state.user);
@@ -118,6 +119,7 @@ export default function SettingsPage() {
         {error && <div role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-[#FFE8E5] p-3 text-sm text-destructive">{error} {!settings && <button type="button" onClick={() => void load()} className="ml-2 font-medium underline">Повторить</button>}</div>}
         {notice && <p role="status" className="mt-4 rounded-lg bg-[#E8F8F0] p-3 text-sm text-[#146C43]">{notice}</p>}
       </section>
+      <RuntimeSettingsA />
       <p className="flex items-center gap-2 text-xs text-muted-foreground"><KeyRound className="h-4 w-4" /> Ключ используется сервером только для ваших задач.</p>
     </div>
   );

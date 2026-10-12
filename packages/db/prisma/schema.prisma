@@ -60,6 +60,8 @@ model User {
   tasks         Task[]
   fmSettings    FmSettings?
   sessions      Session[]
+  harnesses     Harness[]
+  runtimePreference RuntimePreference?
 
   @@map("users")
 }
@@ -90,6 +92,7 @@ model Task {
   startedAt   DateTime?     @map("started_at")
   completedAt DateTime?     @map("completed_at")
   createdAt   DateTime      @default(now()) @map("created_at")
+  executionSnapshot Json?   @map("execution_snapshot")
 
   user   User        @relation(fields: [userId], references: [id])
   events TaskEvent[]
@@ -148,4 +151,37 @@ model SharedResult {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("shared_results")
+}
+
+model Harness {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  name String
+  deletedAt DateTime? @map("deleted_at")
+  currentRevisionId String? @map("current_revision_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revisions HarnessRevision[]
+  @@index([userId, deletedAt])
+  @@map("harnesses")
+}
+
+model HarnessRevision {
+  id String @id @default(uuid()) @db.Uuid
+  harnessId String @map("harness_id") @db.Uuid
+  instructions String
+  digest String
+  createdAt DateTime @default(now()) @map("created_at")
+  harness Harness @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+  @@index([harnessId])
+  @@map("harness_revisions")
+}
+
+model RuntimePreference {
+  userId String @id @map("user_id") @db.Uuid
+  runtimeId String @default("claude") @map("runtime_id")
+  harnessId String @map("harness_id") @db.Uuid
+  version Int @default(1)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@map("runtime_preferences")
 }

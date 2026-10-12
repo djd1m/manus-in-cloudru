@@ -12,7 +12,7 @@ const require = createRequire(`${projectRoot}/package.json`);
 const { chromium } = require('@playwright/test');
 const { PrismaClient } = require('@prisma/client');
 const uiBase = 'http://localhost:3210';
-const model = 'MiniMaxAI/MiniMax-M3';
+const model = process.env.DIAGNOSTIC_FM_MODEL || 'MiniMaxAI/MiniMax-M2.5';
 const includeInvalidKey = process.argv.includes('--include-invalid-key');
 const includeCancel = process.argv.includes('--include-cancel');
 const unknownArgs = process.argv.slice(2).filter((arg) => !['--include-invalid-key', '--include-cancel'].includes(arg));
@@ -80,7 +80,7 @@ async function saveFmSettings(page, key, onStage = () => {}) {
   onStage('settings-key');
   await page.getByLabel('API-ключ').fill(key);
   onStage('settings-form-validity');
-  if (!await page.locator('form').evaluate((form) => form.checkValidity())) {
+  if (!await page.locator('form:has(#fm-model)').evaluate((form) => form.checkValidity())) {
     throw new Error('Settings form did not pass browser validation');
   }
   onStage('settings-click');

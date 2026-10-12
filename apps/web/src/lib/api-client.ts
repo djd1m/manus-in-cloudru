@@ -5,6 +5,7 @@ import type {
   CreateTaskResponse,
   TaskTemplate,
   FmSettings,
+  HarnessList, ExecutionSelection, RuntimeList,
 } from '@/types/api';
 
 export class ApiError extends Error {
@@ -76,10 +77,10 @@ export const api = {
     },
     get: (id: string) =>
       apiFetch<TaskDetailResponse>(`/api/tasks/${id}`),
-    create: (text: string, template: TaskTemplate | null = null) =>
+    create: (text: string, template: TaskTemplate | null = null, selection?: ExecutionSelection) =>
       apiFetch<CreateTaskResponse>('/api/tasks', {
         method: 'POST',
-        body: JSON.stringify({ text, template }),
+        body: JSON.stringify({ text, template, ...selection }),
       }),
     interrupt: (id: string) =>
       apiFetch<{ taskId: string; status: string }>(`/api/tasks/${id}/interrupt`, {
@@ -97,4 +98,12 @@ export const api = {
       }),
     deleteFm: () => apiFetch<FmSettings>('/api/settings/fm', { method: 'DELETE' }),
   },
+  harnesses: {
+    list: () => apiFetch<HarnessList>('/api/harnesses'),
+    create: (name: string, instructions: string) => apiFetch('/api/harnesses', { method: 'POST', body: JSON.stringify({ name, instructions }) }),
+    edit: (id: string, body: { name: string; instructions: string; expectedRevisionId: string; expectedName: string }) => apiFetch(`/api/harnesses/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    remove: (id: string, expectedRevisionId: string, expectedName: string) => apiFetch<void>(`/api/harnesses/${id}`, { method: 'DELETE', body: JSON.stringify({ expectedRevisionId, expectedName }) }),
+    setDefault: (harnessId: string, expectedVersion: number) => apiFetch('/api/runtime-preferences', { method: 'PUT', body: JSON.stringify({ runtimeId: 'claude', harnessId, expectedVersion }) }),
+  },
+  runtimes: { list: () => apiFetch<RuntimeList>('/api/runtimes') },
 };

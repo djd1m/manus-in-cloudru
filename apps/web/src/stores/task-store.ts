@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { TaskSummary, TaskDetail, TaskEvent, TaskTemplate } from '@/types/api';
+import type { TaskSummary, TaskDetail, TaskEvent, TaskTemplate, ExecutionSelection } from '@/types/api';
 import type { WsStatus } from '@/lib/ws-client';
 import { api, ApiError } from '@/lib/api-client';
 import { taskStream } from '@/lib/ws-client';
@@ -32,7 +32,7 @@ interface TaskState {
   disconnectStream: () => void;
 
   // Actions — mutations
-  createTask: (text: string, template: TaskTemplate | null) => Promise<string>;
+  createTask: (text: string, template: TaskTemplate | null, selection?: ExecutionSelection) => Promise<string>;
   interruptTask: (id: string) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
 
@@ -96,11 +96,11 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     taskStream.disconnect();
   },
 
-  createTask: async (text, template) => {
+  createTask: async (text, template, selection) => {
     const scope = generation;
     try {
       set({ error: null });
-      const result = await api.tasks.create(text, template);
+      const result = await api.tasks.create(text, template, selection);
       if (scope !== generation) throw new Error('Сессия изменилась');
       // Refresh list after creation
       void get().fetchTasks();
