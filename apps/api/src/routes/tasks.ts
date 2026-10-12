@@ -124,7 +124,6 @@ export async function taskRoutes(
         taskRepository,
         wsManager,
         app.log,
-        'free',
         fm,
       ).catch((error) => {
         app.log.error({ taskId: task.id, err: error }, 'Unhandled error in executeTask');

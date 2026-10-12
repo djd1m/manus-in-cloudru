@@ -1,6 +1,5 @@
 import type { Logger } from 'pino';
-import type { SandboxConfig, TaskInput, PlanTier, SandboxEvent, Artifact } from '@manusru/shared';
-import { PLAN_LIMITS } from '@manusru/shared';
+import type { SandboxConfig, TaskInput, SandboxEvent, Artifact } from '@manusru/shared';
 import { parseClaudeStreamJson } from './claude-event-parser.js';
 import { generateClaudeMd } from './claude-md-generator.js';
 import { ArtifactCollector } from './artifact-collector.js';
@@ -45,12 +44,10 @@ export class SandboxManager {
 
   async *createAndExecute(
     task: TaskInput,
-    plan: PlanTier,
     fm: FmRuntimeCredential,
     persistArtifacts: (artifacts: Artifact[]) => Promise<void> = async () => {},
   ): AsyncGenerator<SandboxEvent> {
     if (!fm?.apiKey || !fm.model) throw new SandboxError('FM credentials are missing', 'SANDBOX_CREATE_FAILED', task.taskId);
-    const limits = PLAN_LIMITS[plan];
     let sandbox: E2BSandbox | undefined;
     const eventQueue: SandboxEvent[] = [];
     let resolveReady: (() => void) | undefined;
@@ -100,7 +97,7 @@ export class SandboxManager {
       try {
         sandbox = await this.sandboxFactory.create(this.config.templateId, {
           envs: { FM_API_KEY: fm.apiKey, FM_MODEL: fm.model, FM_CONTEXT_LENGTH: '524288' },
-          timeoutMs: limits.timeoutMs,
+          timeoutMs: this.config.taskTimeoutMs,
         });
       } catch {
         throw new SandboxError('Could not create private E2B sandbox', 'SANDBOX_CREATE_FAILED', task.taskId);
@@ -132,7 +129,7 @@ export class SandboxManager {
         }
         await sandbox.files.write(`/workspace/${file.name}`, file.content);
       }
-      await sandbox.files.write('/workspace/CLAUDE.md', generateClaudeMd(task, plan, fm.model));
+      await sandbox.files.write('/workspace/CLAUDE.md', generateClaudeMd(task, this.config.taskTimeoutMs, fm.model));
       let prompt = task.text;
       if (task.files.length) prompt += '\n\nFiles available in /workspace/:\n' + task.files.map((f) => `- ${f.name}`).join('\n');
       prompt += '\n\nSave output files to /artifacts/. Respond in Russian.';
@@ -148,7 +145,7 @@ export class SandboxManager {
       const cliPromise = sandbox.commands.run('/tmp/run-claude.sh', {
         onStdout: (chunk) => consumeChunk(chunk, 'stdout'),
         onStderr: (chunk) => consumeChunk(chunk, 'stderr'),
-        timeoutMs: limits.timeoutMs,
+        timeoutMs: this.config.taskTimeoutMs,
       });
       cliPromise.finally(() => { finished = true; signal(); }).catch(() => {});
       while (!finished || eventQueue.length) {

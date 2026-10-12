@@ -1,6 +1,6 @@
 # Acceptance map and doc-code drift ledger
 
-Accepted local scope 2026-10-12. Exact test paths were reconciled with the implementation and independent review. Actual repeatable verification commands and source/doc hashes are recorded by `npm run docs:record` in `docs/evidence/feature-hashes.json`; one bounded live FM/UI QA run passed; production readiness and network isolation remain unverified. The [E2B Embed transport delta](../e2b-embed-connection/specs/e2b-embed-connection/spec.md) adds AC-401–405, and [workspace compatibility](../e2b-template-workspace/specs/e2b-template-workspace/spec.md) adds AC-501–503.
+Accepted local scope 2026-10-12. Exact test paths were reconciled with the implementation and independent review. Actual repeatable verification commands and source/doc hashes are recorded by `npm run docs:record` in `docs/evidence/feature-hashes.json`; one bounded live FM/UI QA run passed; production readiness and network isolation remain unverified. The [E2B Embed transport delta](../e2b-embed-connection/specs/e2b-embed-connection/spec.md) adds AC-401–405, [workspace compatibility](../e2b-template-workspace/specs/e2b-template-workspace/spec.md) adds AC-501–503, and the [operator timeout delta](../operator-task-timeout/specs/operator-task-timeout/spec.md) adds AC-601–604 for future tasks.
 
 | Acceptance | Feature/source plan | Tests | Evidence/status |
 | --- | --- | --- | --- |
@@ -21,6 +21,10 @@ Accepted local scope 2026-10-12. Exact test paths were reconciled with the imple
 | AC-501 | e2b-template-workspace | `packages/sandbox/src/__tests__/sandbox-manager.test.ts` | Live fixed-path preparation passed |
 | AC-502 | e2b-template-workspace | `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts` | Live SDK nonzero-exit normalization and bounded repair passed |
 | AC-503 | e2b-template-workspace | `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts` | Live kill and zero-after inventory passed; erasure not established |
+| AC-601 | operator-task-timeout | `apps/api/src/__tests__/task-timeout.test.ts` | Local strict config tests passed; compiled API activated with 3,600,000 ms after zero-active-task preflight |
+| AC-602 | operator-task-timeout | `apps/api/src/__tests__/task-timeout.test.ts`, `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `packages/sandbox/src/__tests__/claude-md-generator.test.ts` | Local aligned-budget tests and separate non-FM SDK 610-second boundary PASS; new API activated for future tasks |
+| AC-603 | operator-task-timeout | `apps/api/src/__tests__/execute-task.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts`, `packages/sandbox/src/__tests__/claude-md-generator.test.ts` | Runtime tier decisions removed; legacy auth plan remains inert |
+| AC-604 | operator-task-timeout | `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `apps/api/src/__tests__/execute-task.test.ts` | Local cleanup regression and non-FM SDK probe cleanup PASS; old failed task was not retroactively extended |
 | AC-301 | web-workspace | `e2e/workspace.spec.ts` | Live QA registration, settings and task UI passed |
 | AC-302 | web-workspace | `e2e/workspace.spec.ts` | Live QA save/reload and key replacement passed; model-only edit/delete verified in local browser E2E |
 | AC-303 | web-workspace | `e2e/workspace.spec.ts` | Cloud.ru tokens, Russian labels, responsive and accessible controls verified locally; live QA used desktop UI |

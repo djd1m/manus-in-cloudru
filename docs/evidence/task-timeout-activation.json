@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-12T09:16:49.847704+00:00",
+  "compiledBuild": "shared, sandbox and API builds exited 0",
+  "compiledTaskTimeoutMs": 3600000,
+  "activeUserTasksBeforeRestart": 0,
+  "previousApiPid": 43871,
+  "newApiPid": 41806,
+  "apiHealth": {
+    "httpStatus": 200,
+    "sandboxMode": "live",
+    "sandboxConfigured": true
+  },
+  "scope": "new tasks only; old research remains failed",
+  "credentialsOutput": false,
+  "userTaskReplayed": false
+}

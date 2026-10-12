@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-10-12T08:57:31.755Z",
+  "mode": "live SDK command crossing old ten-minute boundary; no FM calls",
+  "requestedTimeoutMs": 3600000,
+  "plannedCommandDurationSeconds": 610,
+  "credentialsOutput": false,
+  "sandboxId": "ibt2gli44wx3p42p9h3vq",
+  "observedTtlMs": 3600000,
+  "state": "finished",
+  "elapsedMs": 610034,
+  "exitCode": 0,
+  "markerMatched": true,
+  "result": "PASS",
+  "cleanup": "PASS",
+  "finishedAt": "2026-10-12T09:07:42.034Z"
+}

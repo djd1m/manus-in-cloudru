@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { z } from 'zod';
 import { isIP } from 'node:net';
 import { missingPrivateE2bConnectionFields, privateE2bConnectionSchema } from './e2b-connection-config.js';
+import { DEFAULT_TASK_TIMEOUT_MS } from '@manusru/shared';
 
 const DEV_SESSION_SECRET = 'dev-session-secret-change-me-in-production!!';
 const cidr = z.string().refine((value) => {
@@ -25,6 +26,10 @@ const configSchema = z.object({
     .default('postgresql://manusru:manusru@localhost:5432/manusru'),
 
   FM_ENCRYPTION_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, 'FM_ENCRYPTION_KEY must be 64 hex characters'),
+  TASK_TIMEOUT_MS: z.string().default(String(DEFAULT_TASK_TIMEOUT_MS))
+    .refine((value) => /^[1-9]\d*$/.test(value), 'TASK_TIMEOUT_MS must be a positive decimal integer')
+    .transform(Number)
+    .pipe(z.number().int().min(60_000).max(86_400_000)),
   E2B_ALLOWED_OUT_CIDRS: z.string().default('37.44.197.215/32,8.8.8.8/32')
     .transform((value) => value.split(',').map((item) => item.trim()))
     .pipe(z.array(cidr).min(1)),

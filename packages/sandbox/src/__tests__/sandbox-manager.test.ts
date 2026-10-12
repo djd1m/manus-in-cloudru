@@ -35,19 +35,24 @@ function fixture(exitCode = 0, result = { type: 'result', result: 'готово'
 
 async function drain(manager: SandboxManager, onArtifacts = async (_: Artifact[]) => {}) {
   const events: SandboxEvent[] = [];
-  for await (const event of manager.createAndExecute(task, 'free', credential, onArtifacts)) events.push(event);
+  for await (const event of manager.createAndExecute(task, credential, onArtifacts)) events.push(event);
   return events;
 }
 
 describe('SandboxManager', () => {
   it('passes only FM runtime credentials and waits for durable artifacts before success and kill', async () => {
-    const { factory, killed, calls } = fixture();
-    const manager = new SandboxManager({ templateId: 'private-template' }, factory, logger);
+    const { sandbox, factory, killed, calls } = fixture();
+    const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger);
     let persisted: Artifact[] = [];
     const events = await drain(manager, async (artifacts) => { persisted = artifacts; calls.push('persist'); });
     expect(factory.create).toHaveBeenCalledWith('private-template', expect.objectContaining({
       envs: { FM_API_KEY: credential.apiKey, FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '524288' },
+      timeoutMs: 5_400_000,
     }));
+    expect(sandbox.commands.run).toHaveBeenCalledWith('/tmp/run-claude.sh', expect.objectContaining({ timeoutMs: 5_400_000 }));
+    const context = vi.mocked(sandbox.files.write).mock.calls.find(([path]) => path === '/workspace/CLAUDE.md')?.[1];
+    expect(context).toContain('90 мин');
+    expect(context).not.toContain('10 мин');
     expect(persisted[0]?.content).toEqual(Buffer.from([0, 255, 1]));
     expect(calls.indexOf('persist')).toBeLessThan(calls.indexOf('kill'));
     expect(events.map((event) => event.type)).toEqual(['agent_message', 'console_output', 'artifacts_ready', 'task_complete']);
@@ -73,7 +78,7 @@ describe('SandboxManager', () => {
       }
       return baseRun(cmd, opts);
     });
-    const events = await drain(new SandboxManager({ templateId: 'private-template' }, factory, logger));
+    const events = await drain(new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger));
     const repairIndex = calls.findIndex((cmd) => cmd.startsWith('sudo -n install -d '));
     expect(repairIndex).toBeGreaterThan(1);
     expect(calls[repairIndex]).toBe('sudo -n install -d -o "$(id -u)" -g "$(id -g)" -m 700 -- /workspace /artifacts');
@@ -106,7 +111,7 @@ describe('SandboxManager', () => {
       }
       throw new Error(`Unexpected command after failed preparation: ${cmd}`);
     });
-    await expect(drain(new SandboxManager({ templateId: 'private-template' }, factory, logger)))
+    await expect(drain(new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger)))
       .rejects.toMatchObject({ code: 'STREAM_ERROR' });
     expect(sandbox.files.write).not.toHaveBeenCalled();
     expect(calls).not.toContain('/tmp/run-claude.sh');
@@ -116,10 +121,10 @@ describe('SandboxManager', () => {
 
   it('never reports completion when CLI exits nonzero even after a result event', async () => {
     const { factory, killed } = fixture(1);
-    const manager = new SandboxManager({ templateId: 'private-template' }, factory, logger);
+    const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger);
     const emitted: string[] = [];
     await expect((async () => {
-      for await (const event of manager.createAndExecute(task, 'free', credential)) emitted.push(event.type);
+      for await (const event of manager.createAndExecute(task, credential)) emitted.push(event.type);
     })()).rejects.toMatchObject({ code: 'AGENT_EXIT_FAILED' });
     expect(emitted).not.toContain('task_complete');
     expect(killed).toHaveBeenCalledTimes(1);
@@ -127,13 +132,13 @@ describe('SandboxManager', () => {
 
   it('fails on a CLI-reported error despite zero exit code', async () => {
     const { factory } = fixture(0, { type: 'result', result: 'failed', is_error: true } as never);
-    const manager = new SandboxManager({ templateId: 'private-template' }, factory, logger);
+    const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger);
     await expect(drain(manager)).rejects.toMatchObject({ code: 'AGENT_REPORTED_ERROR' });
   });
 
   it('kills only the active sandbox on interrupt', async () => {
     const { factory, killed } = fixture();
-    const manager = new SandboxManager({ templateId: 'private-template' }, factory, logger);
+    const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger);
     await manager.interrupt(task.taskId);
     await expect(drain(manager)).rejects.toMatchObject({ code: 'STREAM_ERROR' });
     expect(factory.create).not.toHaveBeenCalled();
@@ -156,10 +161,10 @@ describe('SandboxManager', () => {
     const second = fixture();
     const factory: E2BSandboxFactory = { create: vi.fn()
       .mockResolvedValueOnce(first.sandbox).mockResolvedValueOnce(second.sandbox) };
-    const manager = new SandboxManager({ templateId: 'private-template' }, factory, logger);
+    const manager = new SandboxManager({ templateId: 'private-template', taskTimeoutMs: 5_400_000 }, factory, logger);
     const firstEvents: string[] = [];
     const running = (async () => {
-      for await (const event of manager.createAndExecute(task, 'free', credential)) firstEvents.push(event.type);
+      for await (const event of manager.createAndExecute(task, credential)) firstEvents.push(event.type);
     })();
     await cliStarted;
     await manager.interrupt(task.taskId);
@@ -168,7 +173,7 @@ describe('SandboxManager', () => {
     expect(first.sandbox.kill).toHaveBeenCalled();
     const nextTask = { ...task, taskId: '22222222-2222-4333-8444-555555555555' };
     const nextEvents: SandboxEvent[] = [];
-    for await (const event of manager.createAndExecute(nextTask, 'free', credential)) nextEvents.push(event);
+    for await (const event of manager.createAndExecute(nextTask, credential)) nextEvents.push(event);
     expect(nextEvents.at(-1)?.type).toBe('task_complete');
     expect(second.killed).toHaveBeenCalledTimes(1);
   });
@@ -179,11 +184,11 @@ describe('SandboxManager', () => {
       if (cmd === '/tmp/run-claude.sh') throw new Error('agent crash');
       return { stdout: '', stderr: '', exitCode: 0 };
     });
-    await expect(drain(new SandboxManager({ templateId: 'private' }, rejected.factory, logger)))
+    await expect(drain(new SandboxManager({ templateId: 'private', taskTimeoutMs: 5_400_000 }, rejected.factory, logger)))
       .rejects.toMatchObject({ code: 'AGENT_EXIT_FAILED' });
     expect(rejected.killed).toHaveBeenCalledTimes(1);
     const persist = fixture();
-    await expect(drain(new SandboxManager({ templateId: 'private' }, persist.factory, logger), async () => {
+    await expect(drain(new SandboxManager({ templateId: 'private', taskTimeoutMs: 5_400_000 }, persist.factory, logger), async () => {
       throw new Error('database unavailable');
     })).rejects.toMatchObject({ code: 'STREAM_ERROR' });
     expect(persist.killed).toHaveBeenCalledTimes(1);
@@ -206,8 +211,8 @@ describe('SandboxManager', () => {
     });
     const events: SandboxEvent[] = [];
     await expect((async () => {
-      for await (const event of new SandboxManager({ templateId: 'private' }, sample.factory, logger)
-        .createAndExecute(task, 'free', credential)) events.push(event);
+      for await (const event of new SandboxManager({ templateId: 'private', taskTimeoutMs: 5_400_000 }, sample.factory, logger)
+        .createAndExecute(task, credential)) events.push(event);
     })()).rejects.toMatchObject({ code: 'ARTIFACT_COLLECT_FAILED' });
     expect(JSON.stringify(events)).not.toContain(credential.apiKey);
     expect(events.some((event) => event.type === 'task_complete')).toBe(false);
@@ -225,7 +230,7 @@ describe('SandboxManager', () => {
       if (cmd.startsWith('find /artifacts')) return { stdout: '', stderr: '', exitCode: 0 };
       return { stdout: '', stderr: '', exitCode: 0 };
     });
-    const events = await drain(new SandboxManager({ templateId: 'private' }, sample.factory, logger));
+    const events = await drain(new SandboxManager({ templateId: 'private', taskTimeoutMs: 5_400_000 }, sample.factory, logger));
     expect(JSON.stringify(events)).not.toContain(credential.apiKey);
     expect(events.find((event) => event.type === 'agent_message')?.data['text']).toBe('[REDACTED]');
   });
@@ -239,7 +244,7 @@ describe('SandboxManager', () => {
       return { stdout: '', stderr: '', exitCode: 0 };
     });
     const persisted = vi.fn(async () => {});
-    await expect(drain(new SandboxManager({ templateId: 'private' }, sample.factory, logger), persisted))
+    await expect(drain(new SandboxManager({ templateId: 'private', taskTimeoutMs: 5_400_000 }, sample.factory, logger), persisted))
       .rejects.toMatchObject({ code: 'ARTIFACT_COLLECT_FAILED' });
     expect(persisted).not.toHaveBeenCalled();
   });

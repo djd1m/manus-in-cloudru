@@ -12,23 +12,8 @@ export const TaskStatus = z.enum([
 ]);
 export type TaskStatus = z.infer<typeof TaskStatus>;
 
-// ── User Plan ───────────────────────────────────────────────────
-
-export const PlanTier = z.enum(['free', 'starter', 'pro', 'business']);
-export type PlanTier = z.infer<typeof PlanTier>;
-
-export const PLAN_LIMITS = {
-  free: { timeoutMs: 10 * 60_000, maxParallel: 1, model: 'sonnet' },
-  starter: { timeoutMs: 20 * 60_000, maxParallel: 2, model: 'sonnet' },
-  pro: { timeoutMs: 30 * 60_000, maxParallel: 5, model: 'opus' },
-  business: { timeoutMs: 60 * 60_000, maxParallel: 10, model: 'opus' },
-} as const satisfies Record<PlanTier, PlanLimits>;
-
-export interface PlanLimits {
-  timeoutMs: number;
-  maxParallel: number;
-  model: string;
-}
+// One operator budget for new tasks. Legacy account plans are not execution policy.
+export const DEFAULT_TASK_TIMEOUT_MS = 60 * 60_000;
 
 // ── Task Input ──────────────────────────────────────────────────
 
@@ -60,6 +45,7 @@ export type TaskInput = z.infer<typeof TaskInputSchema>;
 
 export const SandboxConfigSchema = z.object({
   templateId: z.string().min(1),
+  taskTimeoutMs: z.number().int().min(60_000).max(86_400_000).default(DEFAULT_TASK_TIMEOUT_MS),
 });
 export type SandboxConfig = z.infer<typeof SandboxConfigSchema>;
 

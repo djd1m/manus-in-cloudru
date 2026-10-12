@@ -1,5 +1,4 @@
-import type { TaskInput, PlanTier } from '@manusru/shared';
-import { PLAN_LIMITS } from '@manusru/shared';
+import type { TaskInput } from '@manusru/shared';
 
 // ── Strategy generators ──────────────────────────────────────────
 
@@ -71,8 +70,7 @@ function buildGenericStrategy(): string {
 // ── Helpers ──────────────────────────────────────────────────────
 
 function formatTimeout(ms: number): string {
-  const minutes = Math.round(ms / 60_000);
-  return `${minutes} мин`;
+  return ms % 60_000 === 0 ? `${ms / 60_000} мин` : `${ms} мс`;
 }
 
 function buildStrategy(task: TaskInput): string {
@@ -100,9 +98,8 @@ function buildStrategy(task: TaskInput): string {
  * context about the task, available tools, constraints and expected
  * output conventions.
  */
-export function generateClaudeMd(task: TaskInput, plan: PlanTier, fmModel = 'MiniMaxAI/MiniMax-M3'): string {
-  const limits = PLAN_LIMITS[plan];
-  const timeoutFormatted = formatTimeout(limits.timeoutMs);
+export function generateClaudeMd(task: TaskInput, taskTimeoutMs: number, fmModel = 'MiniMaxAI/MiniMax-M3'): string {
+  const timeoutFormatted = formatTimeout(taskTimeoutMs);
 
   return `# МанусРУ Agent Context
 
@@ -164,7 +161,6 @@ ${buildStrategy(task)}
 
 | Параметр | Значение |
 |---|---|
-| Максимум параллельных подагентов | **${limits.maxParallel}** |
 | Таймаут сессии | **${timeoutFormatted}** |
 | Язык ответов | **Русский** |
 | Модель Cloud.ru FM | **${fmModel}** |

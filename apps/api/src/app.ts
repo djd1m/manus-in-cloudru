@@ -79,6 +79,7 @@ const e2bFactory = configured && mode === 'live'
 const sandboxManager = new SandboxManager(
   {
     templateId: config.E2B_TEMPLATE_ID ?? 'demo-template',
+    taskTimeoutMs: config.TASK_TIMEOUT_MS,
   },
   options.sandboxFactory ?? (mode === 'demo' ? demoSandboxFactory : e2bFactory),
   app.log as never,

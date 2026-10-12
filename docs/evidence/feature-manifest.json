@@ -59,6 +59,20 @@
       "mode": "local sandbox/API regression plus live workspace repair and bounded FM UI QA"
     },
     {
+      "id": "operator-task-timeout",
+      "acceptance": {
+        "AC-601": ["apps/api/src/__tests__/task-timeout.test.ts"],
+        "AC-602": ["apps/api/src/__tests__/task-timeout.test.ts", "packages/sandbox/src/__tests__/sandbox-manager.test.ts", "packages/sandbox/src/__tests__/claude-md-generator.test.ts"],
+        "AC-603": ["apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "packages/sandbox/src/__tests__/claude-md-generator.test.ts"],
+        "AC-604": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts"]
+      },
+      "docs": ["features/operator-task-timeout/01_requirements.md", "features/operator-task-timeout/05_architecture.md", "features/operator-task-timeout/06_implementation_plan.md", "openspec/changes/operator-task-timeout/proposal.md", "openspec/changes/operator-task-timeout/specs/operator-task-timeout/spec.md", "openspec/changes/operator-task-timeout/tasks.md", "openspec/changes/operator-task-timeout/acceptance-map.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", ".env.example", "DEVELOPMENT_GUIDE.md", "docs/Specification.md", "docs/delivery-status.md", "docs/evidence/operator-task-timeout-validation.md", "docs/evidence/feature-manifest.json", "features/operator-task-timeout/00_complexity_assessment.md", "README.md", "docs/evidence/independent-review.md", "docs/evidence/task-timeout-name-check.json", "docs/evidence/task-timeout-live-boundary.json", "docs/evidence/task-timeout-activation.json"],
+      "sourceDirs": ["apps/api/src", "packages/shared/src", "packages/sandbox/src"],
+      "sourceFiles": ["apps/api/package.json", "packages/shared/package.json", "packages/sandbox/package.json", "package.json", "package-lock.json"],
+      "verify": ["test:api", "test:sandbox", "typecheck"],
+      "mode": "local strict configuration/runtime tests, separate non-FM 610-second SDK boundary PASS, and safe compiled API activation for future tasks"
+    },
+    {
       "id": "web-workspace",
       "acceptance": {
         "AC-301": ["e2e/workspace.spec.ts"],

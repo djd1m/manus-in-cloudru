@@ -130,6 +130,7 @@ function createMockTaskRepository(): TaskRepository {
 // ── Tests ─────────────────────────────────────────────────────────────────
 
 describe('executeTask', () => {
+  const fm = { apiKey: 'fm-test-key', model: 'MiniMaxAI/MiniMax-M3' };
   let taskRepository: TaskRepository;
   let wsManager: WsManager;
   let logger: ReturnType<typeof createMockLogger>;
@@ -153,7 +154,7 @@ describe('executeTask', () => {
     await executeTask(
       task.id, 'test task', null,
       mockSandbox as never,
-      taskRepository, wsManager, logger,
+      taskRepository, wsManager, logger, fm,
     );
 
     const result = await taskRepository.getById(task.id);
@@ -175,7 +176,7 @@ describe('executeTask', () => {
     await executeTask(
       task.id, 'test task', null,
       mockSandbox as never,
-      taskRepository, wsManager, logger,
+      taskRepository, wsManager, logger, fm,
     );
 
     // task_complete is also buffered
@@ -191,7 +192,7 @@ describe('executeTask', () => {
     await executeTask(
       task.id, 'test task', null,
       mockSandbox as never,
-      taskRepository, wsManager, logger,
+      taskRepository, wsManager, logger, fm,
     );
 
     const result = await taskRepository.getById(task.id);
@@ -226,7 +227,7 @@ describe('executeTask', () => {
     await executeTask(
       task.id, 'test task', null,
       mockSandbox as never,
-      taskRepository, wsManager, logger,
+      taskRepository, wsManager, logger, fm,
     );
 
     // Should have stopped after detecting interrupted status
@@ -238,7 +239,7 @@ describe('executeTask', () => {
     const task = await taskRepository.create('user-1', 'test task', null);
 
     const mockSandbox = {
-      createAndExecute: async function* (_task: unknown, _plan: unknown, _fm: unknown, persist: (items: Array<{path: string; size: number; content: Buffer}>) => Promise<void>) {
+      createAndExecute: async function* (_task: unknown, _fm: unknown, persist: (items: Array<{path: string; size: number; content: Buffer}>) => Promise<void>) {
         await persist([{ path: 'report.pdf', size: 3, content: Buffer.from('abc') }]);
         yield { type: 'artifacts_ready', data: { files: [{ path: 'report.pdf', size: 3 }] }, timestamp: Date.now() } as SandboxEvent;
         yield { type: 'task_complete', data: { result: 'done' }, timestamp: Date.now() } as SandboxEvent;
@@ -248,7 +249,7 @@ describe('executeTask', () => {
     await executeTask(
       task.id, 'test task', null,
       mockSandbox as never,
-      taskRepository, wsManager, logger,
+      taskRepository, wsManager, logger, fm,
     );
 
     const result = await taskRepository.getById(task.id);
@@ -266,7 +267,7 @@ describe('executeTask', () => {
       finally { cleanupStarted(); await cleanup; }
     } };
     const broadcast = vi.spyOn(wsManager, 'broadcast');
-    const running = executeTask(task.id, 'task', null, sandbox as never, taskRepository, wsManager, logger);
+    const running = executeTask(task.id, 'task', null, sandbox as never, taskRepository, wsManager, logger, fm);
     await started;
     await taskRepository.updateStatus(task.id, 'interrupted');
     finishCleanup();
@@ -281,7 +282,7 @@ describe('executeTask', () => {
     const broadcast = vi.spyOn(wsManager, 'broadcast');
     await executeTask(task.id, 'task', null, createMockSandboxManager([
       { type: 'task_complete', data: { result: 'result' }, timestamp: Date.now() },
-    ]) as never, taskRepository, wsManager, logger);
+    ]) as never, taskRepository, wsManager, logger, fm);
     expect((await taskRepository.getById(task.id))?.status).toBe('failed');
     expect(broadcast.mock.calls.some(([, event]) => event.type === 'task_complete')).toBe(false);
   });

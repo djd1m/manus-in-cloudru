@@ -1,4 +1,4 @@
-import type { SandboxEvent, PlanTier } from '@manusru/shared';
+import type { SandboxEvent } from '@manusru/shared';
 import type { SandboxManager } from '@manusru/sandbox';
 import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { SandboxError } from '@manusru/sandbox';
@@ -18,8 +18,7 @@ export async function executeTask(
   taskRepository: TaskRepository,
   wsManager: WsManager,
   logger: ExecuteTaskLogger,
-  plan: PlanTier = 'free',
-  fm?: FmRuntimeCredential,
+  fm: FmRuntimeCredential,
 ): Promise<void> {
   const creating = await taskRepository.updateStatus(taskId, 'creating_sandbox');
   if (creating === false) return;
@@ -47,7 +46,7 @@ export async function executeTask(
 
     let finalEvent: SandboxEvent | undefined;
     for await (const event of sandboxManager.createAndExecute(
-      taskInput, plan, fm!, (artifacts) => taskRepository.persistArtifacts(taskId, artifacts),
+      taskInput, fm, (artifacts) => taskRepository.persistArtifacts(taskId, artifacts),
     )) {
       // Check if task was interrupted externally
       const task = await taskRepository.getById(taskId);

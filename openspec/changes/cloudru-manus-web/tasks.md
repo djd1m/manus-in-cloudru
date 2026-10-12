@@ -5,6 +5,8 @@
 - [x] 3. web-workspace: implement AC-301 through AC-304, run local browser E2E and collect screenshots, review diff, update acceptance-map.md with evidence.
 - [x] 4. Run final build/typecheck and applicable regression tests; reconcile current docs and code against every acceptance ID.
 - [x] 5. Bounded live Cloud.ru E2B/FM QA: create → execute → browser stream → artifact download → kill/inventory, invalid-key failure and active cancellation. Production reliability, complete isolation and forensic erasure remain outside this run.
+- [x] 6. Replace the inherited ten-minute execution deadline in source with a single operator budget for future tasks; local regressions and a separate non-FM 610-second SDK probe passed.
+- [x] 7. Root safely activated the new compiled API for future tasks after confirming zero active user tasks; [activation receipt](../../../docs/evidence/task-timeout-activation.json) records 3,600,000 ms and health 200. The prior research task remains failed; its two partial files are private recovery data, not a completed result.
 
 A task is checked only after recorded evidence. After each tested slice, inspect its changed files, public API behavior, configuration and tests against its spec; document deviations explicitly. Historical upstream docs retain provenance but must not be presented as current functionality.
 

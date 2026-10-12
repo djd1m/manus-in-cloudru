@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-12T08:49:39.586Z",
+  "runtime": "claude-code",
+  "model": "MiniMaxAI/MiniMax-M3",
+  "network": "FM/DNS only; unchanged",
+  "checks": [],
+  "credentialsOutput": false,
+  "sandboxId": "ievbzy2rrd5mabtx0cjy3",
+  "commandExitCode": 1,
+  "stderr": "[claude-code:unrecognized_model] {\"model\":\"MiniMaxAI/MiniMax-M3\",\"query_source\":\"sdk\"}\n",
+  "claudeResult": {
+    "isError": true,
+    "subtype": "success",
+    "result": "Failed to authenticate. API Error: 403 Requested model is not available for this project"
+  },
+  "cleanup": "PASS"
+}

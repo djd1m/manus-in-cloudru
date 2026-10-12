@@ -1,0 +1,23 @@
+{
+  "nativeCli": "NOT ESTABLISHED, exit 2: scanner assumes different workspace layout",
+  "instrument": "installed harness-core source name-check, generic rg census",
+  "scope": "apps/packages source TS/TSX; no dist or node_modules",
+  "files": 94,
+  "outcome": "free",
+  "exit": 0,
+  "results": [
+    {
+      "kind": "export",
+      "name": "DEFAULT_TASK_TIMEOUT_MS",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "module",
+      "name": "task-timeout.test",
+      "verdict": "free",
+      "where": ""
+    }
+  ],
+  "reason": "all 2 name(s) are free"
+}
