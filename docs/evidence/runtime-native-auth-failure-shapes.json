@@ -1,0 +1,371 @@
+{
+  "schema": "runtime-native-auth-failure-shapes/1",
+  "startedAt": "2026-10-12T18:33:26.367Z",
+  "model": "MiniMaxAI/MiniMax-M2.5",
+  "contextLength": 196608,
+  "scope": "Native invalid-credential fatal/error shape probe; synthetic invalid key only; no application acceptance",
+  "sanitization": "Free text replaced by byte length, IDs consistently pseudonymized per runtime, embedded JSON output parsed then sanitized; no raw prompts/provider bodies retained",
+  "runtimes": [
+    {
+      "runtime": "claude-code",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "sandboxId": "ie0twv98znj6l8nrphopx",
+      "commandError": "CommandExitError",
+      "exitCode": 1,
+      "elapsedMs": 2132,
+      "stderrBytes": 89,
+      "stdoutBytes": 4390,
+      "events": [
+        {
+          "type": "system",
+          "subtype": "init",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "cwd",
+            "session_id",
+            "tools",
+            "mcp_servers",
+            "model",
+            "permissionMode",
+            "slash_commands",
+            "terminal_slash_commands",
+            "apiKeySource",
+            "claude_code_version",
+            "output_style",
+            "agents",
+            "skills",
+            "plugins",
+            "capabilities",
+            "analytics_disabled",
+            "product_feedback_disabled",
+            "uuid",
+            "memory_paths",
+            "messaging_socket_path",
+            "fast_mode_state",
+            "fast_mode_disabled_reason",
+            "per_turn_effort_active",
+            "view_mode"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "assistant",
+          "message": {
+            "diagnostics": null,
+            "id": "id-2",
+            "container": null,
+            "model": {
+              "kind": "string",
+              "utf8Bytes": 11
+            },
+            "role": "assistant",
+            "stop_details": null,
+            "stop_reason": "stop_sequence",
+            "stop_sequence": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "type": "message",
+            "usage": {
+              "output_tokens_details": null,
+              "input_tokens": 0,
+              "output_tokens": 0,
+              "cache_creation_input_tokens": 0,
+              "cache_read_input_tokens": 0,
+              "server_tool_use": {
+                "web_search_requests": 0,
+                "web_fetch_requests": 0
+              },
+              "service_tier": null,
+              "cache_creation": {
+                "ephemeral_1h_input_tokens": 0,
+                "ephemeral_5m_input_tokens": 0
+              },
+              "inference_geo": null,
+              "iterations": null,
+              "speed": null,
+              "fallback_credit": null
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": {
+                  "kind": "string",
+                  "utf8Bytes": 37
+                }
+              }
+            ],
+            "context_management": null
+          },
+          "parent_tool_use_id": null,
+          "session_id": "id-1",
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "timestamp": {
+            "kind": "string",
+            "utf8Bytes": 24
+          },
+          "error": {
+            "kind": "string",
+            "utf8Bytes": 7
+          },
+          "is_api_error_message": true
+        },
+        {
+          "duration_api_ms": 0,
+          "stop_reason": "stop_sequence",
+          "session_id": "id-1",
+          "total_cost_usd": 0,
+          "usage": {
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "input_tokens": 0,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "output_tokens": 0,
+            "server_tool_use": {
+              "web_search_requests": 0,
+              "web_fetch_requests": 0
+            },
+            "service_tier": {
+              "kind": "string",
+              "utf8Bytes": 8
+            },
+            "cache_creation": {
+              "ephemeral_1h_input_tokens": 0,
+              "ephemeral_5m_input_tokens": 0
+            },
+            "inference_geo": {
+              "kind": "string",
+              "utf8Bytes": 0
+            },
+            "iterations": [],
+            "speed": {
+              "kind": "string",
+              "utf8Bytes": 8
+            },
+            "fallback_credit": null
+          },
+          "modelUsage": {},
+          "permission_denials": [],
+          "terminal_reason": {
+            "kind": "string",
+            "utf8Bytes": 9
+          },
+          "fast_mode_state": {
+            "kind": "string",
+            "utf8Bytes": 3
+          },
+          "fast_mode_disabled_reason": {
+            "kind": "string",
+            "utf8Bytes": 19
+          },
+          "subagent_stats": {
+            "spawned": 0,
+            "requested": {
+              "background": 0,
+              "foreground": 0,
+              "unset": 0
+            },
+            "started_in_background": 0,
+            "max_depth": 0,
+            "spawned_by_subagents": 0,
+            "completed": 0,
+            "failed": 0,
+            "killed": {
+              "parent": 0,
+              "user": 0,
+              "system": 0
+            },
+            "refused": {
+              "depth_limit": 0,
+              "concurrency_limit": 0,
+              "budget": 0
+            },
+            "by_type": {}
+          },
+          "safety_stops": 0,
+          "is_error": true,
+          "num_turns": 1,
+          "subtype": "success",
+          "api_error_status": 400,
+          "result": {
+            "kind": "string",
+            "utf8Bytes": 37
+          },
+          "type": "result",
+          "duration_ms": 279,
+          "uuid": {
+            "kind": "string",
+            "utf8Bytes": 36
+          },
+          "queued_turn_count": 0,
+          "result_index": 0
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "failureObserved": true
+    },
+    {
+      "runtime": "opencode",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "sandboxId": "i0wdi0jb4w99s95v50k8z",
+      "commandError": "CommandExitError",
+      "exitCode": 1,
+      "elapsedMs": 4640,
+      "stderrBytes": 0,
+      "stdoutBytes": 789,
+      "events": [
+        {
+          "type": "error",
+          "timestamp": 1791830014017,
+          "sessionID": "id-1",
+          "error": {
+            "name": "APIError",
+            "data": {
+              "message": {
+                "kind": "string",
+                "utf8Bytes": 35
+              },
+              "statusCode": 400,
+              "isRetryable": false,
+              "responseHeaders": {
+                "redacted": "provider-headers-omitted"
+              },
+              "responseBody": {
+                "redacted": "provider-body-omitted"
+              },
+              "metadata": {
+                "url": {
+                  "kind": "string",
+                  "utf8Bytes": 58
+                }
+              }
+            }
+          }
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "failureObserved": true
+    },
+    {
+      "runtime": "codex",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "sandboxId": "igdi3495muqv5s7a1z789",
+      "commandError": "CommandExitError",
+      "exitCode": 1,
+      "elapsedMs": 20165,
+      "stderrBytes": 39,
+      "stdoutBytes": 884,
+      "events": [
+        {
+          "type": "thread.started",
+          "thread_id": "id-1"
+        },
+        {
+          "type": "item.completed",
+          "item": {
+            "id": "id-2",
+            "type": "error",
+            "message": {
+              "kind": "string",
+              "utf8Bytes": 120
+            }
+          }
+        },
+        {
+          "type": "turn.started"
+        },
+        {
+          "type": "error",
+          "message": {
+            "kind": "string",
+            "utf8Bytes": 237
+          }
+        },
+        {
+          "type": "turn.failed",
+          "error": {
+            "message": {
+              "kind": "string",
+              "utf8Bytes": 237
+            }
+          }
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "failureObserved": true
+    },
+    {
+      "runtime": "hermes",
+      "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "sandboxId": "irfsx5kn8xg3yuwl8cn0l",
+      "commandError": "CommandExitError",
+      "exitCode": 1,
+      "elapsedMs": 12254,
+      "stderrBytes": 36,
+      "stdoutBytes": 633,
+      "events": [
+        {
+          "type": "system",
+          "subtype": "init",
+          "observedKeys": [
+            "type",
+            "subtype",
+            "model",
+            "session_id",
+            "timestamp"
+          ],
+          "session_id": "id-1"
+        },
+        {
+          "type": "result",
+          "session_id": "id-1",
+          "exit_code": 1,
+          "text": {
+            "kind": "string",
+            "utf8Bytes": 225
+          },
+          "tokens": {
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "cache_read": 0,
+            "cache_write": 0
+          },
+          "duration_ms": 4891,
+          "error": {
+            "kind": "string",
+            "utf8Bytes": 32
+          },
+          "timestamp": 1791830046862
+        }
+      ],
+      "nonJsonLineCount": 0,
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "failureObserved": true
+    }
+  ],
+  "completedAt": "2026-10-12T18:34:07.464Z",
+  "credentialKind": "Synthetic deliberately invalid string; approved real credential source was not read",
+  "nativeCommandTimeoutMs": 80000,
+  "sandboxSafetyTtlMs": 100000,
+  "outcome": "Observed native failure exit1 and terminal/error evidence for all four",
+  "limits": [
+    "Synthetic invalid-format key produced HTTP400 where native structured status was exposed; not a verified revoked-key401 contract",
+    "No raw provider messages, bodies or headers retained",
+    "No retry was issued by host; native internal retries were not individually observed",
+    "No application adapter/UI acceptance"
+  ]
+}
