@@ -1,0 +1,26 @@
+{
+  "snapshotId": "c3005ec3-59f8-52f9-a7e4-cb65b7530d6b",
+  "baseSha": "09671534df7bffff6c06a6827e5728bde7b5f0a0",
+  "date": "2026-10-12",
+  "acceptance": "failed",
+  "environment": "isolated local checkout; local manusru_e2e PostgreSQL; demo browser fixture",
+  "typecheck": "passed",
+  "migration": "passed",
+  "apiBuild": "passed",
+  "webBuild": "passed",
+  "apiTestsPassed": 214,
+  "sandboxTestsPassed": 90,
+  "webTestsPassed": 5,
+  "realDatabaseTestsPassed": 6,
+  "browserTestsPassed": 1,
+  "browserTestsFailed": 3,
+  "failedBrowserScenarios": [
+    "new harness absent after reload",
+    "existing task/artifact workflow cannot launch",
+    "existing ownership artifact workflow cannot launch"
+  ],
+  "diagnosis": "Production registration supplies harnessLibrary while route handler reads opts.library; independently reviewed additional conflict recovery defects sent to Autopilot.",
+  "liveFmE2bForThisCode": "not-run",
+  "docsEvidenceRecorded": false,
+  "limitation": "Initial localhost-only demo browser run inherited TLS flag zero; subsequent network/test commands must explicitly use TLS verification. No live/provider calls or real credentials used in this browser run."
+}
