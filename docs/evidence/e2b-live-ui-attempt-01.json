@@ -1,0 +1,1 @@
+{"schema":"cloudru-manus-live-ui-diagnostic/1","stages":[{"name":"api-config","status":"complete"},{"name":"register","status":"complete"},{"name":"fm-settings","status":"failed","kind":"TimeoutError"}],"databaseCleanup":"deleted","sandboxCleanup":"not-independently-verified"}

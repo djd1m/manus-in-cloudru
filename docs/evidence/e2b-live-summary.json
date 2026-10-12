@@ -1,0 +1,29 @@
+{
+  "at": "2026-10-12T08:00:35.851808+00:00",
+  "scriptSha256": "d20b720b5178de1d7282a3a8737736ac7c77af5cbfd5a8e8177af4e4c2c65b02",
+  "scriptReviewedBy": "GPT-6 Astra",
+  "scriptCodedBy": "GPT-6 Sol",
+  "liveUiResult": "PASS",
+  "liveUiAttempts": 2,
+  "firstAttempt": "settings timeout; QA database cleanup succeeded",
+  "secondAttempt": "all three UI scenarios passed",
+  "firstTimeoutCause": "not proven; own web restarted and waits made explicit before second attempt",
+  "serverControlKey": "existing E2B team key configured in ignored server .env mode0600",
+  "userFmKey": "diagnostic key used only in deleted QA profile; every user enters their own FM key",
+  "tunnel": {
+    "launchAgent": "ru.cloudmanus.e2b-tunnel",
+    "controlForward": "127.0.0.1:4300",
+    "sandboxForward": "127.0.0.1:4302",
+    "keepAlive": true
+  },
+  "dockerApi": {
+    "build": "PASS",
+    "productionStartupHealth": 200,
+    "runtimeAuditVulnerabilities": 0
+  },
+  "credentialsOutput": false,
+  "vmRebooted": false,
+  "additionalCloudResourcesCreated": false,
+  "publicE2bPortsOpened": false,
+  "reviewedScriptPath": "scripts/diagnostics/e2b-live-ui.mjs"
+}

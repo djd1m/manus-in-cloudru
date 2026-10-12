@@ -51,6 +51,66 @@ describe('SandboxManager', () => {
     expect(persisted[0]?.content).toEqual(Buffer.from([0, 255, 1]));
     expect(calls.indexOf('persist')).toBeLessThan(calls.indexOf('kill'));
     expect(events.map((event) => event.type)).toEqual(['agent_message', 'console_output', 'artifacts_ready', 'task_complete']);
+    expect(calls.filter((cmd) => cmd.startsWith('sudo '))).toEqual([]);
+    expect(calls.indexOf('test ! -L /workspace && test ! -L /artifacts'))
+      .toBeLessThan(calls.indexOf('/tmp/run-claude.sh'));
+    expect(killed).toHaveBeenCalledTimes(1);
+  });
+
+  it('repairs root-owned fixed directories with noninteractive sudo before writing or running the agent', async () => {
+    const { sandbox, factory, killed, calls } = fixture();
+    const baseRun = sandbox.commands.run;
+    let writable = false;
+    sandbox.commands.run = vi.fn(async (cmd, opts) => {
+      calls.push(cmd);
+      if (cmd === 'test ! -L /workspace && test ! -L /artifacts') return { stdout: '', stderr: '', exitCode: 0 };
+      if (cmd === 'test -d /workspace && test -w /workspace && test -d /artifacts && test -w /artifacts') {
+        return { stdout: '', stderr: '', exitCode: writable ? 0 : 1 };
+      }
+      if (cmd.startsWith('sudo -n install -d ')) {
+        writable = true;
+        return { stdout: '', stderr: '', exitCode: 0 };
+      }
+      return baseRun(cmd, opts);
+    });
+    const events = await drain(new SandboxManager({ templateId: 'private-template' }, factory, logger));
+    const repairIndex = calls.findIndex((cmd) => cmd.startsWith('sudo -n install -d '));
+    expect(repairIndex).toBeGreaterThan(1);
+    expect(calls[repairIndex]).toBe('sudo -n install -d -o "$(id -u)" -g "$(id -g)" -m 700 -- /workspace /artifacts');
+    expect(calls[repairIndex]).not.toContain(credential.apiKey);
+    expect(calls.filter((cmd) => cmd === 'test -d /workspace && test -w /workspace && test -d /artifacts && test -w /artifacts')).toHaveLength(2);
+    expect(repairIndex).toBeLessThan(calls.indexOf('/tmp/run-claude.sh'));
+    expect(sandbox.files.write).toHaveBeenCalled();
+    expect(events.at(-1)?.type).toBe('task_complete');
+    expect(killed).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    { name: 'sudo denied', fail: 'sudo' },
+    { name: 'post-repair directory check still fails', fail: 'recheck' },
+    { name: 'symlink path', fail: 'symlink' },
+  ])('stops before file writes and CLI on $name', async ({ fail }) => {
+    const { sandbox, factory, killed, calls } = fixture();
+    let repairAttempted = false;
+    sandbox.commands.run = vi.fn(async (cmd) => {
+      calls.push(cmd);
+      if (cmd === 'test ! -L /workspace && test ! -L /artifacts') {
+        return { stdout: '', stderr: '', exitCode: fail === 'symlink' ? 1 : 0 };
+      }
+      if (cmd === 'test -d /workspace && test -w /workspace && test -d /artifacts && test -w /artifacts') {
+        return { stdout: '', stderr: '', exitCode: repairAttempted && fail !== 'recheck' ? 0 : 1 };
+      }
+      if (cmd.startsWith('sudo -n install -d ')) {
+        repairAttempted = true;
+        return { stdout: '', stderr: '', exitCode: fail === 'sudo' ? 1 : 0 };
+      }
+      throw new Error(`Unexpected command after failed preparation: ${cmd}`);
+    });
+    await expect(drain(new SandboxManager({ templateId: 'private-template' }, factory, logger)))
+      .rejects.toMatchObject({ code: 'STREAM_ERROR' });
+    expect(sandbox.files.write).not.toHaveBeenCalled();
+    expect(calls).not.toContain('/tmp/run-claude.sh');
+    expect(calls.some((cmd) => cmd.startsWith('sudo '))).toBe(fail !== 'symlink');
     expect(killed).toHaveBeenCalledTimes(1);
   });
 

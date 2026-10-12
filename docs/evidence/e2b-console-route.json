@@ -1,0 +1,63 @@
+{
+  "at": "2026-10-12T07:17:47.434Z",
+  "action": "owned VM console capability diagnostic",
+  "vmId": "06e42dd2-82c8-4c49-9b1a-d5b44668ba6d",
+  "projectId": "480195d3-0028-487d-b2ac-731c8724da2b",
+  "credentialsOutput": false,
+  "vmPowerChanged": false,
+  "securityGroupChanged": false,
+  "guestCommandExecuted": false,
+  "vmState": "running",
+  "guestAgentStatePresent": true,
+  "computeAgentStatePresent": false,
+  "vmBeforeConsoleFields": {
+    "vncUrlPresent": true,
+    "vncWsPresent": true
+  },
+  "vmAfterConsoleFields": {
+    "vncUrlPresent": true,
+    "vncWsPresent": true
+  },
+  "consoleCapabilityPresent": true,
+  "privateCapabilityStored": true,
+  "result": "PASS",
+  "uiProbe": {
+    "navigationHttpStatus": 200,
+    "connectControlPresent": false,
+    "result": "FAIL",
+    "failureStage": "canvas"
+  },
+  "domCheck": {
+    "httpStatus": 200,
+    "redirectedAcrossOrigin": false,
+    "canvasCount": 0,
+    "buttonCount": 1,
+    "iframeCount": 0,
+    "appUiScriptPresent": false,
+    "connectWordPresent": true,
+    "loginWordPresent": false,
+    "errorWordPresent": false,
+    "result": "READBACK"
+  },
+  "connectOnce": {
+    "httpStatus": 200,
+    "result": "FAIL",
+    "failure": "NOT_CONNECT_CONTROL"
+  },
+  "privateArtifactDirectory": "/tmp/cloudru-manus-console700",
+  "classification": "FRESH_TICKET_RFB_CONNECTED",
+  "consoleCredentialsRead": false,
+  "capabilityUrlPrinted": false,
+  "freshTicket": {
+    "getVncPostStatus": 204,
+    "subsequentVmGetValidatedHttpsAndWssPair": true,
+    "privateCapabilityStored": true
+  },
+  "viewOnlyRfb": {
+    "publicConnectEvent": true,
+    "websocketReadyState": 1,
+    "canvasCount": 1,
+    "guestKeysSent": false,
+    "framebufferContentInspected": false
+  }
+}

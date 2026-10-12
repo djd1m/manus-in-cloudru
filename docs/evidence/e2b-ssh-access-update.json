@@ -1,0 +1,71 @@
+{
+  "at": "2026-10-12T07:07:11.082Z",
+  "action": "approved owned SSH ingress addition",
+  "projectId": "480195d3-0028-487d-b2ac-731c8724da2b",
+  "vmId": "06e42dd2-82c8-4c49-9b1a-d5b44668ba6d",
+  "securityGroupId": "58dc0ae2-5508-41f5-99a7-c24725f3cbad",
+  "requestedCidr": "46.188.46.158/32",
+  "marker": "e2b-manus-ssh-current-20261012",
+  "cloudMutation": true,
+  "credentialsOutput": false,
+  "observedDirectEgressIPv4": "46.188.46.158",
+  "beforeRuleIds": [
+    "5422e465-df39-4aa1-b916-758d31e8c2b7",
+    "5499bf93-8705-4fac-9f2e-ad03996dcb48",
+    "72c1740d-1c8d-444e-a04e-45899bfa758c",
+    "83420e72-da12-4112-ad48-38fa532e104b",
+    "ae122d8b-6fd4-4cd4-b8ce-7c154de04d7b",
+    "bd203b05-f703-4a07-bd6f-8966f9410862",
+    "d3d92f7a-621f-41ab-817b-ed44af80904b"
+  ],
+  "postStatus": 201,
+  "newRuleId": "b319977e-5167-45d9-be13-653c1a48949e",
+  "afterRuleIds": [
+    "5422e465-df39-4aa1-b916-758d31e8c2b7",
+    "5499bf93-8705-4fac-9f2e-ad03996dcb48",
+    "72c1740d-1c8d-444e-a04e-45899bfa758c",
+    "83420e72-da12-4112-ad48-38fa532e104b",
+    "ae122d8b-6fd4-4cd4-b8ce-7c154de04d7b",
+    "b319977e-5167-45d9-be13-653c1a48949e",
+    "bd203b05-f703-4a07-bd6f-8966f9410862",
+    "d3d92f7a-621f-41ab-817b-ed44af80904b"
+  ],
+  "oldRulePreserved": true,
+  "allExistingRuleTuplesPreserved": true,
+  "publicApiPorts3000And3002Closed": true,
+  "vmState": "running",
+  "floatingIPv4": "176.109.101.56",
+  "result": "PASS",
+  "followUpReadback": {
+    "at": "2026-10-12T07:08:27.363Z",
+    "vmState": "running",
+    "floatingIPv4": "176.109.101.56",
+    "sshIngressRules": [
+      {
+        "id": "72c1740d-1c8d-444e-a04e-45899bfa758c",
+        "remoteCidr": "185.218.109.113/32",
+        "state": "created"
+      },
+      {
+        "id": "b319977e-5167-45d9-be13-653c1a48949e",
+        "remoteCidr": "46.188.46.158/32",
+        "state": "created"
+      }
+    ],
+    "classification": "SSH_CIDR_ALLOWS_OBSERVED_DIRECT_EGRESS"
+  },
+  "sshProbe": {
+    "method": "OpenSSH with operator key file, BatchMode, StrictHostKeyChecking and pinned resume_known_hosts",
+    "firstConnectTimeoutSeconds": 10,
+    "secondConnectTimeoutSeconds": 8,
+    "result": "TCP_CONNECT_TIMEOUT",
+    "guestCommandExecuted": false
+  },
+  "operationalClassification": "SSH_PASS_AFTER_INITIAL_TCP_TIMEOUTS",
+  "finalSshProbe": {
+    "method": "OpenSSH operator key with pinned resume_known_hosts, StrictHostKeyChecking yes, BatchMode yes",
+    "result": "PASS",
+    "exitCode": 0,
+    "readOnlyGuestCommand": "true"
+  }
+}

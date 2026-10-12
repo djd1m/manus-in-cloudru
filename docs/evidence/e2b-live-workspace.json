@@ -1,0 +1,25 @@
+{
+  "at": "2026-10-12T07:45:45.920Z",
+  "mode": "live owned E2B template workspace compatibility",
+  "credentialsOutput": false,
+  "checks": [
+    {
+      "stage": "nonzero SDK command normalized",
+      "pass": true
+    },
+    {
+      "stage": "bounded workspace preparation",
+      "pass": true
+    },
+    {
+      "stage": "workspace and CLI ready",
+      "pass": true
+    },
+    {
+      "stage": "artifact filesystem write/read",
+      "pass": true
+    }
+  ],
+  "cleanup": "PASS",
+  "result": "PASS"
+}

@@ -1,0 +1,70 @@
+{
+  "at": "2026-10-12T06:56:58.956Z",
+  "mode": "read-only Cloud.ru Compute GET readback",
+  "projectId": "480195d3-0028-487d-b2ac-731c8724da2b",
+  "vmId": "06e42dd2-82c8-4c49-9b1a-d5b44668ba6d",
+  "securityGroupId": "58dc0ae2-5508-41f5-99a7-c24725f3cbad",
+  "workstation": {
+    "directHttpsEgressIPv4": "46.188.46.158",
+    "directHttpsObservers": [
+      "api.ipify.org",
+      "ifconfig.me",
+      "icanhazip.com"
+    ],
+    "proxiedHttpsObservedIPv4": [
+      "77.91.68.230",
+      "77.91.68.248"
+    ]
+  },
+  "credentialsOutput": false,
+  "cloudMutations": false,
+  "vm": {
+    "state": "running",
+    "interfaces": [
+      {
+        "id": "040d108d-704c-46a2-aaaa-7989bb6ebec4",
+        "privateIPv4": "10.0.0.6",
+        "floatingIp": {
+          "id": "16a01334-57b9-4e3b-9196-b0cfbbd65fa5",
+          "address": "176.109.101.56",
+          "apiAddress": "176.109.101.56",
+          "apiState": "in_use",
+          "apiAddressMatchesInterface": true
+        },
+        "securityGroupIds": [
+          "58dc0ae2-5508-41f5-99a7-c24725f3cbad"
+        ]
+      }
+    ]
+  },
+  "securityGroup": {
+    "name": "e2b-poc-20261009",
+    "inboundIPv4Rules": [
+      {
+        "id": "72c1740d-1c8d-444e-a04e-45899bfa758c",
+        "protocol": "tcp",
+        "portRange": "22:22",
+        "remoteCidr": "185.218.109.113/32",
+        "state": "created"
+      }
+    ],
+    "sshIngressRules": [
+      {
+        "id": "72c1740d-1c8d-444e-a04e-45899bfa758c",
+        "remoteCidr": "185.218.109.113/32",
+        "state": "created"
+      }
+    ],
+    "ruleCount": 7
+  },
+  "classification": "SSH_CIDR_EXCLUDES_OBSERVED_DIRECT_EGRESS",
+  "result": "PASS",
+  "tcp22Probe": {
+    "target": "176.109.101.56:22",
+    "source": "current workstation, en0 default route",
+    "timeoutSeconds": 5,
+    "result": "TIMEOUT",
+    "guestCommandExecuted": false
+  },
+  "interpretation": "At this readback the workstation direct egress IPv4 was excluded by the sole live SSH ingress CIDR, making the CIDR a plausible blocker. Causality was not proven: TCP port 22 still timed out after the approved current-workstation CIDR rule was added and read back (see e2b-ssh-access-update.json). No guest or live E2B acceptance check ran."
+}

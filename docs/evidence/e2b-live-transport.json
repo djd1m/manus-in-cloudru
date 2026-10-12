@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-12T07:38:04.437Z",
+  "mode": "live Cloud.ru E2B via pinned SSH forwards",
+  "apiUrl": "http://127.0.0.1:4300",
+  "sandboxUrl": "http://127.0.0.1:4302",
+  "templateSelector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+  "credentialsOutput": false,
+  "checks": [
+    {
+      "stage": "create",
+      "pass": true
+    },
+    {
+      "stage": "command",
+      "pass": true
+    },
+    {
+      "stage": "write/read",
+      "pass": true
+    }
+  ],
+  "sandboxId": "iidhavkwkct9mxrnc1dnm",
+  "preflight": {
+    "exitCode": 0,
+    "user": "user",
+    "claudeInstalled": true,
+    "workspaceWritable": false,
+    "artifactsWritable": false,
+    "sudoAvailable": true
+  },
+  "cleanup": "PASS",
+  "result": "PASS"
+}

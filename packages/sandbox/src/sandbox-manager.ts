@@ -108,8 +108,23 @@ export class SandboxManager {
       this.active.set(task.taskId, sandbox);
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
 
-      const workspace = await sandbox.commands.run('mkdir -p /workspace /artifacts');
-      if (workspace.exitCode !== 0) throw new SandboxError('Could not prepare workspace', 'STREAM_ERROR', task.taskId);
+      const safePaths = 'test ! -L /workspace && test ! -L /artifacts';
+      const writablePaths = 'test -d /workspace && test -w /workspace && test -d /artifacts && test -w /artifacts';
+      const preparationOptions = { timeoutMs: 10_000 };
+      if ((await sandbox.commands.run(safePaths, preparationOptions)).exitCode !== 0) {
+        throw new SandboxError('Workspace path is unsafe', 'STREAM_ERROR', task.taskId);
+      }
+      if ((await sandbox.commands.run(writablePaths, preparationOptions)).exitCode !== 0) {
+        const repair = await sandbox.commands.run(
+          'sudo -n install -d -o "$(id -u)" -g "$(id -g)" -m 700 -- /workspace /artifacts',
+          preparationOptions,
+        );
+        if (repair.exitCode !== 0
+          || (await sandbox.commands.run(safePaths, preparationOptions)).exitCode !== 0
+          || (await sandbox.commands.run(writablePaths, preparationOptions)).exitCode !== 0) {
+          throw new SandboxError('Could not prepare workspace', 'STREAM_ERROR', task.taskId);
+        }
+      }
 
       for (const file of task.files) {
         if (!/^[^/\\.][^/\\]*$/.test(file.name) || file.name.includes('..')) {

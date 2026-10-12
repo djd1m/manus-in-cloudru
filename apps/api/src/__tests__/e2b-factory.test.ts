@@ -1,7 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { makePrivateSandboxFactory } from '../services/e2b-factory.js';
-import { ConnectionConfig } from 'e2b';
-import { Sandbox } from 'e2b';
+import { CommandExitError, ConnectionConfig, Sandbox } from 'e2b';
 import { createServer } from 'node:http';
 
 async function listen(server: ReturnType<typeof createServer>): Promise<string> {
@@ -12,6 +11,23 @@ async function listen(server: ReturnType<typeof createServer>): Promise<string> 
 }
 
 describe('private E2B factory', () => {
+  it('normalizes only SDK nonzero command exits and propagates transport errors', async () => {
+    const underlying = {
+      files: { write: vi.fn(async () => {}), read: vi.fn(async () => 'text') },
+      commands: { run: vi.fn()
+        .mockRejectedValueOnce(new CommandExitError({ exitCode: 1, stdout: '', stderr: 'permission denied', error: 'permission denied' }))
+        .mockRejectedValueOnce(new Error('transport unavailable')) },
+      kill: vi.fn(async () => true),
+    };
+    const factory = makePrivateSandboxFactory({
+      apiKey: 'control-key', apiUrl: 'http://127.0.0.1:4300', sandboxUrl: 'http://127.0.0.1:4302',
+      allowedOutCidrs: ['37.44.197.215/32'],
+    }, async () => underlying as never);
+    const sandbox = await factory.create('private-template', { envs: { FM_API_KEY: 'fm-key' }, timeoutMs: 1000 });
+    expect(await sandbox.commands.run('test -w /workspace')).toEqual({ stdout: '', stderr: 'permission denied', exitCode: 1 });
+    await expect(sandbox.commands.run('test -w /workspace')).rejects.toThrow('transport unavailable');
+  });
+
   it('passes explicit private endpoints and management key outside sandbox env', async () => {
     const underlying = {
       files: { write: vi.fn(async () => {}), read: vi.fn(async () => 'text') },

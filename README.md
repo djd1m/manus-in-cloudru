@@ -45,7 +45,7 @@ npm run docs:check
 docker exec cloudru-manus-postgres psql -U manusru -d postgres -c 'CREATE DATABASE manusru_e2e'
 ```
 
-E2E запускает явный тестовый demo adapter: результат и файл синтетические. Прохождение тестов подтверждает локальные web/API/database потоки, авторизацию и выдачу артефактов, но не подтверждает доступность Cloud.ru FM или частного E2B. Живую проверку выполняют отдельно с собственными ключами и инфраструктурой.
+E2E запускает явный тестовый demo adapter: результат и файл синтетические. Прохождение этих тестов подтверждает локальные web/API/database потоки, авторизацию и выдачу артефактов. Отдельная [ограниченная живая QA-проверка](docs/delivery-status.md) на собственной E2B VM и Cloud.ru FM прошла через native web/API, защищённый туннель, browser stream и скачивание файла; она не является проверкой production-развёртывания, Docker→E2B исполнения или полной сетевой изоляции.
 
 После успешных тестов используйте `npm run docs:record -- --feature=web-workspace` и `npm run docs:check`. Команда записи сама повторяет проверки, затем фиксирует хэши документации и кода для контроля расхождений. Текущие требования и статус приёмки находятся в [OpenSpec](openspec/changes/cloudru-manus-web/acceptance-map.md).
 

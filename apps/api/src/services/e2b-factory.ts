@@ -1,4 +1,4 @@
-import { Sandbox } from 'e2b';
+import { CommandExitError, Sandbox } from 'e2b';
 import type { E2BSandboxFactory } from '@manusru/sandbox';
 
 export interface PrivateE2BConfig {
@@ -49,8 +49,15 @@ export function makePrivateSandboxFactory(
         },
         commands: {
           run: async (cmd, options) => {
-            const result = await sandbox.commands.run(cmd, options);
-            return { stdout: result.stdout, stderr: result.stderr, exitCode: result.exitCode ?? 1 };
+            try {
+              const result = await sandbox.commands.run(cmd, options);
+              return { stdout: result.stdout, stderr: result.stderr, exitCode: result.exitCode ?? 1 };
+            } catch (error) {
+              if (error instanceof CommandExitError) {
+                return { stdout: error.stdout, stderr: error.stderr, exitCode: error.exitCode };
+              }
+              throw error;
+            }
           },
         },
         kill: async () => { await sandbox.kill(); },

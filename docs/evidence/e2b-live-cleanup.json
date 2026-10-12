@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-12T07:59:27.209Z",
+  "method": "real E2B SDK sandbox inventory readback",
+  "baselineCount": 0,
+  "currentCount": 0,
+  "additionalRunningSandboxes": 0,
+  "result": "PASS",
+  "noForeignSandboxesModified": true
+}
