@@ -1,12 +1,14 @@
 {
   "date": "2026-10-12",
-  "source": "/tmp/cloudru-manus-s1-review",
-  "base": "09671534 + provisional S1 c3005ec3 snapshot; includes untracked files",
-  "status": "pre-dispatch provisional census; must refresh on accepted S1 source head",
+  "source": "/Users/dpzhechkov/Documents/cloudru-manus",
+  "base": "2f935e948fcc9cded75139c958cffc0c15c85a54",
+  "acceptedRemoteS1": "7b42229",
+  "publicationSha": "root to supply before dispatch",
+  "status": "actual accepted S1 main source census; refresh if source changes",
   "nativeCli": "layout-specific scanner NOT ESTABLISHED; same installed decision engine over recursive project source census",
-  "files": 111,
+  "files": 113,
   "exports": 194,
-  "reused": [
+  "reusedModules": [
     {
       "name": "harness-contracts",
       "existingPath": "packages/shared/src/harness-contracts.ts"
@@ -26,6 +28,48 @@
     {
       "name": "task-execution-picker",
       "existingPath": "apps/web/src/components/task-execution-picker.tsx"
+    }
+  ],
+  "reusedExports": [
+    {
+      "name": "ExecutionSnapshotSchema",
+      "existingPath": "packages/shared/src/harness-contracts.ts"
+    },
+    {
+      "name": "ExecutionSelectionSchema",
+      "existingPath": "packages/shared/src/harness-contracts.ts"
+    },
+    {
+      "name": "HarnessLibrary",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "HarnessConflict",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "HarnessMissing",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "lockHarnessOwner",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "ensureBase",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "instructionDigest",
+      "existingPath": "apps/api/src/services/harness-library.ts"
+    },
+    {
+      "name": "createSelectedTask",
+      "existingPath": "apps/api/src/services/harness-selection.ts"
+    },
+    {
+      "name": "registryVersion",
+      "existingPath": "apps/api/src/services/harness-selection.ts"
     }
   ],
   "decision": {
