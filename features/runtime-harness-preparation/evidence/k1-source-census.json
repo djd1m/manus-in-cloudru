@@ -1,0 +1,243 @@
+{
+  "date": "2026-10-12",
+  "source": "/tmp/cloudru-manus-s2-review",
+  "candidate": "9b552cf plus worktree state; accepted final S2/publication head still required",
+  "sourceFingerprint": "a3fffa6968dd5aa41ce39ed01be4bc51c370442fcd2377aecae360c53b070baf",
+  "files": 127,
+  "exports": 222,
+  "nativeCli": "layout-specific NOT ESTABLISHED; same installed core declaration scanner/decision engine over actual recursive source",
+  "reused": [
+    "TaskRepository.loadSelectedSource",
+    "decodeSourceBundle",
+    "stageHarnessSource",
+    "HarnessLibrary",
+    "HarnessImportService",
+    "createSelectedTask",
+    "lockHarnessOwner",
+    "ExecutionSnapshotV1Schema",
+    "ExecutionSnapshotV2Schema"
+  ],
+  "decision": {
+    "outcome": "free",
+    "exit": 0,
+    "results": [
+      {
+        "kind": "module",
+        "name": "harness-preparation-contracts",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation-config",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation-state",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-access",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-validation",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "e2b-asset-observer",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "sandbox-lifecycle",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-prepare",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-recipe-editor",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-validation-status",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation-config.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation-state.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-validation.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-validation-db.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "e2b-asset-observer.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-recipe-execution.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-prepare-runner.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "sandbox-lifecycle.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-recipe-editor.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation.spec",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessRecipeSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessValidationSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "ObservedRuntimeAssetSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "ExecutionSnapshotV3Schema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "parseHarnessPreparationConfig",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "computePreparationFingerprint",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "loadOwnedHarnessSource",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessValidationService",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "E2BAssetObserver",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "runHarnessPreparation",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "SandboxLifecycle",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessRecipeEditor",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessValidationStatus",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "harnessValidationRoutes",
+        "verdict": "free",
+        "where": ""
+      }
+    ],
+    "reason": "all 36 name(s) are free"
+  }
+}

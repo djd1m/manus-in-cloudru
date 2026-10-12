@@ -459,6 +459,100 @@
         "build:web"
       ],
       "mode": "S1 manual Claude harness; local API/DB/browser checks and scoped live instruction-to-artifact PASS on runtime-equivalent snapshot96d89f96; final7b42229 delta reviewed separately; imports/recipes/other runtimes/MCP pending"
+    },
+    {
+      "id": "harness-source-import",
+      "acceptance": {
+        "AC-801": [
+          "apps/api/src/__tests__/harness-import-db.test.ts"
+        ],
+        "AC-802": [
+          "apps/api/src/__tests__/harness-source.test.ts",
+          "apps/api/src/__tests__/harness-import-db.test.ts"
+        ],
+        "AC-803": [
+          "apps/api/src/__tests__/public-git-source.test.ts",
+          "apps/api/src/__tests__/harness-source.test.ts"
+        ],
+        "AC-804": [
+          "apps/api/src/__tests__/harness-import-db.test.ts",
+          "apps/api/src/__tests__/harness-selection.test.ts"
+        ],
+        "AC-805": [
+          "e2e/runtime-harness-import.spec.ts"
+        ],
+        "AC-806": [
+          "packages/sandbox/src/__tests__/harness-source-staging.test.ts",
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/harness-import-db.test.ts"
+        ],
+        "AC-807": [
+          "e2e/runtime-harness.spec.ts",
+          "e2e/runtime-harness-import.spec.ts",
+          "e2e/workspace.spec.ts",
+          "apps/api/src/__tests__/harness-selection.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/harness-source-import/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "features/runtime-harness-a/S2-AUTOPILOT.md",
+        "features/runtime-harness-a/S2-INDEPENDENT-PLAN-REVIEW.md",
+        "features/runtime-harness-a/S2-INDEPENDENT-CODE-REVIEW.md",
+        "features/runtime-harness-a/S2-SOURCE-SECURITY-REVIEW.md",
+        "features/runtime-harness-a/s2-live-ui-acceptance.md",
+        "docs/evidence/runtime-harness-s2-validation.md",
+        "docs/evidence/runtime-harness-s2-live-ui.json",
+        "docs/evidence/runtime-harness-s2-live-ui-attempt1.json",
+        "docs/evidence/runtime-harness-s2-git-probe.json",
+        "docs/evidence/harness-import-desktop.png",
+        "docs/evidence/harness-import-mobile.png",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "apps/api/src/catalog/document/SKILL.md",
+        "apps/api/src/catalog/document/references/checklist.md",
+        "apps/api/src/catalog/review/SKILL.md",
+        "apps/api/src/catalog/review/references/review-checklist.md",
+        "scripts/copy-api-catalog.mjs",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "package.json",
+        "package-lock.json"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:web",
+        "test:e2e",
+        "typecheck",
+        "build:api",
+        "build:web"
+      ],
+      "mode": "S2 passive Claude source import; reviewed product9b552cf/final test-only f4385bd; real DB/local tests and bounded live ZIP-reference exact55-byte PASS attempt2, earlier mismatch retained; public Git transport limited; full main verification recorded only after integration"
     }
   ]
 }

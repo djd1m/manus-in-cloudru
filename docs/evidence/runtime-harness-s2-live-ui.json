@@ -1,0 +1,105 @@
+{
+  "schema": "runtime-harness-s2-live-ui/1",
+  "codeSha": "9b552cf6677829e6ebd9e1e9c9885562022df695",
+  "startedAt": "2026-10-12T17:40:17.653Z",
+  "scope": "S2 passive ZIP source actual browser/live Claude M2.5 only",
+  "priorAttempt": "runtime-harness-s2-live-ui-attempt1.json",
+  "attempt": 2,
+  "checks": [
+    {
+      "name": "unique_qa_registration",
+      "status": "PASS"
+    },
+    {
+      "name": "zip_preview_two_files",
+      "status": "PASS"
+    },
+    {
+      "name": "preview_confirm_and_library_reload",
+      "status": "PASS"
+    },
+    {
+      "name": "marker_only_in_reference_fixture",
+      "status": "PASS"
+    },
+    {
+      "name": "fm_key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "exact_card_task_selection",
+      "status": "PASS"
+    },
+    {
+      "name": "task_created_via_ui",
+      "status": "PASS"
+    },
+    {
+      "name": "live_completed",
+      "status": "PASS"
+    },
+    {
+      "name": "snapshot_v2_source_entries_model",
+      "status": "PASS"
+    },
+    {
+      "name": "actual_browser_download_reference_exact_bytes",
+      "status": "PASS"
+    },
+    {
+      "name": "task_reload_retains_download",
+      "status": "PASS"
+    },
+    {
+      "name": "overlay_name_edit_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "source_bytes_binding_survive_overlay_name_edit",
+      "status": "PASS"
+    },
+    {
+      "name": "default_selection_unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "task_snapshot_immutable_after_source_overlay_edit",
+      "status": "PASS"
+    }
+  ],
+  "rawPromptsOrStreamsStored": false,
+  "credentialsOutput": false,
+  "fixture": {
+    "files": 2,
+    "referenceBytes": 55,
+    "referenceSha256": "ba226ce3a1af818caedcaee5dd788d72094c975fa4448382b8da27e2d3b6e16d",
+    "transportSha256": "2e64f3298a23e17ed6d0a490317dd8a9420779b573fc1a8135fe0ab999e9df8b"
+  },
+  "baselineSandboxCount": 0,
+  "taskId": "a08c0b1f-85d4-44c3-9ab3-b52f40c29995",
+  "terminalStatus": "completed",
+  "snapshot": {
+    "schemaVersion": 2,
+    "sourceId": "ada05d0a-f420-4dba-8ef0-20e7a2f8c145",
+    "contentDigest": "fab52b305996ab1b77f151f5fc4d2b4c379cd0ed986896640b703712ad7b9ac7",
+    "selectedSourceEntries": [
+      "SKILL.md"
+    ],
+    "harnessRevisionId": "d7ea24bd-ca27-4071-b524-51c2ea9adfa7",
+    "modelId": "MiniMaxAI/MiniMax-M2.5"
+  },
+  "artifact": {
+    "sizeBytes": 55,
+    "sha256": "ba226ce3a1af818caedcaee5dd788d72094c975fa4448382b8da27e2d3b6e16d"
+  },
+  "status": "PASS",
+  "sandboxCleanup": [
+    {
+      "sandboxId": "ix5basjd1mltuwdjlyhri",
+      "httpStatus": 404
+    }
+  ],
+  "cleanupConfirmed": true,
+  "qaDataDeleted": true,
+  "completedAt": "2026-10-12T17:40:36.257Z"
+}

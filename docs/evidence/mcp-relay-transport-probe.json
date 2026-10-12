@@ -1,0 +1,57 @@
+{
+  "schema": "mcp-relay-transport-probe/1",
+  "startedAt": "2026-10-12T17:27:00.736Z",
+  "scope": "SDK stdout/stdin relay plus guest loopback HTTP only, not MCP or provider acceptance",
+  "providerCredentialsInjected": false,
+  "providerRequests": false,
+  "maxFrameBytes": 16384,
+  "maxRequests": 2,
+  "sandboxTtlMs": 90000,
+  "checks": [
+    {
+      "name": "loopback_ready",
+      "passed": true
+    },
+    {
+      "name": "two_bounded_correlated_requests",
+      "passed": true
+    },
+    {
+      "name": "host_only_reply_exact_bytes",
+      "passed": true
+    },
+    {
+      "name": "framing_utf8_and_partial_coalesced_delivery",
+      "passed": true
+    },
+    {
+      "name": "explicit_process_shutdown",
+      "passed": true
+    }
+  ],
+  "sandboxId": "iyk1e4dhdosy89w4grnvl",
+  "commandPid": 1493,
+  "responses": [
+    {
+      "id": "one",
+      "status": 200,
+      "sizeBytes": 60,
+      "sha256": "a1f664544a5d85ca6255351e7f4783de35b515eef777124f5ef6f4c6be5a4897"
+    },
+    {
+      "id": "two",
+      "status": 200,
+      "sizeBytes": 54,
+      "sha256": "3b96ce414f5f6789b98814aa53d99bb44cf12f432df298f7c61ea62ceeedd18b"
+    }
+  ],
+  "roundtripMs": 425,
+  "clientElapsedMs": 156,
+  "processExitCode": 0,
+  "stdoutBytes": 389,
+  "stdoutCallbackCount": 5,
+  "status": "PASS",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-12T17:27:01.961Z"
+}

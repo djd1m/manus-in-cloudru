@@ -1,0 +1,27 @@
+{
+  "schema": "manus-public-git-source-probe/1",
+  "date": "2026-10-12",
+  "codeCommit": "dc073f256b33b5f1d819a66781c81b8690b54eaf",
+  "tlsVerification": true,
+  "credentialsUsed": false,
+  "scope": "actual public provider metadata resolution and commit-pinned archive transport; no application task acceptance",
+  "results": [
+    {
+      "source": "https://github.com/octocat/Hello-World",
+      "resolvedCommit": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+      "archiveBytes": 487,
+      "transport": "PASS",
+      "files": 1,
+      "eligibility": "preparation_required"
+    },
+    {
+      "source": "https://gitlab.com/gitlab-org/gitlab-test",
+      "resolvedCommit": "ddd0f15ae83993f5cb66a927a28673882e99100b",
+      "archiveBytes": 1408933,
+      "transport": "PASS",
+      "inspection": "rejected by per-file size limit"
+    }
+  ],
+  "rawContentsStored": false,
+  "note": "No Git clone hooks, installation or downloaded source code executed. This proves transport/resolution and observed inspection outcomes only."
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "runtime-harness-s2-live-ui/1",
+  "codeSha": "9b552cf6677829e6ebd9e1e9c9885562022df695",
+  "startedAt": "2026-10-12T17:39:27.184Z",
+  "scope": "S2 passive ZIP source actual browser/live Claude M2.5 only",
+  "checks": [
+    {
+      "name": "unique_qa_registration",
+      "status": "PASS"
+    },
+    {
+      "name": "zip_preview_two_files",
+      "status": "PASS"
+    },
+    {
+      "name": "preview_confirm_and_library_reload",
+      "status": "PASS"
+    },
+    {
+      "name": "marker_only_in_reference_fixture",
+      "status": "PASS"
+    },
+    {
+      "name": "fm_key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "exact_card_task_selection",
+      "status": "PASS"
+    },
+    {
+      "name": "task_created_via_ui",
+      "status": "PASS"
+    },
+    {
+      "name": "live_completed",
+      "status": "PASS"
+    },
+    {
+      "name": "snapshot_v2_source_entries_model",
+      "status": "PASS"
+    },
+    {
+      "name": "actual_browser_download_reference_exact_bytes",
+      "status": "FAIL"
+    }
+  ],
+  "rawPromptsOrStreamsStored": false,
+  "credentialsOutput": false,
+  "fixture": {
+    "files": 2,
+    "referenceBytes": 55,
+    "referenceSha256": "9377d83b7926ef87380b9c1c8991679d685a990a8149c5415b38c5dc38808922",
+    "transportSha256": "ccea048f52be1df90775d5eff3a25a718839ba8b209e3631dccb216020db9538"
+  },
+  "baselineSandboxCount": 0,
+  "taskId": "e84f77d4-7d1a-4e76-af39-3b0aafdb27ec",
+  "terminalStatus": "completed",
+  "snapshot": {
+    "schemaVersion": 2,
+    "sourceId": "fa046460-0efb-4a16-a660-199661f819bf",
+    "contentDigest": "be0235963dddfbb070bc8a10a3569c5d2b3736f6dfd0feb158674db1f1d86b11",
+    "selectedSourceEntries": [
+      "SKILL.md"
+    ],
+    "harnessRevisionId": "a091e787-5b5e-475d-be93-685ccb91d616",
+    "modelId": "MiniMaxAI/MiniMax-M2.5"
+  },
+  "artifact": {
+    "sizeBytes": 54,
+    "sha256": "e966b2bf625c1fa41e290763cd2acca8d1be84b456012fdaaefe02a2c0724d40"
+  },
+  "status": "FAIL",
+  "failureClass": "Error",
+  "failedCheck": "actual_browser_download_reference_exact_bytes",
+  "sandboxCleanup": [
+    {
+      "sandboxId": "ip1pgkf2jof15gwy0alih",
+      "httpStatus": 404
+    }
+  ],
+  "cleanupConfirmed": true,
+  "qaDataDeleted": true,
+  "completedAt": "2026-10-12T17:39:45.713Z"
+}

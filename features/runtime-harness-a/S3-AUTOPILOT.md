@@ -1,5 +1,7 @@
 # Dispatch S3 draft — startup recipes and real keyless validation
 
+Concrete source-grounded dispatch package now lives in ../runtime-harness-preparation/AUTOPILOT.md with its own requirements/ADR/domain/architecture/06 plan and K1/K2 receipts. It specializes this design against actual S2 candidate9b552cf; final accepted S2 publication head remains required. Use that package for exact names/targets and helper-bootstrap details, preserving the trust/lifecycle decisions below.
+
 DRAFT: prepare after accepted S2 source-import head, not authorization to code against queued S2. Coder is Autopilot GPT-6 Sol; independent Astra review and root live verification remain required. No S1 current-behavior baseline is changed by this draft.
 
 ## Intended result
