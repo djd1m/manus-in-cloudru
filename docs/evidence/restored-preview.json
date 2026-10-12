@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-12T05:52:32.868Z",
+  "url": "http://localhost:3210",
+  "web": 200,
+  "proxiedApi": 200,
+  "registration": 201,
+  "authenticatedSettings": 200,
+  "sandboxMode": "live",
+  "sandboxConfigured": false,
+  "cleanup": "synthetic user deleted",
+  "database": "PostgreSQL 17.10, loopback55433; persistent data outside Git"
+}
