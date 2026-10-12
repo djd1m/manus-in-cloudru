@@ -1,0 +1,254 @@
+{
+  "schema": "runtime-minimax25-native-probe/1",
+  "startedAt": "2026-10-12T15:17:55.574Z",
+  "model": "MiniMaxAI/MiniMax-M2.5",
+  "contextLength": 196608,
+  "scope": "Native pinned image compatibility only; not production adapter/UI acceptance",
+  "credentialsOutput": false,
+  "rawLogsStored": false,
+  "concurrency": 1,
+  "runtimes": [
+    {
+      "runtime": "claude-code",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "startedAt": "2026-10-12T15:17:55.575Z",
+      "pinVerified": true,
+      "sandboxId": "iiweytpmz5q1p3708i48q",
+      "nativeArgs": [
+        "-p",
+        "[synthetic-marker-request]",
+        "--output-format",
+        "stream-json",
+        "--verbose",
+        "--max-turns",
+        "5",
+        "--allowedTools",
+        "Bash,Read",
+        "--disallowedTools",
+        "Write,Edit,MultiEdit"
+      ],
+      "exitCode": 0,
+      "stream": {
+        "jsonLines": 44,
+        "nonJsonLines": 0,
+        "eventTypes": {
+          "system": 35,
+          "assistant": 6,
+          "user": 2,
+          "result": 1
+        },
+        "terminalError": false,
+        "terminalSuccess": true,
+        "stdoutBytes": 16179,
+        "stderrBytes": 89,
+        "diagnostics": {
+          "authenticationRejected": false,
+          "permissionDenied": false,
+          "contextLimit": false,
+          "providerUnavailable": false,
+          "gatewayReadiness": false,
+          "unsupportedArgument": false,
+          "rateLimited": false
+        }
+      },
+      "commandDurationMs": 22261,
+      "marker": {
+        "exists": true,
+        "exactMatch": true,
+        "bytes": 16,
+        "sha256": "2c9a030475ec888bcf36f55c551de99b8d4fa43c4397b12e9ce6a2afabaf5bc6"
+      },
+      "status": "PASS",
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "completedAt": "2026-10-12T15:18:18.373Z"
+    },
+    {
+      "runtime": "opencode",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "startedAt": "2026-10-12T15:18:18.373Z",
+      "pinVerified": true,
+      "sandboxId": "i575q08ycnpj2vnst1zvh",
+      "nativeArgs": [
+        "run",
+        "--format",
+        "json",
+        "[synthetic-marker-request]"
+      ],
+      "exitCode": 0,
+      "stream": {
+        "jsonLines": 6,
+        "nonJsonLines": 0,
+        "eventTypes": {
+          "step_start": 2,
+          "other-json": 2,
+          "step_finish": 2
+        },
+        "terminalError": false,
+        "terminalSuccess": false,
+        "stdoutBytes": 2360,
+        "stderrBytes": 87,
+        "diagnostics": {
+          "authenticationRejected": false,
+          "permissionDenied": false,
+          "contextLimit": false,
+          "providerUnavailable": false,
+          "gatewayReadiness": false,
+          "unsupportedArgument": false,
+          "rateLimited": false
+        }
+      },
+      "commandDurationMs": 11166,
+      "marker": {
+        "exists": true,
+        "exactMatch": true,
+        "bytes": 16,
+        "sha256": "2c9a030475ec888bcf36f55c551de99b8d4fa43c4397b12e9ce6a2afabaf5bc6"
+      },
+      "status": "PASS",
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "completedAt": "2026-10-12T15:18:29.947Z"
+    },
+    {
+      "runtime": "codex",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "startedAt": "2026-10-12T15:18:29.949Z",
+      "pinVerified": true,
+      "sandboxId": "iu24a82ddeqhfavygjh5w",
+      "nativeArgs": [
+        "exec",
+        "-c",
+        "approval_policy=\"never\"",
+        "--sandbox",
+        "workspace-write",
+        "--add-dir",
+        "/artifacts",
+        "--json",
+        "--skip-git-repo-check",
+        "[synthetic-marker-request]"
+      ],
+      "exitCode": 0,
+      "stream": {
+        "jsonLines": 11,
+        "nonJsonLines": 0,
+        "eventTypes": {
+          "thread.started": 1,
+          "item.completed": 6,
+          "turn.started": 1,
+          "item.started": 2,
+          "turn.completed": 1
+        },
+        "terminalError": false,
+        "terminalSuccess": true,
+        "stdoutBytes": 1757,
+        "stderrBytes": 39,
+        "diagnostics": {
+          "authenticationRejected": false,
+          "permissionDenied": false,
+          "contextLimit": false,
+          "providerUnavailable": false,
+          "gatewayReadiness": false,
+          "unsupportedArgument": false,
+          "rateLimited": false
+        }
+      },
+      "commandDurationMs": 29427,
+      "marker": {
+        "exists": true,
+        "exactMatch": true,
+        "bytes": 16,
+        "sha256": "2c9a030475ec888bcf36f55c551de99b8d4fa43c4397b12e9ce6a2afabaf5bc6"
+      },
+      "status": "PASS",
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "completedAt": "2026-10-12T15:18:59.767Z"
+    },
+    {
+      "runtime": "hermes",
+      "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "startedAt": "2026-10-12T15:18:59.769Z",
+      "pinVerified": true,
+      "sandboxId": "ih10715im87drqkau331h",
+      "nativeArgs": [
+        "chat",
+        "-q",
+        "[synthetic-marker-request]",
+        "--oneshot",
+        "--format",
+        "stream-json",
+        "--max-turns",
+        "5",
+        "--run-budget",
+        "150"
+      ],
+      "exitCode": 0,
+      "stream": {
+        "jsonLines": 15,
+        "nonJsonLines": 0,
+        "eventTypes": {
+          "system": 1,
+          "other-json": 2,
+          "tool_result": 2,
+          "text": 9,
+          "result": 1
+        },
+        "terminalError": false,
+        "terminalSuccess": false,
+        "stdoutBytes": 2102,
+        "stderrBytes": 286,
+        "diagnostics": {
+          "authenticationRejected": false,
+          "permissionDenied": false,
+          "contextLimit": false,
+          "providerUnavailable": false,
+          "gatewayReadiness": false,
+          "unsupportedArgument": false,
+          "rateLimited": false
+        }
+      },
+      "commandDurationMs": 22006,
+      "marker": {
+        "exists": true,
+        "exactMatch": true,
+        "bytes": 16,
+        "sha256": "2c9a030475ec888bcf36f55c551de99b8d4fa43c4397b12e9ce6a2afabaf5bc6"
+      },
+      "status": "PASS",
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true,
+      "completedAt": "2026-10-12T15:19:22.384Z"
+    }
+  ],
+  "completedAt": "2026-10-12T15:19:22.385Z",
+  "method": {
+    "networkAllowOut": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "networkDenyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false,
+    "sandboxTimeoutMs": 230000,
+    "nativeCommandTimeoutMs": 180000,
+    "workdir": "/workspace",
+    "preparation": "Reject symlink workspace/artifact roots; sudo install -d owned by current user with mode700; verify writable",
+    "markerPath": "/artifacts/native-probe.txt",
+    "expectedMarkerBytes": 16,
+    "expectedMarkerSha256": "2c9a030475ec888bcf36f55c551de99b8d4fa43c4397b12e9ce6a2afabaf5bc6",
+    "passCriterion": "Native command exit0, exact artifact bytes/hash, no recognized terminal error. Cleanup checked separately.",
+    "streamSummaryLimit": "terminalSuccess recognizes Claude result is_error=false and Codex turn.completed only; false for Hermes/OpenCode means not recognized by generic summarizer, not native failure. Unknown event types counted as other-json. No raw streams retained.",
+    "notTested": [
+      "Production runtime adapters",
+      "UI integration",
+      "Native harness isolation",
+      "MCP",
+      "Resume",
+      "Cancellation during native run",
+      "Credential persistence audit",
+      "Full terminal event schema"
+    ]
+  }
+}
