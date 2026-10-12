@@ -1,0 +1,113 @@
+{
+  "checkedAt": "2026-10-12T09:03:51.627Z",
+  "browser": "156.0.8078.4",
+  "scope": "Standalone mock UI only; no provider or production acceptance",
+  "concepts": [
+    {
+      "concept": "a",
+      "checks": [
+        "Initial composer excludes unchecked OpenCode and disabled/error Hermes",
+        "Mock success/error and enablement independently filter composer",
+        "Default applies initially; task override survives default changes; runtime switch repairs set and preserves keyboard focus",
+        "Create/edit/default set and harness persist; empty skills rejected with draft preserved; repeated add/cancel leaves no phantom record and returns focus",
+        "Typed task enables send and produces explicit mock result",
+        "New task clears only task draft and reapplies saved defaults",
+        "Keyboard Space toggles runtime and preserves focus",
+        "No available runtime gives clear empty state and disabled send",
+        "320/390/768/1440 widths have no page overflow; runtime→set Tab order works"
+      ],
+      "layouts": [
+        {
+          "viewport": 320,
+          "page": 320
+        },
+        {
+          "viewport": 390,
+          "page": 390
+        },
+        {
+          "viewport": 768,
+          "page": 768
+        },
+        {
+          "viewport": 1440,
+          "page": 1440
+        }
+      ]
+    },
+    {
+      "concept": "b",
+      "checks": [
+        "Initial composer excludes unchecked OpenCode and disabled/error Hermes",
+        "Mock success/error and enablement independently filter composer",
+        "Default applies initially; task override survives default changes; runtime switch repairs set and preserves keyboard focus",
+        "Create/edit/default set and harness persist; empty skills rejected with draft preserved; repeated add/cancel leaves no phantom record and returns focus",
+        "Typed task enables send and produces explicit mock result",
+        "New task clears only task draft and reapplies saved defaults",
+        "Keyboard Space toggles runtime and preserves focus",
+        "No available runtime gives clear empty state and disabled send",
+        "B creates, saves, defaults and activates runtime/set profile",
+        "320/390/768/1440 widths have no page overflow; runtime→set Tab order works"
+      ],
+      "layouts": [
+        {
+          "viewport": 320,
+          "page": 320
+        },
+        {
+          "viewport": 390,
+          "page": 390
+        },
+        {
+          "viewport": 768,
+          "page": 768
+        },
+        {
+          "viewport": 1440,
+          "page": 1440
+        }
+      ]
+    },
+    {
+      "concept": "c",
+      "checks": [
+        "Initial composer excludes unchecked OpenCode and disabled/error Hermes",
+        "Mock success/error and enablement independently filter composer",
+        "Default applies initially; task override survives default changes; runtime switch repairs set and preserves keyboard focus",
+        "Create/edit/default set and harness persist; empty skills rejected with draft preserved; repeated add/cancel leaves no phantom record and returns focus",
+        "Typed task enables send and produces explicit mock result",
+        "New task clears only task draft and reapplies saved defaults",
+        "Keyboard Space toggles runtime and preserves focus",
+        "No available runtime gives clear empty state and disabled send",
+        "C matrix blocks unavailable combinations and synchronizes detail/composer",
+        "320/390/768/1440 widths have no page overflow; runtime→set Tab order works"
+      ],
+      "layouts": [
+        {
+          "viewport": 320,
+          "page": 320
+        },
+        {
+          "viewport": 390,
+          "page": 390
+        },
+        {
+          "viewport": 768,
+          "page": 768
+        },
+        {
+          "viewport": 1440,
+          "page": 1440
+        }
+      ]
+    }
+  ],
+  "externalRequests": [],
+  "errors": [],
+  "sourceHashes": {
+    "index.html": "42062b4aad8fbac33003a79d007301dd79bb2101b36b2b1be8760c636ed7e94b",
+    "app.js": "dc2e49380903a3e65efaf287bcd9daee0a5460216536129ff72f10ce99299d0e",
+    "styles.css": "78349b491e86191f9405d4a83debd40f7ce01c2e0f1cdee3c0cc4e3d00b79f0c"
+  },
+  "result": "PASS"
+}
