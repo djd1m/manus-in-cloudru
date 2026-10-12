@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-10-12T10:44:55.718967+00:00",
+  "scope": "Expanded standalone UX mockups only, no live Cloud.ru/E2B acceptance",
+  "result": "PASS",
+  "scenarioGroups": 41,
+  "sourceHashesMatch": true,
+  "sourceHashes": {
+    "index.html": "42062b4aad8fbac33003a79d007301dd79bb2101b36b2b1be8760c636ed7e94b",
+    "app.js": "25d63003f7cdb4a6a1fb7df5856a1af2b6859f4b859e33f9c0a8205e91f1027e",
+    "styles.css": "b75c5bdefefeb7d8e53080e97a4c58def19d831285ef831117b1ea5c0b93c392",
+    "verify-expanded.mjs": "412bbdc2a394bfe9be785d9223632488bc23aaa0b53eb82ea7ba49acc2d6106f"
+  },
+  "screenshotCount": 19,
+  "screenshotHashes": {
+    "a-desktop.png": "df24d7e56e2505b29f731ff4c578150f110f0e9616a118274a94b09e5b2d258b",
+    "a-import-preview.png": "80d9676a7eb7ecfcf0a8f71cc59ef9fe1472749c9268a8f00bb2803e2e7e7f6f",
+    "a-interaction.png": "c55aebe1b8121c8477e6c579415d4fc15b9a669dab1b53317891e8167bc5b3db",
+    "a-mobile-composer.png": "6d8f3170b3d9beca746776c536d7b4b93c9d0ed6861d8af7a21bff2a39c4d723",
+    "a-mobile-editor.png": "6ad5550d094321ea97ab3b50defa6561b9014361d058252cf48193e5b3d1369f",
+    "a-mobile.png": "4e1934786301722a45f5d26ab7e3726b7c1cb0a2cc4f4a5a8ee486a1197315bc",
+    "b-desktop.png": "14d8bdda8f8b5ae5bddb91c545d9f4f172e9c16d1e2126944c0f97518ef34baf",
+    "b-import-preview.png": "26b05ba38ae321a3e851133ec43b3e3a8ca15a479bb00be9522520d98a6053db",
+    "b-interaction.png": "52afdf45aa82fc7b87e775b62c4435f4510326ec7c0e2b7d01aeb88e1ae6d9ea",
+    "b-mobile-composer.png": "d3fc172da1a2347ab562209dd45f64bb9f837aba643219f439aa1da90591dba6",
+    "b-mobile-editor.png": "88fbf34e18b7e9ad668140a2a4ecd41b5560de0db97f2055f2657e90a7ff05f7",
+    "b-mobile.png": "7e7d9b8afe88eed4bfbaa1ece898014c55eb4ff1914d22cf4954de1acf6ea15a",
+    "c-desktop.png": "0963f3763ac3d124c340f9118135285544f856ba631b344951eeef47de904a7b",
+    "c-import-preview.png": "886cd85b256013d1deca5bf10c5147b22c984a611cf12bd11c3ad15051e6e8bb",
+    "c-interaction.png": "2cbdf127b77f6b1241b5d36bed9eb16f22bb2a33aa762853a25f07ed83ebd129",
+    "c-mobile-composer.png": "0712f6952ad964cac0dfbc49eca7e8dd386b3135207f2284168cbd6c1f129139",
+    "c-mobile-editor.png": "bf6c16db55211e3c00624083f5ad5b2c00a4c18d94dee3f4b1ecfb300271117c",
+    "c-mobile.png": "7668044ceeb0b4686c606a166c53b553fb169d70050271c3b09b42a7b075153e",
+    "gallery-desktop.png": "46f3f436bb931f0dc999d0c34b8f7c4f8d01ff0165387b752de81b2b8ace1506"
+  }
+}

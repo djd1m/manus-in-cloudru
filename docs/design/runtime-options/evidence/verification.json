@@ -1,20 +1,24 @@
 {
-  "checkedAt": "2026-10-12T09:03:51.627Z",
+  "checkedAt": "2026-10-12T10:43:41.416Z",
   "browser": "156.0.8078.4",
-  "scope": "Standalone mock UI only; no provider or production acceptance",
+  "scope": "Expanded A/B/C mock UX only; no shell, provider or E2B execution",
   "concepts": [
     {
       "concept": "a",
       "checks": [
-        "Initial composer excludes unchecked OpenCode and disabled/error Hermes",
-        "Mock success/error and enablement independently filter composer",
-        "Default applies initially; task override survives default changes; runtime switch repairs set and preserves keyboard focus",
-        "Create/edit/default set and harness persist; empty skills rejected with draft preserved; repeated add/cancel leaves no phantom record and returns focus",
-        "Typed task enables send and produces explicit mock result",
-        "New task clears only task draft and reapplies saved defaults",
-        "Keyboard Space toggles runtime and preserves focus",
-        "No available runtime gives clear empty state and disabled send",
-        "320/390/768/1440 widths have no page overflow; runtime→set Tab order works"
+        "Initial runtime filtering, defaults and independent capability state",
+        "Catalog → preview → added source does not activate or change default",
+        "Ordered arbitrary shell recipe: add, reorder, remove; cwd/timeout/stop policy",
+        "Form validation is separate from simulated sandbox, success logs and explicit activation",
+        "Editing source/version/recipe invalidates ready revision and repairs active composer",
+        "Failure, timeout, cancellation, retry never leave stale readiness",
+        "Editing during a running trial prevents delayed stale success",
+        "Recipe text and file preview render inertly; form rejects an empty command",
+        "Plain Markdown requires explicit instructions-or-skill choice; uploaded preview is local and inert",
+        "ZIP drop, repository and pinned npm sources all provide preview without network",
+        "Native Claude plugin retains components and explains incompatible runtime without conversion",
+        "External web dependency is independent; provider change invalidates preparation",
+        "Keyboard, mobile layout and fresh-task defaults remain usable"
       ],
       "layouts": [
         {
@@ -33,21 +37,26 @@
           "viewport": 1440,
           "page": 1440
         }
-      ]
+      ],
+      "result": "PASS"
     },
     {
       "concept": "b",
       "checks": [
-        "Initial composer excludes unchecked OpenCode and disabled/error Hermes",
-        "Mock success/error and enablement independently filter composer",
-        "Default applies initially; task override survives default changes; runtime switch repairs set and preserves keyboard focus",
-        "Create/edit/default set and harness persist; empty skills rejected with draft preserved; repeated add/cancel leaves no phantom record and returns focus",
-        "Typed task enables send and produces explicit mock result",
-        "New task clears only task draft and reapplies saved defaults",
-        "Keyboard Space toggles runtime and preserves focus",
-        "No available runtime gives clear empty state and disabled send",
-        "B creates, saves, defaults and activates runtime/set profile",
-        "320/390/768/1440 widths have no page overflow; runtime→set Tab order works"
+        "Initial runtime filtering, defaults and independent capability state",
+        "Catalog → preview → added source does not activate or change default",
+        "Ordered arbitrary shell recipe: add, reorder, remove; cwd/timeout/stop policy",
+        "Form validation is separate from simulated sandbox, success logs and explicit activation",
+        "Editing source/version/recipe invalidates ready revision and repairs active composer",
+        "Failure, timeout, cancellation, retry never leave stale readiness",
+        "Editing during a running trial prevents delayed stale success",
+        "Recipe text and file preview render inertly; form rejects an empty command",
+        "Plain Markdown requires explicit instructions-or-skill choice; uploaded preview is local and inert",
+        "ZIP drop, repository and pinned npm sources all provide preview without network",
+        "Native Claude plugin retains components and explains incompatible runtime without conversion",
+        "External web dependency is independent; provider change invalidates preparation",
+        "B profile pins bundle revision and becomes unavailable after bundle edit",
+        "Keyboard, mobile layout and fresh-task defaults remain usable"
       ],
       "layouts": [
         {
@@ -66,21 +75,26 @@
           "viewport": 1440,
           "page": 1440
         }
-      ]
+      ],
+      "result": "PASS"
     },
     {
       "concept": "c",
       "checks": [
-        "Initial composer excludes unchecked OpenCode and disabled/error Hermes",
-        "Mock success/error and enablement independently filter composer",
-        "Default applies initially; task override survives default changes; runtime switch repairs set and preserves keyboard focus",
-        "Create/edit/default set and harness persist; empty skills rejected with draft preserved; repeated add/cancel leaves no phantom record and returns focus",
-        "Typed task enables send and produces explicit mock result",
-        "New task clears only task draft and reapplies saved defaults",
-        "Keyboard Space toggles runtime and preserves focus",
-        "No available runtime gives clear empty state and disabled send",
-        "C matrix blocks unavailable combinations and synchronizes detail/composer",
-        "320/390/768/1440 widths have no page overflow; runtime→set Tab order works"
+        "Initial runtime filtering, defaults and independent capability state",
+        "Catalog → preview → added source does not activate or change default",
+        "Ordered arbitrary shell recipe: add, reorder, remove; cwd/timeout/stop policy",
+        "Form validation is separate from simulated sandbox, success logs and explicit activation",
+        "Editing source/version/recipe invalidates ready revision and repairs active composer",
+        "Failure, timeout, cancellation, retry never leave stale readiness",
+        "Editing during a running trial prevents delayed stale success",
+        "Recipe text and file preview render inertly; form rejects an empty command",
+        "Plain Markdown requires explicit instructions-or-skill choice; uploaded preview is local and inert",
+        "ZIP drop, repository and pinned npm sources all provide preview without network",
+        "Native Claude plugin retains components and explains incompatible runtime without conversion",
+        "External web dependency is independent; provider change invalidates preparation",
+        "C only prepared combinations selectable; bundle change removes stale matrix cell",
+        "Keyboard, mobile layout and fresh-task defaults remain usable"
       ],
       "layouts": [
         {
@@ -99,15 +113,17 @@
           "viewport": 1440,
           "page": 1440
         }
-      ]
+      ],
+      "result": "PASS"
     }
   ],
-  "externalRequests": [],
   "errors": [],
+  "externalRequests": [],
   "sourceHashes": {
     "index.html": "42062b4aad8fbac33003a79d007301dd79bb2101b36b2b1be8760c636ed7e94b",
-    "app.js": "dc2e49380903a3e65efaf287bcd9daee0a5460216536129ff72f10ce99299d0e",
-    "styles.css": "78349b491e86191f9405d4a83debd40f7ce01c2e0f1cdee3c0cc4e3d00b79f0c"
+    "app.js": "25d63003f7cdb4a6a1fb7df5856a1af2b6859f4b859e33f9c0a8205e91f1027e",
+    "styles.css": "b75c5bdefefeb7d8e53080e97a4c58def19d831285ef831117b1ea5c0b93c392",
+    "verify-expanded.mjs": "412bbdc2a394bfe9be785d9223632488bc23aaa0b53eb82ea7ba49acc2d6106f"
   },
   "result": "PASS"
 }
