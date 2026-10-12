@@ -1,0 +1,51 @@
+{
+  "snapshot": "7b781bac-19da-527f-a8ee-fea5339c6e06",
+  "base": "259483ee73c3443f7464bb04a95dc6a81052ff23",
+  "at": "2026-10-12T22:50:00.970783+00:00",
+  "acceptance": "NO_GO",
+  "typecheck": "PASS",
+  "api": {
+    "passed": 264,
+    "dbSkipped": 42
+  },
+  "sandbox": {
+    "passed": 131
+  },
+  "web": {
+    "passed": 6
+  },
+  "dbCorrectEnv": {
+    "passed": 36,
+    "failed": 6,
+    "reason": "S3 known-model placeholders and derived fingerprint fixtures not updated"
+  },
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "browser": {
+    "passed": 18,
+    "failed": 1,
+    "skipped": 2,
+    "failure": "Old e2e runtime-harness-import assertion reads outer harnessRevisionId instead of v4 inner executionPlan"
+  },
+  "reviews": [
+    "INITIAL-API-DB-REVIEW.md",
+    "INITIAL-RUNNER-REVIEW.md",
+    "INITIAL-UI-REVIEW.md"
+  ],
+  "feedback": {
+    "inputSeq": 144,
+    "idempotencyKey": "2c70ed34-0611-4c6a-923a-e645718e1c72",
+    "disposition": "accepted"
+  },
+  "notes": [
+    "First DB attempt also had two root CORS-environment failures, corrected separately",
+    "API review A5 raw internal-task storage prohibition withdrawn as overread; no purge requirement",
+    "No live FM/key browser test run while trace and readiness blockers exist",
+    "All code in isolated checkout is unmodified Autopilot snapshot; root only applies transport patches and runs tests"
+  ],
+  "preparationBrowser": {
+    "passed": 1,
+    "skipped": 0
+  },
+  "personalBrowser": "NOT RUN: actual-key trace/readiness blockers; deterministic local gate requested"
+}
