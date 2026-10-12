@@ -1,9 +1,11 @@
 {
   "schema": "runtime-harness-s3-live-ui/1",
-  "startedAt": "2026-10-12T20:07:29.954Z",
-  "productSnapshot": "c9243e19",
-  "finalTestOnlySnapshot": "20063d76",
-  "scope": "L1-L6 actual app/UI Claude npm preparation",
+  "startedAt": "2026-10-12T21:22:08.137Z",
+  "productCommit": "971b4558acd9f2496362cfe7679bc5144c480f97",
+  "attempt": 3,
+  "finalTestOnlyCommit": "9dcf43057a121764335fbce69223ecc9ed66d1ca",
+  "priorAttempt": "runtime-harness-s3-live-ui-attempt2.json",
+  "scope": "Attempt3 L2/L3 PASS; earlier L1/L4-L6 evidence separate, full S3 acceptance owned by root",
   "checks": [
     {
       "name": "key_input_cleared",
@@ -14,135 +16,127 @@
       "status": "PASS"
     },
     {
-      "name": "admit_syntax_0",
+      "name": "admit_preparation_0",
       "status": "PASS"
     },
     {
-      "name": "cleanup_522510fd-4f02-47d6-9604-5d3e88673e07",
-      "status": "PASS"
-    },
-    {
-      "name": "L1_invalid_syntax_not_ready",
-      "status": "PASS"
-    },
-    {
-      "name": "save_recipe_5",
-      "status": "PASS"
-    },
-    {
-      "name": "admit_syntax_1",
-      "status": "PASS"
-    },
-    {
-      "name": "cleanup_2c9092b9-82f9-476c-a0c4-c8dd8c05d065",
-      "status": "PASS"
-    },
-    {
-      "name": "L1_valid_syntax_not_ready",
-      "status": "PASS"
-    },
-    {
-      "name": "admit_preparation_2",
-      "status": "PASS"
-    },
-    {
-      "name": "cleanup_29e5a351-dc5b-4e94-87ff-aa26783a0dab",
+      "name": "cleanup_aefca154-8d16-40d9-965a-2491950e2e0a",
       "status": "PASS"
     },
     {
       "name": "L2_install_ordered_keyless_handoff",
-      "status": "FAIL"
+      "status": "PASS"
+    },
+    {
+      "name": "L2_ready_after_cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "UI_terminal_cleanup_and_eligible_action",
+      "status": "PASS"
+    },
+    {
+      "name": "L3_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "L3_fresh_task_completed",
+      "status": "PASS"
+    },
+    {
+      "name": "L3_exact_download",
+      "status": "PASS"
+    },
+    {
+      "name": "L3_native_bare_wrapper_invoked",
+      "status": "PASS"
+    },
+    {
+      "name": "L3_no_agent_environment_repair",
+      "status": "PASS"
+    },
+    {
+      "name": "L3_cleanup",
+      "status": "PASS"
+    },
+    {
+      "name": "default_unchanged",
+      "status": "PASS"
     }
   ],
   "validations": [
     {
-      "id": "522510fd-4f02-47d6-9604-5d3e88673e07",
-      "kind": "syntax",
-      "status": "failed",
-      "cleanupState": "confirmed",
-      "sandboxId": "igxkdngft9t7yaydw8asz",
-      "currentStep": 0,
-      "exitCode": 2,
-      "fingerprint": "a8825909de74ab18acf2ad36d3ee795d83f61007fd404f64e6d9504ce462c04c",
-      "logBytes": 126,
-      "signals": {
-        "keyless": false,
-        "install": false,
-        "forbidden": false,
-        "waitStarted": false
-      },
-      "cleanupHttpStatus": 404
-    },
-    {
-      "id": "2c9092b9-82f9-476c-a0c4-c8dd8c05d065",
-      "kind": "syntax",
+      "id": "aefca154-8d16-40d9-965a-2491950e2e0a",
+      "kind": "preparation",
       "status": "succeeded",
       "cleanupState": "confirmed",
-      "sandboxId": "io6pox1gnm81y4b722l5b",
-      "currentStep": 0,
+      "sandboxId": "i0wc6udpqbiedgmbcy42z",
+      "currentStep": 4,
       "exitCode": 0,
-      "fingerprint": "7e606bbd5a36de0acd38e37e2e4d1291e80dddadd3f2852d8f55e50be06e1806",
-      "logBytes": 0,
+      "fingerprint": "872b0850d24c95e144e31a68d03238a1f664519f9d6842d71d709db483e2e288",
+      "logBytes": 271,
       "signals": {
-        "keyless": false,
-        "install": false,
-        "forbidden": false,
-        "waitStarted": false
-      },
-      "cleanupHttpStatus": 404
-    },
-    {
-      "id": "29e5a351-dc5b-4e94-87ff-aa26783a0dab",
-      "kind": "preparation",
-      "status": "failed",
-      "cleanupState": "confirmed",
-      "sandboxId": "i22ic8tdhk3fpsgsvn3s0",
-      "currentStep": 1,
-      "exitCode": 1,
-      "fingerprint": "7e606bbd5a36de0acd38e37e2e4d1291e80dddadd3f2852d8f55e50be06e1806",
-      "logBytes": 140,
-      "signals": {
-        "keyless": false,
-        "install": false,
+        "keyless": true,
+        "install": true,
         "forbidden": false,
         "waitStarted": false
       },
       "cleanupHttpStatus": 404
     }
   ],
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "5a5f2019-1737-43d0-bec9-56f1da617ffd",
+      "status": "completed",
+      "sandboxId": "ifk7oxjajmqw0m11wdose",
+      "cleanupState": "confirmed",
+      "schemaVersion": 3,
+      "preparationFingerprint": "872b0850d24c95e144e31a68d03238a1f664519f9d6842d71d709db483e2e288",
+      "cleanupHttpStatus": 404
+    }
+  ],
   "rawPromptsOrKeysStored": false,
-  "qaUserId": "7b46e65a-2a00-470d-8e6c-3e430027df04",
-  "harnessId": "500f2e7c-c1fc-4f33-86b5-dd0876366c2c",
-  "status": "FAIL",
-  "errorClass": "Error",
-  "failedCheck": "L2_install_ordered_keyless_handoff",
+  "qaUserId": "1ae23632-f258-4714-b9ff-3e97d2f84a7c",
+  "harnessId": "c4d9e917-d15d-46c5-aa9b-dbcdf392ef65",
+  "preparationFingerprint": "872b0850d24c95e144e31a68d03238a1f664519f9d6842d71d709db483e2e288",
+  "artifact": {
+    "bytes": 48,
+    "sha256": "9babb36efae1b21ed1f581bbd5d0447d5f4631fa31daaed674ae2ec19996fdaa"
+  },
+  "nativeCallAudit": {
+    "bareWrapper": true,
+    "noEnvironmentRepair": true
+  },
+  "status": "PASS",
   "finalCleanup": [
     {
-      "sandboxId": "igxkdngft9t7yaydw8asz",
+      "sandboxId": "i0wc6udpqbiedgmbcy42z",
       "httpStatus": 404
     },
     {
-      "sandboxId": "io6pox1gnm81y4b722l5b",
-      "httpStatus": 404
-    },
-    {
-      "sandboxId": "i22ic8tdhk3fpsgsvn3s0",
+      "sandboxId": "ifk7oxjajmqw0m11wdose",
       "httpStatus": 404
     }
   ],
   "allOwnedCleanupConfirmed": true,
-  "qaDataPreserved": true,
-  "completedAt": "2026-10-12T20:07:36.052Z",
-  "failureDiagnosis": {
-    "classification": "validation-workspace-not-writable",
-    "observed": "Preparation failed creating /workspace/qa-child and own-bin: Permission denied",
-    "validationId": "29e5a351-dc5b-4e94-87ff-aa26783a0dab",
-    "exitCode": 1,
-    "currentStep": 1,
-    "packageInstallReached": false,
-    "fmTaskStarted": false,
-    "remainingCases": "L3-L6 not run; dependent flow stopped",
-    "fixtureCaveat": "Step1 used mkdir && cd; bash set-e permits a failing non-final AND-list command, so reported step1 completion is not proof mkdir succeeded. Future fixture should use separate newline commands."
-  }
+  "qaDataDeleted": true,
+  "completedAt": "2026-10-12T21:22:30.301Z",
+  "configuredAsset": {
+    "identityKind": "operator-observed-build-v1",
+    "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+    "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+    "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+    "operatorAssetRevision": "s3-qa-971b455-20261013-v3",
+    "cliVersion": "2.1.296",
+    "profileSchemaVersion": 1,
+    "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+    "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+    "helperSha256": "9555a2d2d88f9f0f4840268aaab9e05fb43443f70950678abb0b372c08433b2d",
+    "imageDigest": null
+  },
+  "configuredModel": "MiniMaxAI/MiniMax-M2.5",
+  "screenshots": [
+    "s3-preparation-overview-attempt3.png",
+    "s3-preparation-ready-attempt3.png"
+  ]
 }

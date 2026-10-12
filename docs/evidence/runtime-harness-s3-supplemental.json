@@ -1,0 +1,126 @@
+{
+  "schema": "runtime-harness-s3-supplemental/1",
+  "startedAt": "2026-10-12T20:55:33.988Z",
+  "productCommit": "ef389d4d061c1c508ec6d6e4e9ebe512341bfd1c",
+  "attempt": 2,
+  "priorAttempt": "runtime-harness-s3-live-ui-attempt1.json",
+  "scope": "Independent L4-L6 keyless supplemental only; L3 remains failed/open",
+  "checks": [
+    {
+      "name": "L6_initial_L2_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "L6_overlay_keeps_readiness",
+      "status": "PASS"
+    },
+    {
+      "name": "save_recipe_2",
+      "status": "PASS"
+    },
+    {
+      "name": "L6_command_stales",
+      "status": "PASS"
+    },
+    {
+      "name": "L6_stale_task_refused_no_allocation",
+      "status": "PASS"
+    },
+    {
+      "name": "L6_stale_default_refused",
+      "status": "PASS"
+    },
+    {
+      "name": "admit_preparation_0",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_77bb6025-e4b4-40d2-9f8d-0b9fad59453a",
+      "status": "PASS"
+    },
+    {
+      "name": "L4_exit17_stops_next",
+      "status": "PASS"
+    },
+    {
+      "name": "save_recipe_9",
+      "status": "PASS"
+    },
+    {
+      "name": "admit_preparation_1",
+      "status": "PASS"
+    },
+    {
+      "name": "L5_cancel_reached_running_step",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_9478a3fd-b538-4759-98c0-27dcebc2ed7b",
+      "status": "PASS"
+    },
+    {
+      "name": "L5_cancelled",
+      "status": "PASS"
+    }
+  ],
+  "validations": [
+    {
+      "id": "77bb6025-e4b4-40d2-9f8d-0b9fad59453a",
+      "kind": "preparation",
+      "status": "failed",
+      "cleanupState": "confirmed",
+      "sandboxId": "iu1rp9q4wke2t47adgarc",
+      "currentStep": 1,
+      "exitCode": 17,
+      "fingerprint": "183efb4c576db6342104a90ee98e327699ca99f4ae39de40102b76a479fd49ea",
+      "logBytes": 11,
+      "signals": {
+        "keyless": false,
+        "install": false,
+        "forbidden": false,
+        "waitStarted": false
+      },
+      "cleanupHttpStatus": 404
+    },
+    {
+      "id": "9478a3fd-b538-4759-98c0-27dcebc2ed7b",
+      "kind": "preparation",
+      "status": "cancelled",
+      "cleanupState": "confirmed",
+      "sandboxId": "ipmdwy5s42ekfn4l7qjtc",
+      "currentStep": 0,
+      "exitCode": null,
+      "fingerprint": "05eabd5f99299eb5425746deee381966470797f3515cd507a3d8674a3d3ecfc4",
+      "logBytes": 13,
+      "signals": {
+        "keyless": false,
+        "install": false,
+        "forbidden": false,
+        "waitStarted": true
+      },
+      "cleanupHttpStatus": 404
+    }
+  ],
+  "tasks": [],
+  "rawPromptsOrKeysStored": false,
+  "qaUserId": "388f8999-b5c3-4f0a-a048-562c48ca1ae0",
+  "harnessId": "731826d3-2998-45fa-8701-b6e02e776ae3",
+  "status": "PARTIAL_PASS_WITH_QA_VISIBILITY_TIMEOUT",
+  "errorClass": "TimeoutError",
+  "failedCheck": "operation-error",
+  "finalCleanup": [
+    {
+      "sandboxId": "iu1rp9q4wke2t47adgarc",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ipmdwy5s42ekfn4l7qjtc",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedCleanupConfirmed": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-12T20:55:59.857Z",
+  "diagnosis": "L4/L6 and actual L5 cancellation passed. Observer waited for a status inside collapsed details after reload; no product lifecycle failure. Remaining reload visibility and timeout continued separately without repeating previous sandbox operations.",
+  "continuationReceipt": "runtime-harness-s3-timeout-supplement.json"
+}

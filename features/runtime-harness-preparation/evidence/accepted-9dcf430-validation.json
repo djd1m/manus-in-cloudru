@@ -1,0 +1,38 @@
+{
+  "finalCommit": "9dcf43057a121764335fbce69223ecc9ed66d1ca",
+  "productCommit": "971b4558acd9f2496362cfe7679bc5144c480f97",
+  "status": "ACCEPTED_SCOPE_S3",
+  "typecheck": "PASS",
+  "apiTests": 261,
+  "dbTests": 36,
+  "sandboxTests": 126,
+  "webTests": 5,
+  "browserDefault": {
+    "passed": 19,
+    "conditionalSkipped": 1
+  },
+  "browserPreparation": {
+    "passed": 1,
+    "zeroSkipped": true,
+    "exactDownload": true
+  },
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "liveEvidence": {
+    "L1": "runtime-harness-s3-live-ui-attempt2.json",
+    "L2_L3": "runtime-harness-s3-live-ui-attempt3.json",
+    "L4_L6": [
+      "runtime-harness-s3-supplemental.json",
+      "runtime-harness-s3-timeout-supplement.json"
+    ]
+  },
+  "liveScope": "Claude/M2.5 selected npm recipe: keyless validation, ordered steps, actual task rerun, cwd/env/PATH/profile, exact48byte download, cancellation/timeout/staleness, owned cleanup404",
+  "evidenceLineage": "L1/L4-L6 on ef389d4; subsequent production delta only task launcher restores env after SDK login. Validation, state and helper bytes unchanged; final L2/L3 rerun on971b455. Final9dcf fixture-only correction, independently reviewed.",
+  "notAccepted": [
+    "S4 personal runtime validation and other production adapters",
+    "S5 MCP web integration",
+    "B/C renderers",
+    "arbitrary package hosts/native formats",
+    "cryptographic actual-image attestation"
+  ]
+}

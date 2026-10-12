@@ -1,0 +1,86 @@
+{
+  "schema": "s3-qa-closure/1",
+  "startedAt": "2026-10-12T21:29:25.831Z",
+  "scope": "Only two explicitly owned failed/supplement QA users in testDB; no main mutation",
+  "sandboxChecks": [
+    {
+      "sandboxId": "igxkdngft9t7yaydw8asz",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "io6pox1gnm81y4b722l5b",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i22ic8tdhk3fpsgsvn3s0",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "iru0fb61h8ybxhr05gfur",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ivtyzwoqc9oh7kxard1nv",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i8ft661ginzaogxqgdvh3",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i088ju0c5idzr0fj1vqdy",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "iu1rp9q4wke2t47adgarc",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ipmdwy5s42ekfn4l7qjtc",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "iqgb04yfmlo48ft7yx7gw",
+      "httpStatus": 404
+    }
+  ],
+  "users": [
+    {
+      "id": "7b46e65a-2a00-470d-8e6c-3e430027df04",
+      "deleted": true,
+      "remainingUserRows": 0,
+      "remainingFmSettingsRows": 0
+    },
+    {
+      "id": "388f8999-b5c3-4f0a-a048-562c48ca1ae0",
+      "deleted": true,
+      "remainingUserRows": 0,
+      "remainingFmSettingsRows": 0
+    }
+  ],
+  "completedAt": "2026-10-12T21:29:26.301Z",
+  "qaServices": {
+    "api": {
+      "pid": 38222,
+      "port": 4223,
+      "cwdVerified": "/private/tmp/cloudru-manus-s3-review",
+      "stopped": true
+    },
+    "web": {
+      "pid": 38253,
+      "port": 3223,
+      "cwdVerified": "/private/tmp/cloudru-manus-s3-review/apps/web",
+      "stopped": true
+    },
+    "portsNoLongerListening": true
+  },
+  "preservedOperatorFiles": [
+    "/tmp/cloudru-manus-s3-review/.env.live-qa",
+    "/tmp/cloudru-manus-s3-review/.runtime-asset.live-qa.json"
+  ],
+  "mainServicesUntouched": {
+    "apiPid": 21019,
+    "webPid": 21063,
+    "postgresPid": 12177
+  }
+}

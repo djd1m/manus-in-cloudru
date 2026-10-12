@@ -1,0 +1,68 @@
+{
+  "schema": "runtime-harness-s3-supplemental/1",
+  "startedAt": "2026-10-12T20:56:23.300Z",
+  "productCommit": "ef389d4d061c1c508ec6d6e4e9ebe512341bfd1c",
+  "attempt": 2,
+  "priorAttempt": "runtime-harness-s3-live-ui-attempt1.json",
+  "scope": "Independent L4-L6 keyless supplemental only; L3 remains failed/open",
+  "checks": [
+    {
+      "name": "L5_reload_cancel_visible_after_opening_details",
+      "status": "PASS"
+    },
+    {
+      "name": "save_recipe_1",
+      "status": "PASS"
+    },
+    {
+      "name": "admit_preparation_0",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_811f0d09-30a6-4f4c-bf91-c6437941c0ae",
+      "status": "PASS"
+    },
+    {
+      "name": "L5_timeout_stops_next",
+      "status": "PASS"
+    },
+    {
+      "name": "default_unchanged",
+      "status": "PASS"
+    }
+  ],
+  "validations": [
+    {
+      "id": "811f0d09-30a6-4f4c-bf91-c6437941c0ae",
+      "kind": "preparation",
+      "status": "timed_out",
+      "cleanupState": "confirmed",
+      "sandboxId": "iqgb04yfmlo48ft7yx7gw",
+      "currentStep": 0,
+      "exitCode": null,
+      "fingerprint": "42122c16ab04ec3c47aeeca75e504fc79ffe683e14036f52fd139c793b4767d8",
+      "logBytes": 13,
+      "signals": {
+        "keyless": false,
+        "install": false,
+        "forbidden": false,
+        "waitStarted": true
+      },
+      "cleanupHttpStatus": 404
+    }
+  ],
+  "tasks": [],
+  "rawPromptsOrKeysStored": false,
+  "qaUserId": "388f8999-b5c3-4f0a-a048-562c48ca1ae0",
+  "harnessId": "731826d3-2998-45fa-8701-b6e02e776ae3",
+  "status": "PASS_SUPPLEMENTAL_ONLY",
+  "finalCleanup": [
+    {
+      "sandboxId": "iqgb04yfmlo48ft7yx7gw",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedCleanupConfirmed": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-12T20:56:29.350Z"
+}

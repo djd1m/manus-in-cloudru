@@ -1,0 +1,58 @@
+{
+  "schema": "s3-path-handoff-layer-probe/1",
+  "startedAt": "2026-10-12T20:54:20.576Z",
+  "scope": "Keyless SDK/login-shell PATH boundary only",
+  "realFmCredentialRead": false,
+  "sdkVersion": "2.46.1",
+  "sdkConstruction": {
+    "executable": "/bin/bash",
+    "args": [
+      "-l",
+      "-c",
+      "command"
+    ],
+    "envsAppliedBeforeLogin": true
+  },
+  "cases": [
+    {
+      "name": "sdk-envs-direct-python-command",
+      "cwdExpected": true,
+      "pathContainsOwnBin": false,
+      "ordinaryVariablePreserved": true,
+      "wrapperResolved": false,
+      "fmKeyAbsent": true
+    },
+    {
+      "name": "restored-direct-python",
+      "exitCode": 0,
+      "cwdExpected": true,
+      "pathContainsOwnBin": true,
+      "ordinaryVariablePreserved": true,
+      "wrapperResolved": true,
+      "fmKeyAbsent": true
+    },
+    {
+      "name": "restored-bash-c",
+      "exitCode": 0,
+      "cwdExpected": true,
+      "pathContainsOwnBin": true,
+      "ordinaryVariablePreserved": true,
+      "wrapperResolved": true,
+      "fmKeyAbsent": true
+    },
+    {
+      "name": "restored-bash-lc",
+      "exitCode": 0,
+      "cwdExpected": true,
+      "pathContainsOwnBin": false,
+      "ordinaryVariablePreserved": true,
+      "wrapperResolved": false,
+      "fmKeyAbsent": true
+    }
+  ],
+  "sandboxId": "i468ointlz4plb8zzkll2",
+  "status": "DIAGNOSED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-12T20:54:21.622Z"
+}

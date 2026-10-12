@@ -1,0 +1,13 @@
+# S3 live attempt2 — L2 passed, L3 exact artifact failed
+
+2026-10-12, actual product commit `ef389d4d061c1c508ec6d6e4e9ebe512341bfd1c`. [Retained receipt](../../docs/evidence/runtime-harness-s3-live-ui-attempt2.json). Helper source/dist SHA256 `9555a2d2d88f9f0f4840268aaab9e05fb43443f70950678abb0b372c08433b2d`; operator asset revision updated, QA environment encryption unchanged. Isolated API4223/UI3223 rebuilt; owner app untouched.
+
+L1 PASS: invalid syntax failed and corrected syntax succeeded, neither granted preparation eligibility. Both cleanups404.
+
+L2 PASS: fresh actual application validation executed four ordered steps with newline-separated mkdir/cd. which5.0.0 and isexe3.1.1 installed; exact lock integrities and package CLI dependency path verified. cwd/export/PATH/managed profile/model and absence of six credential names passed. Allowed profile plugin subdirectory with benign file and directory symlink was retained without mutating identity files. Validation succeeded/currentStep4/exit0, eligible only after cleanup404. [Safe progress screenshot](../../docs/evidence/s3-preparation-progress-attempt2.png), credential input empty. It still shows running/step2/cleanup pending; backend terminal receipt passed later. This image is not readiness proof.
+
+L3 created a different sandbox, reran preparation and reached task completed with snapshotv3 and confirmed cleanup. **Exact artifact assertion failed:** expected48bytes, downloaded49, exactly the same marker with two LF characters. Synthetic tool-call diagnostics show the agent explicitly appended an extra newline after redirecting wrapper output, then used Write. This is a failed acceptance assertion; no byte normalization or hidden retry occurred.
+
+Additional unresolved observation: agent attempted bare wrapper discovery and several absolute invocations, then explicitly prepended the fixture own-bin directory to PATH before it could complete the wrapper flow. Application code sends handoff.env through SDK command envs, but correct PATH inheritance into Claude's native Bash tool was not established by this run. Do not declare L3 inherited PATH passed merely because the agent recovered it manually. Native shell startup semantics versus application handoff remains a diagnostic question, not an assigned root cause.
+
+All four owned sandboxes returned404. L4–L6 were not run. New QA user/task/validation rows remain in testDB for diagnosis; first-attempt rows also remain. Exact IDs are in receipts. No app fix, further FM call or retry performed. Current S3 OpenSpec/baseline remains unaccepted until root resolves the named issues and authorizes continuation.
