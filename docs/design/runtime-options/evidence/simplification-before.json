@@ -1,0 +1,189 @@
+{
+  "observedAt": "2026-10-12T12:20:54.679Z",
+  "scope": "Baseline mock UI observation, not a real-user usability study",
+  "route": "A: Add bundle → catalogue Feature ADR → Add to library",
+  "fields": [
+    {
+      "name": "setName",
+      "id": "",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Название набора"
+    },
+    {
+      "name": "bundleRuntime",
+      "id": "bundle-runtime",
+      "type": "select-one",
+      "visible": true,
+      "required": false,
+      "label": "Целевая среда\nClaude Code\nCodex\nOpenCode\nHermes"
+    },
+    {
+      "name": "sourceRef",
+      "id": "bundle-source-ref",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Источник"
+    },
+    {
+      "name": "sourceVersion",
+      "id": "bundle-source-version",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Закреплённая версия"
+    },
+    {
+      "name": "skills",
+      "id": "",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Навыки через запятую"
+    },
+    {
+      "name": "hooks",
+      "id": "",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Hooks через запятую"
+    },
+    {
+      "name": "mcp",
+      "id": "",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "MCP declarations через запятую"
+    },
+    {
+      "name": "scripts",
+      "id": "",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Scripts через запятую"
+    },
+    {
+      "name": "dependencies",
+      "id": "",
+      "type": "text",
+      "visible": true,
+      "required": false,
+      "label": "Зависимости через запятую"
+    },
+    {
+      "name": "instructions",
+      "id": "",
+      "type": "textarea",
+      "visible": true,
+      "required": false,
+      "label": "Инструкции набора"
+    },
+    {
+      "name": "requiresWeb",
+      "id": "",
+      "type": "checkbox",
+      "visible": true,
+      "required": false,
+      "label": "Нужен внешний поиск и чтение веба"
+    },
+    {
+      "name": "workdir",
+      "id": "",
+      "type": "text",
+      "visible": false,
+      "required": false,
+      "label": ""
+    },
+    {
+      "name": "timeout",
+      "id": "",
+      "type": "number",
+      "visible": false,
+      "required": false,
+      "label": ""
+    },
+    {
+      "name": "stopOnError",
+      "id": "",
+      "type": "checkbox",
+      "visible": false,
+      "required": false,
+      "label": ""
+    }
+  ],
+  "visibleEditableControls": 11,
+  "htmlRequiredControls": 0,
+  "notes": "Visible editable fields are not all technically mandatory. Common catalogue import has no manually required text; its problem is exposure of backend schema and an unnecessary configuration stage.",
+  "baselineReplay": {
+    "commit": "a47a0e35d3eae6171d49024414a22b58e803521b",
+    "sourceSHA256": "25d63003f7cdb4a6a1fb7df5856a1af2b6859f4b859e33f9c0a8205e91f1027e",
+    "method": "Committed baseline app.js/styles.css served only into isolated Playwright contexts; current prototype server files unchanged",
+    "routes": [
+      {
+        "kind": "catalog",
+        "actions": [
+          "Добавить набор",
+          "Карточка каталога",
+          "Добавить в библиотеку",
+          "Проверить форму",
+          "Проверить в песочнице"
+        ],
+        "actionCount": 5,
+        "typedFields": 0,
+        "fileSelections": 0,
+        "finalStatus": "ready"
+      },
+      {
+        "kind": "link",
+        "actions": [
+          "Добавить набор",
+          "Выбор типа источника",
+          "Предпросмотр",
+          "Добавить в библиотеку",
+          "Проверить форму",
+          "Проверить в песочнице"
+        ],
+        "actionCount": 6,
+        "typedFields": 1,
+        "fileSelections": 0,
+        "finalStatus": "ready"
+      },
+      {
+        "kind": "npm",
+        "actions": [
+          "Добавить набор",
+          "Выбор типа источника",
+          "Предпросмотр",
+          "Добавить в библиотеку",
+          "Проверить форму",
+          "Проверить в песочнице"
+        ],
+        "actionCount": 6,
+        "typedFields": 2,
+        "fileSelections": 0,
+        "finalStatus": "ready"
+      },
+      {
+        "kind": "file",
+        "actions": [
+          "Добавить набор",
+          "Выбор типа источника",
+          "Использовать как инструкции",
+          "Предпросмотр",
+          "Добавить в библиотеку",
+          "Проверить форму",
+          "Проверить в песочнице"
+        ],
+        "actionCount": 7,
+        "typedFields": 0,
+        "fileSelections": 1,
+        "finalStatus": "ready"
+      }
+    ]
+  }
+}

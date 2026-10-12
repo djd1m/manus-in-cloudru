@@ -1,2 +1,2 @@
-// Current standalone mock acceptance; maintained in one shared runner.
-import './verify-expanded.mjs';
+// Current standalone acceptance, including the simplified source-first flow.
+import './verify-simplified.mjs';

@@ -2,7 +2,7 @@
 (() => {
   const concept = new URLSearchParams(location.search).get('concept');
   const mode = ['a', 'b', 'c'].includes(concept) ? concept : 'gallery';
-  const storageKey = `cloudru-manus-runtime-prototype-v3-${mode}`;
+  const storageKey = `cloudru-manus-runtime-prototype-v4-${mode}`;
   const names = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode', hermes: 'Hermes' };
   const $app = document.getElementById('app');
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -10,7 +10,7 @@
   const starterSet = (runtimeId, setId, name, skills, instructions) => ({
     id: setId, runtimeId, name, skills, instructions,
     sourceKind: 'built-in', sourceRef: 'Пример Cloud.ru Manus', sourceVersion: '1.0', nativeFormat: 'Текстовый набор',
-    description: 'Демонстрационный набор', hooks: [], mcp: [], scripts: [], dependencies: [], requiresWeb: false,
+    description: 'Демонстрационный набор', recognition: 'known', sourceRevision: '1.0', overlayEdited: false, hooks: [], mcp: [], scripts: [], dependencies: [], requiresWeb: false,
     compatibleRuntimes: ['claude', 'codex', 'opencode', 'hermes'],
     recipe: { steps: [{ id: id(), text: `printf 'Подготовка ${name}\\n'` }], workdir: '/workspace', timeout: 60, stopOnError: true },
     revision: 1, syntaxValidRevision: 1, preparedRevision: 1, prepStatus: 'ready', prepLog: 'Исходный демонстрационный набор · подготовка не выполнялась.',
@@ -28,7 +28,7 @@
     ],
     defaultRuntimeId: 'claude', selectedRuntimeId: 'claude', selectedSetId: 'defaultset', override: false, repairNotice: '',
     detailRuntimeId: 'claude', editingSetId: null, pendingCreatedSetId: null, setFormError: '', task: '', sendResult: null,
-    importFlow: null, recipeDraft: null, prepSetId: null, prepRun: null, prepDemoOutcome: 'success',
+    importFlow: null, recipeDraft: null, editingRecipeSetId: null, prepSetId: null, prepRun: null, prepDemoOutcome: 'success',
     web: { provider: 'tinyfish', outcome: 'success', status: 'disconnected' },
     profiles: [
       { id: 'p1', name: 'Обычные задачи', runtimeId: 'claude', setId: 'defaultset', setRevision: 1 },
@@ -46,9 +46,9 @@
   const available = (item) => !!item && item.enabled && item.check === 'valid';
   function setReadiness(set, agent = runtime(set?.runtimeId)) {
     if (!set) return 'Набор не найден';
-    if (!agent || !set.compatibleRuntimes.includes(agent.id)) return set.nativeFormat === 'Claude plugin' ? 'Native Claude plugin: hooks и API работают только в Claude Code; конвертация не выполнялась' : `Исходный формат не подходит для ${names[agent?.id] || 'этой среды'}`;
+    if (!agent || !set.compatibleRuntimes.includes(agent.id)) return set.sourceKind === 'plugin' ? 'Native Claude plugin: hooks и API работают только в Claude Code; конвертация не выполнялась' : `Исходный формат не подходит для ${names[agent?.id] || 'этой среды'}`;
     if (set.requiresWeb && state.web.status !== 'connected') return 'Требуется отдельный веб-доступ; FM не содержит встроенного поиска';
-    if (!set.skills.length && !set.instructions.trim()) return 'Добавьте навык или инструкции';
+    if (!set.skills.length && !set.instructions.trim() && !set.recipe.steps.length && !['unknown', 'local-text'].includes(set.recognition)) return 'Добавьте инструкции или команды подготовки';
     if (set.prepStatus === 'running') return 'Подготовка в тестовой песочнице · демо';
     if (set.preparedRevision !== set.revision || set.prepStatus !== 'ready') {
       return ({ failed: 'Демонстрационная подготовка завершилась ошибкой', timeout: 'Демонстрационный таймаут', canceled: 'Демонстрационная подготовка отменена', 'needs-web': 'Нужна повторная проверка после настройки веба' })[set.prepStatus] || 'Набор добавлен, но не подготовлен';
@@ -65,22 +65,25 @@
     const set = agent?.sets.find((entry) => entry.id === item?.setId);
     return available(agent) && readySet(set) && item.setRevision === set.revision;
   };
-  const blankImport = () => ({ stage: 'choose', kind: 'catalog', catalogId: '', sourceRef: '', version: '', name: '', description: '', fileName: '', fileText: '', fileExcerpt: '', hasFrontmatter: false, metadataHint: '', mdChoice: '', error: '' });
+  const blankImport = (targetSetId = null) => ({ stage: 'choose', route: 'source', catalogId: '', sourceText: '', nativePlugin: false, targetSetId, fileName: '', fileSize: 0, fileRevision: '', fileText: '', fileExcerpt: '', hasFrontmatter: false, metadataHint: '', mdChoice: '', name: '', description: '', error: '' });
   function importCandidate(flow) {
-    const common = { hooks: [], mcp: [], scripts: [], dependencies: [], compatibleRuntimes: ['claude', 'codex', 'opencode', 'hermes'], requiresWeb: false };
-    if (flow.kind === 'catalog' && flow.catalogId === 'feature') return { ...common, name: 'Feature ADR', description: 'Закреплённый пример исследовательского пакета', skills: ['Планирование фичи', 'Проверка требований'], instructions: 'Строй план по этапам и фиксируй решения.', sourceKind: 'catalog', sourceRef: '@dzhechkov/skills-feature-adr', sourceVersion: '1.5.18', nativeFormat: 'npm skills package · пример', dependencies: ['@dzhechkov/harness-cli@0.8.48'], scripts: ['Подготовка через авторский рецепт'] };
-    if (flow.kind === 'catalog' && flow.catalogId === 'web') return { ...common, name: 'Веб-исследование', description: 'Демонстрационный набор с внешней web capability', skills: ['Поиск', 'Чтение страниц', 'Сверка источников'], instructions: 'Проверяй найденные страницы перед выводами.', sourceKind: 'catalog', sourceRef: 'catalog://web-research-demo', sourceVersion: 'demo-1', nativeFormat: 'Переносимый набор инструкций', mcp: ['web.search', 'web.fetch_content'], dependencies: ['Поиск и чтение веба'], requiresWeb: true };
-    if (flow.kind === 'file') {
-      const isZip = /\.(zip|skill)$/i.test(flow.fileName);
-      const plain = !isZip && !flow.hasFrontmatter;
-      const name = flow.name.trim() || flow.fileName.replace(/\.[^.]+$/, '') || 'Локальный набор';
-      const converted = plain && flow.mdChoice === 'skill';
-      return { ...common, name, description: flow.description.trim() || (isZip ? 'Состав архива в макете предполагается; ZIP не распаковывался' : 'Локальный Markdown'), skills: isZip || converted || flow.hasFrontmatter ? [name] : [], instructions: isZip ? 'Содержимое архива не прочитано · состав симулирован.' : flow.fileText, sourceKind: 'file', sourceRef: flow.fileName, sourceVersion: flow.version.trim() || 'local-demo-1', nativeFormat: isZip ? 'ZIP / .skill · состав симулирован, без распаковки' : converted ? 'SKILL.md · явное преобразование' : flow.hasFrontmatter ? 'SKILL.md · metadata из файла' : 'Markdown · инструкции', scripts: isZip ? ['В архиве могут быть scripts · состав не проверен'] : [], dependencies: isZip ? ['Реальная проверка ZIP и путей отсутствует'] : [] };
+    const common = { hooks: [], mcp: [], scripts: [], dependencies: [], sourceContent: '', compatibleRuntimes: ['claude', 'codex', 'opencode', 'hermes'], requiresWeb: false };
+    if (flow.route === 'catalog' && flow.catalogId === 'feature') return { ...common, name: 'Feature ADR', description: 'Пример из каталога · состав показан для UX демо', recognition: 'catalog-demo', skills: ['Планирование фичи', 'Проверка требований'], instructions: 'Строй план по этапам и фиксируй решения.', sourceKind: 'catalog', sourceRef: '@dzhechkov/skills-feature-adr', sourceVersion: '1.5.18', sourceRevision: '@dzhechkov/skills-feature-adr@1.5.18', nativeFormat: 'Каталожный npm skills package · пример', dependencies: ['@dzhechkov/harness-cli@0.8.48'] };
+    if (flow.route === 'catalog' && flow.catalogId === 'web') return { ...common, name: 'Веб-исследование', description: 'Пример из каталога с отдельной web capability', recognition: 'catalog-demo', skills: ['Поиск', 'Чтение страниц', 'Сверка источников'], instructions: 'Проверяй найденные страницы перед выводами.', sourceKind: 'catalog', sourceRef: 'catalog://web-research-demo', sourceVersion: 'demo-1', sourceRevision: 'catalog-web-demo-1', nativeFormat: 'Каталожные инструкции · пример', mcp: ['web.search', 'web.fetch_content'], dependencies: ['Поиск и чтение веба'], requiresWeb: true };
+    if (flow.route === 'file') {
+      const archive = /\.(zip|skill)$/i.test(flow.fileName);
+      const name = flow.name || flow.fileName.replace(/\.[^.]+$/, '') || 'Локальный набор';
+      const useSkill = !archive && (flow.hasFrontmatter || flow.mdChoice === 'skill');
+      return { ...common, name, description: flow.description || (archive ? 'Состав архива неизвестен до реальной распаковки' : 'Локальный Markdown'), recognition: archive ? 'unknown' : 'local-text', skills: useSkill ? [name] : [], instructions: archive ? '' : flow.fileText, sourceContent: archive ? '' : flow.fileText, sourceKind: 'file', sourceRef: flow.fileName, sourceVersion: 'локальный файл', sourceRevision: flow.fileRevision, nativeFormat: archive ? 'ZIP / .skill · исходный архив сохранён' : useSkill ? 'SKILL.md · локальный текст' : 'Markdown · инструкции' };
     }
-    if (flow.kind === 'plugin') return { ...common, name: flow.name.trim() || 'Мой Claude plugin', description: flow.description.trim() || 'Нативный plugin, исходный формат сохраняется', skills: ['Навыки plugin'], instructions: 'Используй правила plugin.', sourceKind: 'plugin', sourceRef: flow.sourceRef.trim(), sourceVersion: flow.version.trim(), nativeFormat: 'Claude plugin', compatibleRuntimes: ['claude'], hooks: ['PreToolUse · до вызова инструмента', 'PostToolUse · после вызова инструмента'], mcp: ['MCP declaration · требует отдельного допуска'], scripts: ['plugin installer · описан, не запускался'], dependencies: ['Claude Code plugin API'] };
-    if (flow.kind === 'npm') return { ...common, name: flow.name.trim() || flow.sourceRef.trim() || 'Мой npm harness', description: flow.description.trim() || 'Пакет с пользовательским рецептом подготовки', skills: ['Навыки пакета · предположение'], instructions: 'Следуй инструкциям пакета после проверки.', sourceKind: 'npm', sourceRef: flow.sourceRef.trim(), sourceVersion: flow.version.trim(), nativeFormat: 'npm package · исходный формат сохранён', scripts: ['Зависимости и setup определяет пользовательский рецепт'], dependencies: [`${flow.sourceRef.trim()}@${flow.version.trim()}`] };
-    if (flow.kind === 'link') return { ...common, name: flow.name.trim() || flow.sourceRef.trim().split('/').filter(Boolean).at(-1)?.replace(/\.git$/, '') || 'Набор по ссылке', description: flow.description.trim() || 'Содержимое ссылки не загружалось', skills: ['Навыки источника · предположение'], instructions: 'Подтверди состав перед использованием.', sourceKind: 'link', sourceRef: flow.sourceRef.trim(), sourceVersion: flow.version.trim() || 'указанная пользователем revision', nativeFormat: 'Git/URL · удалённый состав не получен', dependencies: ['Получение источника · только симуляция'] };
-    return { ...common, name: flow.name.trim() || 'Ручной набор', description: flow.description.trim() || 'Создан вручную', skills: ['Новый навык'], instructions: 'Опиши правила работы в редакторе.', sourceKind: 'manual', sourceRef: 'Личный редактор', sourceVersion: flow.version.trim() || '1', nativeFormat: 'Ручной набор' };
+    if (flow.route === 'manual') return { ...common, name: 'Мой набор команд', description: 'Авторский рецепт подготовки', recognition: 'manual', skills: [], instructions: '', sourceKind: 'manual', sourceRef: 'Личный рецепт', sourceVersion: '1', sourceRevision: 'manual-1', nativeFormat: 'Авторский рецепт' };
+    const input = flow.sourceText.trim();
+    const npm = input.match(/^(@[^/\s]+\/[^@\s]+|[^@/\s]+)@([^@\s]+)$/);
+    const url = /^https?:\/\/[^\s]+$/i.test(input);
+    const packageName = npm?.[1] || '';
+    const version = npm?.[2] || '';
+    const displayName = packageName || (url ? input.split('/').filter(Boolean).at(-1)?.replace(/\.git(?:[?#].*)?$/, '') : '') || 'Новый источник';
+    return { ...common, name: flow.nativePlugin ? `${displayName} · Claude plugin` : displayName, description: 'Удалённый состав неизвестен: ссылка или пакет не загружались', recognition: 'unknown', skills: [], instructions: '', sourceKind: flow.nativePlugin ? 'plugin' : npm ? 'npm' : 'link', sourceRef: npm ? packageName : input, sourceVersion: npm ? version : 'не разрешена · демо', sourceRevision: input, nativeFormat: flow.nativePlugin ? 'Native Claude plugin · исходный формат сохранён' : npm ? 'npm package · формат источника сохранён' : 'Git/URL · формат источника неизвестен', compatibleRuntimes: flow.nativePlugin ? ['claude'] : common.compatibleRuntimes, dependencies: npm ? [`${packageName}@${version}`] : [] };
   }
   function setStatus(set) {
     const reason = setReadiness(set);
@@ -94,7 +97,7 @@
     if (state.selectedSetId === set.id && state.selectedRuntimeId === set.runtimeId) repairSelection();
   }
   function syncRecipeDraft() {
-    const form = document.getElementById('set-editor');
+    const form = document.getElementById('recipe-editor') || document.getElementById('import-recipe-form');
     if (!form || !state.recipeDraft) return;
     state.recipeDraft.steps = [...form.querySelectorAll('textarea[data-command-id]')].map((field) => ({ id: field.dataset.commandId, text: field.value }));
     state.recipeDraft.workdir = form.elements.workdir.value.trim() || '/workspace';
@@ -177,6 +180,24 @@
       advancePrep(token);
     }, delay);
   }
+  function startPrep(set, item) {
+    const error = validateRecipe(set);
+    set.syntaxValidRevision = error ? null : set.revision;
+    set.validationMessage = error || (set.recipe.steps.length ? 'Форма команд проверена локально · демо.' : 'Стартовых команд нет; подготовка состава будет показана без shell шага.');
+    if (error) { set.prepStatus = 'added'; set.preparedRevision = null; set.prepLog = 'Демо-проверка остановлена на форме рецепта. Команды не запускались.'; render(); return; }
+    if (!available(item) || !set.compatibleRuntimes.includes(item.id) || set.requiresWeb && state.web.status !== 'connected') {
+      set.prepStatus = set.requiresWeb && state.web.status !== 'connected' ? 'needs-web' : 'added';
+      set.preparedRevision = null; set.prepLog = 'Источник сохранён. Для демонстрационной подготовки устраните указанную зависимость.';
+      render(); return;
+    }
+    if (state.prepRun?.status === 'running') interruptPrep('запущена новая проверка');
+    const token = id(); const revision = set.revision; const provider = state.web.provider;
+    state.prepRun = { token, setId: set.id, runtimeId: item.id, revision, provider, outcome: state.prepDemoOutcome, stopOnError: set.recipe.stopOnError, steps: set.recipe.steps.map((step) => ({ text: step.text, status: 'pending', stdout: '', stderr: '', exit: null })), cursor: 0, status: 'running' };
+    set.prepStatus = 'running'; set.preparedRevision = null;
+    set.prepSteps = structuredClone(state.prepRun.steps);
+    set.prepLog = formatPrepLog(state.prepRun, set, 'Проверка формы пройдена; выполнение показано только в макете.');
+    render(); window.setTimeout(() => advancePrep(token), 100);
+  }
   function interruptPrep(reason) {
     const run = state.prepRun;
     if (!run) return;
@@ -190,42 +211,72 @@
   async function readLocalFile(file) {
     const flow = state.importFlow;
     if (!flow || !file) return;
-    flow.fileName = file.name; flow.fileText = ''; flow.fileExcerpt = ''; flow.hasFrontmatter = false; flow.metadataHint = ''; flow.mdChoice = ''; flow.error = '';
+    flow.route = 'file'; flow.stage = 'choose'; flow.fileName = file.name; flow.fileSize = file.size; flow.fileRevision = `${file.name}:${file.size}:${file.lastModified || 0}`;
+    flow.fileText = ''; flow.fileExcerpt = ''; flow.hasFrontmatter = false; flow.metadataHint = ''; flow.mdChoice = ''; flow.error = '';
     if (!/\.(md|zip|skill)$/i.test(file.name)) { flow.error = 'Выберите .md, .skill или .zip.'; render(); return; }
     if (/\.md$/i.test(file.name)) {
       if (file.size > 524288) { flow.fileName = ''; flow.error = 'Markdown больше 512 КиБ. Выберите файл меньшего размера для локального демо.'; render(); return; }
       const sample = await file.text();
       if (state.importFlow !== flow) return;
       flow.fileText = sample; flow.fileExcerpt = sample.slice(0, 220);
+      let fingerprint = 2166136261;
+      for (let index = 0; index < sample.length; index += 1) fingerprint = Math.imul(fingerprint ^ sample.charCodeAt(index), 16777619);
+      flow.fileRevision = `${file.name}:${file.size}:${(fingerprint >>> 0).toString(16)}`;
       const frontmatter = sample.match(/^---\s*\n([\s\S]*?)\n---/);
       if (frontmatter) {
         flow.name = frontmatter[1].match(/^name:\s*(.+)$/m)?.[1]?.replace(/^['"]|['"]$/g, '') || '';
         flow.description = frontmatter[1].match(/^description:\s*(.+)$/m)?.[1]?.replace(/^['"]|['"]$/g, '') || '';
         flow.hasFrontmatter = !!flow.name && !!flow.description;
-        if (!flow.hasFrontmatter) flow.metadataHint = 'Frontmatter найден, но в нём нет полного name/description. Укажите их для преобразования или выберите инструкции.';
+        if (!flow.hasFrontmatter) flow.metadataHint = 'Метаданные неполные; выберите способ использования.';
       }
+      flow.name ||= sample.match(/^#\s+(.+)$/m)?.[1]?.trim() || file.name.replace(/\.[^.]+$/, '');
+      flow.description ||= sample.split('\n').map((line) => line.trim()).find((line) => line && !line.startsWith('#') && line !== '---' && !/^(name|description):/.test(line))?.slice(0, 120) || 'Локальный Markdown';
+    } else {
+      flow.name = file.name.replace(/\.[^.]+$/, '');
+      flow.description = 'Состав архива неизвестен до реальной распаковки';
     }
     render();
   }
   function previewImport() {
     const flow = state.importFlow;
     if (!flow) return;
-    const value = (selector) => document.querySelector(selector)?.value?.trim() || '';
-    flow.sourceRef = value('#source-ref') || flow.sourceRef;
-    flow.version = value('#source-version'); flow.name = value('#source-name'); flow.description = value('#source-description');
+    flow.sourceText = document.getElementById('source-ref')?.value?.trim() || flow.sourceText;
     flow.mdChoice = document.querySelector('input[name="md-choice"]:checked')?.value || flow.mdChoice;
     flow.error = '';
-    if (flow.kind === 'file' && !flow.fileName) flow.error = 'Выберите локальный файл.';
-    if (flow.kind === 'file' && /\.md$/i.test(flow.fileName) && !flow.hasFrontmatter && !flow.mdChoice) flow.error = 'Выберите: преобразовать Markdown в навык или использовать как инструкции.';
-    if (flow.kind === 'file' && flow.mdChoice === 'skill' && (!flow.name || !flow.description)) flow.error = 'Для преобразования в навык укажите название и описание.';
-    if (flow.kind === 'link' && !/^https?:\/\/[^\s]+$/i.test(flow.sourceRef)) flow.error = 'Укажите полную HTTP(S) ссылку. Получение источника здесь не выполняется.';
-    if ((flow.kind === 'plugin' || flow.kind === 'npm') && (!flow.sourceRef || !flow.version)) flow.error = 'Укажите источник и закреплённую версию.';
+    if (flow.route === 'file' && !flow.fileName) flow.error = 'Выберите локальный файл.';
+    if (flow.route === 'file' && /\.md$/i.test(flow.fileName) && !flow.hasFrontmatter && !flow.mdChoice) flow.error = 'Выберите один вариант: навык или инструкции.';
+    if (flow.route === 'source' && !/^https?:\/\/[^\s]+$/i.test(flow.sourceText) && !/^(@[^/\s]+\/[^@\s]+|[^@/\s]+)@([^@\s]+)$/.test(flow.sourceText)) flow.error = 'Вставьте полную HTTP(S) ссылку или пакет@закреплённая-версия.';
     if (flow.error) { render(); return; }
     flow.stage = 'preview'; render();
   }
+  function confirmImport() {
+    const flow = state.importFlow;
+    if (!flow) return;
+    const agent = detailRuntime();
+    if (flow.route === 'manual') {
+      syncRecipeDraft();
+      if (!state.recipeDraft?.steps.length) { flow.error = 'Добавьте хотя бы одну команду для авторского рецепта.'; render(); return; }
+    }
+    const candidate = importCandidate(flow);
+    const newRecipe = flow.route === 'manual' ? structuredClone(state.recipeDraft) : { steps: [], workdir: '/workspace', timeout: 60, stopOnError: true };
+    let set = flow.targetSetId ? agent.sets.find((entry) => entry.id === flow.targetSetId) : null;
+    if (set) {
+      const recipe = flow.route === 'manual' ? newRecipe : set.recipe;
+      const changed = flow.runtimeChanged || set.sourceRevision !== candidate.sourceRevision || set.sourceKind !== candidate.sourceKind || JSON.stringify(set.recipe) !== JSON.stringify(recipe);
+      const name = set.name; const instructions = set.overlayEdited ? set.instructions : candidate.instructions;
+      const overlayEdited = set.overlayEdited;
+      Object.assign(set, candidate, { name, instructions, recipe, overlayEdited });
+      if (changed) { if (state.prepRun?.setId === set.id) interruptPrep('источник изменён'); invalidateSet(set); }
+    } else {
+      set = { ...candidate, id: id(), runtimeId: agent.id, recipe: newRecipe, overlayEdited: false, revision: 1, syntaxValidRevision: null, preparedRevision: null, prepStatus: 'added', prepLog: 'Источник добавлен. Проверка начнётся в демо.', validationMessage: '' };
+      agent.sets.push(set);
+    }
+    state.importFlow = null; state.recipeDraft = null; state.editingSetId = null; state.editingRecipeSetId = null; state.prepSetId = set.id; state.setFormError = '';
+    startPrep(set, agent);
+  }
   function persist() {
     const saved = JSON.parse(JSON.stringify({ ...state, toast: '', sendResult: null, setFormError: '', profileFormError: '' }));
-    saved.importFlow = null; saved.recipeDraft = null; saved.prepRun = null; saved.editingSetId = null;
+    saved.importFlow = null; saved.recipeDraft = null; saved.prepRun = null; saved.editingSetId = null; saved.editingRecipeSetId = null;
     saved.runtimes.forEach((agent) => agent.sets.forEach((set) => {
       if (set.prepStatus === 'running') { set.prepStatus = 'added'; set.preparedRevision = null; set.prepLog = 'Демонстрационная подготовка прервана при закрытии страницы.'; }
     }));
@@ -290,45 +341,56 @@
   }
   function componentLine(label, values) {
     const summary = values.join(' · ');
-    return `<div class="component-line"><strong>${label}</strong><span>${values.length ? esc(summary.length > 220 ? `${summary.slice(0, 220)}… (полный текст сохранится)` : summary) : 'Нет'}</span></div>`;
+    return `<div class="component-line"><strong>${label}</strong><span>${values.length ? esc(summary.length > 180 ? `${summary.slice(0, 180)}…` : summary) : 'Не найдено в демо'}</span></div>`;
+  }
+  function sourceLabel(set) {
+    return ({ catalog: 'Из каталога', link: 'По ссылке', npm: 'Пакет', plugin: 'Плагин Claude Code', manual: 'Мои команды', 'built-in': 'Встроенный пример' })[set.sourceKind] || (set.nativeFormat.includes('ZIP') ? 'Архив' : 'Файл Markdown');
+  }
+  function sourceDetails(set) {
+    return `<details class="source-details" data-detail-key="source-${set.id || 'preview'}"><summary>Что известно об источнике и составе</summary><dl class="source-facts"><div><dt>Источник</dt><dd>${esc(set.sourceRef)}</dd></div><div><dt>Версия</dt><dd>${esc(set.sourceVersion)}</dd></div><div><dt>Формат</dt><dd>${esc(set.nativeFormat)}</dd></div><div><dt>Проверка</dt><dd>${set.recognition === 'unknown' ? 'Состав неизвестен: ссылка/архив не загружались и не разбирались' : set.recognition === 'catalog-demo' ? 'Состав из демонстрационного каталога' : 'Локальный текст или встроенный пример'}</dd></div></dl>${set.recognition === 'unknown' ? '<p class="helper">Навыки, hooks, MCP и scripts неизвестны. Макет не выдаёт предположения за распознанный состав.</p>' : `<div class="composition">${componentLine('Навыки', set.skills)}${set.sourceContent ? componentLine('Текст файла', [set.sourceContent]) : ''}${componentLine('Инструкции', set.instructions ? [set.instructions] : [])}${componentLine('Hooks', set.hooks)}${componentLine('MCP', set.mcp)}${componentLine('Scripts', set.scripts)}${componentLine('Зависимости', set.dependencies)}</div>`}</details>`;
+  }
+  function recipeRows() {
+    const steps = state.recipeDraft?.steps || [];
+    return `<div id="command-list" class="command-list">${steps.map((step, index) => `<div class="command-row"><span class="step-index">${index + 1}</span><label class="field"><span>Команда ${index + 1} · только макет</span><textarea name="command-${step.id}" data-command-id="${step.id}" rows="2" placeholder="Например: cd /workspace/project">${esc(step.text)}</textarea></label><div class="command-actions"><button class="button small" type="button" data-action="move-command-up" data-command-id="${step.id}" aria-label="Поднять команду ${index + 1}" ${index === 0 ? 'disabled' : ''}>↑</button><button class="button small" type="button" data-action="move-command-down" data-command-id="${step.id}" aria-label="Опустить команду ${index + 1}" ${index === steps.length - 1 ? 'disabled' : ''}>↓</button><button class="button small danger" type="button" data-action="delete-command" data-command-id="${step.id}" aria-label="Удалить команду ${index + 1}">×</button></div></div>`).join('')}</div><button class="button small" type="button" data-action="add-command">＋ Команда</button>`;
+  }
+  function recipeAdvanced(recipe) {
+    return `<details class="advanced-recipe" data-detail-key="recipe-advanced"><summary>Рабочая папка, таймаут и ошибки</summary><div class="field-grid"><label class="field"><span>Рабочая папка</span><input name="workdir" value="${esc(recipe.workdir)}" placeholder="/workspace"></label><label class="field"><span>Таймаут демо, секунды (10–600)</span><input name="timeout" type="number" min="10" max="600" value="${Number(recipe.timeout) || 60}"></label></div><label class="switchline"><input name="stopOnError" type="checkbox" ${recipe.stopOnError ? 'checked' : ''}>Остановить при первой ошибке</label></details>`;
   }
   function importPanel() {
     const flow = state.importFlow;
     if (!flow) return '';
     const candidate = flow.stage === 'preview' ? importCandidate(flow) : null;
-    const sourceFields = flow.kind === 'catalog'
-      ? `<div class="catalog-grid"><button type="button" class="catalog-card" data-action="catalog-pick" data-catalog="feature"><strong>Feature ADR</strong><small>@dzhechkov/skills-feature-adr@1.5.18 · пример, без установки</small></button><button type="button" class="catalog-card" data-action="catalog-pick" data-catalog="web"><strong>Веб-исследование</strong><small>Пример набора, которому нужен отдельный веб-доступ</small></button></div>`
-      : flow.kind === 'file'
-        ? `<label class="field"><span>Файл .md, .skill или ZIP</span><input id="source-file" type="file" accept=".md,.skill,.zip" data-action="source-file"></label><div id="file-drop-zone" class="drop-zone" tabindex="0">Перетащите файл сюда или выберите выше. Чтение Markdown локальное; ZIP не распаковывается.</div>${flow.fileName ? `<p class="small-text"><strong>Выбран:</strong> ${esc(flow.fileName)} · ${/\.(zip|skill)$/i.test(flow.fileName) ? 'Состав архива показан как предположение (демо)' : flow.hasFrontmatter ? 'Найдены name/description во frontmatter' : flow.metadataHint || 'Обычный Markdown без frontmatter'}</p>` : ''}${flow.fileExcerpt ? `<div class="file-excerpt"><strong>Первые 220 символов · локальный предпросмотр, не весь файл</strong><br>${esc(flow.fileExcerpt)}</div>` : ''}${flow.fileName && /\.md$/i.test(flow.fileName) && !flow.hasFrontmatter ? `<fieldset class="choice-box"><legend>Как использовать обычный Markdown?</legend><label><input type="radio" name="md-choice" value="skill" ${flow.mdChoice === 'skill' ? 'checked' : ''}> Преобразовать в навык · указать название и описание</label><label><input type="radio" name="md-choice" value="instructions" ${flow.mdChoice === 'instructions' ? 'checked' : ''}> Использовать как инструкции, без создания skill</label></fieldset>` : ''}`
-        : flow.kind === 'link' ? `<label class="field"><span>HTTPS ссылка на Git/repo или набор</span><input id="source-ref" type="url" placeholder="https://github.com/org/repo" value="${esc(flow.sourceRef)}"></label>`
-          : flow.kind === 'plugin' ? `<label class="field"><span>Источник native Claude plugin</span><input id="source-ref" placeholder="https://github.com/org/plugin" value="${esc(flow.sourceRef)}"></label><p class="helper">Исходный plugin сохраняется. Его hooks и API не становятся переносимым Markdown.</p>`
-            : flow.kind === 'npm' ? `<label class="field"><span>Имя npm пакета</span><input id="source-ref" placeholder="@dzhechkov/harness-cli" value="${esc(flow.sourceRef)}"></label><p class="helper">Пример: @dzhechkov/harness-cli@0.8.48. Никакой npm install здесь не запускается.</p>`
-              : `<p class="helper">Создайте свой состав и затем опишите команды подготовки в редакторе.</p>`;
-    return `<section id="import-panel" class="import-panel" data-testid="import-panel"><div class="panel-head"><div><span class="eyebrow">Добавить набор · 1 / 3</span><h3>${candidate ? 'Предпросмотр источника' : 'Выберите источник'}</h3><p>Источник → состав → библиотека. Добавление не запускает команды и не меняет текущую задачу.</p></div><button class="button small" type="button" data-action="close-import">Закрыть</button></div>${candidate ? `<div class="preview-card"><div class="preview-head"><div><span class="eyebrow">Предпросмотр · без исполнения</span><h3>${esc(candidate.name)}</h3><p>${esc(candidate.description)}</p></div><span class="pill warn">Не подготовлен</span></div><dl class="source-facts"><div><dt>Источник</dt><dd>${esc(candidate.sourceKind)} · ${esc(candidate.sourceRef)}</dd></div><div><dt>Версия</dt><dd>${esc(candidate.sourceVersion)}</dd></div><div><dt>Исходный формат</dt><dd>${esc(candidate.nativeFormat)}</dd></div></dl><div class="composition">${componentLine('Навыки', candidate.skills)}${componentLine('Инструкции', candidate.instructions ? [candidate.instructions] : [])}${componentLine('Hooks', candidate.hooks)}${componentLine('MCP', candidate.mcp)}${componentLine('Scripts', candidate.scripts)}${componentLine('Зависимости', candidate.dependencies)}</div><div class="compat-list"><strong>Совместимость · предположение макета</strong>${state.runtimes.map((agent) => `<span class="${candidate.compatibleRuntimes.includes(agent.id) ? 'compat-yes' : 'compat-no'}">${names[agent.id]}: ${candidate.compatibleRuntimes.includes(agent.id) ? candidate.requiresWeb ? 'нужен отдельный веб-доступ и проверка' : ['npm', 'link', 'file'].includes(candidate.sourceKind) ? 'совместимость не установлена; можно проверить в демо' : 'проверка в демо ещё нужна' : 'native Claude plugin: hooks/API не поддерживаются; формат сохраняется'}</span>`).join('')}</div>${candidate.nativeFormat.includes('ZIP') ? '<p class="error-note">ZIP не распакован и не проверен. Состав и scripts показаны как демонстрационное предположение.</p>' : ''}<div class="inline-actions"><button class="button primary" type="button" data-action="confirm-import">Добавить в библиотеку</button><button class="button" type="button" data-action="back-import">Изменить источник</button></div></div>` : `<label class="field"><span>Способ добавления</span><select id="source-kind" data-action="source-kind"><option value="catalog" ${flow.kind === 'catalog' ? 'selected' : ''}>Из каталога примеров</option><option value="file" ${flow.kind === 'file' ? 'selected' : ''}>Файл .md / .skill / ZIP</option><option value="link" ${flow.kind === 'link' ? 'selected' : ''}>Ссылка / Git репозиторий</option><option value="manual" ${flow.kind === 'manual' ? 'selected' : ''}>Создать вручную</option><option value="plugin" ${flow.kind === 'plugin' ? 'selected' : ''}>Расширенно · native Claude plugin</option><option value="npm" ${flow.kind === 'npm' ? 'selected' : ''}>Расширенно · npm пакет</option></select></label><div class="import-fields">${sourceFields}${flow.kind !== 'catalog' ? `<div class="field-grid"><label class="field"><span>Название набора</span><input id="source-name" value="${esc(flow.name)}" placeholder="Название для библиотеки"></label><label class="field"><span>Версия / revision</span><input id="source-version" value="${esc(flow.version)}" placeholder="Например: 0.8.48 или tag"></label></div><label class="field"><span>Описание</span><input id="source-description" value="${esc(flow.description)}" placeholder="Коротко о составе"></label><button class="button primary" type="button" data-action="preview-import">Показать предпросмотр</button>` : ''}</div>`}${flow.error ? `<p class="error-note" role="alert">${esc(flow.error)}</p>` : ''}</section>`;
-  }
-  function recipeRows() {
-    const steps = state.recipeDraft?.steps || [];
-    return `<div id="command-list" class="command-list">${steps.map((step, index) => `<div class="command-row"><span class="step-index">${index + 1}</span><label class="field"><span>Команда ${index + 1} · текст shell, только макет</span><textarea name="command-${step.id}" data-command-id="${step.id}" rows="2" placeholder="Например: cd /workspace/project">${esc(step.text)}</textarea></label><div class="command-actions"><button class="button small" type="button" data-action="move-command-up" data-command-id="${step.id}" aria-label="Поднять команду ${index + 1}" ${index === 0 ? 'disabled' : ''}>↑</button><button class="button small" type="button" data-action="move-command-down" data-command-id="${step.id}" aria-label="Опустить команду ${index + 1}" ${index === steps.length - 1 ? 'disabled' : ''}>↓</button><button class="button small danger" type="button" data-action="delete-command" data-command-id="${step.id}" aria-label="Удалить команду ${index + 1}">×</button></div></div>`).join('')}</div><button class="button small" type="button" data-action="add-command">＋ Команда</button>`;
+    const target = flow.targetSetId ? detailRuntime().sets.find((set) => set.id === flow.targetSetId) : null;
+    const title = target ? `Изменить источник · ${esc(target.name)}` : 'Добавить набор';
+    const sourceInput = `<div class="one-source"><label class="field"><span>Вставьте ссылку или пакет@версия</span><input id="source-ref" value="${esc(flow.sourceText)}" placeholder="https://github.com/org/repo или @scope/package@1.2.3"></label><button class="button" type="button" data-action="preview-import">Продолжить</button></div><div class="native-intent"><button class="button small ${flow.nativePlugin ? 'selected-intent' : ''}" type="button" data-action="native-intent">${flow.nativePlugin ? '✓ Плагин Claude Code · выбран' : 'У меня плагин Claude Code'}</button></div>`;
+    const fileInput = `<div class="file-entry"><label class="field"><span>Или выберите файл .md, .skill, ZIP</span><input id="source-file" type="file" accept=".md,.skill,.zip" data-action="source-file"></label><div id="file-drop-zone" class="drop-zone" tabindex="0">Перетащите файл сюда. Markdown читается локально; ZIP не распаковывается.</div></div>`;
+    const fileChoice = flow.fileName ? `<div class="file-picked"><strong>${esc(flow.fileName)}</strong><span>${flow.hasFrontmatter ? 'Найдены name/description' : flow.metadataHint || (/\.md$/i.test(flow.fileName) ? 'Обычный Markdown' : 'Состав архива неизвестен')}</span>${flow.fileExcerpt ? `<div class="file-excerpt"><strong>Начало файла · 220 символов</strong><br>${esc(flow.fileExcerpt)}</div>` : ''}${/\.md$/i.test(flow.fileName) && !flow.hasFrontmatter ? `<fieldset class="choice-box"><legend>Это навык или инструкции?</legend><label><input type="radio" name="md-choice" value="skill" ${flow.mdChoice === 'skill' ? 'checked' : ''}> Сделать навыком</label><label><input type="radio" name="md-choice" value="instructions" ${flow.mdChoice === 'instructions' ? 'checked' : ''}> Использовать как инструкции</label></fieldset>` : ''}<button class="button" type="button" data-action="preview-import">Продолжить</button></div>` : '';
+    const catalog = `<div class="catalog-grid"><button type="button" class="catalog-card" data-action="catalog-pick" data-catalog="feature"><strong>Feature ADR</strong><small>Готовый пример · @dzhechkov/skills-feature-adr@1.5.18</small></button><button type="button" class="catalog-card" data-action="catalog-pick" data-catalog="web"><strong>Веб-исследование</strong><small>Пример с отдельным веб-доступом</small></button></div>`;
+    const preview = candidate ? `<div class="preview-card"><span class="eyebrow">Короткий предпросмотр</span><h3>${esc(candidate.name)}</h3><p>${esc(candidate.description)}</p><div class="preview-facts"><span>${sourceLabel(candidate)}</span><span>${names[detailRuntime().id]} · ${candidate.compatibleRuntimes.includes(detailRuntime().id) ? candidate.requiresWeb && state.web.status !== 'connected' ? 'нужен веб-доступ' : 'демо-проверка возможна' : 'формат не подходит; Claude Code доступен как альтернатива'}</span></div>${sourceDetails(candidate)}<div class="inline-actions">${candidate.sourceKind === 'plugin' && detailRuntime().id !== 'claude' ? `<button class="button primary" type="button" data-action="import-to-claude">Проверить и добавить для Claude Code</button><button id="confirm-import" class="button" type="button" data-action="confirm-import">Сохранить здесь без подготовки</button>` : `<button id="confirm-import" class="button primary" type="button" data-action="confirm-import">${target ? 'Проверить и обновить источник' : 'Проверить и добавить'}</button>`}<button class="button" type="button" data-action="back-import">Назад</button></div></div>` : '';
+    return `<section id="import-panel" class="import-panel" data-testid="import-panel"><div class="panel-head"><div><span class="eyebrow">Источник → проверка → библиотека</span><h3>${title}</h3><p>Состав определяется из источника. Добавление не выбирает набор для задачи.</p></div><button class="button small" type="button" data-action="close-import">Закрыть</button></div>${candidate ? preview : `<div class="intent-tabs"><button class="${flow.route !== 'manual' ? 'active' : ''}" type="button" data-action="import-route" data-route="source">У меня есть набор</button><button class="${flow.route === 'manual' ? 'active' : ''}" type="button" data-action="import-route" data-route="manual">Задать команды подготовки</button></div>${flow.route === 'manual' ? `<form id="import-recipe-form" class="recipe-intent"><p class="small-text muted">Авторский рецепт можно задать без пакета. Команды не исполняются в макете.</p>${recipeRows()}${recipeAdvanced(state.recipeDraft || { workdir: '/workspace', timeout: 60, stopOnError: true })}<button class="button primary" type="button" data-action="confirm-manual">Проверить и добавить</button></form>` : `${flow.route === 'file' ? fileChoice : `<p class="small-text muted">Выберите пример, вставьте свой источник или загрузите файл.</p>${catalog}${sourceInput}`}${fileInput}`}`}${flow.error ? `<p class="error-note" role="alert">${esc(flow.error)}</p>` : ''}</section>`;
   }
   function bundleEditor(set, item) {
-    const recipe = state.recipeDraft || set.recipe;
-    const list = (values) => esc((values || []).join(', '));
-    return `<section id="bundle-editor" class="editor"><form id="set-editor" data-runtime="${item.id}" data-set="${set.id}"><div class="panel-head"><div><span class="eyebrow">Редактор набора · revision ${set.revision}</span><h3>${esc(set.name)}</h3><p>Изменения источника, состава, среды или рецепта требуют повторной проверки.</p></div>${setStatus(set)}</div><div class="field-grid"><label class="field"><span>Название набора</span><input name="setName" value="${esc(set.name)}" maxlength="50"></label><label class="field"><span>Целевая среда</span><select id="bundle-runtime" name="bundleRuntime">${state.runtimes.map((agent) => `<option value="${agent.id}" ${agent.id === item.id ? 'selected' : ''}>${names[agent.id]}</option>`).join('')}</select></label><label class="field"><span>Источник</span><input id="bundle-source-ref" name="sourceRef" value="${esc(set.sourceRef)}"></label><label class="field"><span>Закреплённая версия</span><input id="bundle-source-version" name="sourceVersion" value="${esc(set.sourceVersion)}"></label></div><p class="helper">Исходный формат: ${esc(set.nativeFormat)} · тип: ${esc(set.sourceKind)}. Изменение этих полей создаёт новую revision в макете.</p><div class="field-grid"><label class="field"><span>Навыки через запятую</span><input name="skills" value="${list(set.skills)}"></label><label class="field"><span>Hooks через запятую</span><input name="hooks" value="${list(set.hooks)}"></label><label class="field"><span>MCP declarations через запятую</span><input name="mcp" value="${list(set.mcp)}"></label><label class="field"><span>Scripts через запятую</span><input name="scripts" value="${list(set.scripts)}"></label><label class="field"><span>Зависимости через запятую</span><input name="dependencies" value="${list(set.dependencies)}"></label></div><label class="field"><span>Инструкции набора</span><textarea name="instructions" rows="3">${esc(set.instructions)}</textarea></label><label class="switchline web-require"><input name="requiresWeb" type="checkbox" ${set.requiresWeb ? 'checked' : ''}>Нужен внешний поиск и чтение веба</label><div class="divider"></div><details class="recipe-details" open><summary><strong>Команды подготовки · упорядоченный рецепт</strong></summary><p class="small-text muted">Команды выполнялись бы один раз при подготовке/старте, последовательно в одном shell script/session: <code>cd</code> и <code>export</code> сохраняют эффект для следующих строк. В макете текст никогда не запускается. Только активный набор подключает hooks, commands и MCP к задаче.</p>${recipeRows()}<details class="advanced-recipe"><summary>Дополнительные параметры</summary><div class="field-grid"><label class="field"><span>Рабочая папка</span><input name="workdir" value="${esc(recipe.workdir)}" placeholder="/workspace"></label><label class="field"><span>Таймаут демо, секунды (10–600)</span><input name="timeout" type="number" min="10" max="600" value="${Number(recipe.timeout) || 60}"></label></div><label class="switchline"><input name="stopOnError" type="checkbox" ${recipe.stopOnError ? 'checked' : ''}>Остановить при первой ошибке</label></details></details>${state.setFormError ? `<p class="error-note" role="alert">${esc(state.setFormError)}</p>` : ''}<div class="inline-actions"><button class="button primary small" type="submit">Сохранить набор</button><button class="button small" type="button" data-action="cancel-set">Отмена</button></div></form></section>`;
+    return `<section id="bundle-editor" class="editor simple-editor"><div class="panel-head"><div><span class="eyebrow">Личная карточка набора</span><h3>${esc(set.name)}</h3><p>Название и дополнительные инструкции можно менять без повторной подготовки.</p></div>${setStatus(set)}</div><form id="set-editor" data-runtime="${item.id}" data-set="${set.id}"><label class="field"><span>Как назвать набор</span><input name="setName" value="${esc(set.name)}" maxlength="50"></label><label class="field"><span>Инструкции для агента</span><textarea name="instructions" rows="4" placeholder="Дополнительные правила для этого набора">${esc(set.instructions || '')}</textarea></label>${state.setFormError ? `<p class="error-note" role="alert">${esc(state.setFormError)}</p>` : ''}<div class="inline-actions"><button class="button primary small" type="submit">Сохранить</button><button class="button small" type="button" data-action="cancel-set">Закрыть</button></div></form>${sourceDetails(set)}<div class="inline-actions detail-actions"><button class="button small" type="button" data-action="change-source" data-runtime="${item.id}" data-set="${set.id}">Изменить источник</button><button class="button small" type="button" data-action="edit-recipe" data-runtime="${item.id}" data-set="${set.id}">Задать команды подготовки</button>${!set.compatibleRuntimes.includes(item.id) ? '<button class="button small" type="button" data-action="move-to-claude">Перенести в Claude Code</button>' : ''}</div></section>`;
+  }
+  function recipeEditor(set, item) {
+    if (state.editingRecipeSetId !== set.id) return '';
+    return `<section class="editor recipe-editor"><div class="panel-head"><div><span class="eyebrow">Отдельный шаг · ${esc(set.name)}</span><h3>Команды подготовки</h3><p>Порядок важен: один shell script/session при подготовке. Профиль агента задаётся отдельно.</p></div></div><form id="recipe-editor" data-runtime="${item.id}" data-set="${set.id}">${recipeRows()}${recipeAdvanced(state.recipeDraft || set.recipe)}<p class="helper">Произвольный текст сохраняется, но никогда не выполняется в макете. Не вводите реальные секреты.</p>${state.setFormError ? `<p class="error-note" role="alert">${esc(state.setFormError)}</p>` : ''}<div class="inline-actions"><button class="button primary" type="submit" data-mode="check">Сохранить и проверить</button><button class="button" type="submit" data-mode="save">Сохранить без проверки</button><button class="button" type="button" data-action="cancel-recipe">Отмена</button></div></form></section>`;
   }
   function prepPanel(set, item) {
     const running = state.prepRun?.setId === set.id && state.prepRun?.status === 'running';
     const reason = setReadiness(set, item);
     const blocked = !available(item) || !set.compatibleRuntimes.includes(item.id) || (set.requiresWeb && state.web.status !== 'connected');
-    return `<section class="prep-panel" id="prep-panel"><div class="panel-head"><div><span class="eyebrow">Подготовка · revision ${set.revision}</span><h3>${esc(set.name)}</h3><p>Свежая тестовая песочница без личного FM ключа и E2B ключа. Реальная задача получила бы другую свежую песочницу; cache/template возможен позже.</p></div>${setStatus(set)}</div><p class="small-text muted">${esc(reason || 'Состав проверен в симуляции. Это не подтверждение безопасности кода или готовности модели.')}</p><div class="field-grid"><label class="field"><span>Результат симуляции</span><select id="demo-outcome" data-action="prep-outcome"><option value="success" ${state.prepDemoOutcome === 'success' ? 'selected' : ''}>Успех</option><option value="failure" ${state.prepDemoOutcome === 'failure' ? 'selected' : ''}>Ошибка / stderr / exit 1</option><option value="timeout" ${state.prepDemoOutcome === 'timeout' ? 'selected' : ''}>Таймаут</option></select></label><div class="field"><span>Этапы</span><div class="inline-actions"><button id="syntax-check" class="button" type="button" data-action="syntax-check" data-runtime="${item.id}" data-set="${set.id}" ${running ? 'disabled' : ''}>Проверить форму рецепта</button><button id="sandbox-check" class="button primary" type="button" data-action="sandbox-check" data-runtime="${item.id}" data-set="${set.id}" ${running || blocked || set.syntaxValidRevision !== set.revision ? 'disabled' : ''}>Проверить в тестовой песочнице</button></div></div></div><p class="helper">Проверка формы ищет пустые строки и простые ошибки кавычек. Полная проверка Bash в макете не выполняется; никакие команды не исполняются.</p>${blocked ? `<p class="error-note">${!available(item) ? 'Включите и проверьте среду.' : esc(reason)}</p>` : ''}${set.validationMessage ? `<p class="${set.syntaxValidRevision === set.revision ? 'success-note' : 'error-note'}" role="status">${esc(set.validationMessage)}</p>` : ''}${running ? '<div class="progress-demo" role="status"><span class="spinner"></span> Тестовая песочница · симулируется запуск рецепта… <button id="cancel-check" class="button small" type="button" data-action="cancel-check">Отменить</button></div>' : ''}${set.prepSteps?.length ? `<ol class="step-results" aria-label="Шаги подготовки">${set.prepSteps.map((step, index) => `<li><strong>${index + 1}. ${esc(step.status)}</strong><code>${esc(step.text)}</code>${step.exit !== null ? `<small>exit ${step.exit}</small>` : ''}</li>`).join('')}</ol>` : ''}${set.prepLog ? `<pre class="prep-log" aria-label="Демонстрационный вывод подготовки">${esc(set.prepLog)}</pre>` : ''}</section>`;
+    return `<section class="prep-panel compact-prep" id="prep-panel"><div class="panel-head"><div><span class="eyebrow">Проверка набора</span><h3>${esc(set.name)}</h3><p>${reason || 'Совместимость показана только в демо.'}</p></div>${setStatus(set)}</div>${blocked ? `<p class="error-note">${!available(item) ? 'Включите и проверьте среду.' : esc(reason)}</p>` : ''}${running ? '<div class="progress-demo" role="status"><span class="spinner"></span> Тестовая песочница · симуляция… <button id="cancel-check" class="button small" type="button" data-action="cancel-check">Отменить</button></div>' : `<div class="inline-actions"><button id="sandbox-check" class="button primary" type="button" data-action="sandbox-check" data-runtime="${item.id}" data-set="${set.id}" ${blocked ? 'disabled' : ''}>${set.prepStatus === 'ready' ? 'Проверить снова' : 'Повторить проверку'}</button><span class="helper">Свежая тестовая песочница · без реального исполнения</span></div>`}<details class="check-details" data-detail-key="prep-${set.id}"><summary>Как проходила проверка</summary><p class="helper">Форма рецепта проверяется первым этапом автоматически. Это не полный Bash parser. Успех демо не подтверждает безопасность кода или работу модели.</p><label class="field"><span>Результат следующей симуляции</span><select id="demo-outcome" data-action="prep-outcome"><option value="success" ${state.prepDemoOutcome === 'success' ? 'selected' : ''}>Успех</option><option value="failure" ${state.prepDemoOutcome === 'failure' ? 'selected' : ''}>Ошибка / stderr / exit 1</option><option value="timeout" ${state.prepDemoOutcome === 'timeout' ? 'selected' : ''}>Таймаут</option></select></label><button id="syntax-check" class="button small" type="button" data-action="syntax-check" data-runtime="${item.id}" data-set="${set.id}" ${running ? 'disabled' : ''}>Проверить только форму</button>${set.validationMessage ? `<p class="${set.syntaxValidRevision === set.revision ? 'success-note' : 'error-note'}" role="status">${esc(set.validationMessage)}</p>` : ''}${set.prepSteps?.length ? `<ol class="step-results" aria-label="Шаги подготовки">${set.prepSteps.map((step, index) => `<li><strong>${index + 1}. ${esc(step.status)}</strong><code>${esc(step.text)}</code>${step.exit !== null ? `<small>exit ${step.exit}</small>` : ''}</li>`).join('')}</ol>` : ''}${set.prepLog ? `<pre class="prep-log" aria-label="Демонстрационный вывод подготовки">${esc(set.prepLog)}</pre>` : ''}</details></section>`;
   }
   function instructionSummary(set) {
-    const value = set.instructions || 'Не заданы';
-    return esc(value.length > 160 ? `${value.slice(0, 160)}… (${value.length} символов; полный текст в редакторе)` : value);
+    const value = set.instructions || (set.recognition === 'unknown' ? 'Состав неизвестен' : 'Не заданы');
+    return esc(value.length > 100 ? `${value.slice(0, 100)}…` : value);
   }
   function configPanel(item = detailRuntime()) {
     const editing = item.sets.find((set) => set.id === state.editingSetId);
+    const recipe = item.sets.find((set) => set.id === state.editingRecipeSetId);
     const prep = item.sets.find((set) => set.id === state.prepSetId);
-    return `<section class="panel panel-pad" id="sets-panel"><div class="config-head"><div><span class="eyebrow">Личная библиотека · ${names[item.id]}</span><h3>Наборы навыков и инструкции</h3><p>Все совместимые подготовленные наборы доступны в окружении. Активным для задачи становится только выбранный.</p></div><button class="button small" data-action="add-set" data-runtime="${item.id}" type="button">＋ Добавить набор</button></div>${importPanel()}<div class="set-list">${item.sets.map((set) => `<div class="set-row"><div><strong>${esc(set.name)} ${item.defaultSetId === set.id ? '<span class="pill neutral">Основной</span>' : ''}</strong><small>${esc(set.sourceKind)} · ${esc(set.sourceVersion)} · revision ${set.revision}</small><div data-testid="set-status-${set.id}">${setStatus(set)}</div><div class="skills-list">${set.skills.map((skill) => `<span class="skill-chip">${esc(skill)}</span>`).join('') || '<span class="helper">Набор инструкций без skill</span>'}</div><p class="harness-preview">Инструкции: ${instructionSummary(set)}</p></div><div class="inline-actions"><button class="button small" type="button" data-action="select-set" data-runtime="${item.id}" data-set="${set.id}" ${available(item) && readySet(set) ? '' : 'disabled'}>Использовать в задаче</button><button class="button small" type="button" data-action="edit-set" data-runtime="${item.id}" data-set="${set.id}">Изменить</button><button class="button small" type="button" data-action="prep-set" data-runtime="${item.id}" data-set="${set.id}">Подготовка</button><button class="button small" type="button" data-action="default-set" data-runtime="${item.id}" data-set="${set.id}" ${readySet(set) ? '' : 'disabled'}>Основной</button></div></div>`).join('')}</div>${editing ? bundleEditor(editing, item) : ''}${prep ? prepPanel(prep, item) : ''}</section>`;
+    return `<section class="panel panel-pad" id="sets-panel"><div class="config-head"><div><span class="eyebrow">Личная библиотека · ${names[item.id]}</span><h3>Наборы для задачи</h3><p>Подготовленные наборы доступны в окружении. Активным становится только выбранный.</p></div><button class="button small" data-action="add-set" data-runtime="${item.id}" type="button">＋ Добавить набор</button></div>${importPanel()}<div class="set-list">${item.sets.map((set) => `<div class="set-row compact-set"><div><strong>${esc(set.name)} ${item.defaultSetId === set.id ? '<span class="pill neutral">Основной</span>' : ''}</strong><small>${sourceLabel(set)}</small><div data-testid="set-status-${set.id}">${setStatus(set)}</div><p class="harness-preview">${instructionSummary(set)}</p></div><div class="inline-actions"><button class="button small" type="button" data-action="select-set" data-runtime="${item.id}" data-set="${set.id}" ${available(item) && readySet(set) ? '' : 'disabled'}>Использовать в задаче</button><button class="button small" type="button" data-action="edit-set" data-runtime="${item.id}" data-set="${set.id}">Подробнее</button><button class="button small" type="button" data-action="default-set" data-runtime="${item.id}" data-set="${set.id}" ${readySet(set) ? '' : 'disabled'}>Основной</button></div></div>`).join('')}</div>${editing ? bundleEditor(editing, item) : ''}${recipe ? recipeEditor(recipe, item) : ''}${prep ? prepPanel(prep, item) : ''}</section>`;
   }
   function accessSummary() {
     const web = state.web;
@@ -352,7 +414,7 @@
   function profileSetOptions(item, agent, options) {
     const target = available(agent) ? agent : options[0];
     const current = agent?.sets.find((set) => set.id === item.setId);
-    const choices = readySets(target).map((set) => `<option value="${set.id}" ${target.id === agent?.id && set.id === item.setId ? 'selected' : ''}>${esc(set.name)} · revision ${set.revision}</option>`);
+    const choices = readySets(target).map((set) => `<option value="${set.id}" ${target.id === agent?.id && set.id === item.setId ? 'selected' : ''}>${esc(set.name)}</option>`);
     if (target?.id === agent?.id && current && !readySet(current)) choices.push(`<option value="${current.id}" selected disabled>${esc(current.name)} · требуется подготовка</option>`);
     return choices.join('');
   }
@@ -361,7 +423,7 @@
     if (!item) return '<div class="panel panel-pad empty">Выберите профиль или создайте новый.</div>';
     const agent = runtime(item.runtimeId);
     const options = state.runtimes.filter((r) => available(r) && readySets(r).length);
-    return `<div class="panel"><div class="profile-hero"><span class="eyebrow">Сохранённое сочетание</span><h2>${esc(item.name)}</h2><span class="pill ${usableProfile(item) ? 'good' : 'bad'}">${usableProfile(item) ? 'Готов · макет' : 'Нужна настройка'}</span></div><div class="profile-body"><form class="profile-form" id="profile-editor" data-profile="${item.id}"><label class="field"><span>Название профиля</span><input name="profileName" value="${esc(item.name)}" maxlength="50"></label><div class="field-grid"><label class="field"><span>Среда</span><select name="profileRuntime" data-action="profile-runtime" ${options.length ? '' : 'disabled'}>${options.map((r) => `<option value="${r.id}" ${r.id === item.runtimeId ? 'selected' : ''}>${names[r.id]}</option>`).join('')}${agent && !available(agent) ? `<option value="${agent.id}" selected disabled>${names[agent.id]} · недоступна</option>` : ''}</select></label><label class="field"><span>Набор навыков</span><select name="profileSet" id="profile-set" ${options.length ? '' : 'disabled'}>${profileSetOptions(item, agent, options)}</select></label></div><p class="helper">В профиле хранится активный набор задачи; навыки применяются по необходимости.</p>${item.setRevision !== agent?.sets.find((set) => set.id === item.setId)?.revision ? `<p class="error-note" role="status">Профиль закреплён за revision ${item.setRevision}; набор изменился. Подготовьте его и сохраните профиль для новой revision.</p>` : ''}${state.profileFormError ? `<p class="error-note" role="alert">${esc(state.profileFormError)}</p>` : ''}<div class="inline-actions"><button class="button primary" type="submit" ${options.length ? '' : 'disabled'}>Сохранить профиль</button><button class="button" type="button" data-action="default-profile" data-profile="${item.id}" ${usableProfile(item) ? '' : 'disabled'}>${state.defaultProfileId === item.id ? '★ Основной профиль' : 'Сделать основным'}</button><button class="button" type="button" data-action="activate-profile" data-profile="${item.id}" ${usableProfile(item) ? '' : 'disabled'}>Применить к задаче</button>${state.pendingCreatedProfileId === item.id ? '<button class="button danger" type="button" data-action="cancel-profile">Отмена</button>' : ''}</div></form></div></div>`;
+    return `<div class="panel"><div class="profile-hero"><span class="eyebrow">Сохранённое сочетание</span><h2>${esc(item.name)}</h2><span class="pill ${usableProfile(item) ? 'good' : 'bad'}">${usableProfile(item) ? 'Готов · макет' : 'Нужна настройка'}</span></div><div class="profile-body"><form class="profile-form" id="profile-editor" data-profile="${item.id}"><label class="field"><span>Название профиля</span><input name="profileName" value="${esc(item.name)}" maxlength="50"></label><div class="field-grid"><label class="field"><span>Среда</span><select name="profileRuntime" data-action="profile-runtime" ${options.length ? '' : 'disabled'}>${options.map((r) => `<option value="${r.id}" ${r.id === item.runtimeId ? 'selected' : ''}>${names[r.id]}</option>`).join('')}${agent && !available(agent) ? `<option value="${agent.id}" selected disabled>${names[agent.id]} · недоступна</option>` : ''}</select></label><label class="field"><span>Набор навыков</span><select name="profileSet" id="profile-set" ${options.length ? '' : 'disabled'}>${profileSetOptions(item, agent, options)}</select></label></div><p class="helper">В профиле хранится активный набор задачи; навыки применяются по необходимости.</p>${item.setRevision !== agent?.sets.find((set) => set.id === item.setId)?.revision ? `<p class="error-note" role="status">Набор изменён — проверьте его заново и сохраните профиль.</p>` : ''}${state.profileFormError ? `<p class="error-note" role="alert">${esc(state.profileFormError)}</p>` : ''}<div class="inline-actions"><button class="button primary" type="submit" ${options.length ? '' : 'disabled'}>Сохранить профиль</button><button class="button" type="button" data-action="default-profile" data-profile="${item.id}" ${usableProfile(item) ? '' : 'disabled'}>${state.defaultProfileId === item.id ? '★ Основной профиль' : 'Сделать основным'}</button><button class="button" type="button" data-action="activate-profile" data-profile="${item.id}" ${usableProfile(item) ? '' : 'disabled'}>Применить к задаче</button>${state.pendingCreatedProfileId === item.id ? '<button class="button danger" type="button" data-action="cancel-profile">Отмена</button>' : ''}</div></form></div></div>`;
   }
   function conceptB() {
     const body = `<div class="concept-b"><section class="panel panel-pad" style="margin-bottom:16px"><div class="panel-head"><div><span class="eyebrow">Вариант B · для повторяемой работы</span><h2>Профиль запоминает среду и набор</h2><p>Один профиль задаёт стартовый выбор. В задаче его всегда можно переопределить.</p></div><span class="pill good">${state.profiles.length} профиля</span></div><div class="profile-layout">${profileRail()}${profileEditor()}</div></section><div class="below-profiles"><div class="left-stack"><section class="panel panel-pad"><div class="panel-head"><div><h2>Доступные среды</h2><p>Профиль требует включённую и проверенную в макете среду</p></div></div><div class="runtime-grid">${state.runtimes.map((item) => runtimeCard(item)).join('')}</div></section>${configPanel()}${accessSummary()}</div><div class="right-stack sticky">${composer()}</div></div></div>`;
@@ -396,13 +458,15 @@
     const activeProfile = active?.dataset?.profile;
     const activeName = active?.name;
     const activeForm = active?.closest?.('form');
-    const drafts = [...$app.querySelectorAll('#set-editor, #profile-editor')].map((form) => ({
+    const drafts = [...$app.querySelectorAll('#set-editor, #recipe-editor, #import-recipe-form, #profile-editor')].map((form) => ({
       id: form.id, recordId: form.dataset.set || form.dataset.profile,
       values: Object.fromEntries([...form.querySelectorAll('input, select, textarea')].map((field) => [field.name, field.value])),
       checks: Object.fromEntries([...form.querySelectorAll('input[type="checkbox"]')].map((field) => [field.name, field.checked])),
     }));
+    const openDetails = new Set([...$app.querySelectorAll('details[data-detail-key][open]')].map((node) => node.dataset.detailKey));
     repairSelection();
     $app.innerHTML = mode === 'gallery' ? gallery() : mode === 'a' ? conceptA() : mode === 'b' ? conceptB() : conceptC();
+    [...$app.querySelectorAll('details[data-detail-key]')].forEach((node) => { if (openDetails.has(node.dataset.detailKey)) node.open = true; });
     if (mode !== 'gallery') document.querySelector('.banner')?.insertAdjacentHTML('afterend', '<nav class="jump-nav" aria-label="Быстрые переходы"><a href="#task-composer">Попробовать задачу ↓</a><a href="#sets-panel">Наборы навыков ↓</a></nav>');
     if (mode !== 'gallery') document.querySelector('.top-actions')?.insertAdjacentHTML('afterbegin', '<button class="button small" type="button" data-action="new-task">＋ Новая задача</button>');
     drafts.forEach((draft) => {
@@ -455,8 +519,6 @@
       const form = target.closest('form');
       const item = runtime(target.value);
       form.elements.profileSet.innerHTML = readySets(item).map((set) => `<option value="${set.id}">${esc(set.name)}</option>`).join('');
-    } else if (action === 'source-kind') {
-      state.importFlow = { ...blankImport(), kind: target.value }; render();
     } else if (action === 'source-file') {
       void readLocalFile(target.files?.[0]);
     } else if (target.name === 'md-choice') {
@@ -516,46 +578,75 @@
       state.detailRuntimeId = item.id; state.editingSetId = null; render();
       document.getElementById('sets-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (action === 'add-set') {
-      state.detailRuntimeId = item.id; state.importFlow = blankImport(); state.editingSetId = null; state.recipeDraft = null; state.prepSetId = null; render();
-      document.getElementById('source-kind')?.focus();
+      state.detailRuntimeId = item.id; state.importFlow = blankImport(); state.editingSetId = null; state.editingRecipeSetId = null; state.recipeDraft = null; state.prepSetId = null; render();
+      document.getElementById('source-ref')?.focus();
     } else if (action === 'close-import') {
-      state.importFlow = null; render();
+      state.importFlow = null; state.recipeDraft = null; render();
       [...$app.querySelectorAll('[data-action="add-set"]')].find((node) => node.dataset.runtime === state.detailRuntimeId)?.focus();
+    } else if (action === 'import-route') {
+      const flow = state.importFlow;
+      if (!flow) return;
+      if (button.dataset.route === 'manual') {
+        flow.route = 'manual'; flow.stage = 'choose'; state.recipeDraft = { steps: [], workdir: '/workspace', timeout: 60, stopOnError: true };
+      } else { flow.route = 'source'; flow.stage = 'choose'; state.recipeDraft = null; }
+      flow.error = ''; render();
+    } else if (action === 'native-intent') {
+      const flow = state.importFlow;
+      if (!flow) return;
+      flow.sourceText = document.getElementById('source-ref')?.value || flow.sourceText;
+      flow.nativePlugin = !flow.nativePlugin; render();
     } else if (action === 'catalog-pick') {
-      state.importFlow.catalogId = button.dataset.catalog; state.importFlow.stage = 'preview'; state.importFlow.error = ''; render();
+      state.importFlow.route = 'catalog'; state.importFlow.catalogId = button.dataset.catalog; state.importFlow.stage = 'preview'; state.importFlow.error = ''; render();
     } else if (action === 'back-import') {
-      state.importFlow.stage = 'choose'; render();
+      state.importFlow.stage = 'choose'; if (state.importFlow.route === 'catalog') state.importFlow.route = 'source'; render();
     } else if (action === 'preview-import') {
       previewImport();
-    } else if (action === 'confirm-import') {
-      const candidate = importCandidate(state.importFlow);
-      const agent = detailRuntime();
-      const set = { ...candidate, id: id(), runtimeId: agent.id,
-        recipe: { steps: [], workdir: '/workspace', timeout: 60, stopOnError: true },
-        revision: 1, syntaxValidRevision: null, preparedRevision: null, prepStatus: 'added',
-        prepLog: 'Источник добавлен в библиотеку. Команды не запускались; подготовка ещё нужна.', validationMessage: '' };
-      agent.sets.push(set); state.importFlow = null; state.editingSetId = set.id; state.prepSetId = set.id;
-      state.recipeDraft = structuredClone(set.recipe); state.setFormError = ''; render();
-      document.querySelector('#set-editor input[name="setName"]')?.focus();
-    } else if (action === 'edit-set') {
-      if (state.pendingCreatedSetId && state.pendingCreatedSetId !== button.dataset.set) {
-        state.runtimes.forEach((r) => { r.sets = r.sets.filter((set) => set.id !== state.pendingCreatedSetId); });
-        state.pendingCreatedSetId = null;
+    } else if (action === 'import-to-claude') {
+      const flow = state.importFlow;
+      const current = detailRuntime();
+      if (flow?.targetSetId) {
+        const existing = current.sets.find((set) => set.id === flow.targetSetId);
+        if (existing) {
+          current.sets = current.sets.filter((set) => set.id !== existing.id);
+          existing.runtimeId = 'claude'; runtime('claude').sets.push(existing);
+          if (current.defaultSetId === existing.id) current.defaultSetId = 'defaultset';
+          flow.runtimeChanged = true;
+        }
       }
+      state.detailRuntimeId = 'claude'; confirmImport();
+    } else if (action === 'confirm-import' || action === 'confirm-manual') {
+      confirmImport();
+    } else if (action === 'edit-set') {
       state.detailRuntimeId = item.id; state.editingSetId = button.dataset.set; state.prepSetId = button.dataset.set;
-      state.recipeDraft = structuredClone(item.sets.find((set) => set.id === button.dataset.set).recipe);
+      state.editingRecipeSetId = null; state.recipeDraft = null;
       state.importFlow = null; state.setFormError = ''; render();
       document.querySelector('#set-editor input[name="setName"]')?.focus();
+    } else if (action === 'change-source') {
+      state.detailRuntimeId = item.id; state.importFlow = blankImport(button.dataset.set); state.editingRecipeSetId = null; state.recipeDraft = null; render();
+      document.getElementById('source-ref')?.focus();
+    } else if (action === 'edit-recipe') {
+      const set = item?.sets.find((entry) => entry.id === button.dataset.set);
+      if (!set) return;
+      state.detailRuntimeId = item.id; state.editingRecipeSetId = set.id; state.prepSetId = set.id;
+      state.recipeDraft = structuredClone(set.recipe); state.setFormError = ''; render();
+      document.querySelector('#recipe-editor textarea[data-command-id]')?.focus();
+    } else if (action === 'cancel-recipe') {
+      state.editingRecipeSetId = null; state.recipeDraft = null; state.setFormError = ''; render();
+      [...$app.querySelectorAll('[data-action="edit-recipe"]')].find((node) => node.dataset.set === state.prepSetId)?.focus();
+    } else if (action === 'move-to-claude') {
+      const set = detailRuntime().sets.find((entry) => entry.id === state.editingSetId);
+      const target = runtime('claude');
+      if (!set || !target || set.id === 'defaultset') return;
+      detailRuntime().sets = detailRuntime().sets.filter((entry) => entry.id !== set.id);
+      set.runtimeId = target.id; target.sets.push(set); state.detailRuntimeId = target.id;
+      state.editingSetId = set.id; state.prepSetId = set.id; invalidateSet(set); render();
     } else if (action === 'prep-set') {
       state.detailRuntimeId = item.id; state.prepSetId = button.dataset.set; render();
       document.getElementById('prep-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else if (action === 'cancel-set') {
       const canceledSetId = state.editingSetId;
-      const wasNew = state.pendingCreatedSetId === canceledSetId;
-      if (state.pendingCreatedSetId === state.editingSetId) detailRuntime().sets = detailRuntime().sets.filter((set) => set.id !== state.editingSetId);
-      state.pendingCreatedSetId = null;
-      state.editingSetId = null; state.recipeDraft = null; state.setFormError = ''; render();
-      const focusTarget = wasNew ? [...$app.querySelectorAll('[data-action="add-set"]')].find((node) => node.dataset.runtime === state.detailRuntimeId) : [...$app.querySelectorAll('[data-action="edit-set"]')].find((node) => node.dataset.set === canceledSetId);
+      state.editingSetId = null; state.setFormError = ''; render();
+      const focusTarget = [...$app.querySelectorAll('[data-action="edit-set"]')].find((node) => node.dataset.set === canceledSetId);
       focusTarget?.focus();
     } else if (['add-command', 'delete-command', 'move-command-up', 'move-command-down'].includes(action)) {
       syncRecipeDraft();
@@ -578,14 +669,7 @@
       render();
     } else if (action === 'sandbox-check') {
       const set = item?.sets.find((entry) => entry.id === button.dataset.set);
-      if (!set || !available(item) || !set.compatibleRuntimes.includes(item.id) || set.requiresWeb && state.web.status !== 'connected' || set.syntaxValidRevision !== set.revision || state.prepRun?.status === 'running') return;
-      const token = id(); const revision = set.revision; const provider = state.web.provider;
-      state.prepRun = { token, setId: set.id, runtimeId: item.id, revision, provider, outcome: state.prepDemoOutcome, stopOnError: set.recipe.stopOnError, steps: set.recipe.steps.map((step) => ({ text: step.text, status: 'pending', stdout: '', stderr: '', exit: null })), cursor: 0, status: 'running' };
-      set.prepStatus = 'running'; set.preparedRevision = null;
-      set.prepSteps = structuredClone(state.prepRun.steps);
-      set.prepLog = formatPrepLog(state.prepRun, set, 'Локальная проверка формы пройдена; выполнение показано только в макете.');
-      render();
-      window.setTimeout(() => advancePrep(token), 100);
+      if (set) startPrep(set, item);
     } else if (action === 'cancel-check') {
       interruptPrep('отменено пользователем');
       repairSelection(); render();
@@ -609,7 +693,7 @@
     } else if (action === 'send-task') {
       if (!available(selectedRuntime()) || !readySet(chosenSet()) || !state.task.trim()) return;
       const active = chosenSet();
-      state.sendResult = `${names[state.selectedRuntimeId]} · ${active.name} · revision ${active.revision} · ${active.recipe.steps.length} команд(ы) только активного набора. «${state.task.trim().slice(0, 90)}${state.task.trim().length > 90 ? '…' : ''}». Свежая рабочая песочница и отправка показаны только как макет; сеть не использовалась.`;
+      state.sendResult = `${names[state.selectedRuntimeId]} · ${active.name} · ${active.recipe.steps.length} команд(ы) только активного набора. «${state.task.trim().slice(0, 90)}${state.task.trim().length > 90 ? '…' : ''}». Свежая рабочая песочница и отправка показаны только как макет; сеть не использовалась.`;
       render();
     } else if (action === 'select-profile') {
       if (state.pendingCreatedProfileId && state.pendingCreatedProfileId !== button.dataset.profile) {
@@ -645,39 +729,28 @@
       const item = runtime(form.dataset.runtime);
       const set = item?.sets.find((entry) => entry.id === form.dataset.set);
       if (!set) return;
-      syncRecipeDraft();
       const name = form.elements.setName.value.trim();
-      const split = (value) => [...new Set(value.split(',').map((part) => part.trim()).filter(Boolean))];
-      const skills = split(form.elements.skills.value);
-      const instructions = form.elements.instructions.value.trim();
-      const target = runtime(form.elements.bundleRuntime.value);
-      const sourceRef = form.elements.sourceRef.value.trim();
-      const sourceVersion = form.elements.sourceVersion.value.trim();
-      const recipe = structuredClone(state.recipeDraft);
-      if (!name || (!skills.length && !instructions) || !sourceRef || !sourceVersion || !target) {
-        state.setFormError = 'Укажите название, источник, версию и хотя бы навык или инструкции.'; render(); return;
-      }
-      if (set.id === 'defaultset' && target.id !== item.id) {
-        state.setFormError = 'Встроенный базовый набор нельзя перенести. Создайте отдельный набор для другой среды.'; render(); return;
-      }
-      if (!recipe.workdir.startsWith('/') || !Number.isInteger(recipe.timeout) || recipe.timeout < 10 || recipe.timeout > 600) {
-        state.setFormError = 'Рабочая папка должна начинаться с /; таймаут демо — 10–600 секунд.'; render(); return;
-      }
-      const nextConfig = { name, skills, instructions, sourceRef, sourceVersion, hooks: split(form.elements.hooks.value), mcp: split(form.elements.mcp.value), scripts: split(form.elements.scripts.value), dependencies: split(form.elements.dependencies.value), requiresWeb: form.elements.requiresWeb.checked, recipe, runtimeId: target.id };
-      const previousConfig = Object.fromEntries(Object.keys(nextConfig).map((key) => [key, set[key]]));
-      const changed = JSON.stringify(previousConfig) !== JSON.stringify(nextConfig);
-      Object.assign(set, nextConfig);
-      if (target.id !== item.id) {
-        item.sets = item.sets.filter((entry) => entry.id !== set.id);
-        target.sets.push(set); state.detailRuntimeId = target.id;
-        if (item.defaultSetId === set.id) item.defaultSetId = 'defaultset';
-      }
-      if (changed) {
-        if (state.prepRun?.setId === set.id) state.prepRun = null;
-        invalidateSet(set);
-      }
-      state.editingSetId = null; state.recipeDraft = null; state.pendingCreatedSetId = null; state.prepSetId = set.id; state.setFormError = ''; state.sendResult = null; render();
+      if (!name) { state.setFormError = 'Укажите понятное название набора.'; render(); return; }
+      set.name = name;
+      if (set.instructions !== form.elements.instructions.value) set.overlayEdited = true;
+      set.instructions = form.elements.instructions.value;
+      state.editingSetId = null; state.setFormError = ''; render();
       [...$app.querySelectorAll('[data-action="edit-set"]')].find((node) => node.dataset.set === set.id)?.focus();
+    } else if (form.id === 'recipe-editor') {
+      event.preventDefault();
+      const item = runtime(form.dataset.runtime);
+      const set = item?.sets.find((entry) => entry.id === form.dataset.set);
+      if (!set) return;
+      syncRecipeDraft();
+      const recipe = structuredClone(state.recipeDraft);
+      const validation = validateRecipe({ ...set, recipe });
+      if (validation) { state.setFormError = validation; render(); return; }
+      if (JSON.stringify(set.recipe) !== JSON.stringify(recipe)) {
+        if (state.prepRun?.setId === set.id) interruptPrep('команды изменены');
+        set.recipe = recipe; invalidateSet(set);
+      }
+      state.editingRecipeSetId = null; state.recipeDraft = null; state.setFormError = ''; state.prepSetId = set.id;
+      if (event.submitter?.dataset.mode === 'save') render(); else startPrep(set, item);
     } else if (form.id === 'profile-editor') {
       event.preventDefault();
       const p = profile(form.dataset.profile);

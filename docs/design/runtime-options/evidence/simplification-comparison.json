@@ -1,0 +1,246 @@
+{
+  "scope": "Browser-measured prototype route controls; not real-user usability or conversion data",
+  "baselineCommit": "a47a0e35d3eae6171d49024414a22b58e803521b",
+  "baseline": [
+    {
+      "kind": "catalog",
+      "actions": [
+        "Добавить набор",
+        "Карточка каталога",
+        "Добавить в библиотеку",
+        "Проверить форму",
+        "Проверить в песочнице"
+      ],
+      "actionCount": 5,
+      "typedFields": 0,
+      "fileSelections": 0,
+      "finalStatus": "ready"
+    },
+    {
+      "kind": "link",
+      "actions": [
+        "Добавить набор",
+        "Выбор типа источника",
+        "Предпросмотр",
+        "Добавить в библиотеку",
+        "Проверить форму",
+        "Проверить в песочнице"
+      ],
+      "actionCount": 6,
+      "typedFields": 1,
+      "fileSelections": 0,
+      "finalStatus": "ready"
+    },
+    {
+      "kind": "npm",
+      "actions": [
+        "Добавить набор",
+        "Выбор типа источника",
+        "Предпросмотр",
+        "Добавить в библиотеку",
+        "Проверить форму",
+        "Проверить в песочнице"
+      ],
+      "actionCount": 6,
+      "typedFields": 2,
+      "fileSelections": 0,
+      "finalStatus": "ready"
+    },
+    {
+      "kind": "file",
+      "actions": [
+        "Добавить набор",
+        "Выбор типа источника",
+        "Использовать как инструкции",
+        "Предпросмотр",
+        "Добавить в библиотеку",
+        "Проверить форму",
+        "Проверить в песочнице"
+      ],
+      "actionCount": 7,
+      "typedFields": 0,
+      "fileSelections": 1,
+      "finalStatus": "ready"
+    }
+  ],
+  "after": [
+    {
+      "concept": "b",
+      "routes": [
+        {
+          "kind": "catalog",
+          "actions": [
+            "Добавить набор",
+            "Карточка каталога",
+            "Проверить и добавить"
+          ],
+          "typedFields": 0,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "link",
+          "actions": [
+            "Добавить набор",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 1,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "npm",
+          "actions": [
+            "Добавить набор",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 1,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "file",
+          "actions": [
+            "Добавить набор",
+            "Использовать как инструкции",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 0,
+          "fileSelections": 1,
+          "actionCount": 4,
+          "finalStatus": "ready"
+        }
+      ],
+      "friendlyEditorFields": [
+        "setName",
+        "instructions"
+      ]
+    },
+    {
+      "concept": "a",
+      "routes": [
+        {
+          "kind": "catalog",
+          "actions": [
+            "Добавить набор",
+            "Карточка каталога",
+            "Проверить и добавить"
+          ],
+          "typedFields": 0,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "link",
+          "actions": [
+            "Добавить набор",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 1,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "npm",
+          "actions": [
+            "Добавить набор",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 1,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "file",
+          "actions": [
+            "Добавить набор",
+            "Использовать как инструкции",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 0,
+          "fileSelections": 1,
+          "actionCount": 4,
+          "finalStatus": "ready"
+        }
+      ],
+      "friendlyEditorFields": [
+        "setName",
+        "instructions"
+      ]
+    },
+    {
+      "concept": "c",
+      "routes": [
+        {
+          "kind": "catalog",
+          "actions": [
+            "Добавить набор",
+            "Карточка каталога",
+            "Проверить и добавить"
+          ],
+          "typedFields": 0,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "link",
+          "actions": [
+            "Добавить набор",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 1,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "npm",
+          "actions": [
+            "Добавить набор",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 1,
+          "fileSelections": 0,
+          "actionCount": 3,
+          "finalStatus": "ready"
+        },
+        {
+          "kind": "file",
+          "actions": [
+            "Добавить набор",
+            "Использовать как инструкции",
+            "Продолжить",
+            "Проверить и добавить"
+          ],
+          "typedFields": 0,
+          "fileSelections": 1,
+          "actionCount": 4,
+          "finalStatus": "ready"
+        }
+      ],
+      "friendlyEditorFields": [
+        "setName",
+        "instructions"
+      ]
+    }
+  ],
+  "beforeVisibleEditorControls": 11,
+  "beforeHtmlRequiredControls": 0,
+  "afterForcedEditorControls": 0,
+  "afterOptionalFriendlyEditorControls": 2
+}
