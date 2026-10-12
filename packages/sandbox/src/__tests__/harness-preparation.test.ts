@@ -21,7 +21,8 @@ const task: TaskInput = { taskId: '11111111-2222-4333-8444-555555555555', text: 
 const logger = { info: vi.fn(), error: vi.fn() } as unknown as Logger;
 function sandbox(): E2BSandbox {
   return { sandboxId: 'owned-id', files: { write: vi.fn(async () => {}), read: vi.fn(async (path) => path === '/tmp/manus-handoff.json'
-    ? JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false, cwd: '/workspace/sub', env: { TEST_VALUE: 'ok' } }) : 'summary') },
+    ? JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false, cwd: '/workspace/sub',
+      env: { TEST_VALUE: 'ok', NODE_ENV: 'production', PYTHONUNBUFFERED: '1' } }) : 'summary') },
   commands: { run: vi.fn(async (cmd, opts) => {
     if (cmd === '/tmp/run-claude.sh') opts?.onStdout?.('{"type":"result","result":"ok"}\n');
     if (cmd.startsWith('find /artifacts')) return { stdout: '', stderr: '', exitCode: 0 };
@@ -46,7 +47,8 @@ describe('keyless task preparation boundary', () => {
     const prep = runs.find(([cmd]) => cmd.startsWith('python3 /tmp/manus-harness-prepare.py'))!;
     const cli = runs.find(([cmd]) => cmd === '/tmp/run-claude.sh')!;
     expect(prep[1]?.envs).toEqual({ FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' });
-    expect(cli[1]?.envs).toMatchObject({ FM_API_KEY: credential.apiKey, TEST_VALUE: 'ok' });
+    expect(cli[1]?.envs).toMatchObject({ FM_API_KEY: credential.apiKey, TEST_VALUE: 'ok',
+      NODE_ENV: 'production', PYTHONUNBUFFERED: '1' });
     expect(order).toEqual(['pre', 'guest']);
     expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain("cd '/workspace/sub'");
     expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain('exec /usr/bin/python3 /opt/e2b-agent/run-agent.py');
@@ -141,6 +143,31 @@ describe('keyless task preparation boundary', () => {
     release(guest);
     await vi.waitFor(() => expect(guest.kill).toHaveBeenCalledOnce());
     expect(known).toHaveBeenCalled();
+  });
+  it('retries a normal create ID write after bounded kill fails', async () => {
+    const guest = sandbox();
+    guest.kill = vi.fn(async () => { throw new Error('kill failed'); });
+    const known = vi.fn().mockRejectedValueOnce(new Error('temporary DB failure')).mockResolvedValue(undefined);
+    const cleanup = vi.fn(async () => {});
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+      { create: async () => guest }, logger, { pre: async () => {}, guest: async () => {} });
+    await expect((async () => { for await (const _ of manager.createAndExecute(task, credential, undefined,
+      { pending: async () => {}, known, unknown: async () => {}, cleanup })) { /* drain */ } })()).rejects.toThrow();
+    expect(known).toHaveBeenCalledTimes(2);
+    expect(known).toHaveBeenNthCalledWith(1, 'owned-id');
+    expect(guest.kill).toHaveBeenCalledOnce();
+    expect(cleanup).toHaveBeenCalledWith('failed');
+    expect(guest.commands.run).not.toHaveBeenCalled();
+  });
+  it('keeps the ID-less demo task cleanup callback', async () => {
+    const guest = sandbox();
+    delete guest.sandboxId;
+    const cleanup = vi.fn(async () => {});
+    const manager = new SandboxManager({ templateId: 'demo', taskTimeoutMs: 3600000 },
+      { create: async () => guest }, logger);
+    for await (const _ of manager.createAndExecute({ taskId: task.taskId, text: 'demo', files: [], template: null },
+      credential, undefined, { pending: async () => {}, known: async () => {}, unknown: async () => {}, cleanup })) { /* drain */ }
+    expect(cleanup).toHaveBeenCalledWith('confirmed');
   });
   it('bounds a stalled asset identity check by the original task deadline', async () => {
     const factory = { create: vi.fn(async () => sandbox()) };

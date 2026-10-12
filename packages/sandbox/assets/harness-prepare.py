@@ -14,7 +14,7 @@ import hashlib
 import stat
 import tempfile
 
-PROTECTED = re.compile(r'^(FM_|ANTHROPIC_|CLAUDE_|E2B_|BASH_ENV$|ENV$|PYTHON|NODE_|LD_|DYLD_|HOME$)')
+PROTECTED = re.compile(r'^(FM_|ANTHROPIC_|CLAUDE_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)')
 PROFILE = Path.home() / '.local/share/e2b-agent/claude-code'
 WORK_DIR = Path('/tmp')
 IDENTITY = lambda env: {'runtime': 'claude-code', 'model': env.get('FM_MODEL'),
@@ -24,18 +24,39 @@ IDENTITY = lambda env: {'runtime': 'claude-code', 'model': env.get('FM_MODEL'),
 
 def profile_state(root):
     state = {}
-    for path in [root, *sorted(root.rglob('*'))]:
+    for path in [root, root / 'runtime-env.json', root / 'profile.json']:
         info = path.lstat()
         relative = str(path.relative_to(root))
         if stat.S_ISDIR(info.st_mode):
-            if path == root:
-                state[relative] = ('directory', info.st_mode & 0o777)
+            if path != root:
+                raise ValueError('Managed identity file is a directory')
+            state[relative] = ('directory', info.st_mode & 0o777)
         elif stat.S_ISREG(info.st_mode) and info.st_size <= 1024 * 1024:
-            if path.name in ('runtime-env.json', 'profile.json') and path.parent == root:
-                state[relative] = ('file', info.st_mode & 0o777, hashlib.sha256(path.read_bytes()).hexdigest())
+            state[relative] = ('file', info.st_mode & 0o777, hashlib.sha256(path.read_bytes()).hexdigest())
         else:
-            raise ValueError('Managed profile contains an unsafe entry')
+            raise ValueError('Managed identity entry is unsafe')
     return state
+
+
+def check_native_settings(root, cwd, workspace):
+    paths = [root / 'settings.json', root / 'settings.local.json']
+    for directory in [workspace, *cwd.parents, cwd]:
+        if directory == workspace or workspace in directory.parents:
+            paths.extend((directory / '.claude' / 'settings.json', directory / '.claude' / 'settings.local.json'))
+    for path in set(paths):
+        if not path.exists() and not path.is_symlink():
+            continue
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 1024 * 1024:
+            raise ValueError('Active Claude settings are unsafe')
+        settings = json.loads(path.read_text())
+        if not isinstance(settings, dict):
+            raise ValueError('Active Claude settings must be an object')
+        bindings = settings.get('env', {})
+        if not isinstance(bindings, dict) or any(PROTECTED.match(key) for key in bindings if isinstance(key, str)):
+            raise ValueError('Active Claude settings override managed environment')
+        if 'model' in settings or 'apiKeyHelper' in settings:
+            raise ValueError('Active Claude settings override managed provider')
 
 
 def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py', workspace=Path('/workspace')):
@@ -109,6 +130,7 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
         log = output.decode('utf-8', 'replace')
         if profile_state(PROFILE) != managed_profile:
             raise ValueError('Managed profile changed')
+        check_native_settings(PROFILE, cwd, workspace)
         step_path = WORK_DIR / 'manus-recipe-step'
         result = {'exitCode': proc.returncode, 'step': int(step_path.read_text()) if step_path.exists() else 0,
                   'log': log, 'truncated': total > 131072}
@@ -117,6 +139,7 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
             resolved = Path(final_cwd).resolve(strict=True)
             if resolved != workspace and workspace not in resolved.parents:
                 raise ValueError('Final working directory outside workspace')
+            check_native_settings(PROFILE, resolved, workspace)
             raw = (diagnostic_dir / 'env').read_bytes()
             variables = {}
             for item in raw.split(b'\x00'):

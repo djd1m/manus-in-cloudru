@@ -75,6 +75,15 @@ export class SandboxManager {
   ): AsyncGenerator<SandboxEvent> {
     if (!fm?.apiKey || !fm.model) throw new SandboxError('FM credentials are missing', 'SANDBOX_CREATE_FAILED', task.taskId);
     let sandbox: E2BSandbox | undefined;
+    let knownId: string | undefined;
+    let identityPersisted = false;
+    const recordKnown = async (created: E2BSandbox) => {
+      knownId = created.sandboxId;
+      if (!knownId) return false;
+      await lifecycle?.known(knownId);
+      identityPersisted = true;
+      return true;
+    };
     const deadlineAt = task.deadlineAt ?? Date.now() + this.config.taskTimeoutMs;
     const remaining = () => { const ms = deadlineAt - Date.now(); if (ms <= 0) throw new SandboxError('Task deadline elapsed', 'SANDBOX_TIMEOUT', task.taskId); return ms; };
     const recipeSnapshot = task.executionSnapshot?.schemaVersion === 3 ? task.executionSnapshot : null;
@@ -151,18 +160,21 @@ export class SandboxManager {
         });
       void creation.then(async (created) => {
         if (!detached) return;
-        let recorded = false;
         try {
-          if (created.sandboxId) { await lifecycle?.known(created.sandboxId); recorded = true; }
+          await recordKnown(created);
         } catch {
           this.logger.error({ taskId: task.taskId, sandboxId: created.sandboxId }, 'Late sandbox ID persistence failed');
         }
+        let killFailed = false;
         try {
           await boundedKill(created);
-          if (!recorded && created.sandboxId) { await lifecycle?.known(created.sandboxId); recorded = true; }
-          if (recorded) await lifecycle?.cleanup('confirmed');
-        } catch {
-          if (recorded) { try { await lifecycle?.cleanup('failed'); } catch { /* DB failure remains visible in logs. */ } }
+        } catch { killFailed = true; }
+        if (!identityPersisted && knownId) {
+          try { await recordKnown(created); } catch { /* Keep the unresolved lifecycle state. */ }
+        }
+        try { if (identityPersisted) await lifecycle?.cleanup(killFailed ? 'failed' : 'confirmed'); }
+        catch { this.logger.error({ taskId: task.taskId, sandboxId: created.sandboxId }, 'Late sandbox cleanup state persistence failed'); }
+        if (killFailed || !identityPersisted) {
           this.logger.error({ taskId: task.taskId, sandboxId: created.sandboxId }, 'Late sandbox cleanup failed');
         }
       }, async (error) => {
@@ -181,7 +193,7 @@ export class SandboxManager {
       } finally {
         if (createTimer) clearTimeout(createTimer);
       }
-      if (sandbox.sandboxId) await lifecycle?.known(sandbox.sandboxId);
+      if (sandbox.sandboxId) await recordKnown(sandbox);
       else if (prepared) throw new SandboxError('Sandbox ID unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
       this.active.set(task.taskId, sandbox);
       remaining();
@@ -287,7 +299,11 @@ export class SandboxManager {
           const kill = prior ? prior.catch(() => current.kill()) : current.kill();
           await withinDeadline(kill, Date.now() + 10000);
         } catch { killFailed = true; this.logger.error({ taskId: task.taskId }, 'Sandbox cleanup failed'); }
-        try { await lifecycle?.cleanup(killFailed ? 'failed' : 'confirmed'); }
+        if (!identityPersisted && knownId) {
+          try { await recordKnown(sandbox); }
+          catch { this.logger.error({ taskId: task.taskId, sandboxId: knownId }, 'Sandbox ID persistence failed after cleanup'); }
+        }
+        try { if (identityPersisted || !knownId) await lifecycle?.cleanup(killFailed ? 'failed' : 'confirmed'); }
         catch { this.logger.error({ taskId: task.taskId }, 'Sandbox cleanup state persistence failed'); }
       }
       this.interruptKills.delete(task.taskId);

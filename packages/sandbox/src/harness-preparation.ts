@@ -54,7 +54,7 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   if (handoff.step !== recipe.steps.length || !handoff.cwd || !handoff.env) throw new Error('Incomplete preparation handoff');
   if (handoff.cwd !== '/workspace' && !handoff.cwd.startsWith('/workspace/')) throw new Error('Invalid handoff cwd');
   if (Object.entries(handoff.env).some(([key, value]) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)
-      || /^(FM_|ANTHROPIC_|CLAUDE_|E2B_|BASH_ENV$|ENV$|PYTHON|NODE_|LD_|DYLD_|HOME$)/.test(key)
+      || /^(FM_|ANTHROPIC_|CLAUDE_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)/.test(key)
       || Buffer.byteLength(value) > 16384)) throw new Error('Protected preparation environment');
   return handoff;
 }

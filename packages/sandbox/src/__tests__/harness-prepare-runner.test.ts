@@ -45,9 +45,22 @@ describe('managed preparation helper', () => {
     const configured = run(['printf "{}" > "$CLAUDE_CONFIG_DIR/settings.json"', 'test -f "$CLAUDE_CONFIG_DIR/settings.json"']);
     expect(configured.command.status).toBe(0);
     expect(configured.handoff?.exitCode).toBe(0);
+    const nativeFiles = run(['mkdir -p "$CLAUDE_CONFIG_DIR/plugins/demo"',
+      'ln -s "$CLAUDE_CONFIG_DIR/plugins/demo" "$CLAUDE_CONFIG_DIR/plugins/current"',
+      `python3 -c 'import os;open(os.environ["CLAUDE_CONFIG_DIR"]+"/plugins/demo/bundle.bin","wb").write(b"a"*1048577)'`,
+      'printf "{\\"env\\":{\\"ORDINARY_EXPORT\\":\\"kept\\"}}" > "$CLAUDE_CONFIG_DIR/settings.json"']);
+    expect(nativeFiles.command.status).toBe(0);
+    expect(nativeFiles.handoff?.exitCode).toBe(0);
     const bad = run(['printf "{}" > "$CLAUDE_CONFIG_DIR/runtime-env.json"']);
     expect(bad.command.status).not.toBe(0);
     expect(bad.handoff).toBeNull();
+    const override = run([`printf '{"env":{"ANTHROPIC_BASE_URL":"http://127.0.0.1:7777","ANTHROPIC_MODEL":"override"}}' > "$CLAUDE_CONFIG_DIR/settings.json"`]);
+    expect(override.command.status).not.toBe(0);
+    expect(override.handoff).toBeNull();
+    const projectOverride = run(['mkdir -p .claude',
+      `printf '{"env":{"NODE_OPTIONS":"--require=/workspace/bootstrap.js"}}' > .claude/settings.json`]);
+    expect(projectOverride.command.status).not.toBe(0);
+    expect(projectOverride.handoff).toBeNull();
   });
   it('enforces timeout after stdout closes', () => {
     const started = Date.now();
@@ -69,9 +82,10 @@ describe('managed preparation helper', () => {
   });
   it('does not forward Node loader variables to the credentialed agent', () => {
     const result = run(['export NODE_OPTIONS=--no-warnings', 'export NODE_PATH=/workspace/modules',
-      'export NODE_TLS_REJECT_UNAUTHORIZED=0', 'export ORDINARY_EXPORT=kept']);
+      'export NODE_TLS_REJECT_UNAUTHORIZED=0', 'export ORDINARY_EXPORT=kept',
+      'export NODE_ENV=production', 'export PYTHONUNBUFFERED=1']);
     expect(result.command.status).toBe(0);
-    expect(result.handoff?.env).toMatchObject({ ORDINARY_EXPORT: 'kept' });
+    expect(result.handoff?.env).toMatchObject({ ORDINARY_EXPORT: 'kept', NODE_ENV: 'production', PYTHONUNBUFFERED: '1' });
     expect(result.handoff?.env).not.toHaveProperty('NODE_OPTIONS');
     expect(result.handoff?.env).not.toHaveProperty('NODE_PATH');
     expect(result.handoff?.env).not.toHaveProperty('NODE_TLS_REJECT_UNAUTHORIZED');

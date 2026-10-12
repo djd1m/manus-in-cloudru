@@ -40,10 +40,11 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
   it('holds admission through terminal cleanup failure', async () => {
     const a = await user(); const harness = await library.create(a, 'Custom', '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, 'Custom', recipe);
-    await db.harnessValidation.create({ data: { userId: a, harnessRevisionId: saved.id, kind: 'preparation', fingerprint: 'old', expectedConfig: {},
+    const blocked = await db.harnessValidation.create({ data: { userId: a, harnessRevisionId: saved.id, kind: 'preparation', fingerprint: 'old', expectedConfig: {},
       status: 'succeeded', deadlineAt: new Date(), createOutcome: 'known', sandboxId: 'owned-sandbox', cleanupState: 'failed' } });
     await expect(service.admit(a, harness.id, saved.id, 'syntax')).rejects.toBeInstanceOf(HarnessConflict);
     await expect(library.remove(a, harness.id, saved.id, 'Custom')).rejects.toBeInstanceOf(HarnessConflict);
+    await db.harnessValidation.delete({ where: { id: blocked.id } });
   });
   it('respects persisted cleanup backoff across repeated recovery and retry', async () => {
     const a = await user(); const harness = await library.create(a, 'Backoff', '');
@@ -69,6 +70,18 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
     await db.task.update({ where: { id: task.id }, data: { cleanupNextAttemptAt: new Date(Date.now() - 1) } });
     await recovery.reconcile(); await tasks.reconcileCleanup(factory, a);
     expect(killed.sort()).toEqual(['task-backoff', 'validation-backoff']);
+  });
+  it('retains a task ID and confirmed cleanup across repeated lifecycle callbacks', async () => {
+    const a = await user(); const repo = new TaskRepository(db);
+    const task = await db.task.create({ data: { userId: a, inputText: 'identity', status: 'failed',
+      lifecycleVersion: 2, executionMode: 'live', createOutcome: 'pending', cleanupState: 'unknown' } });
+    await repo.lifecycleKnown(task.id, 'task-identity');
+    await repo.lifecycleCleanup(task.id, 'confirmed');
+    await repo.lifecycleKnown(task.id, 'task-identity');
+    await repo.lifecycleUnknown(task.id);
+    expect(await db.task.findUniqueOrThrow({ where: { id: task.id } }))
+      .toMatchObject({ sandboxId: 'task-identity', createOutcome: 'known', cleanupState: 'confirmed' });
+    await expect(repo.lifecycleKnown(task.id, 'different-identity')).rejects.toThrow('Sandbox identity changed');
   });
   it('records a late sandbox ID after cancellation and retains failed cleanup admission', async () => {
     const a = await user(); const harness = await library.create(a, 'Late', '');
@@ -105,7 +118,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
     await expect(late.admit(a, harness.id, saved.id, 'syntax')).rejects.toBeInstanceOf(HarnessConflict);
     await expect(library.remove(a, harness.id, saved.id, 'Late')).rejects.toBeInstanceOf(HarnessConflict);
   });
-  it('recovers a late known identity after a temporary persistence failure', async () => {
+  it.each([false, true])('recovers a normal known identity after a temporary persistence failure (kill fails: %s)', async (killFails) => {
     const a = await user(); const harness = await library.create(a, 'Late recover', '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, 'Late recover', recipe);
     const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
@@ -118,7 +131,8 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
       return query(args);
     } } } });
     let release!: (sandbox: E2BSandbox) => void;
-    const kill = async () => {};
+    let kills = 0;
+    const kill = async () => { kills++; if (killFails) throw new Error('kill failed'); };
     const control = { getTags: async () => [{ tag: 'build-' + asset.expectedBuildId, buildId: asset.expectedBuildId }],
       getBuildStatus: async () => ({ templateID: 'template', buildID: asset.expectedBuildId, status: 'ready' }) };
     const recovery = new HarnessValidationService(flaky as unknown as PrismaClient,
@@ -134,12 +148,13 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
       files: { write: async () => {}, read: async () => '' },
       commands: { run: async () => { throw new Error('must not execute after cancellation'); } } });
     for (let index = 0; index < 100; index++) {
-      if ((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).cleanupState === 'confirmed') break;
+      if ((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).cleanupState === (killFails ? 'failed' : 'confirmed')) break;
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
     expect(failWrite).toBe(false);
+    expect(kills).toBe(1);
     expect(await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } }))
-      .toMatchObject({ sandboxId: 'late-recovered-id', createOutcome: 'known', cleanupState: 'confirmed' });
+      .toMatchObject({ sandboxId: 'late-recovered-id', createOutcome: 'known', cleanupState: killFails ? 'failed' : 'confirmed' });
   });
   it('releases admission after an authoritative create rejection', async () => {
     const a = await user(); const harness = await library.create(a, 'Rejected', '');

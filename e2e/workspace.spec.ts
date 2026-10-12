@@ -107,6 +107,7 @@ test('another user cannot read a task or artifact', async ({ browser }) => {
     await ownerPage.goto('/settings');
     await ownerPage.getByLabel('API-ключ').fill(`key-${randomUUID()}`);
     await ownerPage.getByRole('button', { name: 'Сохранить настройки' }).click();
+    await expect(ownerPage.getByText('Ключ сохранён', { exact: true })).toBeVisible();
     await ownerPage.goto('/tasks');
     await ownerPage.getByLabel('Что нужно сделать?').fill('Личный отчёт');
     await ownerPage.getByRole('button', { name: 'Запустить' }).click();

@@ -18,7 +18,7 @@ export class HarnessValidationService {
   private active = new Map<string, E2BSandbox>();
   private runningIds = new Set<string>();
   private cleaning = new Map<string, Promise<void>>();
-  private lateIdentity = new Map<string, { sandboxId: string; cleanupState: 'confirmed' | 'failed' }>();
+  private lateIdentity = new Map<string, { sandboxId: string; cleanupState: 'pending' | 'confirmed' | 'failed' }>();
   constructor(private db: PrismaClient, private factory: E2BSandboxFactory,
     private control: AssetControl | null, private config: PreparationConfig, private templateReference?: string) {}
 
@@ -118,6 +118,7 @@ export class HarnessValidationService {
   }
 
   private async cleanupOnce(id: string, sandbox: E2BSandbox) {
+    if (sandbox.sandboxId) this.lateIdentity.set(id, { sandboxId: sandbox.sandboxId, cleanupState: 'pending' });
     let job: { cleanupState: string; cleanupAttemptCount: number; cleanupNextAttemptAt: Date | null } | undefined;
     try {
       const row = await this.db.harnessValidation.findUniqueOrThrow({ where: { id } });
@@ -130,27 +131,42 @@ export class HarnessValidationService {
     try { await withinDeadline(() => sandbox.kill(), Date.now() + 10000); }
     catch (error) { killError = error; }
     const cleanupState = killError ? 'failed' : 'confirmed';
-    try {
-      await this.db.harnessValidation.update({ where: { id }, data: { cleanupState,
-        cleanupReason: killError ? safeReason(killError) : null,
-        ...(killError ? { cleanupAttemptCount: job?.cleanupAttemptCount ? undefined : 1,
-          cleanupNextAttemptAt: job?.cleanupAttemptCount ? undefined : new Date(Date.now() + 2000) }
-          : { cleanupAttemptCount: 0, cleanupNextAttemptAt: null }) } });
-    } catch (error) {
-      if (sandbox.sandboxId) this.lateIdentity.set(id, { sandboxId: sandbox.sandboxId, cleanupState });
-      throw error;
+    if (sandbox.sandboxId) {
+      this.lateIdentity.set(id, { sandboxId: sandbox.sandboxId, cleanupState });
+      await this.flushKnownIdentity(id);
     }
   }
 
   private async flushLateIdentity() {
-    for (const [id, known] of this.lateIdentity) {
-      const updated = await this.db.harnessValidation.updateMany({ where: { id, OR: [{ sandboxId: null }, { sandboxId: known.sandboxId }] },
-        data: { sandboxId: known.sandboxId, createOutcome: 'known', cleanupState: known.cleanupState,
+    for (const id of this.lateIdentity.keys()) await this.flushKnownIdentity(id);
+  }
+
+  private async flushKnownIdentity(id: string) {
+    const known = this.lateIdentity.get(id);
+    if (!known) return;
+    const updated = await this.db.harnessValidation.updateMany({ where: { id,
+      OR: [{ sandboxId: null }, { sandboxId: known.sandboxId }],
+      ...(known.cleanupState === 'failed' ? { cleanupState: { not: 'confirmed' } } : {}) },
+      data: { sandboxId: known.sandboxId, createOutcome: 'known',
+        ...(known.cleanupState === 'pending' ? {} : { cleanupState: known.cleanupState,
           cleanupReason: known.cleanupState === 'confirmed' ? null : 'CleanupFailed',
           cleanupNextAttemptAt: known.cleanupState === 'confirmed' ? null : new Date(Date.now() + 2000),
-          cleanupAttemptCount: known.cleanupState === 'confirmed' ? 0 : 1 } });
-      if (updated.count) this.lateIdentity.delete(id);
+          cleanupAttemptCount: known.cleanupState === 'confirmed' ? 0 : 1 }) } });
+    if (!updated.count) {
+      const row = await this.db.harnessValidation.findUnique({ where: { id } });
+      if (row?.sandboxId === known.sandboxId && row.cleanupState === 'confirmed') {
+        this.lateIdentity.delete(id);
+        return;
+      }
+      throw new Error('Sandbox identity changed before persistence');
     }
+    if (known.cleanupState === 'pending') await this.db.harnessValidation.updateMany({ where: { id, cleanupState: 'unknown' }, data: { cleanupState: 'pending' } });
+    this.lateIdentity.delete(id);
+  }
+
+  private async recordKnownIdentity(id: string, sandboxId: string) {
+    this.lateIdentity.set(id, { sandboxId, cleanupState: 'pending' });
+    await this.flushKnownIdentity(id);
   }
 
   private async run(id: string) {
@@ -182,24 +198,8 @@ export class HarnessValidationService {
       const creation = this.factory.create(expected.asset.selector, { envs: {}, timeoutMs: Math.max(1000, budget), networkProfile: 'npm-bootstrap-v1' });
       void creation.then(async (created) => {
         if (!detached) return;
-        let recorded = false;
-        try {
-          if (created.sandboxId) {
-            const result = await this.db.harnessValidation.updateMany({ where: { id, sandboxId: null, cleanupState: 'unknown' },
-              data: { sandboxId: created.sandboxId, createOutcome: 'known', cleanupState: 'pending' } });
-            recorded = result.count === 1;
-          }
-        } catch { /* Still kill the returned sandbox object. */ }
-        if (recorded) await this.cleanup(id, created);
-        else {
-          let cleanupState: 'confirmed' | 'failed' = 'confirmed';
-          try { await withinDeadline(() => created.kill(), Date.now() + 10000); }
-          catch { cleanupState = 'failed'; }
-          if (created.sandboxId) {
-            this.lateIdentity.set(id, { sandboxId: created.sandboxId, cleanupState });
-            await this.flushLateIdentity().catch(() => {});
-          }
-        }
+        if (created.sandboxId) await this.recordKnownIdentity(id, created.sandboxId).catch(() => {});
+        await this.cleanup(id, created).catch(() => {});
       }, async (error) => {
         if (detached && isDefinitiveCreateRejection(error)) await this.db.harnessValidation.updateMany({ where: { id, sandboxId: null, cleanupState: 'unknown' },
           data: { createOutcome: 'not_started', cleanupState: 'not_needed' } });
@@ -216,9 +216,8 @@ export class HarnessValidationService {
         throw error;
       } finally { if (createTimer) clearTimeout(createTimer); }
       if (!sandbox.sandboxId) throw new Error('Sandbox ID unavailable');
+      await this.recordKnownIdentity(id, sandbox.sandboxId);
       this.active.set(id, sandbox);
-      await this.db.harnessValidation.updateMany({ where: { id, sandboxId: null, cleanupState: 'unknown' },
-        data: { sandboxId: sandbox.sandboxId, createOutcome: 'known', cleanupState: 'pending' } });
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       await observeGuest(expected.asset, sandbox, this.control, job.deadlineAt.getTime());
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }

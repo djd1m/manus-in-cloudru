@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 
 test.skip(process.env.S3_E2E !== '1', 'Run with S3_E2E=1 and the injected keyless browser fixture');
 
@@ -37,7 +38,13 @@ test('saved recipe becomes eligible through real API and is repeated in a task',
   await page.getByRole('button', { name: 'Запустить' }).click();
   await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
   await expect(page.getByText('В этой задаче команды успешно повторены.', { exact: false })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Скачать \/artifacts\/result\.md/ })).toBeVisible();
+  const artifact = page.getByRole('link', { name: 'Скачать result.md' });
+  await expect(artifact).toBeVisible();
+  const downloadReady = page.waitForEvent('download');
+  await artifact.click();
+  const download = await downloadReady;
+  expect(download.suggestedFilename()).toBe('result.md');
+  expect(await readFile(await download.path(), 'utf8')).toBe('# Демо-результат\n\nДемо-результат для задачи: Создай результат\n');
   await expect.poll(async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json()).kills).toBe(3);
   const stats = await (await page.request.get('http://127.0.0.1:4211/__e2e/s3-stats')).json();
   expect(stats).toMatchObject({ creates: 3, kills: 3, preparationRuns: 2, agentRuns: 1 });

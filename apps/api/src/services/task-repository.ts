@@ -137,16 +137,21 @@ export class TaskRepository {
     await this.prisma.task.update({ where: { id }, data: { createOutcome: 'not_started', cleanupState: 'not_needed' } });
   }
   async lifecycleKnown(id: string, sandboxId: string) {
-    await this.prisma.task.update({ where: { id }, data: { sandboxId, createOutcome: 'known', cleanupState: 'pending' } });
+    const updated = await this.prisma.task.updateMany({ where: { id, OR: [{ sandboxId: null }, { sandboxId }] },
+      data: { sandboxId, createOutcome: 'known' } });
+    if (!updated.count) throw new Error('Sandbox identity changed before persistence');
+    await this.prisma.task.updateMany({ where: { id, cleanupState: 'unknown' }, data: { cleanupState: 'pending' } });
   }
   async lifecycleUnknown(id: string) {
-    await this.prisma.task.update({ where: { id }, data: { createOutcome: 'unknown', cleanupState: 'unknown' } });
+    await this.prisma.task.updateMany({ where: { id, sandboxId: null, createOutcome: 'pending', cleanupState: 'unknown' },
+      data: { createOutcome: 'unknown', cleanupState: 'unknown' } });
   }
   async lifecyclePreparation(id: string, state: 'running' | 'succeeded' | 'failed') {
     await this.prisma.task.update({ where: { id }, data: { preparationState: state } });
   }
   async lifecycleCleanup(id: string, state: 'confirmed' | 'failed') {
     const row = await this.prisma.task.findUniqueOrThrow({ where: { id } });
+    if (!row.sandboxId && row.executionMode !== 'demo') throw new Error('Cannot confirm cleanup without a retained sandbox ID');
     const attempt = row.cleanupAttemptCount === 0 ? reserveCleanupAttempt(row)! : null;
     await this.prisma.task.update({ where: { id }, data: { cleanupState: state, cleanupAttemptedAt: new Date(),
       cleanupAttemptCount: state === 'confirmed' ? 0 : attempt?.cleanupAttemptCount,
