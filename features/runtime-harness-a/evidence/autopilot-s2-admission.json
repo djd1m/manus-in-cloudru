@@ -1,0 +1,19 @@
+{
+  "kind": "admission-only-not-acceptance",
+  "createdAt": "2026-10-12T16:01:58.885542Z",
+  "taskId": "d0c1007b-e181-4d26-b3c4-c90969ab5618",
+  "turnId": "turn-4117bfb3-4783-42d7-9ebc-19db1ed8a2a8",
+  "repository": "https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp",
+  "baseBranch": "manus/runtime-harness-a-base",
+  "seedSha": "8b7f5ddd377580e50f819f383eaa5999f2bf8c6c",
+  "requestedModel": "gpt-6-sol",
+  "observedRoutingModel": "gpt-6-sol",
+  "executionModelProof": null,
+  "planning": false,
+  "validation": true,
+  "sandboxFlavor": "medium",
+  "observedStatus": "in_progress",
+  "scope": "S2 source import, immutable preview/confirm, selected source task consumption",
+  "independentPlanningAndReviewModel": "gpt-6-astra",
+  "liveAcceptance": "not-run"
+}
