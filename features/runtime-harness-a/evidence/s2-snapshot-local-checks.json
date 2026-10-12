@@ -1,0 +1,23 @@
+{
+  "snapshotId": "b683c721-2e1c-57de-9f47-a643ebe83f32",
+  "baseSha": "8b7f5ddd377580e50f819f383eaa5999f2bf8c6c",
+  "date": "2026-10-12",
+  "acceptance": "failed",
+  "environment": "isolated local checkout and manusru_e2e PostgreSQL; TLS verification enabled",
+  "migration": "passed",
+  "typecheck": "failed: archive extraFields callback implicit any; Prisma Bytes Buffer ArrayBufferLike mismatch",
+  "apiTestsPassed": 233,
+  "sandboxTestsPassed": 92,
+  "webTestsPassed": 5,
+  "realDatabaseTestsPassed": 11,
+  "demoBrowserTestsPassed": 7,
+  "actualBoundaryProbes": [
+    {"name":"production HTTPS connector", "outcome":"failed before HTTP", "errorCode":"ERR_INVALID_IP_ADDRESS"},
+    {"name":"raw ZIP backslash filename", "expected":"reject", "actual":"accepted after normalization"},
+    {"name":"ZIP file plus conflicting nested empty directory", "expected":"reject", "actual":"accepted"}
+  ],
+  "independentReviews": ["S2-INDEPENDENT-CODE-REVIEW.md", "S2-SOURCE-SECURITY-REVIEW.md"],
+  "liveSourceTaskAcceptance": "not-run",
+  "docsEvidenceRecorded": false,
+  "note": "Passing existing tests do not cover the reproduced connector/archive/UI defects. Findings sent to Autopilot for corrections."
+}

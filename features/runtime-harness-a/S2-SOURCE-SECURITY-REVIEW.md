@@ -1,0 +1,89 @@
+# S2 independent source/security review
+
+Reviewed 2026-10-12: Autopilot snapshot `b683c721-2e1c-57de-9f47-a643ebe83f32`, applied as uncommitted/untracked changes on `8b7f5ddd` in `/tmp/cloudru-manus-s2-review`. Verdict: **CHANGES REQUIRED**. This is source inspection, not passing test or live acceptance evidence. Root owns reproduction and gates; application files were not changed by this reviewer.
+
+Scope: external HTTPS transport, public Git adapters, archive validation/classification, typed source loading and sandbox staging. Contract: `S2-AUTOPILOT.md`; reviewer method: `.agents/skills/code-critic/SKILL.md`. Project recall was consulted. `architecture/vision.md` and `architecture/degradations.md` are absent. Independent DB/UI/ownership review is separate.
+
+## God-object growth (BLOCKING)
+
+No finding in the scoped source modules.
+
+## Security violations (BLOCKING / HIGH)
+
+### SRC-1 — HIGH: production pinned lookup violates Node's address-array callback contract
+
+`apps/api/src/services/external-source-fetch.ts:27-29` always invokes the HTTPS lookup callback as `(null, addressString, family)` and ignores `options.all`. The deployed Node 22 (`Dockerfile:21`) uses address-family autoselection, which requests all addresses and expects an address array. Thus the actual production connector can fail before connecting with an invalid-IP error, although every injected-connector test passes. This breaks normal public Git import at its first metadata request. It is a connector correctness defect, not evidence of an SSRF bypass. Root has been asked to reproduce against the real HTTPS request path.
+
+Root reproduction: the actual default connector, real public DNS, and a harmless `https://api.github.com/repos/djd1m/dz-harness` request failed immediately under Node 25 with `TypeError`, code `ERR_INVALID_IP_ADDRESS`, message `Invalid IP address: undefined`; no HTTP request completed. The code-level callback mismatch also applies to the deployed Node 22 address-family autoselection path. This evidence is reported by root, not run by this reviewer.
+
+Fix direction: explicitly implement the lookup callback's requested shape while returning only the validated pinned address; exercise the production connector with Host/SNI/certificate checks intact.
+
+### SRC-2 — HIGH: ZIP paths are changed before the promised refusal check
+
+`apps/api/src/services/harness-archive.ts:100,108-112` enables `decodeStrings` without `strictFileNames`. Installed yauzl defaults `strictFileNames` to false and replaces backslashes with forward slashes before emitting the entry (`node_modules/yauzl/index.js:864-866`). Therefore an archive entry such as `outer\\SKILL.md` becomes `outer/SKILL.md`, passes `validSourcePath`, and can be imported as passive. The brief explicitly requires rejection of backslashes and preservation of original relative paths. The direct `inspectSourceFiles` backslash test does not exercise this archive boundary.
+
+Fix direction: reject forbidden raw ZIP names before normalization and enable strict filename behavior; retain the original path provenance.
+
+## Architectural concerns (HIGH / MEDIUM)
+
+No additional finding beyond the concrete contract defects below.
+
+## Anti-pattern violations
+
+No separate finding.
+
+## Type / contract issues
+
+### SRC-3 — HIGH: a resolved Git commit is discarded and the floating ref is resolved again
+
+`apps/api/src/services/public-git-source.ts:40-43,55-58` resolves each candidate to a full commit for disambiguation but stores only ref/path. After choosing a candidate, it queries that floating ref again. For `/tree/main/docs`, the first response can resolve main to commit A and the second to B; the archive then comes from B. This violates the explicit S2 rule, “After the first full commit is resolved, all content requests use it; branch movement cannot change preview contents.” It also spends another request from the shared budget unnecessarily.
+
+Fix direction: retain each candidate's validated resolved commit and use the chosen identity directly for the pinned archive request.
+
+### SRC-4 — HIGH: bounded ambiguity lookup silently chooses when interpretations remain unchecked
+
+`apps/api/src/services/public-git-source.ts:37-47` examines only the first four prefixes but accepts a single match even when the URL has more than four ref/path segments. Example: refs `main` and `main/a/b/c/d` both exist, and the URL is `/tree/main/a/b/c/d`; only main is found among the examined prefixes, so the code imports path `a/b/c/d` on main without checking/refusing the longer valid branch interpretation. This violates the explicit “never silently guess” contract. A lookup bound is valid; claiming uniqueness after a partial search is not.
+
+Fix direction: refuse with a precise bounded-search reason when relevant interpretations remain unexamined, or implement a bounded provider strategy that proves the selected interpretation.
+
+### SRC-5 — MEDIUM: explicit empty directories evade file/directory prefix collision validation
+
+`apps/api/src/services/harness-archive.ts:112-118` checks only exact entry-name collisions and then discards directory entries. The later prefix check at lines 60-62 sees only files. Consequently a ZIP containing file `a.md`, directory `a.md/subdir/`, and `SKILL.md` is accepted despite an impossible file/directory tree. Mode/name disagreements are also accepted because regular-file and directory modes are allowed without checking their consistency with the trailing-slash marker. The brief requires file-versus-directory collision and malformed-entry refusal; this is an import-validation defect, not a demonstrated write escape.
+
+Fix direction: validate a typed path tree including explicit and implicit directories before discarding directory metadata.
+
+## Edge-case sweep
+
+Read paths for empty input, size accounting, canonical digest loading, selection entry existence, wrapper/subdirectory handling, filesystem path refusal, and error cleanup. The code does enforce per-file and total expanded byte limits while reading file streams, counts ZIP directories toward 200 entries, verifies file CRC, rejects unsupported compression/encryption/special Unix types, and uses fatal UTF-8 decoding for file content. Identified exceptions are recorded above. Do not interpret inspection as proof for the untested hostile corpus.
+
+## Test quality
+
+### SRC-6 — HIGH: required security evidence omits the actual connector and most hostile archive/budget cases
+
+`apps/api/src/__tests__/harness-source.test.ts:1-92` and `public-git-source.test.ts:1-71` replace the entire connector. They verify an address passed to a fake, not the actual lookup/socket binding or original Host/SNI. They do not cover the shared 30-second metadata+archive deadline and abort, streaming bodies without Content-Length, aggregate redirect/request exhaustion, branch movement, the archive limits at boundary/just over, lying size headers/ZIP bombs, or archive-entry special-file/path collision cases. The CRC test only asserts corruption rejection inside `if (offset >= 0)` after searching for a plaintext marker inside a compressed ZIP; it can pass without exercising CRC rejection at all. These are explicitly required S2 evidence, and the missing real connector check masks SRC-1.
+
+Fix direction: add focused behavioral tests at the real boundary with deterministic malicious ZIP fixtures and mandatory corruption assertions; root runs them, remote coder supplies them through Autopilot.
+
+## Process / done-ness gaps
+
+Real CLI read of both selected instruction and sibling reference, artifact marker download, and cleanup remain root-owned live acceptance. The staging fixture proves writes and generated context only; it does not prove CLI consumption. No live claim is made in this review.
+
+## Production safety
+
+The transport uses HTTPS, provider host allowlists, all-address DNS validation, per-hop checks, bounded headers/body bytes, one request/redirect/deadline budget, and no credential injection. No raw upstream page is deliberately returned. These are positive inspected properties, subject to fixing/testing the real connector. Source digest is checked before sandbox allocation in `execute-task.ts`, and immutable source eligibility is enforced upstream by source selection/loading. Staging remains below `/workspace/.manus/harness/<revision>/source`; there is no native plugin installation in this slice.
+
+## Suggestions only (LOW)
+
+None.
+
+## Open questions for the parent
+
+`harness-archive.ts:26-40` classifies passivity almost entirely from paths/extensions, with LFS as its only content check. `references/settings.json` containing a native hooks or MCP configuration is counted as passive reference data; arbitrary YAML receives the same treatment. The brief says “MIME/extension/filename alone never grants safety” and requires unknown configuration to need preparation. Parent should resolve whether this implementation satisfies the intended positive passive-subset contract; it currently has no bounded data-only schema recognition. This is a classification-contract question, **not** a claim that trusted Markdown can prevent agent actions. Do not introduce generalized content censorship or Markdown safety certification.
+
+## Skipped checks (transparency: what you intentionally did not check, why)
+
+- No tests, lint, typecheck, network calls, or live E2B execution: independent critic instruction assigns those to root.
+- DB transaction/ownership/immutable snapshot and UI lifecycle acceptance: sibling independent reviewer owns them; source loading was traced only to establish staging impact.
+- S3 recipes and S4 native activation: explicitly outside S2.
+- No new internet-isolation requirement: owner-approved trusted instructions remain accepted behavior.
+- No application edits or commits; only this review artifact was written to the main planning workspace.
