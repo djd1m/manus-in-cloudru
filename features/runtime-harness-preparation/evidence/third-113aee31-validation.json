@@ -1,0 +1,43 @@
+{
+  "snapshot": "113aee31-a9ac-57c4-b8e9-949da331d4ca",
+  "status": "REJECTED_THIRD",
+  "migration": "reset isolated manusru_e2e only; main unchanged",
+  "typecheck": "PASS",
+  "apiTests": 260,
+  "dbTests": {
+    "passed": 27,
+    "failed": 2,
+    "failures": [
+      "known sandbox identity lost on transient write failure",
+      "backoff test includes prior unresolved owned-sandbox fixture"
+    ]
+  },
+  "sandboxTests": 111,
+  "webTests": 5,
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "browserDefault": {
+    "passed": 17,
+    "failed": 1,
+    "skipped": 1,
+    "cause": "ownership fixture navigates before FM save settles; failed owner has no settings/task row"
+  },
+  "browserFocusedWorkspace": {
+    "passed": 3
+  },
+  "browserApi": {
+    "failed": 1,
+    "cause": "completed task has download label Скачать result.md, test expects full /artifacts path"
+  },
+  "nativeSettingsProof": "claude-settings-env-override-probe.json",
+  "remainingReviews": [
+    "THIRD-CODE-REVIEW.md",
+    "THIRD-RUNNER-REVIEW.md"
+  ],
+  "autopilotFollowupTurn": "turn-09700188-e37d-4e5f-8f9c-0a80e9e09a2a",
+  "additionalFeedbackAccepted": [
+    141,
+    142
+  ],
+  "liveApplicationAcceptance": "NOT_RUN"
+}

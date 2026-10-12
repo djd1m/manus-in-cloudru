@@ -76,3 +76,5 @@ None.
 ## Skipped checks (transparency: what you intentionally did not check, why)
 
 No tests, lint, builds, typecheck, network or live sandbox execution: root owns those. No application edits or commits. DB/API/UI review and real installation/artifact/cleanup evidence are separate gates.
+
+Root subsequently reproduced both HIGH findings on this second snapshot: creating `$CLAUDE_CONFIG_DIR/plugins/demo` with protected provider fields untouched raised `Managed profile changed` (RUN-9); a caught expired `withinDeadline(Promise.reject(synthetic), ...)` still emitted `unhandledRejection` for the supplied work (RUN-10). These are root observations, not reviewer-executed tests.
