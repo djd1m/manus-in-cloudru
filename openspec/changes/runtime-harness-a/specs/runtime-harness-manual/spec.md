@@ -1,6 +1,6 @@
 # Runtime harness manual — S1 tested behavior
 
-This contract covers fixed snapshot `96d89f96-f521-505d-ad13-78353fca1e14`, independently reviewed for S1. Root reports passing local API/sandbox/web/real-DB/browser checks and builds on that snapshot. Integration into main and the documentation hash baseline are owned by root; this file does not claim deployment. Fresh S1 live UI execution is pending final receipt. The broader runtime-harness-a spec remains proposed.
+This contract covers Autopilot commit `7b42229` integrated as `8ff8c93`, with independent Astra final-delta review PASS and local DB/browser/type checks. The dedicated live UI receipt proves manual Claude/M2.5 instruction-to-artifact behavior on the preceding runtime-equivalent snapshot `96d89f96`. Final deletion/CORS/retry/test changes received separate review and tests. The broader runtime-harness-a spec remains proposed.
 
 ## AC-701 — Owned manual library and revisions
 Authenticated users can list/create/edit/delete their own manual text harnesses. Initial access creates one persisted owned base under serialized concurrent initialization. Instruction edits create a revision; rename-only edits preserve it. Writes compare captured revision and original name, preventing stale editor overwrite. A default harness cannot be deleted until another default is selected. Foreign edit/delete/default operations fail without returning source content.
@@ -25,7 +25,7 @@ Scenario: another tab changes the selected revision while the task is being comp
 ## AC-705 — Selected context and existing task outcome contracts
 Claude context receives exactly the submitted manual instructions as user content alongside managed task/artifact rules. Existing success, nonzero exit, missing result, cancellation, ownership and persisted artifact-download behavior remains enforced. Mock/API/browser regression proves local paths; only the final dedicated live receipt can establish actual S1 FM instruction-to-artifact execution and cleanup.
 
-Scenario: task executes with selected instructions; terminal status and artifact persistence/download retain their existing semantics. A failed CLI cannot become success. Fresh live custom-instruction output and cleanup remain pending until root finalizes docs/evidence/runtime-harness-s1-live-ui.json.
+Scenario: task executes with selected instructions; terminal status and artifact persistence/download retain their existing semantics. A failed CLI cannot become success. Fresh live custom-instruction output and confirmed cleanup passed in `docs/evidence/runtime-harness-s1-live-ui.json`, with the exact tested snapshot and scope recorded there.
 
 ## Explicit remaining scope
 Source-first catalogue/SKILL.md/ZIP/public Git imports, native packages, startup recipes, keyless validation, validation staleness, other runtime integration and external MCP are S2–S5 proposed work. Native CLI probe success for four images is separate evidence and does not enable those runtimes in this application. Name/overlay persistence does not mean recipe preparation exists. No credentials or paid-tier behavior were added.

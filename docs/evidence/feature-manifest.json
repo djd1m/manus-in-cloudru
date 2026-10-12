@@ -4,86 +4,379 @@
     {
       "id": "byok-fm",
       "acceptance": {
-        "AC-101": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts", "apps/api/src/__tests__/fm-settings-db.test.ts"],
-        "AC-102": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts", "apps/api/src/__tests__/fm-settings-db.test.ts"],
-        "AC-103": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts"],
-        "AC-104": ["apps/api/src/__tests__/fm-settings.test.ts", "apps/api/src/__tests__/credential-crypto.test.ts"]
+        "AC-101": [
+          "apps/api/src/__tests__/fm-settings.test.ts",
+          "apps/api/src/__tests__/credential-crypto.test.ts",
+          "apps/api/src/__tests__/fm-settings-db.test.ts"
+        ],
+        "AC-102": [
+          "apps/api/src/__tests__/fm-settings.test.ts",
+          "apps/api/src/__tests__/credential-crypto.test.ts",
+          "apps/api/src/__tests__/fm-settings-db.test.ts"
+        ],
+        "AC-103": [
+          "apps/api/src/__tests__/fm-settings.test.ts",
+          "apps/api/src/__tests__/credential-crypto.test.ts"
+        ],
+        "AC-104": [
+          "apps/api/src/__tests__/fm-settings.test.ts",
+          "apps/api/src/__tests__/credential-crypto.test.ts"
+        ]
       },
-      "docs": ["features/byok-fm/01_requirements.md", "features/byok-fm/06_implementation_plan.md", "openspec/changes/cloudru-manus-web/specs/byok-fm/spec.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/tasks.md", "docs/evidence/feature-manifest.json", "docs/delivery-status.md", "docs/evidence/e2b-live-summary.json", "docs/evidence/e2b-live-ui.json", "docs/evidence/e2b-live-cleanup.json", "docs/Specification.md", "docs/evidence/independent-review.md"],
-      "sourceDirs": ["apps/api/src", "packages/db/prisma", "packages/shared/src"],
-      "sourceFiles": ["apps/api/package.json", "packages/db/package.json", "packages/shared/package.json", "scripts/test-db.mjs", "package.json", "package-lock.json"],
-      "verify": ["test:api", "test:db"],
+      "docs": [
+        "features/byok-fm/01_requirements.md",
+        "features/byok-fm/06_implementation_plan.md",
+        "openspec/changes/cloudru-manus-web/specs/byok-fm/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/tasks.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/delivery-status.md",
+        "docs/evidence/e2b-live-summary.json",
+        "docs/evidence/e2b-live-ui.json",
+        "docs/evidence/e2b-live-cleanup.json",
+        "docs/Specification.md",
+        "docs/evidence/independent-review.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "packages/db/prisma",
+        "packages/shared/src"
+      ],
+      "sourceFiles": [
+        "apps/api/package.json",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "scripts/test-db.mjs",
+        "package.json",
+        "package-lock.json"
+      ],
+      "verify": [
+        "test:api",
+        "test:db"
+      ],
       "mode": "local API/DB tests plus bounded live per-user FM QA; broader key lifecycle unverified"
     },
     {
       "id": "cloudru-e2b",
       "acceptance": {
-        "AC-201": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"],
-        "AC-202": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
-        "AC-203": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
-        "AC-204": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "apps/api/src/__tests__/fm-settings-db.test.ts"],
-        "AC-205": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"]
+        "AC-201": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts"
+        ],
+        "AC-202": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts"
+        ],
+        "AC-203": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts"
+        ],
+        "AC-204": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts",
+          "apps/api/src/__tests__/fm-settings-db.test.ts"
+        ],
+        "AC-205": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts"
+        ]
       },
-      "docs": ["features/cloudru-e2b/01_requirements.md", "features/cloudru-e2b/06_implementation_plan.md", "openspec/changes/cloudru-manus-web/specs/cloudru-e2b/spec.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/tasks.md", "docs/evidence/feature-manifest.json", "docs/delivery-status.md", "docs/evidence/e2b-live-summary.json", "docs/evidence/e2b-live-ui.json", "docs/evidence/e2b-live-cleanup.json", "docs/evidence/e2b-live-transport.json", "docs/evidence/e2b-live-workspace.json", "docs/Specification.md", "docs/evidence/independent-review.md"],
-      "sourceDirs": ["apps/api/src", "packages/sandbox/src", "packages/db/prisma", "packages/shared/src"],
-      "sourceFiles": ["apps/api/package.json", "packages/sandbox/package.json", "packages/db/package.json", "packages/shared/package.json", "scripts/test-db.mjs", "package.json", "package-lock.json", "e2b-template/e2b.Dockerfile", "e2b-template/e2b.toml", "e2b-template/setup.sh", "e2b-template/configure.py", "e2b-template/run-agent.py", "e2b-template/README.md", "e2b-template/sandbox-server/server.mjs", "e2b-template/sandbox-server/package.json"],
-      "verify": ["test:api", "test:sandbox", "test:db"],
+      "docs": [
+        "features/cloudru-e2b/01_requirements.md",
+        "features/cloudru-e2b/06_implementation_plan.md",
+        "openspec/changes/cloudru-manus-web/specs/cloudru-e2b/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/tasks.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/delivery-status.md",
+        "docs/evidence/e2b-live-summary.json",
+        "docs/evidence/e2b-live-ui.json",
+        "docs/evidence/e2b-live-cleanup.json",
+        "docs/evidence/e2b-live-transport.json",
+        "docs/evidence/e2b-live-workspace.json",
+        "docs/Specification.md",
+        "docs/evidence/independent-review.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "packages/sandbox/src",
+        "packages/db/prisma",
+        "packages/shared/src"
+      ],
+      "sourceFiles": [
+        "apps/api/package.json",
+        "packages/sandbox/package.json",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "scripts/test-db.mjs",
+        "package.json",
+        "package-lock.json",
+        "e2b-template/e2b.Dockerfile",
+        "e2b-template/e2b.toml",
+        "e2b-template/setup.sh",
+        "e2b-template/configure.py",
+        "e2b-template/run-agent.py",
+        "e2b-template/README.md",
+        "e2b-template/sandbox-server/server.mjs",
+        "e2b-template/sandbox-server/package.json"
+      ],
+      "verify": [
+        "test:api",
+        "test:sandbox",
+        "test:db"
+      ],
       "mode": "local SDK/API tests plus bounded live E2B/FM UI QA; production readiness unverified"
     },
     {
       "id": "e2b-embed-connection",
       "acceptance": {
-        "AC-401": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
-        "AC-402": ["apps/api/src/__tests__/e2b-connection-config.test.ts"],
-        "AC-403": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
-        "AC-404": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"],
-        "AC-405": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"]
+        "AC-401": [
+          "apps/api/src/__tests__/e2b-connection-config.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts"
+        ],
+        "AC-402": [
+          "apps/api/src/__tests__/e2b-connection-config.test.ts"
+        ],
+        "AC-403": [
+          "apps/api/src/__tests__/e2b-connection-config.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts"
+        ],
+        "AC-404": [
+          "apps/api/src/__tests__/e2b-connection-config.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts"
+        ],
+        "AC-405": [
+          "apps/api/src/__tests__/e2b-connection-config.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts"
+        ]
       },
-      "docs": ["features/e2b-embed-connection/01_requirements.md", "features/e2b-embed-connection/03_adr/001-explicit-embed-proxy.md", "features/e2b-embed-connection/05_architecture.md", "features/e2b-embed-connection/06_implementation_plan.md", "openspec/changes/e2b-embed-connection/proposal.md", "openspec/changes/e2b-embed-connection/specs/e2b-embed-connection/spec.md", "openspec/changes/e2b-embed-connection/tasks.md", "openspec/changes/e2b-embed-connection/acceptance-map.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/specs/cloudru-e2b/spec.md", "README.md", "DEVELOPMENT_GUIDE.md", ".env.example", "docs/evidence/e2b-embed-validation.md", "docs/evidence/feature-manifest.json", "docs/delivery-status.md", "docs/evidence/e2b-live-summary.json", "docs/evidence/e2b-live-ui.json", "docs/evidence/e2b-live-cleanup.json", "docs/evidence/e2b-live-transport.json", "docs/evidence/e2b-live-workspace.json", "docs/evidence/e2b-live-ui-attempt-01.json", "docs/Specification.md", "docs/evidence/independent-review.md"],
-      "sourceDirs": ["apps/api/src"],
-      "sourceFiles": ["apps/api/package.json", "package.json", "package-lock.json", "scripts/docs-drift.mjs"],
-      "verify": ["test:api", "typecheck"],
+      "docs": [
+        "features/e2b-embed-connection/01_requirements.md",
+        "features/e2b-embed-connection/03_adr/001-explicit-embed-proxy.md",
+        "features/e2b-embed-connection/05_architecture.md",
+        "features/e2b-embed-connection/06_implementation_plan.md",
+        "openspec/changes/e2b-embed-connection/proposal.md",
+        "openspec/changes/e2b-embed-connection/specs/e2b-embed-connection/spec.md",
+        "openspec/changes/e2b-embed-connection/tasks.md",
+        "openspec/changes/e2b-embed-connection/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/specs/cloudru-e2b/spec.md",
+        "README.md",
+        "DEVELOPMENT_GUIDE.md",
+        ".env.example",
+        "docs/evidence/e2b-embed-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/delivery-status.md",
+        "docs/evidence/e2b-live-summary.json",
+        "docs/evidence/e2b-live-ui.json",
+        "docs/evidence/e2b-live-cleanup.json",
+        "docs/evidence/e2b-live-transport.json",
+        "docs/evidence/e2b-live-workspace.json",
+        "docs/evidence/e2b-live-ui-attempt-01.json",
+        "docs/Specification.md",
+        "docs/evidence/independent-review.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src"
+      ],
+      "sourceFiles": [
+        "apps/api/package.json",
+        "package.json",
+        "package-lock.json",
+        "scripts/docs-drift.mjs"
+      ],
+      "verify": [
+        "test:api",
+        "typecheck"
+      ],
       "mode": "local SDK transport tests plus bounded live private tunnel/E2B/FM QA"
     },
     {
       "id": "e2b-template-workspace",
       "acceptance": {
-        "AC-501": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts"],
-        "AC-502": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"],
-        "AC-503": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"]
+        "AC-501": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts"
+        ],
+        "AC-502": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts"
+        ],
+        "AC-503": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/e2b-factory.test.ts"
+        ]
       },
-      "docs": ["features/e2b-template-workspace/01_requirements.md", "features/e2b-template-workspace/05_architecture.md", "features/e2b-template-workspace/06_implementation_plan.md", "openspec/changes/e2b-template-workspace/proposal.md", "openspec/changes/e2b-template-workspace/specs/e2b-template-workspace/spec.md", "openspec/changes/e2b-template-workspace/tasks.md", "openspec/changes/e2b-template-workspace/acceptance-map.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "e2b-template/README.md", "DEVELOPMENT_GUIDE.md", "docs/evidence/e2b-workspace-validation.md", "docs/evidence/feature-manifest.json", "docs/delivery-status.md", "docs/evidence/e2b-live-summary.json", "docs/evidence/e2b-live-ui.json", "docs/evidence/e2b-live-cleanup.json", "docs/evidence/e2b-live-workspace.json", "docs/evidence/e2b-live-ui-attempt-01.json", "docs/Specification.md", "docs/evidence/independent-review.md"],
-      "sourceDirs": ["packages/sandbox/src", "apps/api/src"],
-      "sourceFiles": ["packages/sandbox/package.json", "apps/api/package.json", "package.json", "package-lock.json", "scripts/diagnostics/e2b-live-ui.mjs"],
-      "verify": ["test:sandbox", "test:api", "typecheck"],
+      "docs": [
+        "features/e2b-template-workspace/01_requirements.md",
+        "features/e2b-template-workspace/05_architecture.md",
+        "features/e2b-template-workspace/06_implementation_plan.md",
+        "openspec/changes/e2b-template-workspace/proposal.md",
+        "openspec/changes/e2b-template-workspace/specs/e2b-template-workspace/spec.md",
+        "openspec/changes/e2b-template-workspace/tasks.md",
+        "openspec/changes/e2b-template-workspace/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "e2b-template/README.md",
+        "DEVELOPMENT_GUIDE.md",
+        "docs/evidence/e2b-workspace-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/delivery-status.md",
+        "docs/evidence/e2b-live-summary.json",
+        "docs/evidence/e2b-live-ui.json",
+        "docs/evidence/e2b-live-cleanup.json",
+        "docs/evidence/e2b-live-workspace.json",
+        "docs/evidence/e2b-live-ui-attempt-01.json",
+        "docs/Specification.md",
+        "docs/evidence/independent-review.md"
+      ],
+      "sourceDirs": [
+        "packages/sandbox/src",
+        "apps/api/src"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/package.json",
+        "apps/api/package.json",
+        "package.json",
+        "package-lock.json",
+        "scripts/diagnostics/e2b-live-ui.mjs"
+      ],
+      "verify": [
+        "test:sandbox",
+        "test:api",
+        "typecheck"
+      ],
       "mode": "local sandbox/API regression plus live workspace repair and bounded FM UI QA"
     },
     {
       "id": "operator-task-timeout",
       "acceptance": {
-        "AC-601": ["apps/api/src/__tests__/task-timeout.test.ts"],
-        "AC-602": ["apps/api/src/__tests__/task-timeout.test.ts", "packages/sandbox/src/__tests__/sandbox-manager.test.ts", "packages/sandbox/src/__tests__/claude-md-generator.test.ts"],
-        "AC-603": ["apps/api/src/__tests__/execute-task.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts", "packages/sandbox/src/__tests__/claude-md-generator.test.ts"],
-        "AC-604": ["packages/sandbox/src/__tests__/sandbox-manager.test.ts", "apps/api/src/__tests__/execute-task.test.ts"]
+        "AC-601": [
+          "apps/api/src/__tests__/task-timeout.test.ts"
+        ],
+        "AC-602": [
+          "apps/api/src/__tests__/task-timeout.test.ts",
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "packages/sandbox/src/__tests__/claude-md-generator.test.ts"
+        ],
+        "AC-603": [
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts",
+          "packages/sandbox/src/__tests__/claude-md-generator.test.ts"
+        ],
+        "AC-604": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts"
+        ]
       },
-      "docs": ["features/operator-task-timeout/01_requirements.md", "features/operator-task-timeout/05_architecture.md", "features/operator-task-timeout/06_implementation_plan.md", "openspec/changes/operator-task-timeout/proposal.md", "openspec/changes/operator-task-timeout/specs/operator-task-timeout/spec.md", "openspec/changes/operator-task-timeout/tasks.md", "openspec/changes/operator-task-timeout/acceptance-map.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", ".env.example", "DEVELOPMENT_GUIDE.md", "docs/Specification.md", "docs/delivery-status.md", "docs/evidence/operator-task-timeout-validation.md", "docs/evidence/feature-manifest.json", "features/operator-task-timeout/00_complexity_assessment.md", "README.md", "docs/evidence/independent-review.md", "docs/evidence/task-timeout-name-check.json", "docs/evidence/task-timeout-live-boundary.json", "docs/evidence/task-timeout-activation.json"],
-      "sourceDirs": ["apps/api/src", "packages/shared/src", "packages/sandbox/src"],
-      "sourceFiles": ["apps/api/package.json", "packages/shared/package.json", "packages/sandbox/package.json", "package.json", "package-lock.json"],
-      "verify": ["test:api", "test:sandbox", "typecheck"],
+      "docs": [
+        "features/operator-task-timeout/01_requirements.md",
+        "features/operator-task-timeout/05_architecture.md",
+        "features/operator-task-timeout/06_implementation_plan.md",
+        "openspec/changes/operator-task-timeout/proposal.md",
+        "openspec/changes/operator-task-timeout/specs/operator-task-timeout/spec.md",
+        "openspec/changes/operator-task-timeout/tasks.md",
+        "openspec/changes/operator-task-timeout/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        ".env.example",
+        "DEVELOPMENT_GUIDE.md",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "docs/evidence/operator-task-timeout-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "features/operator-task-timeout/00_complexity_assessment.md",
+        "README.md",
+        "docs/evidence/independent-review.md",
+        "docs/evidence/task-timeout-name-check.json",
+        "docs/evidence/task-timeout-live-boundary.json",
+        "docs/evidence/task-timeout-activation.json"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "packages/shared/src",
+        "packages/sandbox/src"
+      ],
+      "sourceFiles": [
+        "apps/api/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "package.json",
+        "package-lock.json"
+      ],
+      "verify": [
+        "test:api",
+        "test:sandbox",
+        "typecheck"
+      ],
       "mode": "local strict configuration/runtime tests, separate non-FM 610-second SDK boundary PASS, and safe compiled API activation for future tasks"
     },
     {
       "id": "web-workspace",
       "acceptance": {
-        "AC-301": ["e2e/workspace.spec.ts"],
-        "AC-302": ["e2e/workspace.spec.ts"],
-        "AC-303": ["e2e/workspace.spec.ts"],
-        "AC-304": ["e2e/workspace.spec.ts"]
+        "AC-301": [
+          "e2e/workspace.spec.ts"
+        ],
+        "AC-302": [
+          "e2e/workspace.spec.ts"
+        ],
+        "AC-303": [
+          "e2e/workspace.spec.ts"
+        ],
+        "AC-304": [
+          "e2e/workspace.spec.ts"
+        ]
       },
-      "docs": ["features/web-workspace/01_requirements.md", "features/web-workspace/06_implementation_plan.md", "openspec/changes/cloudru-manus-web/specs/web-workspace/spec.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/tasks.md", "docs/evidence/feature-manifest.json", "docs/delivery-status.md", "docs/evidence/e2b-live-summary.json", "docs/evidence/e2b-live-ui.json", "docs/evidence/e2b-live-cleanup.json", "docs/Specification.md", "docs/evidence/independent-review.md"],
-      "sourceDirs": ["apps/web/src", "e2e", "packages/shared/src"],
-      "sourceFiles": ["apps/web/package.json", "apps/web/next.config.mjs", "apps/web/vitest.config.ts", "packages/shared/package.json", "package.json", "package-lock.json", ".npmrc", "playwright.config.ts", "scripts/docs-drift.mjs", "scripts/run-workspace.mjs", "Dockerfile", ".dockerignore", ".gitignore", "docker-compose.yml", "README.md", "DEVELOPMENT_GUIDE.md", ".env.example"],
-      "verify": ["test:web", "test:e2e", "build:web"],
+      "docs": [
+        "features/web-workspace/01_requirements.md",
+        "features/web-workspace/06_implementation_plan.md",
+        "openspec/changes/cloudru-manus-web/specs/web-workspace/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/cloudru-manus-web/tasks.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/delivery-status.md",
+        "docs/evidence/e2b-live-summary.json",
+        "docs/evidence/e2b-live-ui.json",
+        "docs/evidence/e2b-live-cleanup.json",
+        "docs/Specification.md",
+        "docs/evidence/independent-review.md"
+      ],
+      "sourceDirs": [
+        "apps/web/src",
+        "e2e",
+        "packages/shared/src"
+      ],
+      "sourceFiles": [
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/shared/package.json",
+        "package.json",
+        "package-lock.json",
+        ".npmrc",
+        "playwright.config.ts",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "Dockerfile",
+        ".dockerignore",
+        ".gitignore",
+        "docker-compose.yml",
+        "README.md",
+        "DEVELOPMENT_GUIDE.md",
+        ".env.example"
+      ],
+      "verify": [
+        "test:web",
+        "test:e2e",
+        "build:web"
+      ],
       "mode": "local demo browser E2E plus bounded live UI QA; mobile/cross-user live scope limited"
     },
     {
@@ -165,7 +458,7 @@
         "build:api",
         "build:web"
       ],
-      "mode": "S1 manual Claude harness only: fixed-snapshot local API/DB/sandbox/web/browser tests and independent code review; dedicated live custom-instruction outcome pending; alias identity unverified"
+      "mode": "S1 manual Claude harness; local API/DB/browser checks and scoped live instruction-to-artifact PASS on runtime-equivalent snapshot96d89f96; final7b42229 delta reviewed separately; imports/recipes/other runtimes/MCP pending"
     }
   ]
 }
