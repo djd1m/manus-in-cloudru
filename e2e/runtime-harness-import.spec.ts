@@ -110,12 +110,35 @@ test('ссылка Использовать в задаче сохраняет �
   await useInTask.click();
   await expect(page.getByLabel('Среда и инструкции для задачи')).toHaveValue(chosen.currentRevision.id);
   await page.getByLabel('Что нужно сделать?').fill('Используй выбранный источник');
-  await page.getByRole('button', { name: 'Запустить' }).click();
-  await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]+$/);
-  const task = await (await page.request.get(`/api/tasks/${page.url().split('/').pop()}`)).json();
-  expect(task.task.executionSnapshot.harnessRevisionId).toBe(chosen.currentRevision.id);
-  const after = await (await page.request.get('/api/harnesses')).json();
-  expect(after.preference.harnessId).toBe(before.preference.harnessId);
+  const [created] = await Promise.all([
+    page.waitForResponse((response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/tasks'),
+    page.getByRole('button', { name: 'Запустить' }).click(),
+  ]);
+  expect(created.status()).toBe(201);
+  const taskId = (await created.json()).taskId as string;
+  let released = false;
+  const pendingCount = async () => (await (await page.request.get('http://127.0.0.1:4211/__e2e/pending', { timeout: 2000 })).json()).count as number;
+  try {
+    await expect(page).toHaveURL(new RegExp(`/tasks/${taskId}$`));
+    const task = await (await page.request.get(`/api/tasks/${taskId}`)).json();
+    expect(task.task.executionSnapshot.harnessRevisionId).toBe(chosen.currentRevision.id);
+    const after = await (await page.request.get('/api/harnesses')).json();
+    expect(after.preference.harnessId).toBe(before.preference.harnessId);
+    await expect.poll(pendingCount).toBe(1);
+    const release = await page.request.post('http://127.0.0.1:4211/__e2e/release', { timeout: 2000 });
+    released = true;
+    expect((await release.json()).released).toBe(1);
+    await expect.poll(async () => (await (await page.request.get(`/api/tasks/${taskId}`)).json()).task.status).toBe('completed');
+    await expect(page.getByRole('link', { name: /Скачать result.md/ })).toBeVisible();
+    await expect.poll(pendingCount).toBe(0);
+  } finally {
+    if (!released) {
+      await expect.poll(pendingCount, { timeout: 5000 }).toBeGreaterThan(0);
+      const cleanup = await page.request.post('http://127.0.0.1:4211/__e2e/release', { timeout: 2000 });
+      expect((await cleanup.json()).released).toBe(1);
+      await expect.poll(pendingCount).toBe(0);
+    }
+  }
 });
 test('preview замены восстанавливается после reload с привязкой к набору', async ({ page }) => {
   await register(page);
