@@ -1,0 +1,30 @@
+{
+  "snapshot": "70f30c0b-09b3-5ff0-84a4-0014b41533bc",
+  "status": "REJECTED_RACE_FIXES_PENDING",
+  "typecheck": "PASS",
+  "apiTests": "PASS",
+  "dbTests": "PASS",
+  "sandboxTests": "PASS",
+  "webTests": "PASS",
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "browserDefault": "PASS",
+  "browserPreparation": {
+    "result": "FAIL",
+    "reason": "late duplicate settings GET clears typed API key; subsequent PUT400",
+    "evidence": "trace shows GET durations12.7/70.6ms, existingload unconditionally resets draft"
+  },
+  "cancelReproduction": {
+    "scope": "bounded synthetic SDK, valid registry fingerprint, no externalcalls",
+    "cancelAcceptedBeforePreflightRelease": true,
+    "recipesDispatchedAfterCancel": 1,
+    "killAttempts": 2,
+    "terminal": "STREAM_ERROR"
+  },
+  "namedLiveDefectsClosedStatically": [
+    "shared workspace preflight",
+    "raw step nonzero status capture"
+  ],
+  "nextAutopilotTurn": "turn-9b39a594-8326-40d9-b01b-6bf5fe5cb181",
+  "liveAttempt2": "NOT_RUN"
+}

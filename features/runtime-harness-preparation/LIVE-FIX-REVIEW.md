@@ -1,0 +1,27 @@
+# Independent S3 live-fix runner review
+
+Snapshot `70f30c0b`, 57 returned files applied in `/tmp/cloudru-manus-s3-review`. **Verdict: CHANGES REQUIRED for the task cancellation gap below.** The two named live-attempt fixes are correct on static inspection, with relevant regression assertions present. Root runs the full suites and reproductions; this reviewer executed no tests or recipe commands and made no application edits.
+
+## Closure of the two live defects
+
+**Shared writable-workspace prerequisite: corrected.** `packages/sandbox/src/workspace-preflight.ts` extracts the existing operator-owned path checks/repair. It checks `/workspace` and `/artifacts` for symlinks before repair, checks directory/write access, uses only the existing narrowly scoped `sudo -n install -d ... -- /workspace /artifacts`, and repeats safety/write checks after repair. Every command is a lazy `withinDeadline` operation with timeout bounded by the shared remaining budget. It performs no VM/image mutation or privileged user recipe modification.
+
+`SandboxManager` invokes the shared function after guest identity checks and before input/source staging or preparation. `HarnessValidationService` invokes it after guest identity checks, only for actual preparation, before loading/staging source and running user commands. The syntax-only branch does not unnecessarily repair workspace. Validation rechecks cancellation after preflight and after staging. Failure follows the existing cleanup paths. Unit tests cover unsafe paths, failed repair/rechecks and expired deadline; task and DB validation fixtures cover repair-before-recipe and refusal/cleanup.
+
+**Raw step status: corrected.** Both `packages/sandbox/assets/harness-prepare.py` and shared `recipeShellScript` now put an immediate `__manus_step_status=$?` after the raw step, exit with that status if nonzero, and write completed-step progress only after success. They retain direct execution in one Bash process, `set -e`, `pipefail`, heredoc layout, cwd and exported variables. There is no conditional/function/subshell wrapper around the raw step that would change its errexit context. The real-helper fixture asserts `false && echo unreachable` exits 1 with completed step 0, whereas `false || true` permits the next step. The shared-generator fixture also asserts absence/presence of the next-step output file and corresponding progress marker. Existing cwd/export/heredoc and ordinary failure assertions remain.
+
+## Remaining HIGH finding — RUN-13: task recipe dispatch does not recheck accepted cancellation after preflight/staging
+
+`packages/sandbox/src/sandbox-manager.ts:203-220` checks `this.cancelled` before `ensureWorkspacePaths`, then awaits preflight, file/source staging and `lifecycle.preparation('running')` before calling `runPreparation`. There is no cancellation check between those awaits and recipe dispatch; the next check is only after the recipe returns. `runPreparation` itself also has asynchronous helper/recipe file writes before invoking the user-command helper, with no cancellation predicate at that dispatch boundary.
+
+Concrete schedule: a task is waiting for workspace preflight; cancellation is accepted and sets the manager's cancellation flag; sandbox kill fails or remains unresolved; the pending preflight succeeds against the still-alive sandbox. The manager then starts the selected user recipe despite the accepted cancellation. FM injection is still blocked later, but FR-7 separately requires that no later user preparation begins after cancellation. A failed kill is an explicitly supported lifecycle case and cannot be used as the cancellation guard. The validation caller has a post-preflight check, which does not repair this task branch.
+
+Fix direction: check cancellation after awaited preparation prerequisites and immediately before the actual user-code command dispatch (including helper-upload/lifecycle awaits), and leave failed cleanup visible rather than proceeding. Preserve the shared deadline and keyless boundary. Add a gated-preflight or gated-helper-upload regression with an accepted cancel plus failed kill, then release the gate and assert no recipe command and no CLI command were sent. Root was asked to reproduce this bounded schedule; no empirical result is claimed in this report yet.
+
+## Preserved invariants and scope
+
+The scoped delta retains the earlier profile fixes: same managed environment during Bash preparation, protected generated identity files, targeted native settings/provider/loader refusal, allowed plugin symlinks/large assets, and ordinary `NODE_ENV`/`PYTHONUNBUFFERED` preservation. Bounded JSON handoff, EOF supervision, lazy deadline behavior, keyless creation and per-command FM injection remain present. No additional profile/handoff regression was found in the live fix.
+
+The `test:e2e:preparation` package command explicitly selects the preparation API/browser gate; it adds test invocation coverage and changes no runtime behavior. Tests and successful live L2 rerun are still required before continuing acceptance. DB/API identity coordination and other UI behavior remain independently reviewed; this report does not duplicate those findings.
+
+No universal isolation from owner-trusted executable code is demanded. No tests, network calls, live probes, commits or application edits were performed by this reviewer. Earlier static GO reports do not override this newly identified cancellation finding.
