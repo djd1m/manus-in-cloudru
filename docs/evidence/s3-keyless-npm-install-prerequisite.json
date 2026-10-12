@@ -1,0 +1,63 @@
+{
+  "schema": "s3-keyless-npm-install-prerequisite/1",
+  "startedAt": "2026-10-12T18:40:07.359Z",
+  "scope": "Registry install and dependency execution prerequisite only; not app S3 helper/readiness acceptance",
+  "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+  "injectedSecrets": false,
+  "lifecycleScripts": false,
+  "network": {
+    "allowOut": [
+      "registry.npmjs.org",
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "ttlMs": 120000,
+  "sandboxId": "ioapw4bqy4aixgi8anoyd",
+  "result": {
+    "credentialNamesAbsent": {
+      "FM_API_KEY": true,
+      "E2B_API_KEY": true,
+      "TINYFISH_API_KEY": true,
+      "ANTHROPIC_API_KEY": true,
+      "ANTHROPIC_AUTH_TOKEN": true,
+      "OPENAI_API_KEY": true
+    },
+    "install": {
+      "exitCode": 0,
+      "elapsedMs": 6088,
+      "stdoutBytes": 24,
+      "stderrBytes": 0
+    },
+    "packages": {
+      "which": {
+        "version": "5.0.0",
+        "integrityMatched": true,
+        "versionMatched": true
+      },
+      "isexe": {
+        "version": "3.1.1",
+        "integrityMatched": true,
+        "versionMatched": true
+      }
+    },
+    "dependencyCli": {
+      "exitCode": 0,
+      "resolvedOwnWrapper": true
+    },
+    "wrapper": {
+      "exitCode": 0,
+      "exactInheritedVariable": true,
+      "bytes": 19,
+      "sha256": "6992e0591794328996000683fbde9dcb671a43c7e0f9368f1b3b4f83840e6fe8"
+    }
+  },
+  "status": "PASS",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-12T18:40:14.100Z"
+}

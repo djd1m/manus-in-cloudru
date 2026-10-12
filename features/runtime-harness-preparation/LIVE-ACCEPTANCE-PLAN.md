@@ -47,3 +47,5 @@ Registry integrity observations:
 - isexe3.1.1: sha512-LpB/54B+/2J5hqQ7imZHfdU31OlgQqx7ZicVlkm9kzg9/w8GKLEcFfJl/t7DCEDueOyBAD6zCCwTO6Fzs0NoEQ==
 
 Verify the generated guest lock against these exact package versions/integrities. Registry metadata alone does not establish installation or runtime success.
+
+Root prerequisite on 2026-10-12 passed in a fresh keyless Claude sandbox: both exact packages installed in6.1seconds under the combined npm/FM/DNS profile; generated lock versions/integrities matched; node-which resolved the own PATH wrapper and its execution returned the inherited variable exactly. All checked credential names absent; cleanup GET404. Receipt: docs/evidence/s3-keyless-npm-install-prerequisite.json. This is an SDK-level installation prerequisite, not L2/L3 through S3 application code; those gates remain open.
