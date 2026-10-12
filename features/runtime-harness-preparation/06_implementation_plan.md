@@ -1,7 +1,7 @@
 # S3 concrete implementation plan
 
-Inputs read: 01_requirements.md; 03_adr/001-reuse-owned-preparation-lifecycle.md; 03.5_quality_risks.md; 04_domain_model.md; 05_architecture.md; parent S3-AUTOPILOT.md, S3-INDEPENDENT-PLAN-REVIEW.md and S3-TEMPLATE-IDENTITY.md; S2 candidate9b552cf source in /tmp/cloudru-manus-s2-review.
-Status: proposed XL implementation. Dispatch requires final accepted S2/publication SHA. Coder Autopilot GPT-6 Sol only; root owns live credentials and operator config. No feature readiness claimed.
+Inputs read: 01_requirements.md; 03_adr/001-reuse-owned-preparation-lifecycle.md; 03.5_quality_risks.md; 04_domain_model.md; 05_architecture.md; parent S3-AUTOPILOT.md, S3-INDEPENDENT-PLAN-REVIEW.md and S3-TEMPLATE-IDENTITY.md; accepted S2 product f4385bd58cb4e591d05347626fdacd6d0bda5ce1, re-inspected in current main a915f1d2ed66b553a0b63787b0ec4d8d7b7fb569.
+Status: proposed XL implementation. Accepted S2 and focused independent GO are established; root supplies final publication SHA in the dispatch tool body after committing this bundle. Coder Autopilot GPT-6 Sol only; root owns live credentials and operator config. No feature readiness claimed.
 
 ## Goal and tasks
 - TASK-1: FR-1, FR-6, NFR-1, ADR-001. Add recipe JSON, one HarnessValidation table and additive task cleanup/deadline fields. Versioned v3 snapshot preserves v1/v2. Extend actual HarnessLibrary/HarnessImportService to retain recipe on overlay/source edits; new source fingerprint stales validation. Test A1/A2 in apps/api/src/__tests__/harness-preparation-state.test.ts and harness-validation-db.test.ts. Additive migration with explicit legacy cleanup policy, never falsely confirmed old cleanup.

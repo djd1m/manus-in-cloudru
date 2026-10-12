@@ -1,7 +1,7 @@
 # S3 route
 Task kind: feature
-Tier: XL. Approximately40 focused files, settings/source/execution domains, one new validation model plus additive revision/task fields, lifecycle/auth/config cross-cutting changes. No new queue/service/VM. Active steps0–9; prior S3 independent design GO is conditional on final accepted S2 head and concrete review/gates here. Reference mode; no unperformed fleet review claimed.
-Source inspected: S2 candidate9b552cf in /tmp/cloudru-manus-s2-review; final test-cleanup patch/head expected from root. No product code edited. Coder Autopilot GPT-6 Sol, planner/reviewer Astra.
+Tier: XL. 55 listed targets plus the documented Next task-detail route, settings/source/execution domains, one new validation model plus additive revision/task fields, lifecycle/auth/config cross-cutting changes. No new queue/service/VM. Active steps0–9; independent concrete S3 plan GO applies after the now-completed accepted-S2 source refresh; root publication SHA remains the final dispatch binding. Reference mode; no unperformed fleet review claimed.
+Source inspected: accepted S2 product f4385bd58cb4e591d05347626fdacd6d0bda5ce1, current main a915f1d2ed66b553a0b63787b0ec4d8d7b7fb569. Test-cleanup is accepted; final publication SHA will be supplied by root. No product code edited. Coder Autopilot GPT-6 Sol, planner/reviewer Astra.
 
 | ID | Refusal |
 | --- | --- |
