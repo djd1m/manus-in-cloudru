@@ -108,7 +108,7 @@ export async function startPersonalCheck(db: PrismaClient, fmSettings: FmSetting
       executionPlan: null, nonce,
       authorization: { checkId, settingsVersion: setting.settingsVersion,
         configurationGeneration: fm.configurationGeneration } };
-    const text = `Use the Bash tool to write exactly these ASCII bytes to /artifacts/runtime-check.txt, without a trailing newline: ${nonce}. Then reply briefly.`;
+    const text = 'Use the Bash tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.';
     const task = await tx.task.create({ data: { userId, purpose: 'runtime_validation', inputText: text,
       executionMode: 'live', status: 'pending', executionSnapshot: snapshot as Prisma.InputJsonValue,
       lifecycleVersion: 2, cleanupState: 'not_needed', executionDeadlineAt: new Date(Date.now() + 120_000) } });

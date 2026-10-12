@@ -64,8 +64,11 @@ async function main() {
             throw new Error('Agent SDK credential phase mismatch');
           }
           const prompt = await files.read('/tmp/prompt.txt');
-          const probe = prompt.match(/runtime-check\.txt, without a trailing newline: ([a-f0-9]{48})/);
-          if (probe) {
+          if (prompt === 'Use the Bash tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.') {
+            const script = written.get('/tmp/manus-personal-runtime-probe.sh');
+            const probe = script?.match(/^#!\/bin\/bash\nset -euo pipefail\nprintf '%s' '([a-f0-9]{48})' > \/artifacts\/runtime-check\.txt\n$/);
+            if (!probe || written.has('/artifacts/runtime-check.txt')) throw new Error('Managed probe was not staged safely');
+            // Simulate only the native agent's explicit Bash dispatch; never evaluate a guest script on the host.
             await files.write('/artifacts/runtime-check.txt', probe[1]!);
             options?.onStdout?.('{"type":"result","subtype":"success","is_error":false,"result":"checked"}\n');
             return { exitCode: 0, stdout: '', stderr: '' };

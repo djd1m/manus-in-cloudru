@@ -103,6 +103,8 @@ export class SandboxManager {
     };
     const plan = executionPlanOf(task.executionSnapshot);
     const probe = task.executionSnapshot?.schemaVersion === 4 && task.executionSnapshot.purpose === 'runtime_validation' ? task.executionSnapshot : null;
+    if (probe && !/^[a-f0-9]{48}$/.test(probe.nonce ?? ''))
+      throw new SandboxError('Invalid runtime check nonce', 'SANDBOX_CREATE_FAILED', task.taskId);
     const recipeSnapshot = plan?.schemaVersion === 3 ? plan : null;
     const observedAsset = recipeSnapshot?.asset ?? (task.executionSnapshot?.schemaVersion === 4 ? task.executionSnapshot.asset : null);
     const prepared = recipeSnapshot !== null;
@@ -240,6 +242,8 @@ export class SandboxManager {
       if (handoff && handoff.exitCode !== 0) throw new SandboxError('Preparation failed', 'STREAM_ERROR', task.taskId);
       if (prepared) { preparationSucceeded = true; await lifecycle?.preparation?.('succeeded'); }
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
+      if (probe) await withinDeadline(() => sandbox!.files.write('/tmp/manus-personal-runtime-probe.sh',
+        `#!/bin/bash\nset -euo pipefail\nprintf '%s' '${probe.nonce}' > /artifacts/runtime-check.txt\n`), deadlineAt);
       if (!probe) await withinDeadline(() => sandbox!.files.write('/workspace/CLAUDE.md', generateClaudeMd(task, this.config.taskTimeoutMs, fm.model)), deadlineAt);
       let prompt = task.text;
       if (task.files.length) prompt += '\n\nFiles available in /workspace/:\n' + task.files.map((f) => `- ${f.name}`).join('\n');
