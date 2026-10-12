@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-12T23:12:32.516Z",
+  "database": "manusru_e2e",
+  "scope": "single owned synthetic local-API browser account created after recorded empty baseline",
+  "userId": "f551569a-b794-45b6-8967-fff1ae9d0c5d",
+  "priorAccounts": 0,
+  "tasks": [
+    {
+      "id": "8b19de72-87de-4051-8aa1-bddecdcce8c3",
+      "purpose": "runtime_validation",
+      "status": "completed",
+      "cleanupState": "confirmed"
+    }
+  ],
+  "validationCount": 0,
+  "deleted": true,
+  "fmRowsAfter": 0,
+  "realProviderOrSandboxUsed": false,
+  "gateStatus": "FAIL before operator cleanup; do not relabel as pass"
+}

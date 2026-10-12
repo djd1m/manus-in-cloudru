@@ -1,0 +1,35 @@
+{
+  "commit": "afd6dad333302e65c16a4d0c1677c1a8ac8e59a5",
+  "at": "2026-10-12T23:13:24.544969+00:00",
+  "acceptance": "NO_GO pending narrow UI/test repair",
+  "typecheck": "PASS",
+  "api": 266,
+  "sandbox": 137,
+  "web": 13,
+  "standardDb": {
+    "passed": 44,
+    "failed": 1,
+    "reason": "test runner inherited NODE_ENV=development; test injection correctly requires test"
+  },
+  "dbExplicitTestEnv": {
+    "passed": 45,
+    "failed": 0
+  },
+  "personalLocalBrowser": {
+    "passed": 0,
+    "failed": 1,
+    "reached": "positive check/source/task/exact artifact then FK teardown failed",
+    "operatorCleanup": "afd6-local-cleanup.json",
+    "realProviderUsed": false
+  },
+  "defaultBrowser": {
+    "passed": 19,
+    "skipped": 3,
+    "failed": 0
+  },
+  "independentApi": "PASS scoped",
+  "independentRunner": "PASS scoped",
+  "independentUi": "narrow CHANGES REQUIRED",
+  "followupTurn": "turn-a7c224ce-332c-4727-81bd-413ffb7c5acb",
+  "testRunnerFeedbackSeq": 146
+}
