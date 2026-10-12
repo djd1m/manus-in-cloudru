@@ -234,7 +234,7 @@ export class SandboxManager {
         '#!/bin/bash', 'set -euo pipefail', handoff?.cwd ? 'cd ' + shellQuote(handoff.cwd) : 'cd /workspace',
         ...(!handoff?.env || !Object.hasOwn(handoff.env, 'TERM') ? ['export TERM=dumb'] : []),
         ...(!handoff?.env || !Object.hasOwn(handoff.env, 'CI') ? ['export CI=1'] : []),
-        prepared ? 'exec /usr/bin/python3 /opt/e2b-agent/run-agent.py -p "$(cat /tmp/prompt.txt)" --output-format stream-json --verbose --dangerously-skip-permissions'
+        prepared ? `exec /usr/bin/env -- ${Object.entries(handoff?.env ?? {}).map(([key, value]) => shellQuote(`${key}=${value}`)).join(' ')} /usr/bin/python3 /opt/e2b-agent/run-agent.py -p "$(cat /tmp/prompt.txt)" --output-format stream-json --verbose --dangerously-skip-permissions`
           : 'exec run-agent -p "$(cat /tmp/prompt.txt)" --output-format stream-json --verbose --dangerously-skip-permissions',
       ].join('\n')), deadlineAt);
       const chmod = await withinDeadline(() => sandbox!.commands.run('chmod 700 /tmp/run-claude.sh', { timeoutMs: remaining() }), deadlineAt);
@@ -246,7 +246,7 @@ export class SandboxManager {
         onStdout: (chunk) => consumeChunk(chunk, 'stdout'),
         onStderr: (chunk) => consumeChunk(chunk, 'stderr'),
         timeoutMs: remaining(),
-        ...(handoff ? { envs: { ...handoff.env, FM_API_KEY: fm.apiKey, FM_MODEL: fm.model, FM_CONTEXT_LENGTH: '196608' } } : {}),
+        ...(handoff ? { envs: { FM_API_KEY: fm.apiKey, FM_MODEL: fm.model, FM_CONTEXT_LENGTH: '196608' } } : {}),
       }); }, deadlineAt);
       cliPromise.finally(() => { finished = true; signal(); }).catch(() => {});
       while (!finished || eventQueue.length) {

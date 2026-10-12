@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import type { Logger } from 'pino';
 import type { TaskInput } from '@manusru/shared';
 import { SandboxManager, type E2BSandbox } from '../sandbox-manager.js';
@@ -47,11 +51,57 @@ describe('keyless task preparation boundary', () => {
     const prep = runs.find(([cmd]) => cmd.startsWith('python3 /tmp/manus-harness-prepare.py'))!;
     const cli = runs.find(([cmd]) => cmd === '/tmp/run-claude.sh')!;
     expect(prep[1]?.envs).toEqual({ FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' });
-    expect(cli[1]?.envs).toMatchObject({ FM_API_KEY: credential.apiKey, TEST_VALUE: 'ok',
-      NODE_ENV: 'production', PYTHONUNBUFFERED: '1' });
+    expect(cli[1]?.envs).toEqual({ FM_API_KEY: credential.apiKey, FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' });
     expect(order).toEqual(['pre', 'guest']);
     expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain("cd '/workspace/sub'");
-    expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain('exec /usr/bin/python3 /opt/e2b-agent/run-agent.py');
+    expect(vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1]).toContain('/usr/bin/python3 /opt/e2b-agent/run-agent.py');
+  });
+  it('restores only validated handoff values after login Bash resets PATH', async () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'manus-login-handoff-')));
+    try {
+      const workspace = join(root, 'workspace'); const ownBin = join(root, 'own-bin');
+      mkdirSync(workspace); mkdirSync(ownBin);
+      const dollarMarker = join(root, 'dollar-marker'); const backtickMarker = join(root, 'backtick-marker');
+      const special = `space = apostrophe ' $(touch ${dollarMarker}) \`touch ${backtickMarker}\`\nnext line`;
+      const env = { PATH: `${ownBin}:/usr/bin:/bin`, TERM: '', CI: '', NODE_ENV: 'production', SPECIAL: special };
+      const guest = sandbox();
+      guest.files.read = vi.fn(async (path) => path === '/tmp/manus-handoff.json'
+        ? JSON.stringify({ exitCode: 0, step: 1, log: '', truncated: false, cwd: '/workspace/sub', env }) : 'summary');
+      const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+        { create: async () => guest }, logger, { pre: async () => {}, guest: async () => {} });
+      for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ }
+      const script = vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1];
+      expect(typeof script).toBe('string');
+      expect(script).not.toContain(credential.apiKey);
+      expect(script).not.toContain('synthetic-fm-nonce');
+      const cli = vi.mocked(guest.commands.run).mock.calls.find(([command]) => command === '/tmp/run-claude.sh');
+      expect(cli?.[1]?.envs).toEqual({ FM_API_KEY: credential.apiKey, FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' });
+      writeFileSync(join(root, '.bash_profile'), 'export PATH=/usr/bin:/bin\n');
+      writeFileSync(join(ownBin, 'own-command'), '#!/bin/sh\nprintf own-bin-ok');
+      chmodSync(join(ownBin, 'own-command'), 0o700);
+      const stub = join(root, 'run-agent.py');
+      writeFileSync(stub, 'import json,os,subprocess,sys\nprint(json.dumps({"path":os.environ["PATH"],"cwd":os.getcwd(),"term":os.environ.get("TERM"),"ci":os.environ.get("CI"),"special":os.environ["SPECIAL"],"node":os.environ["NODE_ENV"],"fm":os.environ["FM_API_KEY"],"argv":sys.argv,"wrapper":subprocess.check_output(["own-command"]).decode()}))\n');
+      const prompt = join(root, 'prompt.txt'); writeFileSync(prompt, 'synthetic prompt');
+      const launcher = join(root, 'run-claude.sh');
+      writeFileSync(launcher, String(script).replaceAll("cd '/workspace/sub'", `cd '${workspace}'`)
+        .replaceAll('/opt/e2b-agent/run-agent.py', stub).replaceAll('/tmp/prompt.txt', prompt));
+      chmodSync(launcher, 0o700);
+      const loginPath = spawnSync('/bin/bash', ['-l', '-c', 'printf %s "$PATH"'], { encoding: 'utf8',
+        env: { HOME: root, PATH: env.PATH } });
+      expect(loginPath.status).toBe(0);
+      expect(loginPath.stdout).not.toBe(env.PATH);
+      const invocation = spawnSync('/bin/bash', ['-l', '-c', launcher], { encoding: 'utf8',
+        env: { HOME: root, PATH: `${ownBin}:/usr/bin:/bin`, FM_API_KEY: 'synthetic-fm-nonce',
+          FM_MODEL: credential.model, FM_CONTEXT_LENGTH: '196608' } });
+      expect(invocation.status, invocation.stderr).toBe(0);
+      const observed = JSON.parse(invocation.stdout) as Record<string, unknown>;
+      expect(JSON.stringify(observed.argv)).not.toContain('synthetic-fm-nonce');
+      expect(observed).toMatchObject({ path: env.PATH, cwd: workspace, term: '', ci: '',
+        special, node: 'production', fm: 'synthetic-fm-nonce', wrapper: 'own-bin-ok' });
+      expect(existsSync(dollarMarker)).toBe(false);
+      expect(existsSync(backtickMarker)).toBe(false);
+      expect(readFileSync(prompt, 'utf8')).toBe('synthetic prompt');
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
   it('repairs workspace before staging or recipe execution in a task', async () => {
     const guest = sandbox();
@@ -126,8 +176,8 @@ describe('keyless task preparation boundary', () => {
     const script = vi.mocked(guest.files.write).mock.calls.find(([path]) => path === '/tmp/run-claude.sh')?.[1];
     expect(script).not.toContain('export TERM=dumb');
     expect(script).not.toContain('export CI=1');
-    expect(vi.mocked(guest.commands.run).mock.calls.find(([command]) => command === '/tmp/run-claude.sh')?.[1]?.envs)
-      .toMatchObject({ TERM: 'xterm-256color', CI: 'custom-ci' });
+    expect(script).toContain("'TERM=xterm-256color'");
+    expect(script).toContain("'CI=custom-ci'");
   });
   it('does not inject FM after cancellation during preparation', async () => {
     const guest = sandbox();
