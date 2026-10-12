@@ -85,6 +85,87 @@
       "sourceFiles": ["apps/web/package.json", "apps/web/next.config.mjs", "apps/web/vitest.config.ts", "packages/shared/package.json", "package.json", "package-lock.json", ".npmrc", "playwright.config.ts", "scripts/docs-drift.mjs", "scripts/run-workspace.mjs", "Dockerfile", ".dockerignore", ".gitignore", "docker-compose.yml", "README.md", "DEVELOPMENT_GUIDE.md", ".env.example"],
       "verify": ["test:web", "test:e2e", "build:web"],
       "mode": "local demo browser E2E plus bounded live UI QA; mobile/cross-user live scope limited"
+    },
+    {
+      "id": "runtime-harness-manual",
+      "acceptance": {
+        "AC-701": [
+          "apps/api/src/__tests__/harness-library.test.ts",
+          "apps/api/src/__tests__/harness-selection.test.ts",
+          "apps/api/src/__tests__/harness-http-db.test.ts",
+          "e2e/runtime-harness.spec.ts"
+        ],
+        "AC-702": [
+          "apps/api/src/__tests__/harness-selection.test.ts",
+          "apps/api/src/__tests__/harness-route-validation.test.ts",
+          "apps/web/src/components/runtime-settings-a.test.tsx",
+          "e2e/runtime-harness.spec.ts"
+        ],
+        "AC-703": [
+          "apps/api/src/__tests__/harness-selection.test.ts",
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "e2e/runtime-harness.spec.ts"
+        ],
+        "AC-704": [
+          "apps/web/src/components/runtime-settings-a.test.tsx",
+          "e2e/runtime-harness.spec.ts"
+        ],
+        "AC-705": [
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "apps/api/src/__tests__/execute-task.test.ts",
+          "apps/api/src/__tests__/task-endpoints.test.ts",
+          "e2e/workspace.spec.ts",
+          "e2e/runtime-harness.spec.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/runtime-harness-manual/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "features/runtime-harness-a/S1-AUTOPILOT.md",
+        "features/runtime-harness-a/S1-INDEPENDENT-CODE-REVIEW.md",
+        "docs/evidence/runtime-harness-s1-validation.md",
+        "docs/evidence/runtime-harness-s1-live-ui.json",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/diagnostics/e2b-live-ui.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "package.json",
+        "package-lock.json"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:web",
+        "test:e2e",
+        "typecheck",
+        "build:api",
+        "build:web"
+      ],
+      "mode": "S1 manual Claude harness only: fixed-snapshot local API/DB/sandbox/web/browser tests and independent code review; dedicated live custom-instruction outcome pending; alias identity unverified"
     }
   ]
 }

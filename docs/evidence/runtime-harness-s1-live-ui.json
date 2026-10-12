@@ -1,0 +1,97 @@
+{
+  "schema": "runtime-harness-s1-live-ui/1",
+  "startedAt": "2026-10-12T15:47:42.496Z",
+  "snapshot": {
+    "runtimeId": "claude",
+    "harnessRevisionId": "5e9a2fb8-2fc7-4375-8e0e-7959021f26c9",
+    "modelId": "MiniMaxAI/MiniMax-M2.5",
+    "templateReference": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda"
+  },
+  "scope": "S1 manual Claude harness actual UI / live E2B / FM M2.5 only",
+  "checks": [
+    {
+      "name": "unique_qa_registration",
+      "status": "PASS"
+    },
+    {
+      "name": "key_input_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "manual_harness_saved_from_ui",
+      "status": "PASS"
+    },
+    {
+      "name": "library_survives_reload",
+      "status": "PASS"
+    },
+    {
+      "name": "task_created_via_ui",
+      "status": "PASS"
+    },
+    {
+      "name": "real_execution_not_demo",
+      "status": "PASS"
+    },
+    {
+      "name": "completed",
+      "status": "PASS"
+    },
+    {
+      "name": "snapshot_selection_and_model",
+      "status": "PASS"
+    },
+    {
+      "name": "task_text_contains_no_marker",
+      "status": "PASS"
+    },
+    {
+      "name": "ui_completed_and_snapshot_visible",
+      "status": "PASS"
+    },
+    {
+      "name": "actual_browser_download_exact_bytes",
+      "status": "PASS"
+    },
+    {
+      "name": "task_override_preserves_default",
+      "status": "PASS"
+    },
+    {
+      "name": "task_reload_keeps_snapshot_and_download",
+      "status": "PASS"
+    },
+    {
+      "name": "edit_creates_later_revision",
+      "status": "PASS"
+    },
+    {
+      "name": "existing_task_snapshot_immutable_after_edit",
+      "status": "PASS"
+    }
+  ],
+  "rawLogsStored": false,
+  "credentialOutput": false,
+  "baselineSandboxCount": 0,
+  "taskId": "3982c917-0175-44b6-b2b9-4a6a54adc1d2",
+  "terminalStatus": "completed",
+  "observedSandboxIds": [
+    "iu4fyawy7f50ft4bqjqfp"
+  ],
+  "artifact": {
+    "bytes": 48,
+    "sha256": "103aceee26cd80a525702702aaf8b202b69f60a01cf835ea8d506d5efb0bd0e0"
+  },
+  "status": "PASS",
+  "sandboxCleanup": [
+    {
+      "sandboxId": "iu4fyawy7f50ft4bqjqfp",
+      "httpStatus": 404
+    }
+  ],
+  "cleanupConfirmed": true,
+  "qaDataDeleted": true,
+  "completedAt": "2026-10-12T15:48:39.060Z",
+  "codeSnapshotId": "96d89f96-f521-505d-ad13-78353fca1e14",
+  "codeBaseSha": "09671534df7bffff6c06a6827e5728bde7b5f0a0"
+}

@@ -1,0 +1,31 @@
+# Runtime harness manual — S1 tested behavior
+
+This contract covers fixed snapshot `96d89f96-f521-505d-ad13-78353fca1e14`, independently reviewed for S1. Root reports passing local API/sandbox/web/real-DB/browser checks and builds on that snapshot. Integration into main and the documentation hash baseline are owned by root; this file does not claim deployment. Fresh S1 live UI execution is pending final receipt. The broader runtime-harness-a spec remains proposed.
+
+## AC-701 — Owned manual library and revisions
+Authenticated users can list/create/edit/delete their own manual text harnesses. Initial access creates one persisted owned base under serialized concurrent initialization. Instruction edits create a revision; rename-only edits preserve it. Writes compare captured revision and original name, preventing stale editor overwrite. A default harness cannot be deleted until another default is selected. Foreign edit/delete/default operations fail without returning source content.
+
+Scenario: two tabs edit the same entry. The first saves; the second receives a conflict, retains its draft and cannot silently rebase it. The explicit reload action replaces the draft with the current entry. Concurrent edit/edit and submit/delete outcomes follow the owner-row transaction; a submitted snapshot is unchanged thereafter.
+
+## AC-702 — Saved default and task-only selection
+Saved default references harness identity/current revision; task override references explicit Claude + current revision and optional preference version. A null/half pair or unavailable runtime is rejected. Foreign/stale/deleted revision or wrong preference version is rejected. A task-only choice leaves saved default and FM model unchanged. Omitted selection resolves the user's valid default.
+
+Scenario: choose a different manual harness for one task, submit, then reload settings. Saved default and selected FM model remain unchanged; the task stores its chosen revision. Selection of Codex/OpenCode/Hermes is not available in this S1 API.
+
+## AC-703 — Immutable task instructions and honest environment identity
+New tasks store an immutable snapshot of selected instructions, harness name/revision/digest, model identifier and captured configured template reference. Existing historical null snapshots remain readable. S1 records template identity as alias, with unknown runtime version and null unverified image digest, including sha256-looking selectors. A config/reference mismatch is rejected before sandbox creation. Snapshot hash is not proof that an external template alias cannot retarget.
+
+Scenario: after submitting a task, edit or rename its harness. Task detail and actual context retain submitted instructions/name. The UI shows that environment version is not pinned; no immutable image or reproducible recipe claim follows from S1.
+
+## AC-704 — A UI persistence and conflict recovery
+Settings and task composer use the same server library/defaults. Saved manual library survives reload. Initial library load failure offers retry; stale task selection refreshes choices while retaining typed task text and requires a fresh valid choice/current-default action. Desktop/browser tests cover conflict handling; the overall application responsive test remains separate.
+
+Scenario: another tab changes the selected revision while the task is being composed. Submit refuses stale selection; after refresh the user's task text remains, and submitting requires an explicit refreshed choice. Future B/C are design/reference layouts only; S1 adds no production layout switch or separate per-layout storage.
+
+## AC-705 — Selected context and existing task outcome contracts
+Claude context receives exactly the submitted manual instructions as user content alongside managed task/artifact rules. Existing success, nonzero exit, missing result, cancellation, ownership and persisted artifact-download behavior remains enforced. Mock/API/browser regression proves local paths; only the final dedicated live receipt can establish actual S1 FM instruction-to-artifact execution and cleanup.
+
+Scenario: task executes with selected instructions; terminal status and artifact persistence/download retain their existing semantics. A failed CLI cannot become success. Fresh live custom-instruction output and cleanup remain pending until root finalizes docs/evidence/runtime-harness-s1-live-ui.json.
+
+## Explicit remaining scope
+Source-first catalogue/SKILL.md/ZIP/public Git imports, native packages, startup recipes, keyless validation, validation staleness, other runtime integration and external MCP are S2–S5 proposed work. Native CLI probe success for four images is separate evidence and does not enable those runtimes in this application. Name/overlay persistence does not mean recipe preparation exists. No credentials or paid-tier behavior were added.
