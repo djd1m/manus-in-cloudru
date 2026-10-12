@@ -1,0 +1,111 @@
+{
+  "schema": "tinyfish-rest-prerequisite/1",
+  "startedAt": "2026-10-12T19:31:05.001Z",
+  "scope": "Host official REST contract only; not app/guest MCP acceptance",
+  "tlsVerified": true,
+  "corporateCaExplicit": true,
+  "authAccessor": "TinyFish CLI0.49.0 getApiKey()",
+  "retryCount": 0,
+  "maxResponseBytes": 1048576,
+  "requestDeadlineMs": 30000,
+  "requests": [
+    {
+      "operation": "search",
+      "endpoint": "https://api.search.tinyfish.ai/",
+      "method": "GET",
+      "requestShape": {
+        "query": "string",
+        "include_domains": "string",
+        "page": "number"
+      },
+      "httpStatus": 200,
+      "headersAtMs": 2830,
+      "mediaType": "application/json",
+      "remoteEOFBeforeLocalAbort": true,
+      "responseBytes": 3244,
+      "responseSha256": "da593e314d3044dddfbbfb9d7b4155d07bf3dd3de01c9b774e11da712af818ae",
+      "responseShape": {
+        "query": "string",
+        "results": {
+          "type": "array",
+          "length": 10,
+          "item": {
+            "position": "number",
+            "site_name": "string",
+            "snippet": "string",
+            "title": "string",
+            "url": "string"
+          }
+        },
+        "total_results": "number",
+        "page": "number"
+      },
+      "sdkResponseSchemaAccepted": true,
+      "resultCount": 10,
+      "errorCount": null,
+      "publicSourceUrls": [
+        "https://www.tinyfish.ai/",
+        "https://www.tinyfish.ai/blog/search-and-fetch-are-now-free-for-every-agent-everywhere"
+      ],
+      "status": "PASS",
+      "elapsedMs": 2832
+    },
+    {
+      "operation": "fetch_content",
+      "endpoint": "https://api.fetch.tinyfish.ai/",
+      "method": "POST",
+      "requestShape": {
+        "urls": {
+          "type": "array",
+          "length": 1,
+          "item": "string"
+        },
+        "format": "string",
+        "include_html_head": "boolean",
+        "links": "boolean",
+        "image_links": "boolean",
+        "per_url_timeout_ms": "number"
+      },
+      "httpStatus": 200,
+      "headersAtMs": 1290,
+      "mediaType": "application/json",
+      "remoteEOFBeforeLocalAbort": true,
+      "responseBytes": 403,
+      "responseSha256": "5c5a48b7f0aa5af47f0ccf355dec625405bc49d3b42a944895209fe5bceaee77",
+      "responseShape": {
+        "results": {
+          "type": "array",
+          "length": 1,
+          "item": {
+            "url": "string",
+            "final_url": "string",
+            "title": "string",
+            "description": "null",
+            "language": "string",
+            "text": "string",
+            "author": "null",
+            "published_date": "null",
+            "latency_ms": "number",
+            "format": "string"
+          }
+        },
+        "errors": {
+          "type": "array",
+          "length": 0,
+          "item": null
+        }
+      },
+      "sdkResponseSchemaAccepted": true,
+      "resultCount": 1,
+      "errorCount": 0,
+      "publicSourceUrls": [
+        "https://example.com",
+        "https://example.com/"
+      ],
+      "status": "PASS",
+      "elapsedMs": 1292
+    }
+  ],
+  "completedAt": "2026-10-12T19:31:09.133Z",
+  "status": "PASS"
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "tinyfish-hosted-mcp-schema-probe/2",
+  "startedAt": "2026-10-12T19:20:47.331Z",
+  "endpoint": "https://agent.tinyfish.ai/mcp",
+  "attempt": 3,
+  "clientSdkVersion": "1.30.0",
+  "authAccessor": "TinyFish CLI0.49.0 getApiKey()",
+  "keyStringValidated": true,
+  "tlsVerified": true,
+  "corporateCaExplicit": true,
+  "toolCallsPerformed": 0,
+  "requestBoundMs": 60000,
+  "processBoundMs": 80000,
+  "scope": "Host protocol/schema only",
+  "requests": [
+    {
+      "method": "initialize",
+      "requestId": 0,
+      "authHeaderMatches": true,
+      "httpStatus": 200,
+      "mediaType": "application/json"
+    },
+    {
+      "method": "notifications/initialized",
+      "authHeaderMatches": true,
+      "httpStatus": 204,
+      "mediaType": ""
+    },
+    {
+      "method": "tools/list",
+      "requestId": 1,
+      "authHeaderMatches": true,
+      "httpStatus": 200,
+      "mediaType": "application/json",
+      "observerBytes": 1442,
+      "observerStopped": true,
+      "observerReadDoneObserved": true,
+      "readDoneProvenance": "unknown; local cancel may have resolved pending read",
+      "remoteEOFProven": false
+    }
+  ],
+  "allowedTools": [],
+  "priorAttempts": [
+    "tinyfish-hosted-mcp-schema-probe-attempt1.json",
+    "tinyfish-hosted-mcp-schema-probe-attempt2.json"
+  ],
+  "protocolVersion": "2025-11-25",
+  "status": "PARTIAL_PREFIX_AT_LOCAL_CANCEL",
+  "errorClass": "McpError",
+  "safeErrorCode": -32001,
+  "clientClosed": true,
+  "completedAt": "2026-10-12T19:21:49.008Z",
+  "authAcceptanceProven": false,
+  "toolSchemasVerified": false,
+  "observerMethod": "Unawaited bounded clone reader; original Response returned immediately to maintained SDK. Clone stopped at first parsed envelope or EOF.",
+  "localObserverFixture": {
+    "providerCalls": 0,
+    "openSseResultBeforeEOF": true,
+    "fragmentedFrameParsed": true,
+    "requestIdMatched": true,
+    "syntheticAuthHeaderMerged": true
+  },
+  "conclusion": "Observed HTTP200 application/json and a JSON-like prefix. Local abort/reader.cancel preceded waiting for observer; done:true may be locally induced. Incomplete prefix JSON.parse failure does not establish malformed remote response. No schema verified.",
+  "remoteEOFProven": false,
+  "instrumentationLimitation": "No ordered monotonic timestamps recorded for chunk receipt, remote done, SDK timeout, local abort and reader.cancel. EOF provenance cannot be recovered."
+}

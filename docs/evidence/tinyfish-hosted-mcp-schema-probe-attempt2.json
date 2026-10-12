@@ -1,0 +1,43 @@
+{
+  "schema": "tinyfish-hosted-mcp-schema-probe/1",
+  "startedAt": "2026-10-12T19:17:03.377Z",
+  "endpoint": "https://agent.tinyfish.ai/mcp",
+  "clientSdkVersion": "1.30.0",
+  "authAccessor": "installed TinyFish CLI0.49.0 getApiKey()",
+  "tlsVerified": true,
+  "corporateCaExplicit": true,
+  "toolCallsPerformed": 0,
+  "scope": "Host initialize/tools-list schema only; not guest/app/provider execution acceptance",
+  "requests": [
+    {
+      "method": "initialize",
+      "httpStatus": 200,
+      "requestId": 0
+    },
+    {
+      "method": "notifications/initialized",
+      "httpStatus": 204
+    },
+    {
+      "method": "tools/list",
+      "httpStatus": 200,
+      "requestId": 1
+    }
+  ],
+  "allowedTools": [],
+  "protocolVersion": "2025-11-25",
+  "status": "INVALID_DIAGNOSTIC_INSTRUMENTATION",
+  "errorClass": "McpError",
+  "safeErrorCode": -32001,
+  "clientClosed": true,
+  "completedAt": "2026-10-12T19:17:20.020Z",
+  "toolsListResult": "HTTP200 observed; completion diagnosis invalidated by observer awaiting EOF",
+  "errorMeaning": "MCP -32001 request timeout",
+  "negotiationObserved": true,
+  "authAcceptanceProven": false,
+  "toolSchemasVerified": false,
+  "priorAttempt": "tinyfish-hosted-mcp-schema-probe-attempt1.json",
+  "cleanup": "Both owned probe processes terminated",
+  "descriptionHandling": "No provider descriptions/instructions or account information retained",
+  "diagnosticContamination": "Second-attempt custom fetch awaited response.clone().text before returning Response to MCP SDK; open SSE response can deadlock this observer. Not evidence of provider failure."
+}

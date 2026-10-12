@@ -1,0 +1,74 @@
+{
+  "schema": "tinyfish-hosted-mcp-schema-probe/2",
+  "startedAt": "2026-10-12T19:24:09.862Z",
+  "endpoint": "https://agent.tinyfish.ai/mcp",
+  "attempt": 4,
+  "clientSdkVersion": "1.30.0",
+  "authAccessor": "TinyFish CLI0.49.0 getApiKey()",
+  "keyStringValidated": true,
+  "tlsVerified": true,
+  "corporateCaExplicit": true,
+  "toolCallsPerformed": 0,
+  "requestBoundMs": 60000,
+  "processBoundMs": 80000,
+  "scope": "Host protocol/schema only",
+  "requests": [
+    {
+      "method": "initialize",
+      "requestId": 0,
+      "authHeaderMatches": true,
+      "httpStatus": 200,
+      "mediaType": "application/json",
+      "contentEncoding": "none"
+    },
+    {
+      "method": "notifications/initialized",
+      "authHeaderMatches": true,
+      "httpStatus": 204,
+      "mediaType": "",
+      "contentEncoding": "none"
+    },
+    {
+      "method": "tools/list",
+      "requestId": 1,
+      "authHeaderMatches": true,
+      "httpStatus": 200,
+      "mediaType": "application/json",
+      "contentEncoding": "none",
+      "observerBytes": 5786,
+      "bodyDiagnostic": {
+        "bytes": 5786,
+        "utf8Bom": false,
+        "gzipMagic": false,
+        "zlibMagic": false,
+        "rawClassification": {
+          "category": "json-like",
+          "replacementCharacter": false,
+          "validJson": false,
+          "parseErrorClass": "SyntaxError"
+        },
+        "classificationAppliesTo": "received prefix only; remote completeness unproven"
+      },
+      "observerStopped": true,
+      "observerReadDoneObserved": true,
+      "readDoneProvenance": "unknown; local cancel may have resolved pending read",
+      "remoteEOFProven": false
+    }
+  ],
+  "allowedTools": [],
+  "priorAttempts": [
+    "tinyfish-hosted-mcp-schema-probe-attempt1.json",
+    "tinyfish-hosted-mcp-schema-probe-attempt2.json"
+  ],
+  "protocolVersion": "2025-11-25",
+  "status": "PARTIAL_PREFIX_AT_LOCAL_CANCEL",
+  "errorClass": "McpError",
+  "safeErrorCode": -32001,
+  "clientClosed": true,
+  "completedAt": "2026-10-12T19:25:11.859Z",
+  "rawBodyRetained": false,
+  "conclusion": "Observed HTTP200 application/json and a JSON-like prefix. Local abort/reader.cancel preceded waiting for observer; done:true may be locally induced. Incomplete prefix JSON.parse failure does not establish malformed remote response. No schema verified.",
+  "brLimitation": "Brotli has no reliable universal magic; no br content-encoding declared and no speculative Brotli decode attempted",
+  "remoteEOFProven": false,
+  "instrumentationLimitation": "No ordered monotonic timestamps recorded for chunk receipt, remote done, SDK timeout, local abort and reader.cancel. EOF provenance cannot be recovered."
+}

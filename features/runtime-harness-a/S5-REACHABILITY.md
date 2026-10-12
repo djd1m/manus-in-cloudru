@@ -65,3 +65,7 @@ Rebase design onto accepted S3 cleanup/deadline/source/observed-build and S4 run
 ## Root clarification after transport proof
 
 The small keyless transport probe has now passed; see S5-RELAY-PROBE.md and docs/evidence/mcp-relay-transport-probe.json. This establishes SDK framing/loopback round trips and cleanup only. Inspection of accepted S2 source confirms that a web-capability/TinyFish service is still new S5 work, not reusable existing product code. Reuse applies to Fastify, ownership, task lifecycle and storage. No HTTP capability route is needed solely for this SDK relay. MCP protocol, provider and four-runtime acceptance remain open.
+
+## Accepted host-provider transport amendment
+
+Root accepted S5-HOST-PROVIDER-ADR.md: keep guest MCP and the SDK relay, but use official TinyFish Search/Fetch REST behind the host capability adapter. The hosted-MCP upstream handshake/tools-list gate is replaced by bounded REST schema/auth/result proof; our guest MCP and all four native runtime acceptance gates remain. Earlier hosted-MCP diagnostics are inconclusive and do not establish a provider fault. No new infrastructure or guest credential is introduced.

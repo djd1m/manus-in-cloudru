@@ -1,0 +1,32 @@
+{
+  "schema": "tinyfish-hosted-mcp-schema-probe/1",
+  "startedAt": "2026-10-12T19:16:16.760Z",
+  "endpoint": "https://agent.tinyfish.ai/mcp",
+  "clientSdkVersion": "1.30.0",
+  "authAccessor": "installed TinyFish CLI0.49.0 getApiKey()",
+  "tlsVerified": true,
+  "corporateCaExplicit": true,
+  "toolCallsPerformed": 0,
+  "scope": "Host initialize/tools-list schema only; not guest/app/provider execution acceptance",
+  "requests": [
+    {
+      "method": "initialize",
+      "httpStatus": 200
+    },
+    {
+      "method": "notifications/initialized",
+      "httpStatus": 204
+    },
+    {
+      "method": "tools/list",
+      "httpStatus": 200
+    }
+  ],
+  "allowedTools": [],
+  "protocolVersion": "2025-11-25",
+  "status": "FAIL",
+  "errorClass": "McpError",
+  "safeErrorCode": -32001,
+  "clientClosed": true,
+  "completedAt": "2026-10-12T19:16:33.453Z"
+}
