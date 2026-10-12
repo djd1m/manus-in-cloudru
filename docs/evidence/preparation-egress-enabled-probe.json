@@ -1,0 +1,80 @@
+{
+  "schema": "preparation-egress-enabled-probe/1",
+  "startedAt": "2026-10-12T16:25:09.144Z",
+  "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+  "scope": "Keyless public registry metadata and one pinned npm pack; no install or package execution",
+  "securityGroupEvidence": "docs/evidence/package-egress-security-group.json",
+  "secretsInjected": false,
+  "concurrency": 1,
+  "ttlMs": 120000,
+  "probes": [
+    {
+      "policy": "registry-domain-allow",
+      "network": {
+        "allowOut": [
+          "8.8.8.8/32",
+          "registry.npmjs.org"
+        ],
+        "denyOut": [
+          "0.0.0.0/0"
+        ],
+        "allowPublicTraffic": false
+      },
+      "sandboxId": "im4p5a1ckbc6eaafvca5n",
+      "result": {
+        "metadata": {
+          "curlExitCode": 0,
+          "httpStatus": 200,
+          "elapsedMs": 436,
+          "bodyDiscarded": true
+        },
+        "pack": {
+          "exitCode": 0,
+          "elapsedMs": 4133,
+          "scriptsIgnored": true,
+          "sizeBytes": 1311164,
+          "sha256": "1268fb0677722bb6a9b415cdedd7a5f66b4879987dd4bd45d8bc5a4215f3114f",
+          "sha512Base64": "a9e/mIgvARKhmj7OGmYk8JQrM9OTcbDYvKIgTDgaDVAhlwzfu/G3mv3HtmSHOQk31+V2XH+PcdV/eM0U29I1Ag==",
+          "packageVersion": "0.8.48",
+          "fileCountReported": 67,
+          "matchesPinnedIntegrity": true
+        }
+      },
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    },
+    {
+      "policy": "current-fm-dns-only",
+      "network": {
+        "allowOut": [
+          "37.44.197.215/32",
+          "8.8.8.8/32"
+        ],
+        "denyOut": [
+          "0.0.0.0/0"
+        ],
+        "allowPublicTraffic": false
+      },
+      "sandboxId": "ip4p2c3g03gm9uu22h5x6",
+      "result": {
+        "metadata": {
+          "curlExitCode": 35,
+          "httpStatus": 0,
+          "elapsedMs": 88,
+          "bodyDiscarded": true
+        }
+      },
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    }
+  ],
+  "completedAt": "2026-10-12T16:25:15.018Z",
+  "outcome": "PASS",
+  "limits": [
+    "Single pinned package tarball only, no dependencies installed",
+    "No lifecycle/package code executed",
+    "No pip or GitHub reachability",
+    "No private-address or IPv6 isolation proof",
+    "Domain negative control is tested public npm URL only"
+  ]
+}

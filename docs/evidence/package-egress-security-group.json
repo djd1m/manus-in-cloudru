@@ -1,0 +1,131 @@
+{
+  "schema": "manus-package-egress-sg/1",
+  "at": "2026-10-12T16:23:47.049Z",
+  "vmId": "06e42dd2-82c8-4c49-9b1a-d5b44668ba6d",
+  "securityGroupId": "58dc0ae2-5508-41f5-99a7-c24725f3cbad",
+  "existingRulesPreserved": true,
+  "previousRuleCount": 8,
+  "currentRuleCount": 20,
+  "addedRules": [
+    {
+      "id": "4ef8e1ac-a96d-4314-a6a7-0e545b93314d",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.10.34/32",
+      "state": "created"
+    },
+    {
+      "id": "50e00a39-1cd7-4f31-8b04-3318d30275a4",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.6.34/32",
+      "state": "created"
+    },
+    {
+      "id": "8ceb45a3-ea08-48e2-b2fb-4fb9f68821d5",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.8.34/32",
+      "state": "created"
+    },
+    {
+      "id": "95afd888-d231-4b4f-a6c8-19ec35fbd089",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.2.34/32",
+      "state": "created"
+    },
+    {
+      "id": "a1932eae-e370-4c34-8d76-aa1d72110319",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.1.34/32",
+      "state": "created"
+    },
+    {
+      "id": "a89ebf39-a8b7-4658-ba94-e26f3b9dd939",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.4.34/32",
+      "state": "created"
+    },
+    {
+      "id": "bd02e5a9-3b4e-48df-acd0-860a8cf618b0",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.3.34/32",
+      "state": "created"
+    },
+    {
+      "id": "bfdf0596-bcb2-4cad-b81e-c8efef7a1775",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.5.34/32",
+      "state": "created"
+    },
+    {
+      "id": "d304c248-46f6-4fa8-b6dc-88d7b777c412",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.7.34/32",
+      "state": "created"
+    },
+    {
+      "id": "e18d63a6-8e05-49ad-8d9e-21f7099ff0a0",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.11.34/32",
+      "state": "created"
+    },
+    {
+      "id": "ec2111a0-a611-413f-b6e5-17e7ac9e41b5",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.0.34/32",
+      "state": "created"
+    },
+    {
+      "id": "ef7eb4e8-8db7-43e6-89f3-204c2d312984",
+      "direction": "egress",
+      "ether_type": "IPv4",
+      "ip_protocol": "tcp",
+      "port_range": "443:443",
+      "remote_ip_prefix": "104.16.9.34/32",
+      "state": "created"
+    }
+  ],
+  "ingressChanged": false,
+  "publicE2bPortsOpened": false,
+  "credentialsOutput": false,
+  "purpose": "operator package preparation profile for requested startup commands",
+  "status": "verified: original rules preserved; fresh package-profile allow and default-profile refusal confirmed",
+  "limitations": [
+    "VM-wide IP egress to shared CDN addresses; hostname restriction remains per-sandbox proxy responsibility",
+    "Current npm registry A set only; DNS changes require operator review, no broad CIDR",
+    "No claim for arbitrary GitHub/pip/install-script destinations"
+  ],
+  "retention": "retained for service package preparation; do not run old bulk remove-npm-rules cleanup blindly",
+  "guestProbe": "docs/evidence/preparation-egress-enabled-probe.json"
+}

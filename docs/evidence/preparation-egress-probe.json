@@ -1,0 +1,74 @@
+{
+  "schema": "preparation-egress-probe/1",
+  "startedAt": "2026-10-12T16:09:53.737Z",
+  "scope": "Public registry domain policy differential only; not private/IPv6 isolation proof",
+  "sdkVersion": "2.46.1",
+  "sourceReference": "Reviewer inspected tcpfirewall handlers at source lock c403dffd; deployed commit not attested by this request test",
+  "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+  "request": {
+    "method": "GET",
+    "url": "https://registry.npmjs.org/@dzhechkov%2fharness-cli/latest",
+    "followRedirects": false,
+    "bodyStored": false,
+    "bodyLimitBytes": 65536,
+    "timeoutSeconds": 10
+  },
+  "secretsInjected": false,
+  "installsOrScriptsExecuted": false,
+  "concurrency": 1,
+  "sandboxTtlMs": 60000,
+  "probes": [
+    {
+      "policy": "registry-domain-allow",
+      "network": {
+        "allowOut": [
+          "8.8.8.8/32",
+          "registry.npmjs.org"
+        ],
+        "denyOut": [
+          "0.0.0.0/0"
+        ],
+        "allowPublicTraffic": false
+      },
+      "tagVerified": true,
+      "sandboxId": "i5jpxmqc1dcoy8dxsjz62",
+      "result": {
+        "curlExitCode": 28,
+        "httpStatus": 0,
+        "classification": "timeout",
+        "elapsedMs": 5057,
+        "responseBodyDiscarded": true
+      },
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    },
+    {
+      "policy": "current-fm-dns-only",
+      "network": {
+        "allowOut": [
+          "37.44.197.215/32",
+          "8.8.8.8/32"
+        ],
+        "denyOut": [
+          "0.0.0.0/0"
+        ],
+        "allowPublicTraffic": false
+      },
+      "tagVerified": true,
+      "sandboxId": "iknsw1ufiz6m300tkpnki",
+      "result": {
+        "curlExitCode": 35,
+        "httpStatus": 0,
+        "classification": "tls-connect-failed",
+        "elapsedMs": 452,
+        "responseBodyDiscarded": true
+      },
+      "cleanupHttpStatus": 404,
+      "cleanupConfirmed": true
+    }
+  ],
+  "completedAt": "2026-10-12T16:10:00.208Z",
+  "outcome": "INCONCLUSIVE",
+  "conclusion": "Registry domain allow policy was accepted at create, but allowed request did not reach HTTP response. Control policy also failed before HTTP with a different curl transport classification. This does not prove effective deny or functioning registry egress.",
+  "nextRequiredEvidence": "Operator-side deployed proxy/network diagnostic or approved bounded DNS/TLS diagnostics; no infrastructure changes authorized or performed."
+}
