@@ -1,0 +1,38 @@
+{
+  "snapshot": "c1e36f94-4bc8-5d69-8ba6-2a4f2dee8d5b",
+  "status": "REJECTED_SECOND",
+  "typecheck": "PASS",
+  "apiTests": 257,
+  "dbTests": 26,
+  "sandboxTests": 107,
+  "webTests": 5,
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "browserDefault": {
+    "passed": 17,
+    "skipped": 1
+  },
+  "browserRealApi": {
+    "command": "S3_E2E=1 npm run test:e2e -- e2e/runtime-harness-preparation-api.spec.ts",
+    "failed": 1,
+    "assertion": "syntax button stays disabled after recipe save, line25"
+  },
+  "migrationChanged": false,
+  "reproductions": [
+    {
+      "case": "legitimate plugin directory",
+      "result": "Managed profile changed ValueError",
+      "providerFieldsChanged": false
+    },
+    {
+      "case": "expired deadline with already-rejecting Promise",
+      "wrapperCaught": true,
+      "underlyingUnhandled": true
+    }
+  ],
+  "feedbackAccepted": [
+    139,
+    140
+  ],
+  "liveApplicationAcceptance": "NOT_RUN"
+}
