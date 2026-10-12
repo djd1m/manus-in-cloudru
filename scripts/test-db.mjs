@@ -7,7 +7,7 @@ if (!['127.0.0.1', 'localhost'].includes(url.hostname) || !['55432', '55433'].in
   throw new Error('DB integration tests require local PostgreSQL on port 55432 or 55433');
 }
 url.pathname = '/manusru_e2e';
-const env = { ...process.env, DATABASE_URL: url.toString(), RUN_DB_TESTS: '1' };
+const env = { ...process.env, DATABASE_URL: url.toString(), NODE_ENV: 'test', RUN_DB_TESTS: '1' };
 
 function run(command, args) {
   const result = spawnSync(command, args, { cwd: process.cwd(), env, stdio: 'inherit' });

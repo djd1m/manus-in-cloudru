@@ -18,19 +18,38 @@ function qaDatabaseUrl(local: boolean) {
 }
 
 async function cleanupQaAccount(email: string, local: boolean) {
+  if (!/^s4a-qa-[0-9a-f-]+@example\.test$/.test(email)) throw new Error('Refusing cleanup outside owned QA account');
   const db = new PrismaClient({ datasources: { db: { url: qaDatabaseUrl(local) } } });
   try {
-    const owner = await db.user.findUnique({ where: { email } });
-    if (!owner) return;
-    const tasks = await db.task.findMany({ where: { userId: owner.id }, select: { id: true, status: true, cleanupState: true } });
-    if (tasks.some((task) => !['completed', 'failed', 'interrupted'].includes(task.status)
-      || !['confirmed', 'not_needed'].includes(task.cleanupState))) {
-      throw new Error('Owned QA task still has unresolved execution or cleanup');
-    }
-    const ids = tasks.map((task) => task.id);
-    await db.sharedResult.deleteMany({ where: { taskId: { in: ids } } });
-    await db.harnessValidation.deleteMany({ where: { userId: owner.id } });
-    await db.user.delete({ where: { id: owner.id } });
+    const removed = await db.$transaction(async (tx) => {
+      const owner = await tx.user.findUnique({ where: { email } });
+      if (!owner) return null;
+      const tasks = await tx.task.findMany({ where: { userId: owner.id },
+        select: { id: true, purpose: true, status: true, cleanupState: true, createOutcome: true } });
+      const unresolved = tasks.filter((task) => !['completed', 'failed', 'interrupted'].includes(task.status)
+        || !(task.cleanupState === 'confirmed' || (task.cleanupState === 'not_needed' && task.createOutcome === 'not_started')));
+      if (unresolved.length) throw new Error(`Owned QA resources retained: ${unresolved.map((task) =>
+        `${task.id}:${task.purpose}:${task.status}/${task.createOutcome}/${task.cleanupState}`).join(', ')}`);
+      const ids = tasks.map((task) => task.id);
+      await tx.sharedResult.deleteMany({ where: { taskId: { in: ids } } });
+      await tx.personalRuntimeValidation.deleteMany({ where: { userId: owner.id, taskId: { in: ids } } });
+      const deletedTasks = await tx.task.deleteMany({ where: { userId: owner.id, id: { in: ids },
+        status: { in: ['completed', 'failed', 'interrupted'] }, OR: [
+          { cleanupState: 'confirmed' }, { cleanupState: 'not_needed', createOutcome: 'not_started' },
+        ] } });
+      if (deletedTasks.count !== ids.length) throw new Error('Owned QA task changed during cleanup; account retained');
+      await tx.harnessValidation.deleteMany({ where: { userId: owner.id } });
+      await tx.user.delete({ where: { id: owner.id } });
+      return { userId: owner.id, taskIds: ids };
+    });
+    if (!removed) return;
+    const [account, fm, checks, tasks] = await Promise.all([
+      db.user.findUnique({ where: { id: removed.userId } }),
+      db.fmSettings.findUnique({ where: { userId: removed.userId } }),
+      db.personalRuntimeValidation.count({ where: { userId: removed.userId } }),
+      db.task.count({ where: { id: { in: removed.taskIds } } }),
+    ]);
+    if (account || fm || checks || tasks) throw new Error('Owned QA account, FM, check or task cleanup was not confirmed');
   } finally { await db.$disconnect(); }
 }
 

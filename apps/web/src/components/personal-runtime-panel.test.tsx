@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import { Button } from '@/components/ui/button';
 import type { PersonalRuntimeState } from '@/types/api';
@@ -28,6 +28,8 @@ function button(renderer: ReactTestRenderer, label: string) {
   if (!found) throw new Error(`Missing button: ${label}`);
   return found;
 }
+
+afterEach(() => { vi.restoreAllMocks(); vi.resetAllMocks(); });
 
 describe('PersonalRuntimePanel', () => {
   it('retries an initial load failure and shows Russian check states', async () => {
@@ -76,7 +78,7 @@ describe('PersonalRuntimePanel', () => {
     await act(async () => { renderer.unmount(); });
   });
 
-  it('runs check, cancel, cleanup and enabled actions with the displayed authority', async () => {
+  it('keeps a cancelled probe unavailable after its cleanup succeeds', async () => {
     remote.list.mockImplementation(async () => ({ runtimes: [remote.state] }));
     remote.state = state();
     remote.check.mockImplementation(async () => {
@@ -88,10 +90,9 @@ describe('PersonalRuntimePanel', () => {
         checkedAt: '2026-10-12T00:00:00.000Z', cleanupState: 'failed', cancellable: false } });
     });
     remote.cleanup.mockImplementation(async () => {
-      remote.state = state({ ready: true, reason: null, latestCheck: { id: 'check-1', status: 'succeeded', reason: null,
+      remote.state = state({ ready: false, reason: 'Проверка отменена', latestCheck: { id: 'check-1', status: 'failed', reason: 'Проверка отменена',
         checkedAt: '2026-10-12T00:00:00.000Z', cleanupState: 'confirmed', cancellable: false } });
     });
-    remote.setEnabled.mockImplementation(async () => { remote.state = state({ enabled: false, settingsVersion: 4, reason: 'Среда отключена' }); });
     let renderer!: ReactTestRenderer;
     await act(async () => { renderer = create(<PersonalRuntimePanel />); });
     await act(async () => { button(renderer, 'Проверить Claude').props.onClick(); });
@@ -101,6 +102,25 @@ describe('PersonalRuntimePanel', () => {
     expect(remote.cancel).toHaveBeenCalledWith('check-1');
     await act(async () => { button(renderer, 'Повторить очистку').props.onClick(); });
     expect(remote.cleanup).toHaveBeenCalledWith('check-1');
+    expect(JSON.stringify(renderer.toJSON())).toContain('Проверка отменена');
+    expect(JSON.stringify(renderer.toJSON())).not.toContain('Проверена и доступна для задач');
+    await act(async () => { renderer.unmount(); });
+  });
+
+  it('makes a completed probe ready only after failed cleanup is retried, then permits disable', async () => {
+    remote.state = state({ reason: 'Очистка среды не завершена', latestCheck: { id: 'completed', status: 'failed',
+      reason: 'Очистка среды не завершена', checkedAt: '2026-10-12T00:00:00.000Z', cleanupState: 'failed', cancellable: false } });
+    remote.list.mockImplementation(async () => ({ runtimes: [remote.state] }));
+    remote.cleanup.mockImplementation(async () => {
+      remote.state = state({ ready: true, reason: null, latestCheck: { id: 'completed', status: 'succeeded', reason: null,
+        checkedAt: '2026-10-12T00:00:00.000Z', cleanupState: 'confirmed', cancellable: false } });
+    });
+    remote.setEnabled.mockImplementation(async () => { remote.state = state({ enabled: false, settingsVersion: 4, reason: 'Среда отключена' }); });
+    let renderer!: ReactTestRenderer;
+    await act(async () => { renderer = create(<PersonalRuntimePanel />); });
+    expect(JSON.stringify(renderer.toJSON())).not.toContain('Проверена и доступна для задач');
+    await act(async () => { button(renderer, 'Повторить очистку').props.onClick(); });
+    expect(remote.cleanup).toHaveBeenCalledWith('completed');
     expect(JSON.stringify(renderer.toJSON())).toContain('Проверена и доступна для задач');
     await act(async () => { button(renderer, 'Отключить').props.onClick(); });
     expect(remote.setEnabled).toHaveBeenCalledWith(false, 3);

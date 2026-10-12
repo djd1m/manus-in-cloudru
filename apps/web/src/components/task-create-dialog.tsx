@@ -43,13 +43,16 @@ export function TaskCreateDialog() {
     const request = ++personalRequest.current;
     try {
       const result = await api.personalRuntime.list();
-      if (request !== personalRequest.current) return;
-      setPersonal(result.runtimes.find((item) => item.runtimeId === 'claude') ?? null);
+      if (request !== personalRequest.current) return undefined;
+      const runtime = result.runtimes.find((item) => item.runtimeId === 'claude') ?? null;
+      setPersonal(runtime);
       setPersonalError(null);
+      return runtime;
     } catch {
-      if (request !== personalRequest.current) return;
+      if (request !== personalRequest.current) return undefined;
       setPersonal(null);
       setPersonalError('Не удалось загрузить личную проверку среды.');
+      return null;
     }
   }, []);
 
@@ -91,6 +94,7 @@ export function TaskCreateDialog() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!text.trim()) return;
+    personalRequest.current++; // A submit read supersedes any earlier visibility or initial load.
     setError(null);
     setIsSubmitting(true);
     try {
@@ -101,9 +105,8 @@ export function TaskCreateDialog() {
         return;
       }
       if (!library) { setError('Настройки среды ещё не загружены.'); return; }
-      const runtime = (await api.personalRuntime.list()).runtimes.find((item) => item.runtimeId === 'claude');
-      setPersonal(runtime ?? null);
-      setPersonalError(null);
+      const runtime = await refreshPersonal();
+      if (runtime === undefined) { setError('Состояние личной среды изменилось. Повторите запуск.'); return; }
       if (!runtime?.ready) { setError('Проверьте личную среду Claude в настройках.'); return; }
       const taskId = await createTask(text.trim(), template, selection ?? undefined);
       setText('');
