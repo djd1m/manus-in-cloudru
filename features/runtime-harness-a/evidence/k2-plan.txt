@@ -1,0 +1,3 @@
+NOTE  C9: twin scan over 43 target(s), 16 on disk, 0 unlisted twins (byte-identical only; drifted copies need identity tests)
+NOTE  C8: all 15 requirement ids referenced
+K2 plan-completeness: PASS (0 failure(s), 0 warning(s), 0 skip(s)) over 3 ADRs, tier XL, in /Users/dpzhechkov/Documents/cloudru-manus/features/runtime-harness-a

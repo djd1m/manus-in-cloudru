@@ -1,0 +1,228 @@
+{
+  "date": "2026-10-12",
+  "nativeCli": {
+    "exit": 2,
+    "reason": "hardcoded packages/@dzhechkov source layout; not applicable"
+  },
+  "method": "Same installed decideNameCheck/exportedNamesIn, facts from recursive real project source census",
+  "files": 101,
+  "exportCount": 177,
+  "decision": {
+    "outcome": "free",
+    "exit": 0,
+    "results": [
+      {
+        "kind": "module",
+        "name": "harness-contracts",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-library",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-selection",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-import",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-validation",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "web-capability",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-adapters",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-settings-a",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "task-execution-picker",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-source-dialog",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-recipe-editor",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-profile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-harness.spec",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-selection.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-library.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-import.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-validation.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "web-capability.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "harness-preparation.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-adapters.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-settings-a.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessSelectionSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessRevisionSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "RuntimeDefinitionSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessLibraryService",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessSelectionService",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessImportService",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessValidationService",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessPreparation",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "RuntimeAdapterRegistry",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "RuntimeSettingsA",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "TaskExecutionPicker",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessSourceDialog",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessRecipeEditor",
+        "verdict": "free",
+        "where": ""
+      }
+    ],
+    "reason": "all 35 name(s) are free"
+  },
+  "limit": "Declaration census; alias reexports and new names added during coding require typecheck and refreshed census. Planned same basenames in routes/services are distinct paths."
+}
