@@ -1,0 +1,2 @@
+# Complexity S
+Four existing source/test files (including the existing browser fake-E2B sibling) on S4a branch; fixed probe script staging plus unambiguous managed prompt, no schema/provider/network/lifecycle redesign. The failure is ambiguous model-authored encoding, not invalid FM access. No new exported name/module is required (K1 not applicable if kept private); changes to public names require census refresh.

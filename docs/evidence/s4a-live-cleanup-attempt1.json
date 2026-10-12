@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-12T23:35:19.283Z",
+  "attempt": 1,
+  "sandboxId": "ie6qzob6a074ieunwclzx",
+  "httpStatus": 404,
+  "controlResponse": "{\"code\":404,\"message\":\"Sandbox \\\"ie6qzob6a074ieunwclzx\\\" doesn't exist or you don't have access to it\"}",
+  "qaSchema": "s4a_liveqa_20261013",
+  "remainingRows": {
+    "users": 0,
+    "fm": 0,
+    "tasks": 0,
+    "checks": 0
+  },
+  "realStarts": 1,
+  "userTaskStarted": false,
+  "liveGate": "FAIL exact nonce interpretation; do not relabel as success"
+}

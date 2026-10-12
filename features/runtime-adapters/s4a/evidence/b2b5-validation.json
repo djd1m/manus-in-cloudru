@@ -1,0 +1,32 @@
+{
+  "commit": "b2b583a6dd1ccf3b13995945606ebafd1492ca19",
+  "at": "2026-10-12T23:42:59.713429+00:00",
+  "acceptance": "LOCAL_PASS_LIVE_FAIL",
+  "local": {
+    "typecheck": "PASS",
+    "api": 266,
+    "db": 45,
+    "sandbox": 137,
+    "web": 15,
+    "defaultBrowser": 19,
+    "defaultSkipped": 3,
+    "preparationBrowser": 1,
+    "personalLocalBrowser": 1,
+    "buildApi": "PASS",
+    "buildWeb": "PASS"
+  },
+  "live": {
+    "realStarts": 1,
+    "nativeBashObserved": true,
+    "expectedNonceAsciiBytes": 48,
+    "emittedHexEscapes": 24,
+    "exactArtifact": "FAIL",
+    "userTaskStarted": false,
+    "sandboxHttpAfter": 404,
+    "qaRowsAfter": 0
+  },
+  "repairTurn": "turn-59a60a9b-31a7-4326-a726-d4440c8737fe",
+  "repairStatus": "accepted managed-script fix; not yet verified",
+  "qaSchema": "s4a_liveqa_20261013",
+  "qaServicesStopped": true
+}

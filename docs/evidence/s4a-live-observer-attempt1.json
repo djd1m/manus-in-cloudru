@@ -1,0 +1,66 @@
+{
+  "schema": "s4a-owned-qa-observer/1",
+  "startedAt": "2026-10-12T23:29:34.193Z",
+  "observedAt": "2026-10-12T23:35:19.578Z",
+  "done": true,
+  "schemaName": "s4a_liveqa_20261013",
+  "scope": "Only s4a-qa accounts created after observer start in dedicated QA schema",
+  "userIds": [
+    "2b8bb4ca-086d-4e14-aec6-834d790160d6"
+  ],
+  "tasks": [
+    {
+      "id": "656134a9-050d-4f8b-9f33-5acba88acf74",
+      "userId": "2b8bb4ca-086d-4e14-aec6-834d790160d6",
+      "purpose": "runtime_validation",
+      "status": "failed",
+      "sandboxId": "ie6qzob6a074ieunwclzx",
+      "createOutcome": "known",
+      "cleanupState": "confirmed"
+    }
+  ],
+  "transitions": [
+    {
+      "at": "2026-10-12T23:30:25.150Z",
+      "id": "656134a9-050d-4f8b-9f33-5acba88acf74",
+      "userId": "2b8bb4ca-086d-4e14-aec6-834d790160d6",
+      "purpose": "runtime_validation",
+      "status": "executing",
+      "sandboxId": null,
+      "createOutcome": "not_started",
+      "cleanupState": "not_needed"
+    },
+    {
+      "at": "2026-10-12T23:30:25.403Z",
+      "id": "656134a9-050d-4f8b-9f33-5acba88acf74",
+      "userId": "2b8bb4ca-086d-4e14-aec6-834d790160d6",
+      "purpose": "runtime_validation",
+      "status": "executing",
+      "sandboxId": null,
+      "createOutcome": "pending",
+      "cleanupState": "unknown"
+    },
+    {
+      "at": "2026-10-12T23:30:25.658Z",
+      "id": "656134a9-050d-4f8b-9f33-5acba88acf74",
+      "userId": "2b8bb4ca-086d-4e14-aec6-834d790160d6",
+      "purpose": "runtime_validation",
+      "status": "executing",
+      "sandboxId": "ie6qzob6a074ieunwclzx",
+      "createOutcome": "known",
+      "cleanupState": "pending"
+    },
+    {
+      "at": "2026-10-12T23:30:33.026Z",
+      "id": "656134a9-050d-4f8b-9f33-5acba88acf74",
+      "userId": "2b8bb4ca-086d-4e14-aec6-834d790160d6",
+      "purpose": "runtime_validation",
+      "status": "failed",
+      "sandboxId": "ie6qzob6a074ieunwclzx",
+      "createOutcome": "known",
+      "cleanupState": "confirmed"
+    }
+  ],
+  "providerKeyCaptured": false,
+  "rawPromptsCaptured": false
+}
