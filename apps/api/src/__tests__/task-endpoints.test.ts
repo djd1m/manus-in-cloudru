@@ -13,6 +13,7 @@ import {
   buildTaskRecord,
   type TestApp,
 } from './test-helpers.js';
+import { missingPrivateE2bConnectionFields, privateE2bConnectionSchema } from '../e2b-connection-config.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -768,7 +769,10 @@ describe('FM preflight and durable artifact download', () => {
 
   it('rejects missing private E2B configuration before creating a task', async () => {
     await ctx.teardown();
-    ctx = await createTestApp({ isSandboxConfigured: () => false });
+    const profile = privateE2bConnectionSchema.parse({
+      E2B_API_KEY: 'control-key', E2B_API_URL: 'http://127.0.0.1:4300', E2B_TEMPLATE_ID: 'own-template',
+    });
+    ctx = await createTestApp({ isSandboxConfigured: () => missingPrivateE2bConnectionFields(profile).length === 0 });
     const cookie = createAuthHeaders(ctx.lucia, USER_ID_A, USER_A);
     const response = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie }, payload: { text: 'Задача' } });
     expect(response.statusCode).toBe(409);

@@ -1,6 +1,6 @@
 # Acceptance map and doc-code drift ledger
 
-Accepted local scope 2026-10-12. Exact test paths were reconciled with the implementation and independent review. Actual repeatable verification commands and source/doc hashes are recorded by `npm run docs:record` in `docs/evidence/feature-hashes.json`; live cloud execution remains NOT-CHECKED.
+Accepted local scope 2026-10-12. Exact test paths were reconciled with the implementation and independent review. Actual repeatable verification commands and source/doc hashes are recorded by `npm run docs:record` in `docs/evidence/feature-hashes.json`; live cloud execution remains NOT-CHECKED. The [E2B Embed transport delta](../e2b-embed-connection/specs/e2b-embed-connection/spec.md) adds AC-401–405 to this ledger.
 
 | Acceptance | Feature/source plan | Tests | Evidence/status |
 | --- | --- | --- | --- |
@@ -13,6 +13,11 @@ Accepted local scope 2026-10-12. Exact test paths were reconciled with the imple
 | AC-203 | cloudru-e2b | `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `apps/api/src/__tests__/execute-task.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts` | Local verification; see feature-hashes.json (live NOT-CHECKED) |
 | AC-204 | cloudru-e2b | `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `apps/api/src/__tests__/execute-task.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts`, `apps/api/src/__tests__/fm-settings-db.test.ts` | Local verification; see feature-hashes.json (live NOT-CHECKED) |
 | AC-205 | cloudru-e2b | `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `apps/api/src/__tests__/execute-task.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts` | Local verification; see feature-hashes.json (live NOT-CHECKED) |
+| AC-401 | e2b-embed-connection | `apps/api/src/__tests__/e2b-connection-config.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts` | Local configuration tests; live NOT-CHECKED |
+| AC-402 | e2b-embed-connection | `apps/api/src/__tests__/e2b-connection-config.test.ts` | Local validation tests; live NOT-CHECKED |
+| AC-403 | e2b-embed-connection | `apps/api/src/__tests__/e2b-connection-config.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts` | Local SDK transport fixture; live NOT-CHECKED |
+| AC-404 | e2b-embed-connection | `apps/api/src/__tests__/e2b-connection-config.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts` | Local selector forwarding; live NOT-CHECKED |
+| AC-405 | e2b-embed-connection | `apps/api/src/__tests__/e2b-connection-config.test.ts`, `apps/api/src/__tests__/e2b-factory.test.ts`, `apps/api/src/__tests__/task-endpoints.test.ts` | Completeness only; live NOT-CHECKED |
 | AC-301 | web-workspace | `e2e/workspace.spec.ts` | Local verification; see feature-hashes.json (live NOT-CHECKED) |
 | AC-302 | web-workspace | `e2e/workspace.spec.ts` | Local verification; see feature-hashes.json (live NOT-CHECKED) |
 | AC-303 | web-workspace | `e2e/workspace.spec.ts` | Local verification; see feature-hashes.json (live NOT-CHECKED) |

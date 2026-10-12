@@ -1,7 +1,7 @@
 # ADDED Requirements
 
 ## Requirement: AC-201 — Self-hosted destination
-Live execution SHALL explicitly configure the self-hosted E2B API/domain, control credential and template.
+Live execution SHALL explicitly configure the self-hosted E2B API URL, control credential, template selector and either a private sandbox proxy URL or a private domain.
 
 ### Scenario: Self-hosted destination
 - GIVEN live mode with a capturing E2B factory

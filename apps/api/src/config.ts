@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { z } from 'zod';
 import { isIP } from 'node:net';
+import { missingPrivateE2bConnectionFields, privateE2bConnectionSchema } from './e2b-connection-config.js';
 
 const DEV_SESSION_SECRET = 'dev-session-secret-change-me-in-production!!';
 const cidr = z.string().refine((value) => {
@@ -24,13 +25,6 @@ const configSchema = z.object({
     .default('postgresql://manusru:manusru@localhost:5432/manusru'),
 
   FM_ENCRYPTION_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, 'FM_ENCRYPTION_KEY must be 64 hex characters'),
-  E2B_API_KEY: z.string().optional(),
-  E2B_API_URL: z.string().url().refine((value) => {
-    const url = new URL(value);
-    return ['http:', 'https:'].includes(url.protocol) && !/(^|\.)e2b\.(app|dev)$/.test(url.hostname);
-  }, 'A private E2B API URL is required').optional(),
-  E2B_DOMAIN: z.string().regex(/^[a-zA-Z0-9.-]+$/).refine((value) => !/(^|\.)e2b\.(app|dev)$/.test(value), 'A private E2B domain is required').optional(),
-  E2B_TEMPLATE_ID: z.string().optional(),
   E2B_ALLOWED_OUT_CIDRS: z.string().default('37.44.197.215/32,8.8.8.8/32')
     .transform((value) => value.split(',').map((item) => item.trim()))
     .pipe(z.array(cidr).min(1)),
@@ -65,7 +59,7 @@ const configSchema = z.object({
     .default('300000')
     .transform((val) => parseInt(val, 10))
     .pipe(z.number().int().min(1000)),
-});
+}).merge(privateE2bConnectionSchema);
 
 // Parse and validate environment variables at startup.
 // Throws ZodError with a descriptive message if required vars are missing.
@@ -89,7 +83,4 @@ if (config.NODE_ENV === 'production' && config.SANDBOX_MODE === 'demo') {
   throw new Error('SANDBOX_MODE=demo is unavailable in production');
 }
 
-export function liveSandboxConfigMissing(value: Pick<Config, 'E2B_API_KEY' | 'E2B_API_URL' | 'E2B_DOMAIN' | 'E2B_TEMPLATE_ID'>): string[] {
-  return (['E2B_API_KEY', 'E2B_API_URL', 'E2B_DOMAIN', 'E2B_TEMPLATE_ID'] as const)
-    .filter((key) => !value[key]);
-}
+export const liveSandboxConfigMissing = missingPrivateE2bConnectionFields;

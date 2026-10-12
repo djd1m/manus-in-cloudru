@@ -70,7 +70,8 @@ const e2bFactory = configured && mode === 'live'
   ? makePrivateSandboxFactory({
       apiKey: config.E2B_API_KEY!,
       apiUrl: config.E2B_API_URL!,
-      domain: config.E2B_DOMAIN!,
+      domain: config.E2B_DOMAIN,
+      sandboxUrl: config.E2B_SANDBOX_URL,
       allowedOutCidrs: config.E2B_ALLOWED_OUT_CIDRS,
     })
   : ({ create: async () => { throw new Error('Private E2B configuration is incomplete'); } } satisfies E2BSandboxFactory);

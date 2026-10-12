@@ -1,0 +1,29 @@
+{
+  "nativeCli": "NOT ESTABLISHED, exit 2: scanner assumes different workspace layout",
+  "instrument": "installed harness-core source name-check, generic rg census",
+  "scope": "apps/packages source TS/TSX; no dist or node_modules",
+  "files": 92,
+  "outcome": "free",
+  "exit": 0,
+  "results": [
+    {
+      "kind": "module",
+      "name": "e2b-connection-config",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "export",
+      "name": "privateE2bConnectionSchema",
+      "verdict": "free",
+      "where": ""
+    },
+    {
+      "kind": "export",
+      "name": "missingPrivateE2bConnectionFields",
+      "verdict": "free",
+      "where": ""
+    }
+  ],
+  "reason": "all 3 name(s) are free"
+}

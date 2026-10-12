@@ -4,7 +4,8 @@ import type { E2BSandboxFactory } from '@manusru/sandbox';
 export interface PrivateE2BConfig {
   apiKey: string;
   apiUrl: string;
-  domain: string;
+  domain?: string;
+  sandboxUrl?: string;
   allowedOutCidrs: string[];
 }
 
@@ -13,7 +14,8 @@ type CreateSandbox = (templateId: string, options: {
   timeoutMs: number;
   apiKey: string;
   apiUrl: string;
-  domain: string;
+  domain?: string;
+  sandboxUrl?: string;
   secure: true;
   network: { allowOut: string[]; denyOut: ['0.0.0.0/0']; allowPublicTraffic: false };
 }) => Promise<Pick<Sandbox, 'files' | 'commands' | 'kill'>>;
@@ -29,7 +31,8 @@ export function makePrivateSandboxFactory(
         timeoutMs: opts.timeoutMs,
         apiKey: config.apiKey,
         apiUrl: config.apiUrl,
-        domain: config.domain,
+        ...(config.domain ? { domain: config.domain } : {}),
+        ...(config.sandboxUrl ? { sandboxUrl: config.sandboxUrl } : {}),
         secure: true,
         network: {
           allowOut: config.allowedOutCidrs,

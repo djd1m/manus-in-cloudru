@@ -31,6 +31,21 @@
       "mode": "local SDK adapter unit and API contract tests; live E2B not checked"
     },
     {
+      "id": "e2b-embed-connection",
+      "acceptance": {
+        "AC-401": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
+        "AC-402": ["apps/api/src/__tests__/e2b-connection-config.test.ts"],
+        "AC-403": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"],
+        "AC-404": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts"],
+        "AC-405": ["apps/api/src/__tests__/e2b-connection-config.test.ts", "apps/api/src/__tests__/e2b-factory.test.ts", "apps/api/src/__tests__/task-endpoints.test.ts"]
+      },
+      "docs": ["features/e2b-embed-connection/01_requirements.md", "features/e2b-embed-connection/03_adr/001-explicit-embed-proxy.md", "features/e2b-embed-connection/05_architecture.md", "features/e2b-embed-connection/06_implementation_plan.md", "openspec/changes/e2b-embed-connection/proposal.md", "openspec/changes/e2b-embed-connection/specs/e2b-embed-connection/spec.md", "openspec/changes/e2b-embed-connection/tasks.md", "openspec/changes/e2b-embed-connection/acceptance-map.md", "openspec/changes/cloudru-manus-web/acceptance-map.md", "openspec/changes/cloudru-manus-web/specs/cloudru-e2b/spec.md", "README.md", "DEVELOPMENT_GUIDE.md", ".env.example", "docs/evidence/e2b-embed-validation.md", "docs/evidence/feature-manifest.json"],
+      "sourceDirs": ["apps/api/src"],
+      "sourceFiles": ["apps/api/package.json", "package.json", "package-lock.json", "scripts/docs-drift.mjs"],
+      "verify": ["test:api", "typecheck"],
+      "mode": "local E2B SDK transport fixture and API configuration tests; live Cloud.ru not checked"
+    },
+    {
       "id": "web-workspace",
       "acceptance": {
         "AC-301": ["e2e/workspace.spec.ts"],
