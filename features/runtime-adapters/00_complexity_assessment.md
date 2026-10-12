@@ -1,7 +1,7 @@
 # S4 provisional routing
 Task kind: feature
 Tier: XL programme; sequential vertical slices provisionally L, then M/L per adapter after actual S3 sizing.
-Status: NOT DISPATCHED. K1 not run; K2 not run; final exports/targets/source census deliberately deferred until accepted S3 source refresh. No product code or current evidence baseline changed.
+Status: programme NOT DISPATCHED. Accepted S3 is integrated. Concrete first slice in s4a/ now has actual-source K1/K2 receipts and awaits independent review/publication; later adapter slices still require their own source refresh/final names/gates. No product code or current evidence baseline changed.
 Estimated scope: >30 files across account settings, task execution, native adapter/stream, UI and persistence; 2 focused new domain records (per-runtime setting and personal validation) plus additive credential generation/snapshot; cross-cutting ownership, lifecycle and errors. No queue/service bus/universal plugin system. Pipeline0–9 applies per actual slice size; independent S4 direction review exists, concrete slice review/gates still required.
 Coder Autopilot GPT-6 Sol, planner/reviewer Astra; root operator/credential/live acceptance. Active S3 coding is a dependency, not implied completed behavior.
 
