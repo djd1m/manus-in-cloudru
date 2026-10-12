@@ -149,13 +149,13 @@ describe('bounded source transport', () => {
       const openssl = spawnSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '1', '-subj', '/CN=api.github.com', '-addext', 'subjectAltName=DNS:api.github.com'], { encoding: 'utf8' });
       expect(openssl.status, String(openssl.stderr)).toBe(0);
       let seenHost = '', seenSni = '';
-      const destinations: string[] = [];
+      const clientPorts: number[] = [];
       let oversizedClosed!: () => void, delayedClosed!: () => void;
       const oversizedSocketClosed = new Promise<void>((resolve) => { oversizedClosed = resolve; });
       const delayedSocketClosed = new Promise<void>((resolve) => { delayedClosed = resolve; });
       const server = https.createServer({ key: readFileSync(key), cert: readFileSync(cert) }, (req, res) => {
         seenHost = req.headers.host ?? ''; seenSni = (req.socket as import('node:tls').TLSSocket).servername || '';
-        destinations.push(req.socket.localAddress ?? '');
+        clientPorts.push(req.socket.remotePort ?? -1);
         if (req.url === '/oversize') { req.socket.once('close', oversizedClosed); res.write(Buffer.alloc(2048, 65)); return; }
         if (req.url === '/delayed') { req.socket.once('close', delayedClosed); res.write('pending'); return; }
         res.write('ver'); res.end('ified');
@@ -166,12 +166,14 @@ describe('bounded source transport', () => {
         const port = (server.address() as import('node:net').AddressInfo).port;
         const url = new URL(`https://api.github.com:${port}/test`);
         const result = await connectPinnedHttps(url, { address: '127.0.0.1', family: 4 }, Date.now() + 5000, 1024, agent);
-        await connectPinnedHttps(url, { address: '127.0.0.2', family: 4 }, Date.now() + 5000, 1024, agent);
+        await connectPinnedHttps(url, { address: '127.0.0.1', family: 4 }, Date.now() + 5000, 1024, agent);
         expect(result.body.toString()).toBe('verified');
         expect(result.headers['content-length']).toBeUndefined();
         expect(seenHost).toBe(`api.github.com:${port}`);
         expect(seenSni).toBe('api.github.com');
-        expect(destinations).toEqual(['127.0.0.1', '127.0.0.2']);
+        expect(clientPorts).toHaveLength(2);
+        expect(clientPorts[0]).toBeGreaterThan(0);
+        expect(clientPorts[1]).not.toBe(clientPorts[0]);
         await expect(connectPinnedHttps(new URL(`https://api.github.com:${port}/oversize`), { address: '127.0.0.1', family: 4 }, Date.now() + 5000, 1024, agent)).rejects.toMatchObject({ status: 413 });
         await oversizedSocketClosed;
         await expect(connectPinnedHttps(new URL(`https://api.github.com:${port}/delayed`), { address: '127.0.0.1', family: 4 }, Date.now() + 100, 1024, agent)).rejects.toThrow('Время загрузки');

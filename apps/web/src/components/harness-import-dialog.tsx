@@ -70,12 +70,26 @@ export function HarnessImportDialog({ onAdded, target }: { onAdded: () => Promis
     catch (e) { if (generation.current === current) setError(e instanceof ApiError ? e.message : 'Не удалось обновить библиотеку'); }
     finally { if (generation.current === current) setBusy(false); }
   }
+  function backToSource() {
+    generation.current++;
+    ticket();
+    setPreview(null);
+    setBusy(false);
+    setError(null);
+  }
+  const composition = preview ? [
+    `Файлов: ${preview.source.manifest.fileCount}.`,
+    ...([['Инструкции', preview.source.manifest.composition.instructions], ['Справочные', preview.source.manifest.composition.references], ['Скрипты', preview.source.manifest.composition.scripts], ['Hooks', preview.source.manifest.composition.hooks], ['MCP', preview.source.manifest.composition.mcp], ['Неизвестные', preview.source.manifest.composition.unknown]] as const)
+      .filter(([, count]) => count > 0).map(([label, count]) => `${label}: ${count}.`),
+  ].join(' ') : '';
+  const sourcePaths = preview && 'originalPaths' in preview.source.manifest && Array.isArray(preview.source.manifest.originalPaths)
+    ? preview.source.manifest.originalPaths : preview?.source.manifest.candidates ?? [];
   return <>
     <Button ref={trigger} type="button" variant="outline" onClick={show}>{target ? 'Заменить источник' : 'Добавить набор из источника'}</Button>
     {open && <><div aria-hidden="true" className="fixed inset-0 z-40 bg-black/40" /><div role="dialog" aria-modal="true" aria-label={target ? 'Заменить источник' : 'Добавить набор'} onKeyDown={(event) => {
       if (event.key === 'Escape') { event.preventDefault(); close(); }
       if (event.key === 'Tab') {
-        const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled)'));
+        const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), summary'));
         const firstNode = nodes[0], lastNode = nodes[nodes.length - 1];
         if (event.shiftKey && document.activeElement === firstNode) { event.preventDefault(); lastNode?.focus(); }
         else if (!event.shiftKey && document.activeElement === lastNode) { event.preventDefault(); firstNode?.focus(); }
@@ -91,15 +105,18 @@ export function HarnessImportDialog({ onAdded, target }: { onAdded: () => Promis
         <label className="block text-sm" htmlFor="import-file">Файл SKILL.md или ZIP</label>
         <input id="import-file" type="file" accept=".md,.zip" disabled={busy} onChange={(e) => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ''; if (file) void run(() => api.imports.previewFile(file, target)); }} />
       </> : <>
-        <p className="text-sm">Источник: {preview.source.sourceRef}</p>
-        {preview.source.resolvedCommit && <p className="break-all text-xs">Закреплённый commit: {preview.source.resolvedCommit}</p>}
-        <p className="break-all text-xs">SHA-256 содержимого: {preview.source.contentDigest}</p>
-        <p className="text-sm">Файлов: {preview.source.manifest.fileCount}. Инструкции: {preview.source.manifest.composition.instructions}; справочные: {preview.source.manifest.composition.references}; скрипты: {preview.source.manifest.composition.scripts}; hooks: {preview.source.manifest.composition.hooks}; MCP: {preview.source.manifest.composition.mcp}; неизвестные: {preview.source.manifest.composition.unknown}.</p>
+        <label className="block text-sm font-medium" htmlFor="import-name">Название набора</label><input ref={nameInput} id="import-name" className="w-full rounded-md border p-2" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} disabled={Boolean(preview.confirmedHarnessId)} />
+        <p className="text-sm">{composition}</p>
         <p className="text-sm">{preview.source.manifest.eligibility === 'passive' ? 'Можно выбрать для задачи как инструкции пользователя' : `Требуется подготовка: ${preview.source.manifest.reason}`}</p>
         {preview.confirmedHarnessId && <p role="status" className="text-sm">Источник уже сохранён{preview.confirmedSelection ? `: ${preview.confirmedSelection.displayName}; инструкция ${preview.confirmedSelection.selectedSourceEntries.join(', ') || 'не выбрана'}` : ''}. Обновите библиотеку или закройте просмотр.</p>}
-        <label className="block text-sm" htmlFor="import-name">Название</label><input ref={nameInput} id="import-name" className="w-full rounded-md border p-2" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} disabled={Boolean(preview.confirmedHarnessId)} />
         {preview.source.manifest.candidates.length > 1 && <><label className="block text-sm" htmlFor="import-entry">Файл инструкции</label><select id="import-entry" className="w-full rounded-md border p-2" value={entry} onChange={(e) => setEntry(e.target.value)}><option value="">Выберите файл</option>{preview.source.manifest.candidates.map((v) => <option key={v} value={v}>{v}</option>)}</select></>}
-        <div className="flex gap-2">{preview.confirmedHarnessId ? <Button ref={confirmedButton} type="button" disabled={busy} onClick={() => void refreshConfirmed()}>Обновить библиотеку</Button> : <Button type="button" disabled={busy || !name.trim() || (preview.source.manifest.candidates.length > 1 && !entry)} onClick={() => void confirm()}>{preview.source.manifest.eligibility === 'passive' ? 'Добавить' : 'Сохранить для подготовки'}</Button>}<Button type="button" variant="outline" onClick={() => { generation.current++; ticket(); setPreview(null); }}>Назад</Button></div>
+        <div className="flex gap-2">{preview.confirmedHarnessId ? <Button ref={confirmedButton} type="button" disabled={busy} onClick={() => void refreshConfirmed()}>Обновить библиотеку</Button> : <Button type="button" disabled={busy || !name.trim() || (preview.source.manifest.candidates.length > 1 && !entry)} onClick={() => void confirm()}>{preview.source.manifest.eligibility === 'passive' ? 'Добавить' : 'Сохранить для подготовки'}</Button>}<Button type="button" variant="outline" onClick={backToSource}>Назад</Button></div>
+        <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">Состав и версия</summary><div className="mt-2 space-y-1 break-all text-xs">
+          <p>Источник: {preview.source.sourceRef}</p>
+          {preview.source.resolvedCommit && <p>Закреплённый commit: {preview.source.resolvedCommit}</p>}
+          <p>SHA-256 содержимого: {preview.source.contentDigest}</p>
+          <p>Файлы: {sourcePaths.join(', ')}</p>
+        </div></details>
       </>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div></>}
