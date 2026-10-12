@@ -1,0 +1,46 @@
+{
+  "snapshot": "05153934-5fc3-543f-b33f-362c059c90cf",
+  "status": "REJECTED_INITIAL",
+  "typecheck": "PASS",
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "webTests": {
+    "passed": 5
+  },
+  "browserTests": {
+    "passed": 16,
+    "limitation": "New recipe UI scenario mocks all API responses; not service/live acceptance"
+  },
+  "apiTests": {
+    "passed": 190,
+    "skipped": 21,
+    "failedSuites": 5,
+    "cause": "routes/tasks.ts imports global config requiring FM_ENCRYPTION_KEY at collection"
+  },
+  "dbTests": {
+    "passed": 20,
+    "failed": 1,
+    "cause": "S2 global revision count assertion races with concurrent S3 fixture"
+  },
+  "sandboxTests": {
+    "passed": 96,
+    "failed": 2,
+    "cause": "Mac temporary workspace aliases are not canonicalized consistently"
+  },
+  "reproductions": [
+    {
+      "case": "managed-profile",
+      "exit": 1,
+      "elapsedMs": 21,
+      "deadlineMs": 1000
+    },
+    {
+      "case": "stdout-eof-timeout",
+      "exit": 0,
+      "elapsedMs": 2553,
+      "deadlineMs": 1000
+    }
+  ],
+  "liveApplicationAcceptance": "NOT_RUN",
+  "autopilotFeedback": "s3-root-05153934-review-api-and-reproductions input_seq135 accepted"
+}
