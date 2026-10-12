@@ -17,6 +17,7 @@ const safeReason = (error: unknown) => error instanceof Error ? error.name.slice
 export class HarnessValidationService {
   private active = new Map<string, E2BSandbox>();
   private runningIds = new Set<string>();
+  private cancellationRequested = new Set<string>();
   private cleaning = new Map<string, Promise<void>>();
   private lateIdentity = new Map<string, { sandboxId: string; cleanupState: 'pending' | 'confirmed' | 'failed' }>();
   constructor(private db: PrismaClient, private factory: E2BSandboxFactory,
@@ -49,7 +50,10 @@ export class HarnessValidationService {
         deadlineAt, ownerProcessId: processId, cleanupState: 'not_needed' } });
     });
     this.runningIds.add(job.id);
-    void this.run(job.id).catch(async () => { await this.finish(job.id, 'failed').catch(() => {}); }).finally(() => this.runningIds.delete(job.id));
+    void this.run(job.id).catch(async () => { await this.finish(job.id, 'failed').catch(() => {}); }).finally(() => {
+      this.runningIds.delete(job.id);
+      this.cancellationRequested.delete(job.id);
+    });
     return job;
   }
 
@@ -65,6 +69,7 @@ export class HarnessValidationService {
   async cancel(userId: string, id: string) {
     const job = await this.get(userId, id);
     if (terminal.includes(job.status)) return job;
+    if (this.runningIds.has(id)) this.cancellationRequested.add(id);
     await this.db.harnessValidation.updateMany({ where: { id, userId, status: { notIn: terminal } },
       data: { cancelRequestedAt: new Date(), status: 'cancelled', completedAt: new Date() } });
     const sandbox = this.active.get(id);
@@ -222,7 +227,9 @@ export class HarnessValidationService {
       await observeGuest(expected.asset, sandbox, this.control, job.deadlineAt.getTime());
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       if (job.kind === 'syntax') {
-        const result = await runSyntaxCheck(sandbox, expected.recipe, job.deadlineAt.getTime());
+        const result = await runSyntaxCheck(sandbox, expected.recipe, job.deadlineAt.getTime(), async () => {
+          if (await this.cancelled(id)) throw new Error('Validation cancelled before syntax dispatch');
+        }, () => { if (this.cancellationRequested.has(id)) throw new Error('Validation cancelled before syntax dispatch'); });
         await this.append(id, result.log, 0, result.exitCode);
         await this.finish(id, result.exitCode === 0 ? 'succeeded' : 'failed');
         return;
@@ -239,7 +246,9 @@ export class HarnessValidationService {
       }
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       const result = await runPreparation(sandbox, expected.recipe, expected.modelId, job.deadlineAt.getTime(),
-        (step, log) => this.append(id, log, step, null));
+        (step, log) => this.append(id, log, step, null), async () => {
+          if (await this.cancelled(id)) throw new Error('Validation cancelled before preparation dispatch');
+        }, () => { if (this.cancellationRequested.has(id)) throw new Error('Validation cancelled before preparation dispatch'); });
       await this.append(id, result.log, result.step, result.exitCode, result.truncated);
       await this.finish(id, result.exitCode === 0 ? 'succeeded' : 'failed');
     } catch (error) {

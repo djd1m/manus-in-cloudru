@@ -87,6 +87,9 @@ export class SandboxManager {
     };
     const deadlineAt = task.deadlineAt ?? Date.now() + this.config.taskTimeoutMs;
     const remaining = () => { const ms = deadlineAt - Date.now(); if (ms <= 0) throw new SandboxError('Task deadline elapsed', 'SANDBOX_TIMEOUT', task.taskId); return ms; };
+    const beforeDispatch = () => {
+      if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
+    };
     const recipeSnapshot = task.executionSnapshot?.schemaVersion === 3 ? task.executionSnapshot : null;
     const prepared = recipeSnapshot !== null;
     let preparationStarted = false;
@@ -214,7 +217,9 @@ export class SandboxManager {
       remaining();
       if (prepared) { preparationStarted = true; await lifecycle?.preparation?.('running'); }
       const handoff = prepared && task.executionSnapshot?.schemaVersion === 3
-        ? await runPreparation(sandbox, task.executionSnapshot.recipe, task.executionSnapshot.modelId, Math.min(deadlineAt, Date.now() + task.executionSnapshot.recipe.timeoutMs, Date.now() + task.executionSnapshot.preparationMaxMs))
+        ? await runPreparation(sandbox, task.executionSnapshot.recipe, task.executionSnapshot.modelId,
+          Math.min(deadlineAt, Date.now() + task.executionSnapshot.recipe.timeoutMs, Date.now() + task.executionSnapshot.preparationMaxMs),
+          undefined, beforeDispatch, beforeDispatch)
         : undefined;
       if (handoff && handoff.exitCode !== 0) throw new SandboxError('Preparation failed', 'STREAM_ERROR', task.taskId);
       if (prepared) { preparationSucceeded = true; await lifecycle?.preparation?.('succeeded'); }
@@ -237,12 +242,12 @@ export class SandboxManager {
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
 
       let finished = false;
-      const cliPromise = withinDeadline(() => sandbox!.commands.run('/tmp/run-claude.sh', {
+      const cliPromise = withinDeadline(() => { beforeDispatch(); return sandbox!.commands.run('/tmp/run-claude.sh', {
         onStdout: (chunk) => consumeChunk(chunk, 'stdout'),
         onStderr: (chunk) => consumeChunk(chunk, 'stderr'),
         timeoutMs: remaining(),
         ...(handoff ? { envs: { ...handoff.env, FM_API_KEY: fm.apiKey, FM_MODEL: fm.model, FM_CONTEXT_LENGTH: '196608' } } : {}),
-      }), deadlineAt);
+      }); }, deadlineAt);
       cliPromise.finally(() => { finished = true; signal(); }).catch(() => {});
       while (!finished || eventQueue.length) {
         while (eventQueue.length) yield eventQueue.shift()!;

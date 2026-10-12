@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 import { api, ApiError } from '@/lib/api-client';
 import type { FmSettings } from '@/types/api';
@@ -25,55 +25,73 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const loadGeneration = useRef(0);
+  const modelVersion = useRef(0);
+  const keyVersion = useRef(0);
+  const savingRef = useRef(false);
 
   const load = useCallback(async () => {
+    const generation = ++loadGeneration.current;
+    const initialModelVersion = modelVersion.current;
     setLoading(true);
     setError(null);
     try {
       const result = await api.settings.fm();
+      if (generation !== loadGeneration.current) return;
       setSettings(result);
-      setModel(result.model);
-      setApiKey('');
+      if (initialModelVersion === modelVersion.current) setModel(result.model);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Не удалось загрузить настройки.');
+      if (generation === loadGeneration.current) setError(err instanceof ApiError ? err.message : 'Не удалось загрузить настройки.');
     } finally {
-      setLoading(false);
+      if (generation === loadGeneration.current) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load(); return () => { loadGeneration.current++; }; }, [load]);
 
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
+    loadGeneration.current++;
+    const submittedModelVersion = modelVersion.current;
+    const submittedKeyVersion = keyVersion.current;
     setError(null);
     setNotice(null);
     setSaving(true);
     try {
       const result = await api.settings.saveFm({ model: model.trim(), ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) });
       setSettings(result);
-      setModel(result.model);
-      setApiKey('');
+      if (submittedModelVersion === modelVersion.current) setModel(result.model);
+      if (submittedKeyVersion === keyVersion.current) setApiKey('');
       setNotice('Настройки сохранены.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось сохранить настройки.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
 
   async function remove() {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    loadGeneration.current++;
+    const submittedModelVersion = modelVersion.current;
+    const submittedKeyVersion = keyVersion.current;
     setError(null);
     setNotice(null);
     setSaving(true);
     try {
       const result = await api.settings.deleteFm();
       setSettings(result);
-      setModel(result.model);
-      setApiKey('');
+      if (submittedModelVersion === modelVersion.current) setModel(result.model);
+      if (submittedKeyVersion === keyVersion.current) setApiKey('');
       setNotice('Ключ удалён. Для новых задач нужно добавить ключ.');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Не удалось удалить ключ.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
@@ -104,8 +122,8 @@ export default function SettingsPage() {
 
         {loading ? <div className="mt-6 space-y-4"><Skeleton className="h-10 w-full" /><Skeleton className="h-10 w-full" /></div> : settings ? (
           <form onSubmit={save} className="mt-6 space-y-5">
-            <div className="space-y-2"><Label htmlFor="fm-model">ID модели</Label><Input id="fm-model" value={model} onChange={(event) => setModel(event.target.value)} placeholder="model-id" required maxLength={128} pattern="[A-Za-z0-9][A-Za-z0-9._/-]*" autoComplete="off" /><p className="text-xs text-muted-foreground">Укажите ID модели, доступной в вашем аккаунте Cloud.ru.</p></div>
-            <div className="space-y-2"><Label htmlFor="fm-api-key">API-ключ</Label><Input id="fm-api-key" type="password" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder={settings.configured ? 'Ключ сохранён — оставьте пустым, чтобы сохранить его' : 'Введите API-ключ'} autoComplete="new-password" /><p className="text-xs text-muted-foreground">{settings.configured ? 'Оставьте поле пустым для изменения только модели.' : 'Ключ нужен для запуска задач.'} После сохранения значение не показывается.</p></div>
+            <div className="space-y-2"><Label htmlFor="fm-model">ID модели</Label><Input id="fm-model" value={model} onChange={(event) => { modelVersion.current++; setModel(event.target.value); }} disabled={saving} placeholder="model-id" required maxLength={128} pattern="[A-Za-z0-9][A-Za-z0-9._/-]*" autoComplete="off" /><p className="text-xs text-muted-foreground">Укажите ID модели, доступной в вашем аккаунте Cloud.ru.</p></div>
+            <div className="space-y-2"><Label htmlFor="fm-api-key">API-ключ</Label><Input id="fm-api-key" type="password" value={apiKey} onChange={(event) => { keyVersion.current++; setApiKey(event.target.value); }} disabled={saving} placeholder={settings.configured ? 'Ключ сохранён — оставьте пустым, чтобы сохранить его' : 'Введите API-ключ'} autoComplete="new-password" /><p className="text-xs text-muted-foreground">{settings.configured ? 'Оставьте поле пустым для изменения только модели.' : 'Ключ нужен для запуска задач.'} После сохранения значение не показывается.</p></div>
             {settings.updatedAt && <p className="flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4" /> Обновлено {new Date(settings.updatedAt).toLocaleString('ru-RU')}</p>}
             <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
               <Button type="submit" disabled={saving || !model.trim()}>{saving ? 'Сохранение...' : 'Сохранить настройки'}</Button>

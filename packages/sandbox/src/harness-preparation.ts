@@ -17,18 +17,24 @@ export function helperBytes() {
 }
 export function helperDigest() { return createHash('sha256').update(helperBytes()).digest('hex'); }
 
-export async function runSyntaxCheck(sandbox: E2BSandbox, recipe: HarnessRecipe, deadlineAt: number) {
+export async function runSyntaxCheck(sandbox: E2BSandbox, recipe: HarnessRecipe, deadlineAt: number,
+  beforeDispatch?: () => void | Promise<void>, atDispatch?: () => void) {
   await withinDeadline(() => sandbox.files.write('/tmp/manus-recipe-syntax.sh', recipeShellScript(recipe)), deadlineAt);
-  const result = await withinDeadline(() => sandbox.commands.run('bash -n /tmp/manus-recipe-syntax.sh', { timeoutMs: Math.max(1, deadlineAt - Date.now()) }), deadlineAt);
+  if (beforeDispatch) await withinDeadline(async () => { await beforeDispatch(); }, deadlineAt);
+  const result = await withinDeadline(() => { atDispatch?.(); return sandbox.commands.run('bash -n /tmp/manus-recipe-syntax.sh',
+    { timeoutMs: Math.max(1, deadlineAt - Date.now()) }); }, deadlineAt);
   return { exitCode: result.exitCode, log: (result.stdout + result.stderr).slice(0, 262144) };
 }
 
-export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe, modelId: string, deadlineAt: number, onProgress?: (step: number, log: string) => Promise<void>): Promise<PreparationHandoff> {
+export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe, modelId: string, deadlineAt: number,
+  onProgress?: (step: number, log: string) => Promise<void>, beforeDispatch?: () => void | Promise<void>,
+  atDispatch?: () => void): Promise<PreparationHandoff> {
   if (!modelId || /[\x00-\x1f]/.test(modelId)) throw new Error('Invalid model identity');
   await withinDeadline(() => sandbox.files.write('/tmp/manus-harness-prepare.py', helperBytes()), deadlineAt);
   const remaining = Math.min(recipe.timeoutMs, deadlineAt - Date.now());
   if (remaining <= 0) throw new Error('Preparation deadline elapsed');
   await withinDeadline(() => sandbox.files.write('/tmp/manus-recipe.json', JSON.stringify({ ...recipe, timeoutMs: remaining })), deadlineAt);
+  if (beforeDispatch) await withinDeadline(async () => { await beforeDispatch(); }, deadlineAt);
   let finished = false;
   let progressWrites: Promise<void> = Promise.resolve();
   const timer = onProgress ? setInterval(() => {
@@ -43,8 +49,9 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   }, 1000) : null;
   let result;
   try {
-    result = await withinDeadline(() => sandbox.commands.run('python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json',
-      { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: '196608' }, timeoutMs: remaining }), deadlineAt);
+    result = await withinDeadline(() => { atDispatch?.(); return sandbox.commands.run(
+      'python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json',
+      { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: '196608' }, timeoutMs: remaining }); }, deadlineAt);
   } finally { finished = true; if (timer) clearInterval(timer); await withinDeadline(progressWrites, deadlineAt).catch(() => {}); }
   const raw = await withinDeadline(() => sandbox.files.read('/tmp/manus-handoff.json'), deadlineAt);
   if (Buffer.byteLength(raw) > 196608) throw new Error('Preparation handoff too large');

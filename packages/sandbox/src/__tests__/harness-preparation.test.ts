@@ -87,6 +87,34 @@ describe('keyless task preparation boundary', () => {
     expect(guest.kill).toHaveBeenCalledOnce();
     expect(vi.mocked(guest.commands.run).mock.calls.some(([command]) => command.startsWith('python3 /tmp/manus-harness-prepare.py'))).toBe(false);
   });
+  it.each(['preflight', 'upload'] as const)('refuses recipe and CLI dispatch after cancellation during %s', async (held) => {
+    const guest = sandbox();
+    guest.kill = vi.fn(async () => { throw new Error('kill failed'); });
+    let release!: () => void;
+    let entered!: () => void;
+    const waiting = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const originalRun = guest.commands.run;
+    const originalWrite = guest.files.write;
+    guest.commands.run = vi.fn(async (command, options) => {
+      if (held === 'preflight' && command.startsWith('test -d /workspace')) { entered(); await gate; }
+      return originalRun(command, options);
+    });
+    guest.files.write = vi.fn(async (path, content) => {
+      if (held === 'upload' && path === '/tmp/manus-recipe.json') { entered(); await gate; }
+      return originalWrite(path, content);
+    });
+    const manager = new SandboxManager({ templateId: asset.selector, taskTimeoutMs: 3600000 },
+      { create: async () => guest }, logger, { pre: async () => {}, guest: async () => {} });
+    const running = (async () => { for await (const _ of manager.createAndExecute(task, credential)) { /* drain */ } })();
+    await waiting;
+    await expect(manager.interrupt(task.taskId)).rejects.toThrow('kill failed');
+    release();
+    await expect(running).rejects.toThrow('Task interrupted');
+    expect(vi.mocked(guest.commands.run).mock.calls.some(([command]) =>
+      command.startsWith('python3 /tmp/manus-harness-prepare.py') || command === '/tmp/run-claude.sh')).toBe(false);
+    expect(guest.kill).toHaveBeenCalled();
+  });
   it('preserves TERM and CI exported by the selected recipe', async () => {
     const guest = sandbox();
     guest.files.read = vi.fn(async (path) => path === '/tmp/manus-handoff.json'

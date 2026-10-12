@@ -208,6 +208,39 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('S3 owned validation and clean
     expect(commands).not.toContain('bash -n /tmp/manus-recipe-syntax.sh');
     expect((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).status).toBe('cancelled');
   });
+  it.each(['syntax', 'preparation'] as const)('does not dispatch %s after cancellation during helper upload', async (kind) => {
+    const a = await user(); const harness = await library.create(a, `Cancel upload ${kind}`, '');
+    const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, `Cancel upload ${kind}`, recipe);
+    if (kind === 'preparation') await db.fmSettings.create({ data: { userId: a, model: 'model',
+      ciphertext: Buffer.from([1]), nonce: Buffer.from([1]), tag: Buffer.from([1]) } });
+    const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
+      expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'template:build-00000000-0000-4000-8000-000000000000',
+      operatorAssetRevision: 'r1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
+      launcherSha256: 'a'.repeat(64), configuratorSha256: 'b'.repeat(64), helperSha256: helperDigest(), imageDigest: null };
+    let release!: () => void;
+    let entered!: () => void;
+    const waiting = new Promise<void>((resolve) => { entered = resolve; });
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const commands: string[] = [];
+    const upload = kind === 'syntax' ? '/tmp/manus-recipe-syntax.sh' : '/tmp/manus-recipe.json';
+    const sandbox = { sandboxId: `upload-${kind}`, getInfo: async () => ({ templateId: 'template' }),
+      kill: async () => { throw new Error('kill failed'); },
+      files: { write: async (path: string) => { if (path === upload) { entered(); await gate; } }, read: async () => '' },
+      commands: { run: async (command: string) => { commands.push(command); return { exitCode: 0,
+        stdout: command.includes('sha256sum') ? `${asset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${asset.configuratorSha256}  /opt/e2b-agent/configure.py\n${asset.cliVersion} (Claude Code)\n` : '', stderr: '' }; } } };
+    const control = { getTags: async () => [{ tag: `build-${asset.expectedBuildId}`, buildId: asset.expectedBuildId }],
+      getBuildStatus: async () => ({ templateID: 'template', buildID: asset.expectedBuildId, status: 'ready' }) };
+    const runner = new HarnessValidationService(db, { create: async () => sandbox }, control,
+      { asset, maxMs: 900000, reason: null });
+    const job = await runner.admit(a, harness.id, saved.id, kind);
+    await waiting;
+    await runner.cancel(a, job.id);
+    release();
+    await vi.waitFor(() => expect((runner as unknown as { runningIds: Set<string> }).runningIds.has(job.id)).toBe(false));
+    expect(commands.some((command) => command.startsWith('python3 /tmp/manus-harness-prepare.py')
+      || command === 'bash -n /tmp/manus-recipe-syntax.sh')).toBe(false);
+    expect((await db.harnessValidation.findUniqueOrThrow({ where: { id: job.id } })).status).toBe('cancelled');
+  });
   it.each(['repair', 'unsafe', 'repair-failed'] as const)('preflights validation workspace before recipe: %s', async (mode) => {
     const a = await user(); const harness = await library.create(a, `Preflight ${mode}`, '');
     const saved = await library.saveRecipe(a, harness.id, harness.currentRevisionId!, `Preflight ${mode}`, recipe);
