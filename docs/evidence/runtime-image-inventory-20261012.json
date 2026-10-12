@@ -1,0 +1,605 @@
+{
+  "schema": "runtime-image-inventory/1",
+  "observedAt": "2026-10-12T15:11:08.809Z",
+  "scope": "Fresh keyless image inspection; no model/provider acceptance",
+  "secretsInjected": false,
+  "networkEgressAllowed": false,
+  "runtimes": [
+    {
+      "runtime": "opencode",
+      "pin": {
+        "alias": "agent-opencode-paths-20261010",
+        "templateId": "dh2mglhusjqfaestfibe",
+        "buildId": "b4af1996-a5ed-4efa-98a5-1989428d6433",
+        "baseAlias": "agent-opencode-20261010"
+      },
+      "expectedVersion": "1.18.35",
+      "metadataStatus": 200,
+      "tags": [
+        {
+          "buildID": "b4af1996-a5ed-4efa-98a5-1989428d6433",
+          "createdAt": "2026-10-11T08:58:28.989392Z",
+          "tag": "build-b4af1996-a5ed-4efa-98a5-1989428d6433"
+        },
+        {
+          "buildID": "b4af1996-a5ed-4efa-98a5-1989428d6433",
+          "createdAt": "2026-10-11T08:16:39.299407Z",
+          "tag": "default"
+        }
+      ],
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "sandboxId": "ikfpzh5yo92zp10u0toji",
+      "inspection": {
+        "home": "/home/user",
+        "cwd": "/home/user",
+        "paths": {
+          "/opt/e2b-agent/runtime": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "0d74cc0a7af2a416cc5b856425aaaab1618cda1fe909905f16858274c5330a39"
+          },
+          "/opt/e2b-agent/run-agent.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb"
+          },
+          "/opt/e2b-agent/configure.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c"
+          },
+          "/opt/fm-gateway/bin/litellm": {
+            "exists": false,
+            "symlink": false
+          },
+          "/opt/hermes/.venv/bin/python": {
+            "exists": false,
+            "symlink": false
+          },
+          "/workspace": {
+            "exists": true,
+            "symlink": false
+          },
+          "/home/user/.claude": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.codex": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.agents/skills": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.config/opencode": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.hermes": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.local/share/e2b-agent": {
+            "exists": false,
+            "symlink": false
+          },
+          "/etc/codex/skills": {
+            "exists": false,
+            "symlink": false
+          }
+        },
+        "executables": {
+          "node": "/usr/local/bin/node",
+          "npm": "/usr/local/bin/npm",
+          "npx": "/usr/local/bin/npx",
+          "python3": "/usr/local/bin/python3",
+          "uv": null,
+          "uvx": null,
+          "git": "/usr/bin/git",
+          "rg": "/usr/local/bin/rg",
+          "codex": null,
+          "claude": null,
+          "opencode": "/usr/local/bin/opencode",
+          "hermes": null,
+          "run-agent": "/usr/local/bin/run-agent",
+          "dz": "/usr/local/bin/dz",
+          "skills-feature-adr": "/usr/local/bin/skills-feature-adr"
+        },
+        "nodePackages": {
+          "/opt/agent/node_modules/opencode-ai/package.json": {
+            "name": "opencode-ai",
+            "version": "1.18.35"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-feature-adr/package.json": {
+            "name": "@dzhechkov/skills-feature-adr",
+            "version": "1.5.18"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-mcp/package.json": {
+            "name": "@dzhechkov/skills-mcp",
+            "version": "0.3.11"
+          },
+          "/opt/harness/node_modules/@dzhechkov/harness-cli/package.json": {
+            "name": "@dzhechkov/harness-cli",
+            "version": "0.8.48"
+          }
+        },
+        "pythonMcp": {
+          "/usr/local/bin/python3": {
+            "exitCode": 0,
+            "packages": {}
+          }
+        },
+        "imageRuntime": "opencode"
+      },
+      "cliVersion": {
+        "exitCode": 0,
+        "stdout": "1.18.35",
+        "stderr": ""
+      },
+      "killReturned": true,
+      "cleanupStatus": 404,
+      "cleanupConfirmed": true,
+      "launcherMatchesLocalSource": true,
+      "versionStatus": "matches-pin"
+    },
+    {
+      "runtime": "claude-code",
+      "pin": {
+        "alias": "agent-claude-code-paths-20261010",
+        "templateId": "vl6tbwio7zfyeksnlm7o",
+        "buildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+        "baseAlias": "agent-claude-code-20261010"
+      },
+      "expectedVersion": "2.1.296",
+      "metadataStatus": 200,
+      "tags": [
+        {
+          "buildID": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+          "createdAt": "2026-10-11T08:58:27.958748Z",
+          "tag": "build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda"
+        },
+        {
+          "buildID": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+          "createdAt": "2026-10-11T08:16:54.212686Z",
+          "tag": "default"
+        }
+      ],
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "sandboxId": "inddfefqsyklzoycmiosa",
+      "inspection": {
+        "home": "/home/user",
+        "cwd": "/home/user",
+        "paths": {
+          "/opt/e2b-agent/runtime": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "f1c1f651bb68b8df1d019f201fc9082287317ff2b82bb939422ff33131eb9656"
+          },
+          "/opt/e2b-agent/run-agent.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb"
+          },
+          "/opt/e2b-agent/configure.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c"
+          },
+          "/opt/fm-gateway/bin/litellm": {
+            "exists": false,
+            "symlink": false
+          },
+          "/opt/hermes/.venv/bin/python": {
+            "exists": false,
+            "symlink": false
+          },
+          "/workspace": {
+            "exists": true,
+            "symlink": false
+          },
+          "/home/user/.claude": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.codex": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.agents/skills": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.config/opencode": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.hermes": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.local/share/e2b-agent": {
+            "exists": false,
+            "symlink": false
+          },
+          "/etc/codex/skills": {
+            "exists": false,
+            "symlink": false
+          }
+        },
+        "executables": {
+          "node": "/usr/local/bin/node",
+          "npm": "/usr/local/bin/npm",
+          "npx": "/usr/local/bin/npx",
+          "python3": "/usr/local/bin/python3",
+          "uv": null,
+          "uvx": null,
+          "git": "/usr/bin/git",
+          "rg": "/usr/local/bin/rg",
+          "codex": null,
+          "claude": "/usr/local/bin/claude",
+          "opencode": null,
+          "hermes": null,
+          "run-agent": "/usr/local/bin/run-agent",
+          "dz": "/usr/local/bin/dz",
+          "skills-feature-adr": "/usr/local/bin/skills-feature-adr"
+        },
+        "nodePackages": {
+          "/opt/agent/node_modules/@anthropic-ai/claude-code/package.json": {
+            "name": "@anthropic-ai/claude-code",
+            "version": "2.1.296"
+          },
+          "/opt/harness/node_modules/@dzhechkov/harness-cli/package.json": {
+            "name": "@dzhechkov/harness-cli",
+            "version": "0.8.48"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-feature-adr/package.json": {
+            "name": "@dzhechkov/skills-feature-adr",
+            "version": "1.5.18"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-mcp/package.json": {
+            "name": "@dzhechkov/skills-mcp",
+            "version": "0.3.11"
+          }
+        },
+        "pythonMcp": {
+          "/usr/local/bin/python3": {
+            "exitCode": 0,
+            "packages": {}
+          }
+        },
+        "imageRuntime": "claude-code"
+      },
+      "cliVersion": {
+        "exitCode": 0,
+        "stdout": "2.1.296 (Claude Code)",
+        "stderr": ""
+      },
+      "killReturned": true,
+      "cleanupStatus": 404,
+      "cleanupConfirmed": true,
+      "launcherMatchesLocalSource": true,
+      "versionStatus": "matches-pin"
+    },
+    {
+      "runtime": "hermes",
+      "pin": {
+        "alias": "agent-hermes-paths-20261010",
+        "templateId": "1waf6l4nk5uafh51opiy",
+        "buildId": "87bfee52-5e86-4300-ad57-00cdf45cdd36",
+        "baseAlias": "agent-hermes-20261010"
+      },
+      "expectedVersion": "v0.21.6",
+      "metadataStatus": 200,
+      "tags": [
+        {
+          "buildID": "87bfee52-5e86-4300-ad57-00cdf45cdd36",
+          "createdAt": "2026-10-11T08:58:30.320183Z",
+          "tag": "build-87bfee52-5e86-4300-ad57-00cdf45cdd36"
+        },
+        {
+          "buildID": "87bfee52-5e86-4300-ad57-00cdf45cdd36",
+          "createdAt": "2026-10-11T08:17:23.383818Z",
+          "tag": "default"
+        }
+      ],
+      "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "sandboxId": "ikag6vixjz1iqohylya52",
+      "inspection": {
+        "home": "/home/user",
+        "cwd": "/home/user",
+        "paths": {
+          "/opt/e2b-agent/runtime": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "d53ba9ce30ffd743f4f905a61ddcf2c4fe0e5c72a2cc57638657fdd4171d1f6f"
+          },
+          "/opt/e2b-agent/run-agent.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb"
+          },
+          "/opt/e2b-agent/configure.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c"
+          },
+          "/opt/fm-gateway/bin/litellm": {
+            "exists": false,
+            "symlink": false
+          },
+          "/opt/hermes/.venv/bin/python": {
+            "exists": true,
+            "symlink": true
+          },
+          "/workspace": {
+            "exists": true,
+            "symlink": false
+          },
+          "/home/user/.claude": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.codex": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.agents/skills": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.config/opencode": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.hermes": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.local/share/e2b-agent": {
+            "exists": false,
+            "symlink": false
+          },
+          "/etc/codex/skills": {
+            "exists": false,
+            "symlink": false
+          }
+        },
+        "executables": {
+          "node": "/usr/local/bin/node",
+          "npm": "/usr/local/bin/npm",
+          "npx": "/usr/local/bin/npx",
+          "python3": "/usr/local/bin/python3",
+          "uv": "/usr/local/bin/uv",
+          "uvx": "/usr/local/bin/uvx",
+          "git": "/usr/bin/git",
+          "rg": "/usr/local/bin/rg",
+          "codex": null,
+          "claude": null,
+          "opencode": null,
+          "hermes": "/usr/local/bin/hermes",
+          "run-agent": "/usr/local/bin/run-agent",
+          "dz": "/usr/local/bin/dz",
+          "skills-feature-adr": "/usr/local/bin/skills-feature-adr"
+        },
+        "nodePackages": {
+          "/opt/harness/node_modules/@dzhechkov/skills-mcp/package.json": {
+            "name": "@dzhechkov/skills-mcp",
+            "version": "0.3.11"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-feature-adr/package.json": {
+            "name": "@dzhechkov/skills-feature-adr",
+            "version": "1.5.18"
+          },
+          "/opt/harness/node_modules/@dzhechkov/harness-cli/package.json": {
+            "name": "@dzhechkov/harness-cli",
+            "version": "0.8.48"
+          }
+        },
+        "pythonMcp": {
+          "/usr/local/bin/python3": {
+            "exitCode": 0,
+            "packages": {}
+          },
+          "/opt/hermes/.venv/bin/python": {
+            "exitCode": 0,
+            "packages": {
+              "hermes-agent": "0.0.0"
+            }
+          }
+        },
+        "imageRuntime": "hermes"
+      },
+      "cliVersion": {
+        "exitCode": 0,
+        "stdout": "Hermes Agent vunknown (2026.9.24)\nInstall directory: /opt/hermes\nInstall method: unknown\nPython: 3.14.8\nOpenAI SDK: 2.24.0",
+        "stderr": ""
+      },
+      "killReturned": true,
+      "cleanupStatus": 404,
+      "cleanupConfirmed": true,
+      "launcherMatchesLocalSource": true,
+      "versionStatus": "unresolved-cli-reports-unknown"
+    },
+    {
+      "runtime": "codex",
+      "pin": {
+        "alias": "agent-codex-paths-20261010",
+        "templateId": "l5mrgp74c7ezpkwtd1g9",
+        "buildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+        "baseAlias": "agent-codex-20261010"
+      },
+      "expectedVersion": "0.162.1",
+      "metadataStatus": 200,
+      "tags": [
+        {
+          "buildID": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+          "createdAt": "2026-10-11T08:57:27.612608Z",
+          "tag": "build-b9f3b122-fdce-435e-b6cf-b905ac30af23"
+        },
+        {
+          "buildID": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+          "createdAt": "2026-10-11T08:17:56.73137Z",
+          "tag": "default"
+        }
+      ],
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "sandboxId": "ih4o89co2493pyhrnazz7",
+      "inspection": {
+        "home": "/home/user",
+        "cwd": "/home/user",
+        "paths": {
+          "/opt/e2b-agent/runtime": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "243b0dc9b847e66c440dca985e10fe0ce9e29c379b018ddd5747ba8948f84cc8"
+          },
+          "/opt/e2b-agent/run-agent.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb"
+          },
+          "/opt/e2b-agent/configure.py": {
+            "exists": true,
+            "symlink": false,
+            "sha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c"
+          },
+          "/opt/fm-gateway/bin/litellm": {
+            "exists": true,
+            "symlink": false
+          },
+          "/opt/hermes/.venv/bin/python": {
+            "exists": false,
+            "symlink": false
+          },
+          "/workspace": {
+            "exists": true,
+            "symlink": false
+          },
+          "/home/user/.claude": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.codex": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.agents/skills": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.config/opencode": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.hermes": {
+            "exists": false,
+            "symlink": false
+          },
+          "/home/user/.local/share/e2b-agent": {
+            "exists": false,
+            "symlink": false
+          },
+          "/etc/codex/skills": {
+            "exists": false,
+            "symlink": false
+          }
+        },
+        "executables": {
+          "node": "/usr/local/bin/node",
+          "npm": "/usr/local/bin/npm",
+          "npx": "/usr/local/bin/npx",
+          "python3": "/usr/local/bin/python3",
+          "uv": "/usr/local/bin/uv",
+          "uvx": null,
+          "git": "/usr/bin/git",
+          "rg": "/usr/local/bin/rg",
+          "codex": "/usr/local/bin/codex",
+          "claude": null,
+          "opencode": null,
+          "hermes": null,
+          "run-agent": "/usr/local/bin/run-agent",
+          "dz": "/usr/local/bin/dz",
+          "skills-feature-adr": "/usr/local/bin/skills-feature-adr"
+        },
+        "nodePackages": {
+          "/opt/agent/node_modules/@openai/codex-linux-x64/package.json": {
+            "name": "@openai/codex",
+            "version": "0.162.1-linux-x64"
+          },
+          "/opt/agent/node_modules/@openai/codex/package.json": {
+            "name": "@openai/codex",
+            "version": "0.162.1"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-feature-adr/package.json": {
+            "name": "@dzhechkov/skills-feature-adr",
+            "version": "1.5.18"
+          },
+          "/opt/harness/node_modules/@dzhechkov/skills-mcp/package.json": {
+            "name": "@dzhechkov/skills-mcp",
+            "version": "0.3.11"
+          },
+          "/opt/harness/node_modules/@dzhechkov/harness-cli/package.json": {
+            "name": "@dzhechkov/harness-cli",
+            "version": "0.8.48"
+          }
+        },
+        "pythonMcp": {
+          "/usr/local/bin/python3": {
+            "exitCode": 0,
+            "packages": {}
+          },
+          "/opt/fm-gateway/bin/python": {
+            "exitCode": 0,
+            "packages": {
+              "litellm": "1.104.2",
+              "mcp": "2.3.0",
+              "litellm-enterprise": "0.1.71",
+              "litellm-proxy-extras": "0.4.102.post1",
+              "mcp-types": "2.3.0"
+            }
+          }
+        },
+        "imageRuntime": "codex"
+      },
+      "cliVersion": {
+        "exitCode": 0,
+        "stdout": "codex-cli 0.162.1",
+        "stderr": ""
+      },
+      "killReturned": true,
+      "cleanupStatus": 404,
+      "cleanupConfirmed": true,
+      "launcherMatchesLocalSource": true,
+      "versionStatus": "matches-pin"
+    }
+  ],
+  "method": {
+    "controlMetadata": "GET /templates/{templateId}/tags before sandbox create",
+    "transport": "existing loopback control 4300 / sandbox 4302; SDK e2b 2.46.1",
+    "concurrency": 1,
+    "timeoutMs": 90000,
+    "commandCwd": "SDK default, observed /home/user",
+    "checks": [
+      "python read-only filesystem and installed distribution metadata",
+      "runtime --version",
+      "kill created sandbox only, then GET /sandboxes/{id} must be 404"
+    ],
+    "npmScanScope": "Immediate packages and scoped packages under /opt/agent/node_modules, /opt/harness/node_modules, /usr/local/lib/node_modules; nested bundled dependencies not exhaustively scanned",
+    "pythonScanScope": "importlib.metadata distributions in system Python, Hermes venv and gateway venv when present; name filter mcp/litellm/hermes",
+    "notTested": [
+      "FM calls",
+      "native selected-only discovery",
+      "MCP connection or execution",
+      "plugin lifecycle",
+      "stream parsing",
+      "UI acceptance",
+      "Hermes source commit verification"
+    ]
+  },
+  "localSourceHashes": {
+    "e2b-template/run-agent.py": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+    "e2b-template/configure.py": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c"
+  },
+  "completedAt": "2026-10-12T15:12:52.268577+00:00"
+}
