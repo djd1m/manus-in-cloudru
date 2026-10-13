@@ -1,0 +1,137 @@
+{
+  "schema": "s4a-owned-qa-observer/2",
+  "startedAt": "2026-10-12T23:57:56.152Z",
+  "observedAt": "2026-10-12T23:59:47.810Z",
+  "done": true,
+  "schemaName": "s4a_liveqa_20261013",
+  "scope": "Only fresh s4a-qa accounts in dedicated QA schema",
+  "userIds": [
+    "4ceb5494-591e-4195-abdc-80c5456eced3"
+  ],
+  "tasks": [
+    {
+      "id": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "runtime_validation",
+      "status": "completed",
+      "sandboxId": "ig4wwewljky9hqt7guvms",
+      "createOutcome": "known",
+      "cleanupState": "confirmed"
+    },
+    {
+      "id": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "user",
+      "status": "completed",
+      "sandboxId": "imm18wqtkgjoo8nnlpmh7",
+      "createOutcome": "known",
+      "cleanupState": "confirmed"
+    }
+  ],
+  "transitions": [
+    {
+      "at": "2026-10-12T23:58:20.017Z",
+      "id": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "runtime_validation",
+      "status": "executing",
+      "sandboxId": null,
+      "createOutcome": "pending",
+      "cleanupState": "unknown"
+    },
+    {
+      "at": "2026-10-12T23:58:20.273Z",
+      "id": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "runtime_validation",
+      "status": "executing",
+      "sandboxId": "ig4wwewljky9hqt7guvms",
+      "createOutcome": "known",
+      "cleanupState": "pending"
+    },
+    {
+      "at": "2026-10-12T23:58:25.887Z",
+      "id": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "runtime_validation",
+      "status": "completed",
+      "sandboxId": "ig4wwewljky9hqt7guvms",
+      "createOutcome": "known",
+      "cleanupState": "confirmed"
+    },
+    {
+      "at": "2026-10-12T23:58:28.185Z",
+      "id": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "user",
+      "status": "executing",
+      "sandboxId": null,
+      "createOutcome": "pending",
+      "cleanupState": "unknown"
+    },
+    {
+      "at": "2026-10-12T23:58:28.441Z",
+      "id": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "user",
+      "status": "executing",
+      "sandboxId": "imm18wqtkgjoo8nnlpmh7",
+      "createOutcome": "known",
+      "cleanupState": "pending"
+    },
+    {
+      "at": "2026-10-12T23:58:41.221Z",
+      "id": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "userId": "4ceb5494-591e-4195-abdc-80c5456eced3",
+      "purpose": "user",
+      "status": "completed",
+      "sandboxId": "imm18wqtkgjoo8nnlpmh7",
+      "createOutcome": "known",
+      "cleanupState": "confirmed"
+    }
+  ],
+  "toolObservations": [
+    {
+      "taskId": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "tool": "Bash",
+      "fixedScriptInvocation": true,
+      "managedProbePathReferenced": true
+    },
+    {
+      "taskId": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "tool": "Read",
+      "fixedScriptInvocation": false,
+      "managedProbePathReferenced": false
+    },
+    {
+      "taskId": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "tool": "Write",
+      "fixedScriptInvocation": false,
+      "managedProbePathReferenced": false
+    },
+    {
+      "taskId": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "tool": "Write",
+      "fixedScriptInvocation": false,
+      "managedProbePathReferenced": false
+    }
+  ],
+  "artifactObservations": [
+    {
+      "taskId": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "path": "runtime-check.txt",
+      "size": 48,
+      "sha256": "865edbebbdff2f099603d9b7b9ad05845e144029cd6072a2fe0af0cdfc5ce22c",
+      "selectedSourceProofExact": null
+    },
+    {
+      "taskId": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "path": "runtime-proof.txt",
+      "size": 22,
+      "sha256": "cd22ccb1b169ad4d84e7af316838852c883568fe9bb2ea00e1a0c2eb5d550268",
+      "selectedSourceProofExact": true
+    }
+  ],
+  "providerKeyCaptured": false,
+  "rawPromptsCaptured": false
+}

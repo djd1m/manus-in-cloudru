@@ -669,6 +669,132 @@
         "build:web"
       ],
       "mode": "S3 accepted product971b455/browser9dcf430/test-isolationb4299d1; final local gates incl mandatory S3_E2E; live L2/L3 attempt3 exact48bytes/no env repair/cleanup404; L1/L4-L6 lineage on unchanged validation code; main activation health/browser smoke PASS; Claude only"
+    },
+    {
+      "id": "personal-runtime",
+      "acceptance": {
+        "AC-045": [
+          "apps/api/src/__tests__/personal-runtime-validation-db.test.ts",
+          "apps/api/src/__tests__/runtime-identity.test.ts",
+          "apps/api/src/__tests__/personal-runtime-availability.test.ts"
+        ],
+        "AC-046": [
+          "apps/api/src/__tests__/model-metadata.test.ts",
+          "apps/api/src/__tests__/fm-settings-db.test.ts",
+          "apps/api/src/__tests__/personal-runtime-validation-db.test.ts",
+          "apps/api/src/__tests__/runtime-settings-db.test.ts"
+        ],
+        "AC-047": [
+          "apps/api/src/__tests__/runtime-launch.test.ts",
+          "apps/api/src/__tests__/personal-runtime-boundary.test.ts",
+          "apps/api/src/__tests__/personal-runtime-validation.test.ts"
+        ],
+        "AC-048": [
+          "packages/sandbox/src/__tests__/claude-event-parser-s4a.test.ts",
+          "packages/sandbox/src/__tests__/claude-event-parser.test.ts",
+          "packages/sandbox/src/__tests__/claude-runtime-adapter.test.ts"
+        ],
+        "AC-049": [
+          "apps/web/src/components/personal-runtime-panel.test.tsx",
+          "apps/web/src/components/task-create-dialog-personal.test.tsx",
+          "apps/web/src/components/runtime-settings-a-poll.test.tsx",
+          "e2e/settings-load-race.spec.ts",
+          "e2e/personal-runtime-local.spec.ts"
+        ],
+        "AC-050": [
+          "packages/sandbox/src/__tests__/claude-runtime-adapter.test.ts",
+          "apps/api/src/__tests__/personal-runtime-validation-db.test.ts",
+          "apps/api/src/__tests__/harness-validation-db.test.ts",
+          "e2e/personal-runtime-local.spec.ts"
+        ],
+        "AC-051": [
+          "apps/api/src/__tests__/runtime-launch.test.ts",
+          "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+          "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+          "e2e/runtime-harness-preparation-api.spec.ts",
+          "e2e/personal-runtime-local.spec.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/personal-runtime/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/tasks.md",
+        "features/runtime-adapters/s4a/01_requirements.md",
+        "features/runtime-adapters/s4a/03_adr/001-reuse-internal-task-for-personal-check.md",
+        "features/runtime-adapters/s4a/04_domain_model.md",
+        "features/runtime-adapters/s4a/05_architecture.md",
+        "features/runtime-adapters/s4a/06_implementation_plan.md",
+        "features/runtime-adapters/s4a/AUTOPILOT.md",
+        "features/runtime-adapters/s4a/SECOND-API-DB-REVIEW.md",
+        "features/runtime-adapters/s4a/SECOND-RUNNER-REVIEW.md",
+        "features/runtime-adapters/s4a/FINAL-UI-FIX-REVIEW.md",
+        "features/runtime-adapters/s4a/PROBE-SCRIPT-FIX-REVIEW.md",
+        "features/runtime-adapters/s4a/probe-script-fix/INDEPENDENT-REVIEW.md",
+        "features/runtime-adapters/s4a/LIVE-NEGATIVE-SUPPLEMENT.md",
+        "features/runtime-adapters/s4a/evidence/probe-delivery-recovery.json",
+        "features/runtime-adapters/s4a/evidence/b2b5-validation.json",
+        "docs/evidence/runtime-personal-validation.md",
+        "docs/evidence/s4a-live-observer-attempt1.json",
+        "docs/evidence/s4a-live-probe-failure-attempt1.json",
+        "docs/evidence/s4a-live-cleanup-attempt1.json",
+        "docs/evidence/s4a-live-observer-attempt2.json",
+        "docs/evidence/s4a-live-cleanup-attempt2.json",
+        "docs/evidence/s4a-live-negative-supplement.json",
+        "docs/evidence/s4a-negative-ready.png",
+        "docs/evidence/runtime-native-event-shapes.json",
+        "docs/evidence/runtime-native-auth-failure-shapes.json",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "docs/evidence/s4a-main-activation.json",
+        "docs/evidence/main-service-supervision.json",
+        "features/runtime-adapters/s4a/MAIN-ACTIVATION.md",
+        "features/runtime-adapters/s4a/MAIN-SERVICE-SUPERVISION.md",
+        "docs/evidence/main-service-detached-start.json"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/assets/harness-prepare.py",
+        "scripts/copy-sandbox-asset.mjs",
+        "packages/shared/src/model-metadata.ts",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "playwright.personal.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".env.example"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:web",
+        "test:e2e",
+        "test:e2e:preparation",
+        "test:e2e:personal:local",
+        "typecheck",
+        "build:api",
+        "build:web"
+      ],
+      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; ordinary startup healthy, LaunchAgent supervision not established; other runtime adapters/MCP/B-C future"
     }
   ]
 }

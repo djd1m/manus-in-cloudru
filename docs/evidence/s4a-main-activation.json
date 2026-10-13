@@ -1,0 +1,86 @@
+{
+  "schema": "s4a-main-activation/1",
+  "startedAt": "2026-10-13T00:08:59.661Z",
+  "sourceCommit": "0fce09273cfcb9ff412c75a7d219c62a99cc0722",
+  "acceptedSource": "85776d2245a1793fbf6aefdd7a7b1a84d4241f2f",
+  "sourceProductDiffEmpty": true,
+  "preflight": {
+    "activeTasks": 0,
+    "unsettledPreparations": 0,
+    "unsettledTasks": 0,
+    "ownerModel": "MiniMaxAI/MiniMax-M2.5",
+    "mainListenersAlreadyAbsent": true
+  },
+  "qaClosure": {
+    "pidsStopped": [
+      46077,
+      46076
+    ],
+    "emptySchemaVerified": true,
+    "negativeSandboxesRechecked404": 3
+  },
+  "builds": {
+    "dependencies": "npm ci --ignore-scripts --no-audit --no-fund",
+    "allRequiredBuilds": "PASS",
+    "webDist": ".next-s4a-publish"
+  },
+  "status": "PASS",
+  "backup": {
+    "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/backups/pre-s4a-20261013T000859Z",
+    "directoryMode": "0700",
+    "manifestMode": "0600",
+    "filesVerified": 1839,
+    "bytes": 79267578,
+    "cleanShutdownConfirmed": true,
+    "allChecksumsMatch": true,
+    "restoreTested": false
+  },
+  "postgresRestarted": true,
+  "migration": {
+    "count": 9,
+    "last": "202610130001_personal_runtime"
+  },
+  "preservation": {
+    "ownerModelUnchanged": true,
+    "ownerEncryptedKeyBytesUnchanged": true,
+    "envFileBytesUnchanged": true,
+    "ownerClaudeEnabled": true,
+    "ownerHasNoCheck": true,
+    "automaticPersonalCheckPerformed": false
+  },
+  "postflight": {
+    "apiHealthHttp": 200,
+    "webLoginHttp": 200,
+    "browserLoginVisible": true,
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparations": 0,
+    "assetHelperMatches": true,
+    "operatorAssetRevision": "s3-qa-971b455-20261013-v3",
+    "imageDigest": null
+  },
+  "completedAt": "2026-10-13T00:09:50.189Z",
+  "services": {
+    "api": {
+      "pid": 57644,
+      "port": 4210,
+      "toolSession": 55314
+    },
+    "web": {
+      "pid": 57678,
+      "port": 3210,
+      "toolSession": 24225,
+      "distDir": ".next-s4a-publish"
+    },
+    "postgres": {
+      "pid": 57185,
+      "port": 55433
+    }
+  },
+  "tlsVerificationEnabled": true,
+  "corporateCaExplicit": true,
+  "databaseResetPerformed": false,
+  "productCodeEdited": false,
+  "lockfileChanged": false,
+  "restoreTested": false
+}

@@ -39,3 +39,6 @@ Scenario: full fresh browser suite includes original workspace/manual cases and 
 
 ## S3 current-source extension
 S2-only restrictions above describe import admission without preparation. Accepted [S3](../harness-preparation/spec.md) adds explicit checked recipe eligibility while preserving source classification and unchanged passive/manual paths; import itself still never executes code. S3 source/live QA is accepted but main is activated with recorded health/browser smoke. No universal native/plugin/runtime availability follows from this extension.
+
+## Accepted S4a extension
+[Personal Claude runtime](../personal-runtime/spec.md) now adds enabled/latest-check readiness, preserved default/task override semantics and snapshotv4 around existing v1–v3 source/recipe material. Earlier scenarios describe their original slice; they do not bypass the new gate for newly authorized tasks after S4a activation. S4a source/live QA is accepted, main activated after backup/migration and health/browser smoke. Other3 adapters, S5 and B/C remain future.

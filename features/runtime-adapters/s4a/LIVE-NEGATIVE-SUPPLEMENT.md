@@ -1,0 +1,14 @@
+# S4a bounded live negative/UI supplement
+
+2026-10-13, actual code `85776d2245a1793fbf6aefdd7a7b1a84d4241f2f`. [Sanitized receipt](../../../docs/evidence/s4a-live-negative-supplement.json). Isolated UI3224/API4224, database manusru_e2e/schema s4a_liveqa_20261013, fresh s4a-qa account. **PASS:24 checks, exactly3 admitted starts**, no automatic provider retries or extra recheck after a missed window.
+
+1. Saved approved dedicated key and M2.5 through UI, verified cleared key input. Personal Claude check succeeded/ready with confirmed cleanup; captured owned check/internal-task/sandbox IDs and independently received404 for that sandbox.
+2. Created manual default/override harnesses. UI default change preserved ready/checkID/checkedAt. Exact override card selected the task without changing default. A harmless long-wait task reached executing with known sandbox and an observed tool event; UI interruption produced interrupted/confirmed, sandbox404. Cancelling an ordinary task preserved personal readiness.
+3. Model-only edit to an unknown QA model removed readiness; task submission returned409 with owned task count unchanged. No call to the unknown model was made. Restoring M2.5 changed generation but did not revive the old check. UI disable/re-enable likewise did not manufacture ready.
+4. Third and final start was a new personal check. After its sandbox ID became known, UI cancellation succeeded before completion. Internal task reached interrupted, latest check did not become succeeded/ready, cleanup confirmed and sandbox404. No timing-miss retry was needed.
+
+[Safe screenshot](../../../docs/evidence/s4a-negative-ready.png) was captured after key field cleared and actual UI showed “Проверена и доступна для задач” plus successful check/confirmed cleanup. It was visually inspected; no credential/trace/video or raw prompts/streams were saved.
+
+All three created sandbox IDs were independently checked404 before deleting only this QA owner's terminal/cleanup-confirmed tasks/checks/user and cascading FM/session/library rows. Readback confirms zero own user/FM/task/check rows. Other users/schemas and main4210/3210 were untouched; QA services remain running for root coordination. No schema reset/drop.
+
+This is a scoped supplement to root's separate positive48-byte personal probe and22-byte selected-source artifact proof, not a repetition of those exact artifact assertions. No key-replacement/delete-recreate ABA, late callback races, cross-owner/internal-route matrix or forced cleanup failure was attempted live here; those remain the named real DB/API test evidence. Three starts bound deliberate task/check work, not independently measured provider HTTP retries or billing. Codex/OpenCode/Hermes and S5 remain outside acceptance. Root owns final OpenSpec/baseline and activation.

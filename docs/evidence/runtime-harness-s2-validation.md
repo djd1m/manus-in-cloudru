@@ -15,3 +15,5 @@ Reproducible verify commands: `npm run test:api`, `npm run test:db`, `npm run te
 Scope: catalogue/SKILL/ZIP/public-Git source admission and passive Claude bridge. Native executable activation, startup recipes/keyless validation, other application runtime adapters and external MCP remain S3/S4/S5. B/C remain design references without production switch. Separate image/package-egress/relay primitive receipts do not activate these features.
 
 Runtime dependency audit on the accepted S2 dependency tree: zero findings (npm audit --omit=dev); this is dependency-advisory evidence, not a replacement for source review.
+
+Current-source extension: [S4a personal Claude readiness](runtime-personal-validation.md) is separately accepted with main activation pending. This historical slice receipt is unchanged in scope; its pass is not a personal runtime-check substitute. New v4 readiness-authorized task launches preserve legacy v1–v3 data/source/recipe behavior.

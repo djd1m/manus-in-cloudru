@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-12T23:52:14.253158+00:00",
+  "task": "97f58689-666e-432c-9bd0-1d143b7fbdfa",
+  "turn": "turn-59a60a9b-31a7-4326-a726-d4440c8737fe",
+  "serviceOutcome": "failed internal_error at delivery; retryable false",
+  "snapshot": "a3c4768a-9d3f-52ce-9d3f-63b66c5a2752",
+  "capturedFiles": 76,
+  "base": "259483ee73c3443f7464bb04a95dc6a81052ff23",
+  "parent": "b2b583a6dd1ccf3b13995945606ebafd1492ca19",
+  "reportedRemoteLocalCommit": "66e49562627ffba5603f7abf0da277253dcf053c",
+  "reportedCommitFetched": false,
+  "recoveredCommit": "85776d2",
+  "method": "Exact complete provider patch snapshot applied on base, index moved to parent; only4filedelta remained; no root application logic edits",
+  "review": "PROBE-SCRIPT-FIX-REVIEW.md scoped GO",
+  "verification": "typecheck PASS; remaining gates running; live not accepted yet"
+}

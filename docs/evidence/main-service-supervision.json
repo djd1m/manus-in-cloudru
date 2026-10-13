@@ -1,0 +1,84 @@
+{
+  "schema": "main-service-supervision/1",
+  "observedAt": "2026-10-13T00:19:12.818Z",
+  "status": "BLOCKED_NOT_SUPERVISED_FALLBACK_RESTORED",
+  "scope": "Owned API/web LaunchAgents only; PG/tunnel unchanged",
+  "plists": [
+    "/Users/dpzhechkov/Library/LaunchAgents/ru.cloudmanus.api.plist",
+    "/Users/dpzhechkov/Library/LaunchAgents/ru.cloudmanus.web.plist"
+  ],
+  "plistLintPassed": true,
+  "credentialsInPlist": false,
+  "envFileEdited": false,
+  "labels": [
+    "ru.cloudmanus.api",
+    "ru.cloudmanus.web"
+  ],
+  "guiDomain": "gui/501",
+  "keepAlive": true,
+  "throttleSeconds": 10,
+  "node": "/opt/homebrew/bin/node",
+  "cwd": "/Users/dpzhechkov/Documents/cloudru-manus",
+  "webDist": ".next-s4a-publish",
+  "tlsVerificationEnabled": true,
+  "corporateCaExplicit": true,
+  "privateLogDirectory": "/Users/dpzhechkov/Library/Logs/cloudru-manus",
+  "logDirectoryMode": "0700",
+  "logFileMode": "0600",
+  "preflight": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparations": 0,
+    "previousOwnedPids": [
+      57644,
+      57678
+    ]
+  },
+  "attempt": {
+    "launchAgentPids": [
+      65139,
+      65141
+    ],
+    "launchctlReportedRunning": true,
+    "listenersAppeared": false,
+    "applicationLogsEmpty": true,
+    "sampledBlockedStack": [
+      "node::Dotenv::ParsePath",
+      "uv_fs_open",
+      "__open"
+    ],
+    "applicationCodeReached": false,
+    "cause": "Unresolved filesystem open during env-file loading; possible OS privacy access boundary, not established"
+  },
+  "rollback": {
+    "ownedJobsBootedOut": true,
+    "ownedLabelsDisabled": true,
+    "fallbackServicesStarted": true,
+    "pgOrTunnelChanged": false,
+    "fallbackPids": {
+      "api": 66763,
+      "web": 66785
+    },
+    "execSessions": {
+      "api": 1010,
+      "web": 20827
+    }
+  },
+  "readbacks": [
+    {
+      "observedAt": "2026-10-13T00:19:12.818Z",
+      "apiHealthHttp": 200,
+      "webLoginHttp": 200,
+      "realBrowserLoginVisible": true
+    },
+    {
+      "observedAt": "2026-10-13T00:19:46.891Z",
+      "apiPid": 66763,
+      "webPid": 66785,
+      "apiHealthHttp": 200,
+      "webLoginHttp": 200
+    }
+  ],
+  "rebootReadinessClaimed": false,
+  "priorS3DisappearanceCause": "unknown"
+}

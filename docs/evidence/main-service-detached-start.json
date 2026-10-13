@@ -1,0 +1,67 @@
+{
+  "schema": "main-service-detached-start/1",
+  "scope": "Read-only evidence for root-started ordinary detached OS sessions; not launchd/reboot supervision",
+  "source": "0fce092/85776d2",
+  "operatorMetadataPath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/detached-services.json",
+  "operatorRecordedStart": "2026-10-13T00:35:45.259858+00:00",
+  "envFileChanged": false,
+  "healthRoute": {
+    "source": "apps/api/src/app.ts",
+    "handlerPath": "/health",
+    "registeredPrefix": "/api",
+    "effectivePath": "/api/health"
+  },
+  "readbacks": [
+    {
+      "observedAt": "2026-10-13T00:46:03.051Z",
+      "api": {
+        "pid": 90393,
+        "ppid": 1,
+        "pgid": 90393
+      },
+      "web": {
+        "pid": 90394,
+        "ppid": 1,
+        "pgid": 90394
+      },
+      "apiListenerMatches": true,
+      "webListenerMatches": true,
+      "apiHealthHttp": 200,
+      "webLoginHttp": 200
+    },
+    {
+      "observedAt": "2026-10-13T00:46:14.070Z",
+      "api": {
+        "pid": 90393,
+        "ppid": 1,
+        "pgid": 90393
+      },
+      "web": {
+        "pid": 90394,
+        "ppid": 1,
+        "pgid": 90394
+      },
+      "apiListenerMatches": true,
+      "webListenerMatches": true,
+      "apiHealthHttp": 200,
+      "webLoginHttp": 200
+    }
+  ],
+  "logs": {
+    "api": {
+      "path": "/Users/dpzhechkov/Library/Logs/cloudru-manus/api.detached.log",
+      "mode": "600"
+    },
+    "web": {
+      "path": "/Users/dpzhechkov/Library/Logs/cloudru-manus/web.detached.log",
+      "mode": "600"
+    }
+  },
+  "launchAgentsStillFailed": true,
+  "pgManual": true,
+  "noAutomaticPersonalChecks": true,
+  "unprefixedHealthHttp": 404,
+  "realBrowserLoginVisible": true,
+  "status": "PASS_DETACHED_READBACK",
+  "completedAt": "2026-10-13T00:46:14.189Z"
+}

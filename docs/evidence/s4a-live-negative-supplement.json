@@ -1,0 +1,178 @@
+{
+  "schema": "s4a-live-negative-supplement/1",
+  "codeSha": "85776d2245a1793fbf6aefdd7a7b1a84d4241f2f",
+  "startedAt": "2026-10-13T00:03:03.781Z",
+  "scope": "Bounded personal Claude/default/stale/cancellation supplement",
+  "startCap": 3,
+  "starts": 3,
+  "checks": [
+    {
+      "name": "key_input_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "check_admitted_1",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_check_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "resource_cleanup_843b4881-8d23-457c-a38f-003927f7d61d",
+      "status": "PASS"
+    },
+    {
+      "name": "default_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "default_preserves_ready_check_timestamp",
+      "status": "PASS"
+    },
+    {
+      "name": "ordinary_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "task_cancel_window",
+      "status": "PASS"
+    },
+    {
+      "name": "task_override_preserves_default",
+      "status": "PASS"
+    },
+    {
+      "name": "ordinary_task_interrupted",
+      "status": "PASS"
+    },
+    {
+      "name": "resource_cleanup_d3e96c7e-8059-4840-b560-73ee5e907af0",
+      "status": "PASS"
+    },
+    {
+      "name": "task_cancel_preserves_runtime_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "model_saved_QA/Unsupported-Model",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown_model_stales_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "stale_refusal_no_allocation",
+      "status": "PASS"
+    },
+    {
+      "name": "model_saved_MiniMaxAI/MiniMax-M2.5",
+      "status": "PASS"
+    },
+    {
+      "name": "restored_model_requires_new_check",
+      "status": "PASS"
+    },
+    {
+      "name": "disabled_not_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "reenabled_not_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "check_admitted_3",
+      "status": "PASS"
+    },
+    {
+      "name": "check_cancel_known_sandbox",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_check_task_interrupted",
+      "status": "PASS"
+    },
+    {
+      "name": "resource_cleanup_ebf09a7a-3be2-4d38-b430-137d56cdfcde",
+      "status": "PASS"
+    },
+    {
+      "name": "cancelled_check_not_ready",
+      "status": "PASS"
+    }
+  ],
+  "resources": [
+    {
+      "id": "843b4881-8d23-457c-a38f-003927f7d61d",
+      "status": "completed",
+      "purpose": "runtime_validation",
+      "cleanupState": "confirmed",
+      "createOutcome": "known",
+      "sandboxId": "ipzw1bzzdpvmikbdy09mz",
+      "cleanupHttpStatus": 404
+    },
+    {
+      "id": "d3e96c7e-8059-4840-b560-73ee5e907af0",
+      "status": "interrupted",
+      "purpose": "user",
+      "cleanupState": "confirmed",
+      "createOutcome": "known",
+      "sandboxId": "inw7m343yli524vxfrcut",
+      "cleanupHttpStatus": 404
+    },
+    {
+      "id": "ebf09a7a-3be2-4d38-b430-137d56cdfcde",
+      "status": "interrupted",
+      "purpose": "runtime_validation",
+      "cleanupState": "confirmed",
+      "createOutcome": "known",
+      "sandboxId": "i2g9aqlxivjt0ny227w0n",
+      "cleanupHttpStatus": 404
+    }
+  ],
+  "providerRetries": 0,
+  "qaUserId": "3d2bca5c-c1cf-45ce-8730-181caa391f21",
+  "firstCheck": {
+    "id": "264ee02b-3e6d-4aa3-89b1-ed8ab5af4aff",
+    "taskId": "843b4881-8d23-457c-a38f-003927f7d61d",
+    "checkedAt": "2026-10-13T00:03:10.529Z"
+  },
+  "taskCancelObservation": {
+    "taskId": "d3e96c7e-8059-4840-b560-73ee5e907af0",
+    "toolCallObserved": true
+  },
+  "lastCheck": {
+    "id": "93bacfe9-26e4-4ec4-a1a3-1a911e4d0e32",
+    "taskId": "ebf09a7a-3be2-4d38-b430-137d56cdfcde",
+    "status": "interrupted"
+  },
+  "status": "PASS",
+  "finalCleanup": [
+    {
+      "sandboxId": "i2g9aqlxivjt0ny227w0n",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "inw7m343yli524vxfrcut",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ipzw1bzzdpvmikbdy09mz",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedCleanupConfirmed": true,
+  "qaDataDeleted": true,
+  "completedAt": "2026-10-13T00:03:18.830Z",
+  "cleanupReadback": {
+    "user": 0,
+    "fmSettings": 0,
+    "tasks": 0,
+    "checks": 0
+  },
+  "screenshot": "s4a-negative-ready.png",
+  "screenshotVisuallyVerified": true,
+  "billingLimitation": "Three admitted starts; native internal request counts/provider billing not measured"
+}

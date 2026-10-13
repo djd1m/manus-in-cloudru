@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-12T23:59:47.665Z",
+  "commit": "85776d2",
+  "attempt": 2,
+  "status": "PASS",
+  "sandboxes": [
+    {
+      "sandboxId": "ig4wwewljky9hqt7guvms",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "imm18wqtkgjoo8nnlpmh7",
+      "httpStatus": 404
+    }
+  ],
+  "remainingQaRows": {
+    "users": 0,
+    "fm": 0,
+    "tasks": 0,
+    "checks": 0
+  },
+  "managedScriptInvocationObserved": true,
+  "artifacts": [
+    {
+      "taskId": "cd13e69c-08cc-4c50-8d41-eb081eb8b6db",
+      "path": "runtime-check.txt",
+      "size": 48,
+      "sha256": "865edbebbdff2f099603d9b7b9ad05845e144029cd6072a2fe0af0cdfc5ce22c",
+      "selectedSourceProofExact": null
+    },
+    {
+      "taskId": "66c20a24-4264-458d-b82f-11f20600c7e9",
+      "path": "runtime-proof.txt",
+      "size": 22,
+      "sha256": "cd22ccb1b169ad4d84e7af316838852c883568fe9bb2ea00e1a0c2eb5d550268",
+      "selectedSourceProofExact": true
+    }
+  ],
+  "realStarts": 2,
+  "scope": "Real Claude/M2.5 personalcheck then selected SKILL task, exact browser download; cleanup independently checked; no cancellation acceptance claimed here"
+}

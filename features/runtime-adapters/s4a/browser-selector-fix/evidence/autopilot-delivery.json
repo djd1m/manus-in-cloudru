@@ -1,0 +1,24 @@
+{
+  "taskId": "3cbd2692-4a7d-4ec4-97c2-3b641fe68f29",
+  "model": "gpt-6-sol",
+  "mode": {
+    "planning": false,
+    "validation": true
+  },
+  "base": "85776d2245a1793fbf6aefdd7a7b1a84d4241f2f",
+  "deliveredCommit": "e3e97acdcad1be6773cf8e4179ee5df52d2d7427",
+  "mainIntegration": "bfdd82561f2f171857bc51f9f5585c2d45a6ad08",
+  "mergeRequest": "https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp/-/merge_requests/5",
+  "changedFiles": [
+    "e2e/workspace.spec.ts"
+  ],
+  "scope": "Two exact accessible-name selectors; no production behavior change",
+  "independentReview": "INDEPENDENT-REVIEW.md",
+  "remoteTests": "Blocked before browser tests by Prisma binary HTTP403; no remote PASS claimed",
+  "rootTargetedBrowser": {
+    "command": "npm run test:e2e -- e2e/workspace.spec.ts -g 'mobile navigation and API error state remain usable'",
+    "outcome": "PASS",
+    "passed": 1
+  },
+  "fullGateEvidence": "docs/evidence/feature-hashes.json generated separately after successful docs:record; this receipt does not assert full gate outcome"
+}
