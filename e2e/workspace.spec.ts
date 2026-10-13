@@ -146,8 +146,8 @@ test('mobile navigation and API error state remain usable', async ({ page }) => 
   await page.route('**/api/settings/fm', async (route) => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ message: 'Сервис временно недоступен' }) }));
   await page.reload();
   await expect(page.getByText('Сервис временно недоступен')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Повторить' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Повторить', exact: true })).toBeVisible();
   await page.unrouteAll();
-  await page.getByRole('button', { name: 'Повторить' }).click();
+  await page.getByRole('button', { name: 'Повторить', exact: true }).click();
   await expect(page.getByLabel('ID модели')).toBeVisible();
 });
