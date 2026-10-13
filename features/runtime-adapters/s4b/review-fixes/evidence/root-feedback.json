@@ -1,0 +1,26 @@
+{
+  "taskId": "0f65bc90-b802-471d-bbea-c97db4136c8f",
+  "turnId": "turn-60d1703f-2f43-4d9c-953b-0d904a79d1c8",
+  "reviewedSnapshots": [
+    "e0877ce8-8656-58af-81e8-e313916c80a5",
+    "1b34d3c1-2e7e-5c82-b178-ef781658d8e3"
+  ],
+  "round2PatchSha256": "64dc434725a94cd59e0e5096b2d155845d00c4e577e5112cb3deae7e260b0317",
+  "sourceMessageId": "aa7705f1-7c30-4b92-aaa3-559b8fbc016d",
+  "inputSeq": 155,
+  "disposition": "accepted",
+  "consumptionNotYetEstablished": true,
+  "scope": [
+    "runtime preparation history/default guards/lazy init",
+    "compact runtime-context A UI and causal tests",
+    "native skill root/parent directory consistency",
+    "post-login env/cwd executable identity",
+    "bounded incremental stream",
+    "public pinned TOML dependency",
+    "cross-runtime DB and UI negatives"
+  ],
+  "planReview": "INDEPENDENT-REVIEW.md",
+  "status": "CHANGES_REQUIRED",
+  "liveRun": false,
+  "at": "2026-10-13T07:15:52.918017+00:00"
+}

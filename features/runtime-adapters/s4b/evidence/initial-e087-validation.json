@@ -1,0 +1,113 @@
+{
+  "snapshot": "e0877ce8-8656-58af-81e8-e313916c80a5",
+  "base": "484801cba1a8a81743cde04e8a32da6c9d7b04a4",
+  "patchSha256": "d0d53913eb4e2b70dd88643b88c68a8585ed14bc4ea0f6822d1f65c02ddc0d0b",
+  "files": 54,
+  "typecheck": "PASS",
+  "localChecks": {
+    "api": 268,
+    "realDb": 46,
+    "sandbox": 154,
+    "webComponents": 15,
+    "defaultBrowser": {
+      "passed": 18,
+      "failed": 1,
+      "conditionalSkipped": 4
+    },
+    "preparationBrowser": 1,
+    "personalClaudeLocalBrowser": 1,
+    "codexLocalBrowser": 1
+  },
+  "buildApi": "PASS",
+  "buildWeb": "PASS",
+  "defaultBrowserFailure": "runtime-harness-import.spec.ts:121 expected revision ID but composite selector value is claude:revision; preserve original behavior assertions with runtime pair",
+  "commands": [
+    {
+      "command": "npm run test:api",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-api.log",
+      "startedAt": "2026-10-13T06:50:14.217702+00:00",
+      "finishedAt": "2026-10-13T06:50:24.854587+00:00"
+    },
+    {
+      "command": "npm run test:db",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-db.log",
+      "startedAt": "2026-10-13T06:50:24.855019+00:00",
+      "finishedAt": "2026-10-13T06:50:45.006542+00:00"
+    },
+    {
+      "command": "npm run test:sandbox",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-sandbox.log",
+      "startedAt": "2026-10-13T06:50:45.007494+00:00",
+      "finishedAt": "2026-10-13T06:50:54.555663+00:00"
+    },
+    {
+      "command": "npm run test:web",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-web.log",
+      "startedAt": "2026-10-13T06:50:54.556338+00:00",
+      "finishedAt": "2026-10-13T06:50:56.389223+00:00"
+    },
+    {
+      "command": "npm run test:e2e",
+      "exitCode": 1,
+      "log": "/tmp/cloudru-manus-s4b-test-e2e.log",
+      "startedAt": "2026-10-13T06:50:56.390448+00:00",
+      "finishedAt": "2026-10-13T06:52:17.126594+00:00"
+    },
+    {
+      "command": "npm run test:e2e:preparation",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-e2e-preparation.log",
+      "startedAt": "2026-10-13T06:52:17.127533+00:00",
+      "finishedAt": "2026-10-13T06:52:36.904731+00:00"
+    },
+    {
+      "command": "npm run test:e2e:personal:local",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-e2e-personal-local.log",
+      "startedAt": "2026-10-13T06:52:36.905383+00:00",
+      "finishedAt": "2026-10-13T06:52:55.968105+00:00"
+    },
+    {
+      "command": "npm run test:e2e:codex",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-test-e2e-codex.log",
+      "startedAt": "2026-10-13T06:52:55.969171+00:00",
+      "finishedAt": "2026-10-13T06:53:16.350215+00:00"
+    },
+    {
+      "command": "npm run build:api",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-build-api.log",
+      "startedAt": "2026-10-13T06:53:16.351082+00:00",
+      "finishedAt": "2026-10-13T06:53:18.896296+00:00"
+    },
+    {
+      "command": "npm run build:web",
+      "exitCode": 0,
+      "log": "/tmp/cloudru-manus-s4b-build-web.log",
+      "startedAt": "2026-10-13T06:53:18.896949+00:00",
+      "finishedAt": "2026-10-13T06:53:29.526293+00:00"
+    }
+  ],
+  "independentReviews": [
+    "INITIAL-API-DB-REVIEW.md",
+    "INITIAL-RUNNER-REVIEW.md",
+    "INITIAL-UI-REVIEW.md"
+  ],
+  "acceptance": "CHANGES_REQUIRED",
+  "liveProviderRun": false,
+  "mainActivated": false,
+  "documentationBaselineChanged": false,
+  "smolToml": {
+    "version": "1.9.1",
+    "publicTarball": "https://registry.npmjs.org/smol-toml/-/smol-toml-1.9.1.tgz",
+    "publicIntegrityMatchesCandidateLock": true,
+    "license": "BSD-3-Clause",
+    "candidateLockUsesCorporateUrl": true
+  },
+  "observedAt": "2026-10-13T07:02:43.801483+00:00"
+}

@@ -1,0 +1,725 @@
+{
+  "baseHead": "484801cba1a8a81743cde04e8a32da6c9d7b04a4",
+  "snapshot": "e0877ce8-8656-58af-81e8-e313916c80a5",
+  "phase": "POST-CODE returned-source census; NOT retrospective pre-code PASS",
+  "method": "Installed harness-core declaration scanner/decision over tracked+untracked actual TS/JS source; excludes generated dirs/next-env. New declarations compared with base source. Native CLI different-layout limitation unchanged. Existing declarations/reexports are compared as name+path pairs, not a lossy global-name map; preexisting cross-package duplicated types are not new collisions.",
+  "files": 185,
+  "untrackedSourceFiles": 13,
+  "exports": 302,
+  "sourceFingerprint": "1a7ed6d80d2df9c60356864a5e89b183b923dda1350284729792d10fcbd9dd61",
+  "newDeclarations": [
+    {
+      "kind": "export",
+      "name": "RuntimeConfigs",
+      "path": "apps/api/src/services/runtime-configs.ts"
+    },
+    {
+      "kind": "export",
+      "name": "loadRuntimeConfigs",
+      "path": "apps/api/src/services/runtime-configs.ts"
+    },
+    {
+      "kind": "export",
+      "name": "runtimeConfig",
+      "path": "apps/api/src/services/runtime-configs.ts"
+    },
+    {
+      "kind": "export",
+      "name": "SupportedRuntimeId",
+      "path": "apps/api/src/services/runtime-registry.ts"
+    },
+    {
+      "kind": "export",
+      "name": "getRuntimeDescriptor",
+      "path": "apps/api/src/services/runtime-registry.ts"
+    },
+    {
+      "kind": "export",
+      "name": "runtimeDescriptors",
+      "path": "apps/api/src/services/runtime-registry.ts"
+    },
+    {
+      "kind": "export",
+      "name": "cleanupQaAccount",
+      "path": "e2e/personal-runtime-flow.ts"
+    },
+    {
+      "kind": "export",
+      "name": "CodexStreamState",
+      "path": "packages/sandbox/src/codex-event-parser.ts"
+    },
+    {
+      "kind": "export",
+      "name": "newCodexStreamState",
+      "path": "packages/sandbox/src/codex-event-parser.ts"
+    },
+    {
+      "kind": "export",
+      "name": "parseCodexStreamJson",
+      "path": "packages/sandbox/src/codex-event-parser.ts"
+    },
+    {
+      "kind": "export",
+      "name": "validateCodexProfile",
+      "path": "packages/sandbox/src/codex-profile-guard.ts"
+    },
+    {
+      "kind": "export",
+      "name": "guardCodexProfile",
+      "path": "packages/sandbox/src/codex-profile-guard.ts"
+    },
+    {
+      "kind": "export",
+      "name": "codexCommandEnv",
+      "path": "packages/sandbox/src/codex-runtime-adapter.ts"
+    },
+    {
+      "kind": "export",
+      "name": "codexArgv",
+      "path": "packages/sandbox/src/codex-runtime-adapter.ts"
+    },
+    {
+      "kind": "export",
+      "name": "stageCodexSelectedSkill",
+      "path": "packages/sandbox/src/codex-runtime-adapter.ts"
+    },
+    {
+      "kind": "export",
+      "name": "CODEX_ADAPTER_VERSION",
+      "path": "packages/sandbox/src/codex-runtime-adapter.ts"
+    },
+    {
+      "kind": "export",
+      "name": "CODEX_PARSER_VERSION",
+      "path": "packages/sandbox/src/codex-runtime-adapter.ts"
+    },
+    {
+      "kind": "export",
+      "name": "parseCodexStreamJson",
+      "path": "packages/sandbox/src/index.ts"
+    },
+    {
+      "kind": "export",
+      "name": "newCodexStreamState",
+      "path": "packages/sandbox/src/index.ts"
+    },
+    {
+      "kind": "export",
+      "name": "guardCodexProfile",
+      "path": "packages/sandbox/src/index.ts"
+    },
+    {
+      "kind": "export",
+      "name": "validateCodexProfile",
+      "path": "packages/sandbox/src/index.ts"
+    },
+    {
+      "kind": "export",
+      "name": "HarnessExecutionMaterial",
+      "path": "packages/shared/src/codex-execution-contracts.ts"
+    },
+    {
+      "kind": "export",
+      "name": "HarnessExecutionMaterialSchema",
+      "path": "packages/shared/src/codex-execution-contracts.ts"
+    },
+    {
+      "kind": "export",
+      "name": "ExecutionSnapshotV5Schema",
+      "path": "packages/shared/src/codex-execution-contracts.ts"
+    },
+    {
+      "kind": "export",
+      "name": "executionMaterialOf",
+      "path": "packages/shared/src/execution-material.ts"
+    }
+  ],
+  "newModules": [
+    {
+      "kind": "module",
+      "name": "codex-runtime-config.test",
+      "path": "apps/api/src/__tests__/codex-runtime-config.test.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-runtime-db.test",
+      "path": "apps/api/src/__tests__/codex-runtime-db.test.ts"
+    },
+    {
+      "kind": "module",
+      "name": "runtime-configs",
+      "path": "apps/api/src/services/runtime-configs.ts"
+    },
+    {
+      "kind": "module",
+      "name": "runtime-registry",
+      "path": "apps/api/src/services/runtime-registry.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-runtime.spec",
+      "path": "e2e/codex-runtime.spec.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-event-parser.test",
+      "path": "packages/sandbox/src/__tests__/codex-event-parser.test.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-profile-guard.test",
+      "path": "packages/sandbox/src/__tests__/codex-profile-guard.test.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-runtime-adapter.test",
+      "path": "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-event-parser",
+      "path": "packages/sandbox/src/codex-event-parser.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-profile-guard",
+      "path": "packages/sandbox/src/codex-profile-guard.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-runtime-adapter",
+      "path": "packages/sandbox/src/codex-runtime-adapter.ts"
+    },
+    {
+      "kind": "module",
+      "name": "codex-execution-contracts",
+      "path": "packages/shared/src/codex-execution-contracts.ts"
+    },
+    {
+      "kind": "module",
+      "name": "execution-material",
+      "path": "packages/shared/src/execution-material.ts"
+    }
+  ],
+  "againstBaseDecision": {
+    "outcome": "free",
+    "exit": 0,
+    "results": [
+      {
+        "kind": "module",
+        "name": "codex-runtime-config.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-runtime-db.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-configs",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "runtime-registry",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-runtime.spec",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-event-parser.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-profile-guard.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-runtime-adapter.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-event-parser",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-profile-guard",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-runtime-adapter",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "codex-execution-contracts",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "execution-material",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "RuntimeConfigs",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "loadRuntimeConfigs",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "runtimeConfig",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "SupportedRuntimeId",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "getRuntimeDescriptor",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "runtimeDescriptors",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "cleanupQaAccount",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "CodexStreamState",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "newCodexStreamState",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "parseCodexStreamJson",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "validateCodexProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "guardCodexProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "codexCommandEnv",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "codexArgv",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "stageCodexSelectedSkill",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "CODEX_ADAPTER_VERSION",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "CODEX_PARSER_VERSION",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "parseCodexStreamJson",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "newCodexStreamState",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "guardCodexProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "validateCodexProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessExecutionMaterial",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HarnessExecutionMaterialSchema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "ExecutionSnapshotV5Schema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "executionMaterialOf",
+        "verdict": "free",
+        "where": ""
+      }
+    ],
+    "reason": "all 38 name(s) are free"
+  },
+  "filesScanned": [
+    "apps/api/src/__tests__/auth.test.ts",
+    "apps/api/src/__tests__/cleanup-retry.test.ts",
+    "apps/api/src/__tests__/codex-runtime-config.test.ts",
+    "apps/api/src/__tests__/codex-runtime-db.test.ts",
+    "apps/api/src/__tests__/credential-crypto.test.ts",
+    "apps/api/src/__tests__/e2b-asset-observer.test.ts",
+    "apps/api/src/__tests__/e2b-connection-config.test.ts",
+    "apps/api/src/__tests__/e2b-factory.test.ts",
+    "apps/api/src/__tests__/execute-task.test.ts",
+    "apps/api/src/__tests__/fm-settings-db.test.ts",
+    "apps/api/src/__tests__/fm-settings.test.ts",
+    "apps/api/src/__tests__/harness-cleanup-failure.test.ts",
+    "apps/api/src/__tests__/harness-http-db.test.ts",
+    "apps/api/src/__tests__/harness-import-db.test.ts",
+    "apps/api/src/__tests__/harness-library.test.ts",
+    "apps/api/src/__tests__/harness-preparation-state.test.ts",
+    "apps/api/src/__tests__/harness-route-validation.test.ts",
+    "apps/api/src/__tests__/harness-selection.test.ts",
+    "apps/api/src/__tests__/harness-source.test.ts",
+    "apps/api/src/__tests__/harness-validation-db.test.ts",
+    "apps/api/src/__tests__/model-metadata.test.ts",
+    "apps/api/src/__tests__/personal-runtime-availability.test.ts",
+    "apps/api/src/__tests__/personal-runtime-boundary.test.ts",
+    "apps/api/src/__tests__/personal-runtime-fixture.ts",
+    "apps/api/src/__tests__/personal-runtime-validation-db.test.ts",
+    "apps/api/src/__tests__/personal-runtime-validation.test.ts",
+    "apps/api/src/__tests__/public-git-source.test.ts",
+    "apps/api/src/__tests__/rate-limiter.test.ts",
+    "apps/api/src/__tests__/runtime-identity.test.ts",
+    "apps/api/src/__tests__/runtime-launch.test.ts",
+    "apps/api/src/__tests__/runtime-settings-db.test.ts",
+    "apps/api/src/__tests__/task-endpoints.test.ts",
+    "apps/api/src/__tests__/task-repository.test.ts",
+    "apps/api/src/__tests__/task-service.test.ts",
+    "apps/api/src/__tests__/task-timeout.test.ts",
+    "apps/api/src/__tests__/test-helpers.ts",
+    "apps/api/src/__tests__/ws-manager.test.ts",
+    "apps/api/src/__tests__/ws-stream.test.ts",
+    "apps/api/src/app.ts",
+    "apps/api/src/config.ts",
+    "apps/api/src/e2b-connection-config.ts",
+    "apps/api/src/index.ts",
+    "apps/api/src/lib/auth.ts",
+    "apps/api/src/lib/credential-crypto.ts",
+    "apps/api/src/middleware/rate-limiter.ts",
+    "apps/api/src/plugins/auth.ts",
+    "apps/api/src/routes/auth.ts",
+    "apps/api/src/routes/fm-settings.ts",
+    "apps/api/src/routes/harness-import.ts",
+    "apps/api/src/routes/harness-library.ts",
+    "apps/api/src/routes/harness-validation.ts",
+    "apps/api/src/routes/personal-runtime.ts",
+    "apps/api/src/routes/tasks.ts",
+    "apps/api/src/routes/ws-stream.ts",
+    "apps/api/src/schemas.ts",
+    "apps/api/src/services/cleanup-retry.ts",
+    "apps/api/src/services/e2b-asset-observer.ts",
+    "apps/api/src/services/e2b-factory.ts",
+    "apps/api/src/services/execute-task.ts",
+    "apps/api/src/services/external-source-fetch.ts",
+    "apps/api/src/services/fm-settings.ts",
+    "apps/api/src/services/harness-archive.ts",
+    "apps/api/src/services/harness-catalog.ts",
+    "apps/api/src/services/harness-import.ts",
+    "apps/api/src/services/harness-library.ts",
+    "apps/api/src/services/harness-preparation-config.ts",
+    "apps/api/src/services/harness-preparation-state.ts",
+    "apps/api/src/services/harness-selection.ts",
+    "apps/api/src/services/harness-validation.ts",
+    "apps/api/src/services/public-git-source.ts",
+    "apps/api/src/services/runtime-admission.ts",
+    "apps/api/src/services/runtime-configs.ts",
+    "apps/api/src/services/runtime-registry.ts",
+    "apps/api/src/services/task-repository.ts",
+    "apps/api/src/services/task-service.ts",
+    "apps/api/src/services/validation-admission.ts",
+    "apps/api/src/services/ws-manager.ts",
+    "apps/api/src/types/fastify.d.ts",
+    "apps/api/vitest.config.ts",
+    "apps/web/next.config.mjs",
+    "apps/web/postcss.config.mjs",
+    "apps/web/src/app/(auth)/layout.tsx",
+    "apps/web/src/app/(auth)/login/page.tsx",
+    "apps/web/src/app/(auth)/register/page.tsx",
+    "apps/web/src/app/(dashboard)/layout.tsx",
+    "apps/web/src/app/(dashboard)/settings/page.tsx",
+    "apps/web/src/app/(dashboard)/tasks/[id]/page.tsx",
+    "apps/web/src/app/(dashboard)/tasks/page.tsx",
+    "apps/web/src/app/layout.tsx",
+    "apps/web/src/app/page.tsx",
+    "apps/web/src/components/auth-guard.tsx",
+    "apps/web/src/components/console-output-item.tsx",
+    "apps/web/src/components/copy-button.tsx",
+    "apps/web/src/components/harness-import-dialog.tsx",
+    "apps/web/src/components/harness-recipe-editor.tsx",
+    "apps/web/src/components/markdown-renderer.tsx",
+    "apps/web/src/components/nav-bar.tsx",
+    "apps/web/src/components/personal-runtime-panel.test.tsx",
+    "apps/web/src/components/personal-runtime-panel.tsx",
+    "apps/web/src/components/runtime-settings-a-poll.test.tsx",
+    "apps/web/src/components/runtime-settings-a.test.tsx",
+    "apps/web/src/components/runtime-settings-a.tsx",
+    "apps/web/src/components/task-card.tsx",
+    "apps/web/src/components/task-create-dialog-personal.test.tsx",
+    "apps/web/src/components/task-create-dialog.tsx",
+    "apps/web/src/components/task-event-item.tsx",
+    "apps/web/src/components/task-event-list.tsx",
+    "apps/web/src/components/task-execution-picker.tsx",
+    "apps/web/src/components/task-status-badge.tsx",
+    "apps/web/src/components/ui/alert-dialog.tsx",
+    "apps/web/src/components/ui/badge.tsx",
+    "apps/web/src/components/ui/button.tsx",
+    "apps/web/src/components/ui/card.tsx",
+    "apps/web/src/components/ui/dialog.tsx",
+    "apps/web/src/components/ui/input.tsx",
+    "apps/web/src/components/ui/label.tsx",
+    "apps/web/src/components/ui/scroll-area.tsx",
+    "apps/web/src/components/ui/select.tsx",
+    "apps/web/src/components/ui/skeleton.tsx",
+    "apps/web/src/components/ui/textarea.tsx",
+    "apps/web/src/lib/api-client.ts",
+    "apps/web/src/lib/utils.ts",
+    "apps/web/src/lib/ws-client.test.ts",
+    "apps/web/src/lib/ws-client.ts",
+    "apps/web/src/stores/auth-store.ts",
+    "apps/web/src/stores/session-races.test.ts",
+    "apps/web/src/stores/task-store.ts",
+    "apps/web/src/types/api.ts",
+    "apps/web/tailwind.config.ts",
+    "apps/web/vitest.config.ts",
+    "e2e/codex-runtime.spec.ts",
+    "e2e/fixture-server.ts",
+    "e2e/harness-preparation.spec.ts",
+    "e2e/personal-runtime-flow.ts",
+    "e2e/personal-runtime-local.spec.ts",
+    "e2e/personal-runtime.spec.ts",
+    "e2e/runtime-harness-import.spec.ts",
+    "e2e/runtime-harness-preparation-api.spec.ts",
+    "e2e/runtime-harness.spec.ts",
+    "e2e/settings-load-race.spec.ts",
+    "e2e/workspace.spec.ts",
+    "packages/db/src/index.ts",
+    "packages/sandbox/src/__tests__/artifact-collector.test.ts",
+    "packages/sandbox/src/__tests__/claude-event-parser-s4a.test.ts",
+    "packages/sandbox/src/__tests__/claude-event-parser.test.ts",
+    "packages/sandbox/src/__tests__/claude-md-generator.test.ts",
+    "packages/sandbox/src/__tests__/claude-runtime-adapter.test.ts",
+    "packages/sandbox/src/__tests__/codex-event-parser.test.ts",
+    "packages/sandbox/src/__tests__/codex-profile-guard.test.ts",
+    "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+    "packages/sandbox/src/__tests__/deadline.test.ts",
+    "packages/sandbox/src/__tests__/event-normalizer.test.ts",
+    "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+    "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts",
+    "packages/sandbox/src/__tests__/harness-source-staging.test.ts",
+    "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+    "packages/sandbox/src/__tests__/v4-plan-runner.test.ts",
+    "packages/sandbox/src/__tests__/workspace-preflight.test.ts",
+    "packages/sandbox/src/artifact-collector.ts",
+    "packages/sandbox/src/claude-event-parser.ts",
+    "packages/sandbox/src/claude-md-generator.ts",
+    "packages/sandbox/src/claude-runtime-adapter.ts",
+    "packages/sandbox/src/codex-event-parser.ts",
+    "packages/sandbox/src/codex-profile-guard.ts",
+    "packages/sandbox/src/codex-runtime-adapter.ts",
+    "packages/sandbox/src/create-outcome.ts",
+    "packages/sandbox/src/deadline.ts",
+    "packages/sandbox/src/demo-sandbox.ts",
+    "packages/sandbox/src/event-normalizer.ts",
+    "packages/sandbox/src/harness-preparation.ts",
+    "packages/sandbox/src/harness-source-staging.ts",
+    "packages/sandbox/src/index.ts",
+    "packages/sandbox/src/sandbox-error.ts",
+    "packages/sandbox/src/sandbox-manager.ts",
+    "packages/sandbox/src/workspace-preflight.ts",
+    "packages/sandbox/vitest.config.ts",
+    "packages/shared/src/codex-execution-contracts.ts",
+    "packages/shared/src/execution-material.ts",
+    "packages/shared/src/harness-contracts.ts",
+    "packages/shared/src/harness-preparation-contracts.ts",
+    "packages/shared/src/harness-source-contracts.ts",
+    "packages/shared/src/index.ts",
+    "packages/shared/src/model-metadata.ts",
+    "packages/shared/src/types/index.ts",
+    "packages/shared/src/types/sandbox.ts"
+  ],
+  "allReturnedUntrackedFiles": [
+    "apps/api/src/__tests__/codex-runtime-config.test.ts",
+    "apps/api/src/__tests__/codex-runtime-db.test.ts",
+    "apps/api/src/services/runtime-configs.ts",
+    "apps/api/src/services/runtime-registry.ts",
+    "e2e/codex-runtime.spec.ts",
+    "packages/sandbox/src/__tests__/codex-event-parser.test.ts",
+    "packages/sandbox/src/__tests__/codex-profile-guard.test.ts",
+    "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+    "packages/sandbox/src/__tests__/fixtures/codex-s4b-derived.json",
+    "packages/sandbox/src/codex-event-parser.ts",
+    "packages/sandbox/src/codex-profile-guard.ts",
+    "packages/sandbox/src/codex-runtime-adapter.ts",
+    "packages/shared/src/codex-execution-contracts.ts",
+    "packages/shared/src/execution-material.ts",
+    "playwright.codex.config.ts"
+  ],
+  "classificationNote": "All returned untracked paths inventoried, including JSON fixture and top-level Playwright config; TS/JS declaration count covers apps/packages/e2e. Root Playwright config adds no named exports.",
+  "newDeclaredNames": [
+    "RuntimeConfigs",
+    "loadRuntimeConfigs",
+    "runtimeConfig",
+    "SupportedRuntimeId",
+    "getRuntimeDescriptor",
+    "runtimeDescriptors",
+    "cleanupQaAccount",
+    "CodexStreamState",
+    "newCodexStreamState",
+    "parseCodexStreamJson",
+    "validateCodexProfile",
+    "guardCodexProfile",
+    "codexCommandEnv",
+    "codexArgv",
+    "stageCodexSelectedSkill",
+    "CODEX_ADAPTER_VERSION",
+    "CODEX_PARSER_VERSION",
+    "HarnessExecutionMaterial",
+    "HarnessExecutionMaterialSchema",
+    "ExecutionSnapshotV5Schema",
+    "executionMaterialOf"
+  ],
+  "returnedFileHashes": {
+    ".env.example": "f412c2ae188e737665b2252b70ce5cd72f1b5bafcc595c6affc7d3ba5ffe71c3",
+    "apps/api/src/__tests__/codex-runtime-config.test.ts": "14c5b77cb5eb2bd75a41a6348f977fccabc88e363fbdddc3c4f19d1ea5969cad",
+    "apps/api/src/__tests__/codex-runtime-db.test.ts": "dc6f229f8c584d90bda15b613339640ffb1346c60e5b8ffbd4524dbd2a111dd7",
+    "apps/api/src/__tests__/harness-route-validation.test.ts": "98b53fbf694f6191f9422596b44f2e4daea8851bb62b4a34fda55bbcbcf05501",
+    "apps/api/src/app.ts": "4f3150daf9cba2f30d76e059e047289610a06661f302fbb86918466479922772",
+    "apps/api/src/routes/harness-library.ts": "6da83f9c3fac771e94a4774a98ee0532af2dbc850db94397a67e28ae699d069e",
+    "apps/api/src/routes/harness-validation.ts": "d1534d9ecd89f8e938b21f821fa204cb8e33500cd5821a89d81b28ab48a49e98",
+    "apps/api/src/routes/personal-runtime.ts": "378bd0943e122b3352d42716514675e3ae7a8253e3935077d4bf6cadc38269cc",
+    "apps/api/src/routes/tasks.ts": "1321cf393699b693aed6f7d2dd582959441c78ef2fd4540a2376d1884841cb1a",
+    "apps/api/src/services/e2b-asset-observer.ts": "377e2ae958337935ae2e15b860791d2d03b89575e3987e0f0ea0f2a6f22495c3",
+    "apps/api/src/services/execute-task.ts": "156e21da0f035c372265c59ec6f3340bda3c4ecd6c7d6eb3da442023c6948a82",
+    "apps/api/src/services/harness-import.ts": "b11fb296580ad45ead801df505d83fbdb185ca23f80e8e5623f9e5c389769a77",
+    "apps/api/src/services/harness-library.ts": "9561b51c0ce9520df9d11436969d8d28bdc1c9e7f0ebf8502fc933688518219f",
+    "apps/api/src/services/harness-preparation-state.ts": "83bce6a9a8993cba366632e91a2c9a5f5b280b132e7896ad8f410b25a3f10013",
+    "apps/api/src/services/harness-selection.ts": "2201578c7e873dcf40126f66ae0def80c5c9cf1ab07c78f5e86915dfd4117fab",
+    "apps/api/src/services/harness-validation.ts": "32ca5b63bffa3b92a21def5ae4d1a99684d4000f0655930c0baae004524f30bf",
+    "apps/api/src/services/runtime-admission.ts": "8645985f417faef32f318f593192be900a1187e1de9c15f15dffec7dd12194f5",
+    "apps/api/src/services/runtime-configs.ts": "d9a7ea21107a149a2c7fa199f865a22400048f3291bc9caf52d27d795d879cc9",
+    "apps/api/src/services/runtime-registry.ts": "5ba93a1e6633c5e1a879d0c007d6641b5353b7c5f56d5acdb3deb76b7ce0dc93",
+    "apps/api/src/services/task-repository.ts": "fd01052cdf21d33acdbbce43823e43c78cd6c83510ce2e48dc52e0fca8e2b82f",
+    "apps/web/src/app/(dashboard)/tasks/[id]/page.tsx": "746c9a84e97527aa074bc126f120ae7c43d97c8c5901171849f8138d7e54deb7",
+    "apps/web/src/components/harness-recipe-editor.tsx": "7db9b7d86335cd5c1eed38d8db3b67fd79114710bc6053583a5c6d894dbc72b8",
+    "apps/web/src/components/personal-runtime-panel.tsx": "cc69e80850ea10ffb7483533f967670c1c29cf9205adfb8e5286d7ee0bfd15da",
+    "apps/web/src/components/runtime-settings-a.tsx": "8870a318eb6005d809477d8d5536555e549c054ce137f2cf1c0ac0e114d547fa",
+    "apps/web/src/components/task-create-dialog.tsx": "2b2015346515906c1c2a41cf3103b76ace4090a1786ffb201d488b2c51056049",
+    "apps/web/src/components/task-execution-picker.tsx": "0743c95056f346560d63ef32b55ae7fbc568d7131657c4ccfb67d3bb05106f59",
+    "apps/web/src/lib/api-client.ts": "e9ca699b190451516b905f89d095adf68dadde3828596bf85c4a2ad65e55acce",
+    "apps/web/src/types/api.ts": "e52a331ff40ba326847e4efec1696c4dd89f53a15bd9e464cbbdd6b105e0c66d",
+    "e2e/codex-runtime.spec.ts": "8d993c173d2a10e6e0a28f8f45abf934f966d4cb49b9669281fd22eea32eb53e",
+    "e2e/fixture-server.ts": "b173bfb7f23932333bf95cd05b5536519cab3224fb5f6d2d042dc143a21acb87",
+    "e2e/personal-runtime-flow.ts": "48ca29e44866b7401ab102761ff24481e1de576c6b5dd5a6692b4a3d7cd8dcf0",
+    "package-lock.json": "6e2d206cfc4786d2e23a937ffef199809ce456a1278d9b3b02ef79fe745ca1d5",
+    "package.json": "5f7d1ac1b20f2c68c46d8a9765a65b8cbd2310e26813208b70e077b1c16f5afd",
+    "packages/sandbox/assets/harness-prepare.py": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+    "packages/sandbox/package.json": "f42b9ce4e327a3239631dfd50aa8df06c52f53c96eb095aa0b907d5ade92587f",
+    "packages/sandbox/src/__tests__/codex-event-parser.test.ts": "c40840bbebafc93cf9a9de371708a3d9a62814c93129107beb270355bf54d1dc",
+    "packages/sandbox/src/__tests__/codex-profile-guard.test.ts": "fb2dfe62694040d97696f2d8169da45b5ead10fec13946b51339758b25b6927f",
+    "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts": "70641e1b00e381435e7e2129c570c2fe4ebf2ff057cba9e8e18f2cf20fc87b1c",
+    "packages/sandbox/src/__tests__/fixtures/codex-s4b-derived.json": "ebcf86ad9df35054eb350f6e514d91b3149a8dbf01f1ac5dcc6773d3f44bdb85",
+    "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts": "c6a6ec6d2e44ec4c770fa28627d7cf73477890b6b1801472cec2ba7fff5c0563",
+    "packages/sandbox/src/claude-md-generator.ts": "f8774fd3e1c11297ba7c62e2fbf0d6d47db9ef2dfdf856f435065702c79ed582",
+    "packages/sandbox/src/codex-event-parser.ts": "ad1496e3dc5ef1a0d0687be766aeac6bbf2fe7aab6c4e775366488bf3fe44330",
+    "packages/sandbox/src/codex-profile-guard.ts": "16a598c3906f9254492ca15acdea268426f962e88e94bbc3d13ebae64d080f00",
+    "packages/sandbox/src/codex-runtime-adapter.ts": "d26fd53e203374fd3cf0949d8d6038b56757dc427b9714086965efa04fc9dcfc",
+    "packages/sandbox/src/harness-preparation.ts": "b98a6da58fc624301c899707ff442ba02600398963594a656758eba20bfe941c",
+    "packages/sandbox/src/harness-source-staging.ts": "4771e27c57aef4fe127a8d81ba13b01221c2ac0dbbf8f7b3e8595b9c67c2e45e",
+    "packages/sandbox/src/index.ts": "b2c8e11b59a9c54568a933fdcdaed9aced432903512d7519fb8640fc7574812d",
+    "packages/sandbox/src/sandbox-manager.ts": "54eb199ebf3c6f9472d8b4dd9edbb7c0716cf0b64d4ed01eeff304eb8dd65381",
+    "packages/shared/src/codex-execution-contracts.ts": "bd915cdb4c51dec954513d32c2361ad81906dfe3d41f9b525134f0106430b3d2",
+    "packages/shared/src/execution-material.ts": "368f5d19dd859d287cbf5497994874719820722a102e971d400d57de98dd03e4",
+    "packages/shared/src/harness-contracts.ts": "1fc79151701d2d62611da1c5ff138fa16a44034e3fb0e28db6988c3debb91407",
+    "packages/shared/src/index.ts": "ddf375e4c6431cbd789846ecd5cce8b9bf030162133a8f47fb1ae65590e6a043",
+    "playwright.codex.config.ts": "302387cf55c04a2a625a03b8f376e1b3cf6554d9fcf650d8db6481b6378da01e",
+    "scripts/test-db.mjs": "6e83985021a9781d4bc2551617fb64803290c372a4f7b6725eb910faa91488a5"
+  },
+  "returnedChangeFingerprint": "c7eca674ecf00628498d9e98f7538ebe8732b6d7baf8568783d7c1596f524bca",
+  "returnedChangedFileCount": 54
+}
