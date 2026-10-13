@@ -1,0 +1,18 @@
+{
+  "taskId": "0f65bc90-b802-471d-bbea-c97db4136c8f",
+  "turnId": "turn-60d1703f-2f43-4d9c-953b-0d904a79d1c8",
+  "seed": "484801cba1a8a81743cde04e8a32da6c9d7b04a4",
+  "baseBranch": "manus/runtime-harness-a-base",
+  "branch": "manus/runtime-adapters-s4b",
+  "requestedModel": "gpt-6-sol",
+  "appliedMode": {
+    "planning": false,
+    "validation": true
+  },
+  "reviewer": "GPT-6 Astra",
+  "acceptedS4aMaster": "44470392a6f0e78f3b804037525e0a63d8525e1a",
+  "admittedAt": "2026-10-13T06:06:41.541013Z",
+  "statusAtAdmission": "queued",
+  "sourceReviewed": false,
+  "liveAccepted": false
+}
