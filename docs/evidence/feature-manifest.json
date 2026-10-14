@@ -796,7 +796,7 @@
         "build:api",
         "build:web"
       ],
-      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; Library S4a release44470392 user LaunchAgent cutover/controlled respawn verified; reboot readiness not claimed; other runtime adapters/MCP/B-C future"
+      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; historical Library S4a release44470392 cutover/controlled respawn verified; current main S4b f297958 CUTOVER_PASS separately recorded; reboot readiness not claimed; OpenCode/Hermes/MCP/B-C future"
     },
     {
       "id": "codex-runtime",
@@ -908,7 +908,7 @@
         "build:api",
         "build:web"
       ],
-      "mode": "S4b source74f3f153 integrated; scoped QA personal48bytes and selected bare-wrapper51bytes/cancellation cleanup404; strict exactly-one-call supplement FAIL(9); native workdir/env arguments not persisted; all-skills semantic consumption unproved; main remains accepted S4a Library release44470392"
+      "mode": "S4b source74f3f153 accepted/published f297958 after integrated gates/docs baseline; scoped QA personal48bytes and selected bare-wrapper51bytes/cancellation cleanup404; strict exactly-one-call supplement FAIL(9); native workdir/env arguments not persisted; all-skills semantic consumption unproved; main accepted S4b Library releasef297958 CUTOVER_PASS; no seeded readiness or provider calls during cutover; S5 not integrated/available"
     }
   ]
 }

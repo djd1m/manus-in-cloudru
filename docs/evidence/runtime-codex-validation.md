@@ -1,6 +1,6 @@
 # S4b Codex validation ledger
 
-2026-10-15. Exact delivered product: **`74f3f1536807d46d9f6daa5d1a6d16acdb183986`**. Root integrated the 61-file product delta from `484801c` into the Documents main working tree without hand-written product changes. Existing planning/review/evidence files were preserved. Final integrated-source tests/docs:record/docs:check and commit remain separate; this ledger does not seed a passing hash baseline.
+2026-10-15. Exact delivered product: **`74f3f1536807d46d9f6daa5d1a6d16acdb183986`**. Root integrated the 61-file product delta from `484801c` into the Documents main working tree without hand-written product changes. Existing planning/review/evidence files were preserved. Integrated-source gates and docs:record/docs:check passed before publication as accepted `f297958403ebe2998fd89d6bb837da2ae4603739` (integration `1c6671c`, identical published tree). Main was subsequently activated on that accepted release. Any new documentation baseline is recorded only by the verification script after fresh gates.
 
 ## Source and local evidence
 
@@ -24,6 +24,6 @@ Earlier QA/predispatch diagnostics, failed native-shell attempts and failed rece
 
 ## Operational state and remaining gates
 
-Running main is still accepted **S4a release `44470392a6f0e78f3b804037525e0a63d8525e1a`**, managed by the API/web user LaunchAgents in a Library release directory with private Library configuration. [Cutover evidence](../../features/operations/accepted-release-staging/CUTOVER.md) proves health/browser readbacks and one controlled API respawn; it does not prove reboot readiness. Documents checkout edits do not modify that deployed release. PostgreSQL/tunnel remain under their existing controls.
+Current operational reference: [S4b CUTOVER_PASS receipt](../../features/operations/s4b-release-staging/CUTOVER-RECEIPT.json). Main API/web user LaunchAgents serve accepted **`f297958403ebe2998fd89d6bb837da2ae4603739`** from the Library release directory with private Library configuration. The receipt records verified listener/release identity, health200 and stable second readbacks, login-page smoke, zero active work before/after, and unchanged protected owner state. No provider calls, seeded readiness, migration or database restore occurred. The earlier [S4a cutover](../../features/operations/accepted-release-staging/CUTOVER.md) is historical. Reboot readiness remains unproved; checkout edits do not mutate the deployed release.
 
-Root must finish final integrated-source verification and docs hashes, then separately decide/execute any S4b release staging/cutover with zero-work checks, correct helper/asset identities and rollback. No paid owner recheck or readiness seed is implied. The exact single-call supplement remains failed; workdir/env observability and all-skills semantic proof remain limitations. OpenCode/Hermes/S5/B-C and the full four-runtime goal remain open.
+S4b source acceptance and main cutover are complete within the stated scope. The cutover verifies compiled Claude/Codex asset availability, not a fresh authenticated owner readiness check. No paid owner recheck or readiness seed is implied. The exact single-call supplement remains failed; workdir/env observability and all-skills semantic proof remain limitations. OpenCode/Hermes/S5/B-C and the full four-runtime goal remain open.

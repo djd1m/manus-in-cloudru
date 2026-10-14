@@ -1,0 +1,42 @@
+{
+  "sourceCommit": "fb3eaaf6819f38ad66620972d6315dad1dd62aac",
+  "recordedAt": "2026-10-14T23:48:30.599176+00:00",
+  "codeFilesExact": [
+    "scripts/docs-drift.mjs",
+    "scripts/docs-drift.test.mjs"
+  ],
+  "nodeFixtureTests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "realRecord": {
+    "exitCode": 0,
+    "executions": 11,
+    "uniqueScripts": [
+      "test:api",
+      "test:db",
+      "test:sandbox",
+      "typecheck",
+      "test:web",
+      "test:e2e",
+      "build:web",
+      "build:api",
+      "test:e2e:preparation",
+      "test:e2e:personal:local",
+      "test:e2e:codex"
+    ],
+    "previousManifestReferences": 62,
+    "features": 11,
+    "acceptanceIds": 58,
+    "log": "/tmp/manus-docs-efficiency-real-record.log",
+    "docsCheckExitCode": 0
+  },
+  "environment": "Frozen main S4b application + reviewed docs tool; isolated s4b_main_verify_20261015 DB; API maxWorkers2; no live providers",
+  "limits": [
+    "No cross-run cache or skipped distinct verification",
+    "Before/after hashes do not detect deliberate change-and-restore; root froze inputs",
+    "Old S4b raw passing log path was reused by launcher; prior committed feature-hashes and structured exit evidence remain; this current log was renamed while file descriptor remained open",
+    "Main service remains immutable f297958; tooling does not restart it"
+  ]
+}
