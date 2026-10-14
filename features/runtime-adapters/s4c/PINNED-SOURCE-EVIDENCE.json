@@ -1,0 +1,88 @@
+{
+  "tag": "v1.18.35",
+  "commit": "53d1eabb61e21162157817bf677da0a4ad3332e3",
+  "repository": "https://github.com/anomalyco/opencode",
+  "method": "Read-only official GitHub HTTPS; root expressly authorized no-billing source fetch. No package installation or native/model/provider invocation. Tag package.json version1.18.35; not a cryptographic attestation of historical guest binary.",
+  "files": [
+    {
+      "localPath": "/tmp/s4c-1.18.35-instruction.ts",
+      "sha256": "fee79c023eae44f720d4d600f334a987ad5f7615c4a008a20c89131a92684a8f"
+    },
+    {
+      "localPath": "/tmp/s4c-1.18.35-package.json",
+      "sha256": "ef0e849f7c5ea99b89934f53ce439d4dbc74ed55b8be4a8ce9112864d7d23073"
+    },
+    {
+      "localPath": "/tmp/s4c-1.18.35-provider.ts",
+      "sha256": "9fb8958a521bbc5a70e5e6d4ecb130149115fe891fb78bca0ae73a966b9f547a"
+    },
+    {
+      "localPath": "/tmp/s4c-1.18.35-run.ts",
+      "sha256": "bde848ca17f30834beb4ef0dfecb3b819730746ec2023c1ac55ecef7ca25dd37"
+    },
+    {
+      "localPath": "/tmp/s4c-config-1.18.35.ts",
+      "sha256": "87a9071af1ddb04d65947dba49be3fb4c94ecf63e120f17ce46ee81ff25dd45a"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_core_src_config_plugin_skill.ts",
+      "sha256": "56c5dbea04e93cdaad6252ec763ed603e0d12e0f32858926f220ac27af0cd9e9"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_core_src_flag_flag.ts",
+      "sha256": "f387ba5da5b24bb8fa316c8bc32aac778552c7bb199b42ed17adef03714ce6c5"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_core_src_shell.ts",
+      "sha256": "5c35344f1a66e4d6c6094e4b1ba0f4f0d72ce58682d174574b7c9d917cfd2fc8"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_core_src_skill.ts",
+      "sha256": "9c99a8e52b8aa2ae10dbc14844b9729664728d242cd7038aaffade11c61c77e3"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_core_src_tool_bash.ts",
+      "sha256": "a79fabfe48f831bdff6b3140beccecdc44796d43071ee68356b1052f394c4303"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_core_src_v1_config_permission.ts",
+      "sha256": "f7669733d939c4affd38c4a27ce14deff970c7ffa4e26071ce6a3cd39ce0d4dd"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_opencode_src_config_paths.ts",
+      "sha256": "cd86a34461b27caf1042f8cba140fbbed47790c4f30cd9691f87298e8d4d4444"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_opencode_src_config_variable.ts",
+      "sha256": "07b454c273d22baa72c0f7999d906af7a2bf7fab17643c81dc18849921d8fd36"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_opencode_src_skill_index.ts",
+      "sha256": "91dce57f590e1ad3103e0555b893500e098a95cde2739422b699233889b205e6"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_opencode_src_tool_registry.ts",
+      "sha256": "a8b24a6d58a80c42307e251905dbaa4f25ca0724569b1e531e412da934ab00fe"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_opencode_src_tool_shell.ts",
+      "sha256": "342d742ae324782d222465c202dcdfcb7cc35a4cecf04e87f9881f1794d921ac"
+    },
+    {
+      "localPath": "/tmp/s4c-packages_opencode_src_tool_skill.ts",
+      "sha256": "629ada0c0a0135cb003429aec233aeb165f0b98a2bd5171986bc319c11af3c07"
+    },
+    {
+      "localPath": "/tmp/s4c-provider-schema.ts",
+      "sha256": "c496dea619e8e9d2d09b7a2353f2e62bff6a2276471c161c3988059a1b6ac303"
+    },
+    {
+      "localPath": "/tmp/s4c-runtime-flags.ts",
+      "sha256": "5b580cb96f9d5300f8ff995a29ec5e602e0e3e0200661dfff971998562f2a1a9"
+    },
+    {
+      "localPath": "/tmp/s4c-shell-id.ts",
+      "sha256": "5e6dc20d9147234224af97a222784e1e2c55e17873fcc8425e9be39b7f0a2b91"
+    }
+  ]
+}
