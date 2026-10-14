@@ -28,3 +28,20 @@ independent returned-code review, local verification and bounded live acceptance
 First follow-up poll: `in_progress`, phase `implementing`, routing model
 `gpt-6-sol`, input window open, no reported error. This establishes that the
 implementation phase started; it is not a delivery or provider attestation.
+
+## First delivery and independent repair
+
+Delivered commit `9c621f95ce37f9584bb6d89136450d9070df93ec`, MR7,
+`https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp/-/merge_requests/7`.
+Earlier complete snapshots1d8 and0a6 were recovered for parallel local review;
+the final44-file commit was fetched and compared before final affected gates.
+See INITIAL-API-DB-REVIEW and INITIAL-RUNNER-PROVIDER-REVIEW plus
+`docs/evidence/s5a-final-9c621-gates.json`. Root did not integrate or activate S5a.
+
+One consolidated repair was admitted with idempotency key
+`0a5f0301-10e6-42b8-a1d0-6fcfa4e28042`, turn2
+`turn-b13c0820-f230-4259-a005-3d43478fd41f`, using REVIEW-REPAIR-BRIEF.md.
+Follow-up polling confirmed implementing with routing model gpt-6-sol.
+The batch preserves already corrected source links, fetch response fitting and
+web-only MCP conflict detection; it does not introduce full-result caching or a
+stronger cancellation accounting promise. No paid provider/E2B acceptance yet.

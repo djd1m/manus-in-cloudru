@@ -1,0 +1,128 @@
+{
+  "snapshotId": "1d8ece3a-159b-50c2-ad46-c1eda13be3dc",
+  "finalCommit": false,
+  "testSchema": "s5a_tests_20261015",
+  "apiMaxWorkers": 2,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 8.4,
+      "log": "/tmp/manus-s5a-gates/dependencies.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 19.7,
+      "log": "/tmp/manus-s5a-gates/test-api.log"
+    },
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 11.4,
+      "log": "/tmp/manus-s5a-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 31.5,
+      "log": "/tmp/manus-s5a-gates/test-db.log"
+    },
+    {
+      "gate": "explicit-new-web-db",
+      "exitCode": 0,
+      "durationSeconds": 2.9,
+      "log": "/tmp/manus-s5a-gates/explicit-new-web-db.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 20.9,
+      "log": "/tmp/manus-s5a-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 4.9,
+      "log": "/tmp/manus-s5a-gates/build-api.log"
+    },
+    {
+      "gate": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 3.8,
+      "log": "/tmp/manus-s5a-gates/test-web.log"
+    },
+    {
+      "gate": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 10.2,
+      "log": "/tmp/manus-s5a-gates/test-mcp.log"
+    },
+    {
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 13.5,
+      "log": "/tmp/manus-s5a-gates/build-web.log"
+    },
+    {
+      "gate": "test:e2e:mcp",
+      "exitCode": 1,
+      "durationSeconds": 24.6,
+      "log": "/tmp/manus-s5a-gates/test-e2e-mcp.log"
+    },
+    {
+      "gate": "test:e2e",
+      "exitCode": 0,
+      "durationSeconds": 76.4,
+      "log": "/tmp/manus-s5a-gates/test-e2e.log"
+    },
+    {
+      "gate": "test:e2e:preparation",
+      "exitCode": 0,
+      "durationSeconds": 26.5,
+      "log": "/tmp/manus-s5a-gates/test-e2e-preparation.log"
+    },
+    {
+      "gate": "test:e2e:personal:local",
+      "exitCode": 77,
+      "durationSeconds": 0.1,
+      "log": "/tmp/manus-s5a-gates/test-e2e-personal-local.log"
+    },
+    {
+      "gate": "test:e2e:codex",
+      "exitCode": 77,
+      "durationSeconds": 0.1,
+      "log": "/tmp/manus-s5a-gates/test-e2e-codex.log"
+    }
+  ],
+  "counts": {
+    "apiPassed": 279,
+    "apiDbSkipped": 54,
+    "sandboxPassed": 196,
+    "existingDbPassed": 50,
+    "explicitNewWebDbPassed": 4,
+    "webPassed": 25,
+    "mcpPassed": 11,
+    "baselineBrowserPassed": 19,
+    "baselineBrowserSkipped": 5,
+    "preparationBrowserPassed": 1
+  },
+  "integrationGap": "scripts/test-db.mjs omits new web-budget-db and web-capability-db files; both explicitly run with RUN_DB_TESTS=1 on isolated schema.",
+  "mcpBrowserFailure": {
+    "file": "e2e/mcp-web.spec.ts:60",
+    "expected": 403,
+    "actual": 401,
+    "context": "Other-user registration click is followed immediately by owned-task request; cause not established, review required. Positive MCP/artifact steps completed earlier; cancel not reached.",
+    "retries": 0
+  },
+  "deferredGates": [
+    "test:e2e:personal:local",
+    "test:e2e:codex"
+  ],
+  "deferredExit77IsNotTestFailure": true,
+  "newerSnapshot": "0a6a3fcf-1516-5798-97cd-fa9363413898",
+  "generatedNextFilesRestored": true,
+  "sourceEdits": false,
+  "liveQaOrMainSchemaUsed": false
+}

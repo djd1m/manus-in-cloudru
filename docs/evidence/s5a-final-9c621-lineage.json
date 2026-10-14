@@ -1,0 +1,35 @@
+{
+  "commit": "9c621f95ce37f9584bb6d89136450d9070df93ec",
+  "base": "f297958403ebe2998fd89d6bb837da2ae4603739",
+  "filesCompared": 44,
+  "differences": {
+    "0a6": [
+      "apps/api/src/__tests__/tinyfish-provider.test.ts",
+      "apps/api/src/services/tinyfish-provider.ts",
+      "apps/web/src/components/task-event-item.test.tsx",
+      "apps/web/src/components/task-event-item.tsx",
+      "e2e/fixture-server.ts",
+      "e2e/mcp-web.spec.ts",
+      "packages/sandbox/assets/harness-prepare.py",
+      "packages/sandbox/src/__tests__/claude-event-parser.test.ts",
+      "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts",
+      "packages/sandbox/src/claude-event-parser.ts",
+      "packages/sandbox/src/harness-preparation.ts",
+      "packages/sandbox/src/sandbox-manager.ts"
+    ],
+    "1d8": [
+      "apps/api/src/__tests__/tinyfish-provider.test.ts",
+      "apps/api/src/services/tinyfish-provider.ts",
+      "apps/web/src/components/task-event-item.test.tsx",
+      "apps/web/src/components/task-event-item.tsx",
+      "e2e/fixture-server.ts",
+      "e2e/mcp-web.spec.ts",
+      "packages/sandbox/assets/harness-prepare.py",
+      "packages/sandbox/src/__tests__/claude-event-parser.test.ts",
+      "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts",
+      "packages/sandbox/src/claude-event-parser.ts",
+      "packages/sandbox/src/harness-preparation.ts",
+      "packages/sandbox/src/sandbox-manager.ts"
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "commit": "9c621f95ce37f9584bb6d89136450d9070df93ec",
+  "finalCommit": true,
+  "testSchema": "s5a_tests_20261015",
+  "apiMaxWorkers": 2,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 7.5,
+      "log": "/tmp/manus-s5a-final-gates/dependencies.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 14.7,
+      "log": "/tmp/manus-s5a-final-gates/test-api.log"
+    },
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 10.1,
+      "log": "/tmp/manus-s5a-final-gates/test-sandbox.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 12.1,
+      "log": "/tmp/manus-s5a-final-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.4,
+      "log": "/tmp/manus-s5a-final-gates/build-api.log"
+    },
+    {
+      "gate": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 1.9,
+      "log": "/tmp/manus-s5a-final-gates/test-web.log"
+    },
+    {
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 13.5,
+      "log": "/tmp/manus-s5a-final-gates/build-web.log"
+    },
+    {
+      "gate": "test:e2e:mcp",
+      "exitCode": 1,
+      "durationSeconds": 23.4,
+      "log": "/tmp/manus-s5a-final-gates/test-e2e-mcp.log"
+    },
+    {
+      "gate": "test:e2e",
+      "exitCode": 0,
+      "durationSeconds": 71.3,
+      "log": "/tmp/manus-s5a-final-gates/test-e2e.log"
+    },
+    {
+      "gate": "test:e2e:preparation",
+      "exitCode": 0,
+      "durationSeconds": 28.7,
+      "log": "/tmp/manus-s5a-final-gates/test-e2e-preparation.log"
+    },
+    {
+      "gate": "test:e2e:personal:local",
+      "exitCode": 0,
+      "durationSeconds": 23.3,
+      "log": "/tmp/manus-s5a-final-gates/test-e2e-personal-local.log"
+    },
+    {
+      "gate": "test:e2e:codex",
+      "exitCode": 0,
+      "durationSeconds": 25,
+      "log": "/tmp/manus-s5a-final-gates/test-e2e-codex.log"
+    }
+  ],
+  "counts": {
+    "apiPassed": 282,
+    "apiDbSkipped": 54,
+    "sandboxPassed": 198,
+    "webPassed": 26,
+    "baselineBrowserPassed": 19,
+    "baselineBrowserSkipped": 5,
+    "preparationBrowserPassed": 1,
+    "personalLocalBrowserPassed": 1,
+    "codexBrowserPassed": 1,
+    "mcpBrowserFailed": 1
+  },
+  "reusedRealDb": {
+    "snapshot": "1d8ece3a-159b-50c2-ad46-c1eda13be3dc",
+    "receipt": "s5a-snapshot-1d8-gates.json",
+    "existingTestsPassed": 50,
+    "explicitNewWebTestsPassed": 4,
+    "reason": "No database/accounting/schema/DB-test changes vs1d8/0a6; final delta verified bytewise."
+  },
+  "explicitMcpGateLineage": {
+    "previousSnapshot": "1d8ece3a-159b-50c2-ad46-c1eda13be3dc",
+    "previousPassed": 11,
+    "finalCoverage": "Maintained MCP server/relay tests rerun in full sandbox; updated provider tests rerun in full API; no separate duplicate test:mcp command."
+  },
+  "mcpBrowserFailure": {
+    "path": "e2e/mcp-web.spec.ts:72",
+    "expectedStatus": 403,
+    "receivedStatus": 401,
+    "context": "Request immediately follows other-user registration click; test readiness cause under independent review. Cancel branch unreached.",
+    "failurePreserved": true,
+    "retries": 0
+  },
+  "knownIntegrationGap": "scripts/test-db.mjs still omits web-budget-db/web-capability-db; explicit prior4test PASS retained, wiring not fixed.",
+  "helperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "generatedNextFilesRestored": true,
+  "workingTreeClean": true,
+  "liveAcceptance": false,
+  "mainIntegrated": false,
+  "generatedBaselineScreenshotsRestored": true
+}

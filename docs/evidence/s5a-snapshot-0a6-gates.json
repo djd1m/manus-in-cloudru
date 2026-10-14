@@ -1,0 +1,50 @@
+{
+  "snapshotId": "0a6a3fcf-1516-5798-97cd-fa9363413898",
+  "finalCommit": false,
+  "parentEvidence": "s5a-snapshot-1d8-gates.json",
+  "changedFiles": [
+    "apps/api/src/services/tinyfish-provider.ts",
+    "apps/api/src/__tests__/tinyfish-provider.test.ts"
+  ],
+  "gates": [
+    {
+      "name": "targeted-provider",
+      "exitCode": 0,
+      "log": "/tmp/manus-s5a-round3-gates/targeted-provider.log",
+      "durationSeconds": 3.4
+    },
+    {
+      "name": "full-api",
+      "exitCode": 0,
+      "log": "/tmp/manus-s5a-round3-gates/full-api.log",
+      "durationSeconds": 29
+    }
+  ],
+  "realProviderCalls": 0,
+  "apiMaxWorkers": 2,
+  "counts": {
+    "targetedProviderPassed": 10,
+    "fullApiPassed": 281,
+    "fullApiDbSkipped": 54
+  },
+  "reusedEvidence": {
+    "receipt": "s5a-snapshot-1d8-gates.json",
+    "snapshotId": "1d8ece3a-159b-50c2-ad46-c1eda13be3dc",
+    "unchangedDbSandboxWebAndBrowserCode": true,
+    "reason": "Only provider normalization and its test file changed; no DB/schema/relay/runner/UI/browser/lock changes."
+  },
+  "knownUnresolved": [
+    {
+      "kind": "db-runner-integration",
+      "detail": "scripts/test-db.mjs omits web-budget-db/web-capability-db; explicit4tests passed on1d8 unchangedcode."
+    },
+    {
+      "kind": "mcp-browser-failure",
+      "detail": "e2e/mcp-web.spec.ts:60 expected403 got401 on1d8; unchanged on0a6, not rerun; cancellation branch unreached."
+    }
+  ],
+  "deferredGates": [
+    "test:e2e:personal:local",
+    "test:e2e:codex"
+  ]
+}

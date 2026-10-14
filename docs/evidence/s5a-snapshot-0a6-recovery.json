@@ -1,0 +1,14 @@
+{
+  "snapshotId": "0a6a3fcf-1516-5798-97cd-fa9363413898",
+  "baseSha": "f297958403ebe2998fd89d6bb837da2ae4603739",
+  "status": "complete",
+  "truncated": false,
+  "filesTruncated": false,
+  "files": 38,
+  "patchIndexMismatches": [],
+  "filesChangedVersus1d8": [
+    "apps/api/src/__tests__/tinyfish-provider.test.ts",
+    "apps/api/src/services/tinyfish-provider.ts"
+  ],
+  "finalCommit": false
+}
