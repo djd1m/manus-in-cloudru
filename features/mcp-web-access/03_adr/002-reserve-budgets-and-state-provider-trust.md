@@ -18,3 +18,5 @@ Conservative quotas may reject work after unknown outcomes, but do not falsely r
 Method: realDB concurrent reservation/dedup/restart tests, fake provider partial/error/timeout bodies, safe root bounded provider loop. Success: no double spend, no overspend, no false body completion/SSRF claim. Owner coder/Astra/root. Precise test paths await accepted source; no provider error/quotas proven by success-only prerequisite.
 
 Root simplification: account-policy row lock protects indexed receipt sum+reserve, including both task and global caps; no independent task/global counters or refund subsystem at this pilot scale. Retain accounting receipts across task deletion, strip URL fragments before canonical dedup, and preserve consumed totals on key rotation/cap increase.
+
+Concrete S5a confirmation targets (2026-10-15): apps/api/src/__tests__/web-budget-db.test.ts, apps/api/src/__tests__/web-capability-db.test.ts, apps/api/src/__tests__/tinyfish-provider.test.ts. Their tasks are in06_implementation_plan.md; this binds implementation validation, not a test-pass claim. S5b adds remaining-runtime acceptance later.

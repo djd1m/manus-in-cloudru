@@ -1,0 +1,40 @@
+{
+  "codeSha": "3d48a2630a34782d0f58b14ae00db169af66196d",
+  "worktree": "/tmp/cloudru-manus-s4b-diagnostics-review",
+  "realDbTests": false,
+  "liveQaSchemaUsed": false,
+  "gates": [
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 9.76,
+      "log": "/tmp/manus-s4b-diagnostics-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 9.05,
+      "log": "/tmp/manus-s4b-diagnostics-gates/test-api.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 12.48,
+      "log": "/tmp/manus-s4b-diagnostics-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.32,
+      "log": "/tmp/manus-s4b-diagnostics-gates/build-api.log"
+    }
+  ],
+  "counts": {
+    "sandboxPassed": 183,
+    "apiPassed": 269,
+    "apiSkipped": 49
+  },
+  "tlsVerification": true,
+  "dependencyLockUnchangedFromParent": true,
+  "dependencyCopyIndependent": true
+}

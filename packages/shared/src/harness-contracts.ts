@@ -1,5 +1,6 @@
 import { HarnessRecipeSchema, RuntimeAssetSchema } from './harness-preparation-contracts.js';
 import { z } from 'zod';
+import { ExecutionSnapshotV5Schema } from './codex-execution-contracts.js';
 
 export const ExecutionSnapshotV1Schema = z.object({
   schemaVersion: z.literal(1),
@@ -48,15 +49,15 @@ export const ExecutionSnapshotV4Schema = z.object({
   executionPlan: ExecutionPlanSchema.nullable(), asset: RuntimeAssetSchema,
   nonce: z.string().optional(),
 });
-export const ExecutionSnapshotSchema = z.union([ExecutionPlanSchema, ExecutionSnapshotV4Schema]);
+export const ExecutionSnapshotSchema = z.union([ExecutionPlanSchema, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema]);
 export type ExecutionSnapshot = z.infer<typeof ExecutionSnapshotSchema>;
 export type ExecutionPlan = z.infer<typeof ExecutionPlanSchema>;
 export function executionPlanOf(snapshot: ExecutionSnapshot | undefined): ExecutionPlan | null {
-  return snapshot?.schemaVersion === 4 ? snapshot.executionPlan : snapshot ?? null;
+  return snapshot?.schemaVersion === 4 ? snapshot.executionPlan : snapshot?.schemaVersion === 5 ? null : snapshot ?? null;
 }
 
 export const ExecutionSelectionSchema = z.object({
-  runtimeId: z.literal('claude').nullable().optional(),
+  runtimeId: z.enum(['claude', 'codex']).nullable().optional(),
   harnessRevisionId: z.string().uuid().nullable().optional(),
   preferenceVersion: z.number().int().positive().optional(),
 }).superRefine((value, ctx) => {

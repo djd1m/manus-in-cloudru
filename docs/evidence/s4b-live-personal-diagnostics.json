@@ -1,0 +1,102 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "3d48a2630a34782d0f58b14ae00db169af66196d",
+  "startedAt": "2026-10-14T06:25:58.180Z",
+  "scope": "One instrumented Codex personal check only",
+  "checks": [
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_personal",
+      "status": "PASS"
+    },
+    {
+      "name": "codex_personally_ready",
+      "status": "PASS"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "personal",
+      "id": "18743058-90df-4f9e-a5e9-de686740ff16",
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "paidStarts": 1,
+  "keylessStarts": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "browser-registration",
+      "at": "2026-10-14T06:25:58.180Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-14T06:25:59.229Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-14T06:25:59.427Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-14T06:25:59.552Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-14T06:26:32.246Z"
+    }
+  ],
+  "qaUserId": "0655fc8f-b0cd-426d-b5a7-5489876c98b2",
+  "personal": {
+    "checkId": "091510ac-a968-40ed-a125-502431c2f357",
+    "taskId": "18743058-90df-4f9e-a5e9-de686740ff16",
+    "status": "completed",
+    "cleanupState": "confirmed"
+  },
+  "nativeEvidence": {
+    "eventTypes": [
+      "console_output",
+      "console_output",
+      "agent_message",
+      "tool_call",
+      "tool_result",
+      "agent_message",
+      "artifacts_ready",
+      "task_complete"
+    ],
+    "toolCallCount": 1,
+    "toolResultCount": 1,
+    "errorCodes": [],
+    "probeScriptObserved": true
+  },
+  "artifact": {
+    "bytes": 48,
+    "sha256": "dcf61f5178bfb62541f656d8157eaa6a333cac63159dbfbdb1c8c4beb35005ee",
+    "exactNonceMatch": true
+  },
+  "status": "PASS",
+  "finalCleanup": [
+    {
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-14T06:26:33.329Z"
+}

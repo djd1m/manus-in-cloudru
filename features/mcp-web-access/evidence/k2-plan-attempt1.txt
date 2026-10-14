@@ -1,0 +1,5 @@
+NOTE  C9: twin scan over 50 target(s), 30 on disk, 0 unlisted twins (byte-identical only; drifted copies need identity tests)
+NOTE  C8: all 10 requirement ids referenced
+FAIL  C2: 001-use-rest-behind-task-mcp-relay.md Confirmation names no test file paths (recognised: JS/TS *.test|spec.[tj]s, pytest test_*.py + *_test.py, Go *_test.go, Rust tests/*.rs + tests.rs, JVM *Test|Tests|IT|Spec.java|kt|kts|scala|groovy, .NET *Test|Tests.cs|fs|vb; extend the vocabulary with a "testPathRules" array in architecture/project-skills.json)
+FAIL  C2: 002-reserve-budgets-and-state-provider-trust.md Confirmation names no test file paths (recognised: JS/TS *.test|spec.[tj]s, pytest test_*.py + *_test.py, Go *_test.go, Rust tests/*.rs + tests.rs, JVM *Test|Tests|IT|Spec.java|kt|kts|scala|groovy, .NET *Test|Tests.cs|fs|vb; extend the vocabulary with a "testPathRules" array in architecture/project-skills.json)
+K2 plan-completeness: FAIL (2 failure(s), 0 warning(s), 0 skip(s)) over 2 ADRs, tier XL, in /Users/dpzhechkov/Documents/cloudru-manus/features/mcp-web-access

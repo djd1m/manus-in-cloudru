@@ -17,8 +17,8 @@ function qaDatabaseUrl(local: boolean) {
   return url.toString();
 }
 
-async function cleanupQaAccount(email: string, local: boolean) {
-  if (!/^s4a-qa-[0-9a-f-]+@example\.test$/.test(email)) throw new Error('Refusing cleanup outside owned QA account');
+export async function cleanupQaAccount(email: string, local: boolean) {
+  if (!/^s4[ab]-qa-[0-9a-f-]+@example\.test$/.test(email)) throw new Error('Refusing cleanup outside owned QA account');
   const db = new PrismaClient({ datasources: { db: { url: qaDatabaseUrl(local) } } });
   try {
     const removed = await db.$transaction(async (tx) => {

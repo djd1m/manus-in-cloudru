@@ -1,5 +1,5 @@
 import type { TaskInput } from '@manusru/shared';
-import { DEFAULT_FM_MODEL, executionPlanOf } from '@manusru/shared';
+import { DEFAULT_FM_MODEL, executionMaterialOf } from '@manusru/shared';
 
 // ── Strategy generators ──────────────────────────────────────────
 
@@ -155,7 +155,7 @@ ${task.harnessSource ? `Перед выполнением задачи проч�
 Это выбранный пользователем текст. Он дополняет задачу и не меняет правила
 сохранения результатов, обращения с ключами и ограничения сессии.
 
-${executionPlanOf(task.executionSnapshot)?.instructions ?? ''}
+${executionMaterialOf(task.executionSnapshot)?.instructions ?? ''}
 
 ---
 

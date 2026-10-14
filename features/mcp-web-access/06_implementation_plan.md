@@ -1,24 +1,74 @@
-# S5 provisional small implementation plan
+# S5a concrete implementation plan — Claude web vertical
 
-Inputs read: requirements/research; 03_adr; domain/architecture; S5-REACHABILITY, S5-INDEPENDENT-PLAN-REVIEW with REST amendment, accepted S5-HOST-PROVIDER-ADR, REST/relay prerequisite receipts and OPERATIONAL-POLICY.md concrete defaults.
+Inputs read: 01_requirements.md; 02_research.md; 03_adr/001-use-rest-behind-task-mcp-relay.md; 03_adr/002-reserve-budgets-and-state-provider-trust.md; 03.5_quality_risks.md; 04_domain_model.md; 05_architecture.md; OPERATIONAL-POLICY.md; S5A-AUTOPILOT-BRIEF.md; accepted S4b74f3 product integrated into the main working tree atop7f99b97. Exact source fingerprint and gate outputs: evidence/. Published-head binding/root independent plan GO still required before dispatch.
 
-NOT DISPATCHED. K1 NOT RUN; K2 NOT RUN. No final export names/source census/code-target block until accepted S3/S4 interfaces exist. No hosted-provider-MCP handshake gate remains, but our own real MCP server/client acceptance is mandatory.
+Tier XL: shared contracts/DB/API/provider transport/sandbox MCP/UI and more than30 source/test/build targets. Reuse existing ADR-001/ADR-002; no new architecture. Only Autopilot GPT-6 Sol codes; independent Astra review and root local/live validation. S5a implements Claude part of FR-7; remaining three runtime web adapters are explicitly S5b after OpenCode/Hermes, not silently claimed complete.
 
-## Two practical sequential vertical slices
-- TASK-1 / S5a — Claude end-to-end two-tool capability, FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, NFR-1, NFR-2, ADR-001, ADR-002. Against accepted S3/S4, add narrow fixedREST provider mapping and durable account-policy/request receipts; one managed loopback MCP server with shipped library assets; existing SDK background seam and task-bound host handler; Claude managed MCP config/native-web-disable and native tool-result/citation flow. No independent HTTP gateway/token stack. Return useful actual Claude search+fetch→cited artifact with ownership/quota/cancel/error boundaries, not backend-only scaffolding. Acid A1/A2/A3/A4/A5/A6/A7. Root-approved shared-account/local-caps/trust limits retained; other runtimes explicitly pending this capability until next slice.
-- TASK-2 / S5b — Reuse same capability for Codex, OpenCode and Hermes; FR-1, FR-2, FR-6, FR-7, FR-8, NFR-1, NFR-2, ADR-001. Depends accepted S5a. Only adapter config/client/dependency differences, exact native tools/permissions/fallback controls and result presentation should vary. No copied host provider/budget/lifecycle code. Test/runtime prove initialize/list exactly2/call/error, both tools consumed into cited downloadable artifact and cleanup for all three; resolve Hermes installed optional MCP compatibility honestly. Acid A1/A2/A6/A7 retained. Full requested all4 outcome not complete after Claude slice. If one adapter needs code repair, dispatch bounded accepted-head followup without broad platform expansion.
+## Task DAG
 
-If final source sizing shows two-tool core too large, split internal tasks/tests inside S5a but do not publish a fake enabled capability until complete. Root may provide existing approved host secret configuration in parallel; no parallel coder edits to shared schema/lifecycle. Native platform search remains disabled where this capability is supposed to be authoritative; absent capability reason is sufficient UI, no extra wizard.
+- TASK-1: FR-1, FR-2, FR-4, FR-5, NFR-1, ADR-001, ADR-002; implement strict web schemas and optional v4 user binding, account-policy/request-receipt models and additive migration. Preserve historical snapshots and old Codex decoding; reject web binding on personal probes/non-Claude. Lock account row for indexed receipt sum/reserve with stable account/task identity, unique generation/request ID and retained units across deletion/rotation/restart. Tests web-capability-contracts.test.ts and web-budget-db.test.ts prove A1/A2/A3/A4, exact20/30 and100/100, concurrent owners, duplicates/conflicts and no reset/replay. Reuse owner/task lifecycle; no independent counter/token/queue stack.
+- TASK-2: FR-1, FR-3, FR-4, FR-5, FR-6, NFR-1, ADR-001, ADR-002; implement operator policy and fixed TinyFish REST adapter/service after TASK-1. Public HTTPS-only canonical URLs/fragment removal, exact2operations and no search.fetch; host-only key and fixed endpoints, no redirect/implicitretry. Full body natural EOF <=1MiB/30s/task remainder; nullable/partial results, bounded escaped response and honest retrievedAt/truncation. Tests tinyfish-provider.test.ts and web-capability.test.ts prove A1/A4/A5/A6 via local HTTP fixtures, error/abort/timeout/oversize/redirect, synthetic secret exclusion, reservation-before-attempt and cancellation. Host does not directly fetch targets; external provider DNS/redirect boundary remains explicit.
+- TASK-3: FR-1, FR-2, FR-6, NFR-1, ADR-001; after TASK-1 expose SDK2.46.1 typed background handle and build standalone maintained-library guest server. Pinned SDK1.30.0/Node>=18 and direct esbuild0.28.2; no guest npm. Implement exactly2tools with stateless StreamableHTTP/direct JSON, bounded loopback Host/Origin/body, frames/cumulative transport, serialized writes, revoked generation/late handles and actual SDK retained-output teardown. Tests mcp-relay.test.ts, web-mcp-server.test.ts and e2b-factory.test.ts prove A1/A2/A5/A6/A7 with real MCP client/server and chunk/EOF/flood/stop behavior, no provider call.
+- TASK-4: FR-2, FR-6, FR-7, FR-8, NFR-1, ADR-001, ADR-002; after TASK-2/TASK-3 wire captured task binding through actual authorization/repository/executeTask and manager. Native Claude managed MCP config and native WebSearch/WebFetch denial; preserve source/recipe/cwd/PATH/profile/identity, parser results, artifacts and cleanup. Exclude personal/syntax/preparation/Codex. Tests claude-runtime-adapter.test.ts, sandbox-manager.test.ts, execute-task.test.ts, runtime-launch.test.ts and web-capability-db.test.ts prove A1/A2/A6/A7 and active task/cancel races, complete-body results and historical offline tasks. No provider/Prisma code in manager or duplicate lifecycle.
+- TASK-5: FR-7, FR-8, NFR-1, ADR-001; after TASK-4 add Russian availability/reason to existing owned runtime/task UI and bounded native source/result rendering. Exactly one API-backed Claude web browser scenario exercises actual protocol calls, user-visible results/artifact, unsupported Codex reason and interrupt. Tests task-create-dialog-web.test.tsx, task-event-item-web.test.tsx and e2e/mcp-web.spec.ts prove A1/A6/A7; no mock-inserted success citations, new wizard or native fallback. Explicit research/browse state must be truthful; no prompt-text classifier.
+- TASK-6: FR-1, FR-2, FR-3, FR-4, FR-5, FR-6, FR-7, FR-8, NFR-1, NFR-2, ADR-001, ADR-002; after TASK-5 run exact-head API/DB/sandbox/web/build/typecheck/default and S3/S4a/Codex regressions, packaged asset outside repo-cwd and dedicated MCP browser gate. Independent returned-code review then root scoped real Claude search+fetch→native results→cited download and cancel/error/cleanup404, A1/A2/A3/A4/A5/A6/A7. Refresh tested OpenSpec/manifest/evidence only after real outcomes; docs:check/docsrecord. Keep original prerequisites as prerequisites; full4 web and arbitrary plugins unaccepted.
 
-## Required local evidence before paid probes
-Real maintained MCP client/server: initialize/version/session lifecycle, list exactly2, valid call/error/notifications, unknown method/tool/fields, no automation/account APIs. Fake provider endpoints injected only in tests, never guest/baseURL-controlled production. Complete success validates official REST schemas with nullable metadata; partial URL failures remain perURL, response cap/truncation honest. Malformed JSON/stream never finishes/bodyoversize/abort vs trueEOF/redirect/noimplicitretry/TLS failure fixtures cover thin transport.
-Real DB: single-account-row serialization and receipt-derived global+task reservation under concurrent users, fetchN URLs, duplicateID same/differentargs, crashed reserved/dispatched outcomes, no account budget reset on key rotation, no unknown refund, cancellation-before/after reservation. Test limits are scoped configured units, not invented monetary equivalence.
-Relay: real split/coalesced Unicode frames, interleaved/reversed IDs, bounded ingress/outgress/cumulative SDK logs, serialized writes, callback returns before provider finishes, wrong nonce/stale generation, taskcancel/timeout, lost response and no replay. Reuse accepted S3 handle/sandbox cleanup; disconnect is not kill and late tool result cannot complete task.
-S4 adapter fixture tests verify native tool-result/error event visibility; synthetic server/provider fields labelled as fixtures. No actual provider wallet/quota/account or arbitrary target call needed for local tests. No private/metadata live negative probes.
+## Names, reuse and constraints
 
-## Root live acceptance and completion
-Existing receipts cover only relaybytes and single RESTsearch/fetch successes. After accepted code using root-set caps/shared-account/trust policy, use one bounded synthetic task per runtime that searches, fetches an approved public result, quotes/cites URL+retrievedAt (host completion, not origin freshness) with snippet vs page distinction and produces an exact small artifact. Observe actual native tools/results plus authenticated download and cleanup. Add one meaningful capability cancel/error live case if local/S3 evidence cannot prove boundary; do not multiply paid repeats without named uncertainty. Batch/partial/provider error semantics can remain fixture-verified where live induction is inappropriate, explicitly labelled.
-Final source tests/typecheck/build and independent code/security/product review precede scoped OpenSpec/currentdocs/evidence updates. Root docs:check/record only after full tested slice; do not change existing hashes to hide drift. Provider key never read by planning/coder or copied into fixtures. No current app acceptance from these proposed tasks.
+New public symbols scheduled for K1: WebToolInputSchema, WebToolResultSchema, TaskWebBindingSchema, TaskWebBinding, WebCapabilityPolicy, loadWebCapabilityPolicy, reserveWebRequest, settleWebRequest, reconcileWebRequests, createTinyFishProvider, createTaskWebCapability, getWebAvailability, WebRelayHandle, SandboxBackgroundHandle, startTaskMcpRelay, webMcpAssetBytes, webMcpAssetDigest. New modules/scripts: web-capability-contracts, web-policy, web-budget, tinyfish-provider, web-capability, mcp-relay, web-mcp-server, build-web-mcp-asset. Model names WebProviderAccountPolicy/WebRequestReceipt are additionally checked against actual Prisma source. Any coder-added public name/module requires renewed K1 before adding it. No new CLI command.
 
-## Future target/gate refresh
-Inspect accepted S3 lifecycle/profile/assets/jobs/deadlines, S4 runtime config/event/model/check contracts and existing operator key configuration. Candidate code AREAS: host web-capability/provider service, one DB account-policy row plus request receipts, managed guest MCP asset bundle, narrow E2B relay seam, S4 config adapters and focused tests. These are not final module/export names. Finalize exact files and ADR Confirmation paths, run K1 on actual source, installed K2 with tier/requirements, independent concrete-plan review, and bind root publication SHA before each Autopilot GPT-6 Sol dispatch.
+Reuse authorizeRuntimeLaunch, runtimeIdentityMatches, TaskRepository, executeTask, SandboxManager, makePrivateSandboxFactory, withinDeadline, existing native parsers/event/UI/artifact ownership and copy-sandbox-asset build. Native CLI remains ordinary shell/file capable; exactly2 refers to web MCP tools. No second HTTP gateway, bearer issuer, provider wallet, guest key, VM/public ingress, per-task dependency install or silent fallback. Policy caps/limits from OPERATIONAL-POLICY apply literally. Existing SDK stdout retention must be measured/bounded, not hidden by callback caps. Historical task decoder and source/profile security remain intact. Do not edit current S4 evidence baselines to fake S5 acceptance.
+
+Candidate targets become implementation scope below; root may narrow after independent review, and a material addition needs plan/name refresh. Managed MCP bundle is a generated build artifact, not a hand-maintained source twin. Evidence files/docs are root-owned after implementation tests.
+
+EXPECTED_CODE_TARGETS:
+- packages/shared/src/web-capability-contracts.ts
+- packages/shared/src/__tests__/web-capability-contracts.test.ts
+- packages/shared/src/harness-contracts.ts
+- packages/shared/src/index.ts
+- packages/db/prisma/schema.prisma
+- packages/db/prisma/migrations/20261015000000_web_capability/migration.sql
+- apps/api/src/services/web-policy.ts
+- apps/api/src/services/web-budget.ts
+- apps/api/src/services/tinyfish-provider.ts
+- apps/api/src/services/web-capability.ts
+- apps/api/src/services/runtime-admission.ts
+- apps/api/src/services/task-repository.ts
+- apps/api/src/services/execute-task.ts
+- apps/api/src/services/e2b-factory.ts
+- apps/api/src/routes/personal-runtime.ts
+- apps/api/src/config.ts
+- apps/api/src/app.ts
+- apps/api/src/__tests__/web-budget-db.test.ts
+- apps/api/src/__tests__/web-capability-db.test.ts
+- apps/api/src/__tests__/tinyfish-provider.test.ts
+- apps/api/src/__tests__/web-capability.test.ts
+- apps/api/src/__tests__/e2b-factory.test.ts
+- apps/api/src/__tests__/execute-task.test.ts
+- apps/api/src/__tests__/runtime-launch.test.ts
+- packages/sandbox/src/mcp-relay.ts
+- packages/sandbox/assets/web-mcp-server.ts
+- packages/sandbox/src/sandbox-manager.ts
+- packages/sandbox/src/claude-runtime-adapter.ts
+- packages/sandbox/src/index.ts
+- packages/sandbox/src/__tests__/mcp-relay.test.ts
+- packages/sandbox/src/__tests__/web-mcp-server.test.ts
+- packages/sandbox/src/__tests__/claude-runtime-adapter.test.ts
+- packages/sandbox/src/__tests__/sandbox-manager.test.ts
+- packages/sandbox/package.json
+- scripts/build-web-mcp-asset.mjs
+- scripts/copy-sandbox-asset.mjs
+- package.json
+- package-lock.json
+- .env.example
+- apps/web/src/types/api.ts
+- apps/web/src/lib/api-client.ts
+- apps/web/src/components/runtime-settings-a.tsx
+- apps/web/src/components/task-create-dialog.tsx
+- apps/web/src/components/task-execution-picker.tsx
+- apps/web/src/components/task-event-item.tsx
+- apps/web/src/components/task-create-dialog-web.test.tsx
+- apps/web/src/components/task-event-item-web.test.tsx
+- e2e/fixture-server.ts
+- e2e/mcp-web.spec.ts
+- playwright.mcp-web.config.ts

@@ -1,0 +1,31 @@
+{
+  "candidateSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "candidateChangedFiles": 61,
+  "allProductFilesExact": true,
+  "mismatches": [],
+  "docsRecordRun": false,
+  "dependencies": {
+    "npmCiExitCode": 0,
+    "prismaGenerateExitCode": 0,
+    "smolTomlVersion": "1.9.1",
+    "lockMatchesCandidate": true
+  },
+  "verificationEnv": "/tmp/manus-s4b-main-verification.env",
+  "verificationEnvMode": "0600",
+  "testSchema": "s4b_main_verify_20261015",
+  "operatorSecretsNotCopied": true,
+  "mainEnvUnchanged": true,
+  "liveLibraryServicesUntouched": true,
+  "preparedCommand": "S4B_DOCS_RECORD_GO=1 /opt/homebrew/bin/node /tmp/manus-s4b-main-docs-record.mjs",
+  "launcherBehavior": {
+    "rootCommand": "npm run docs:record",
+    "testsNodeEnv": "test",
+    "webBuildNodeEnv": "production",
+    "npmShim": "/tmp/manus-s4b-verify-bin/npm",
+    "tlsVerification": true,
+    "corporateCa": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/corp-ca.pem",
+    "outputLog": "/tmp/manus-s4b-main-docs-record.log",
+    "dbIsolation": "DATABASE_URL exported before npm and inherited by child node --env-file=.env; Node does not overwrite existing variables. test-db preserves schema query."
+  },
+  "mustWaitFor": "Root docs-ready authorization; no docs hashes recorded during preparation"
+}

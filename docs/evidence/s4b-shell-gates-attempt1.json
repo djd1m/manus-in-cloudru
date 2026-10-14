@@ -1,0 +1,26 @@
+{
+  "codeSha": "7e4d10d34194c925ebae54be29c13e4f1b972f3b",
+  "testSchema": "s4b_shell_tests_20261014",
+  "liveQaSchemaUsed": false,
+  "providerCalls": false,
+  "gates": [
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 14.3,
+      "log": "/tmp/manus-s4b-shell-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 12,
+      "log": "/tmp/manus-s4b-shell-gates/test-api.log"
+    },
+    {
+      "gate": "test:db",
+      "exitCode": 1,
+      "durationSeconds": 10.9,
+      "log": "/tmp/manus-s4b-shell-gates/test-db.log"
+    }
+  ]
+}

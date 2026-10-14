@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keyless, managed Claude preparation. Invoked only inside a fresh sandbox."""
+"""Keyless managed native preparation. Invoked only inside a fresh sandbox."""
 import argparse
 import json
 import os
@@ -14,17 +14,19 @@ import hashlib
 import stat
 import tempfile
 
-PROTECTED = re.compile(r'^(FM_|ANTHROPIC_|CLAUDE_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)')
-PROFILE = Path.home() / '.local/share/e2b-agent/claude-code'
+PROTECTED = re.compile(r'^(FM_|FM_GATEWAY_|ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)')
 WORK_DIR = Path('/tmp')
-IDENTITY = lambda env: {'runtime': 'claude-code', 'model': env.get('FM_MODEL'),
+IDENTITY = lambda env, runtime: {'runtime': runtime, 'model': env.get('FM_MODEL'),
     'base': env.get('FM_BASE_URL', 'https://foundation-models.api.cloud.ru/v1'),
     'context': env.get('FM_CONTEXT_LENGTH')}
 
 
-def profile_state(root):
+def profile_state(root, runtime):
     state = {}
-    for path in [root, root / 'runtime-env.json', root / 'profile.json']:
+    protected = [root, root / 'runtime-env.json', root / 'profile.json']
+    if runtime == 'codex':
+        protected.append(root / 'gateway.yaml')
+    for path in protected:
         info = path.lstat()
         relative = str(path.relative_to(root))
         if stat.S_ISDIR(info.st_mode):
@@ -59,7 +61,7 @@ def check_native_settings(root, cwd, workspace):
             raise ValueError('Active Claude settings override managed provider')
 
 
-def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py', workspace=Path('/workspace')):
+def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py', workspace=Path('/workspace'), runtime='claude-code'):
     import importlib.util
     if os.environ.get('FM_API_KEY'):
         raise ValueError('Preparation must be keyless')
@@ -68,15 +70,18 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
         raise ValueError('Configurator missing')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    if PROFILE.exists():
+    if runtime not in ('claude-code', 'codex'):
+        raise ValueError('Unsupported managed runtime')
+    profile = Path.home() / '.local/share/e2b-agent' / runtime
+    if profile.exists():
         raise ValueError('Profile already exists')
-    managed_env = module.configure('claude-code', PROFILE)
-    marker = PROFILE / 'profile.json'
-    marker.write_text(json.dumps(IDENTITY(os.environ)) + '\n')
+    managed_env = module.configure(runtime, profile)
+    marker = profile / 'profile.json'
+    marker.write_text(json.dumps(IDENTITY(os.environ, runtime)) + '\n')
     marker.chmod(0o600)
-    if managed_env != json.loads((PROFILE / 'runtime-env.json').read_text()):
+    if managed_env != json.loads((profile / 'runtime-env.json').read_text()):
         raise ValueError('Managed environment mismatch')
-    managed_profile = profile_state(PROFILE)
+    managed_profile = profile_state(profile, runtime)
     cwd = Path(recipe['cwd']).resolve(strict=True)
     if cwd != workspace and workspace not in cwd.parents:
         raise ValueError('Working directory outside workspace')
@@ -130,9 +135,10 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
             log_file.close()
         output = bytes(buffer)
         log = output.decode('utf-8', 'replace')
-        if profile_state(PROFILE) != managed_profile:
+        if profile_state(profile, runtime) != managed_profile:
             raise ValueError('Managed profile changed')
-        check_native_settings(PROFILE, cwd, workspace)
+        if runtime == 'claude-code':
+            check_native_settings(profile, cwd, workspace)
         step_path = WORK_DIR / 'manus-recipe-step'
         result = {'exitCode': proc.returncode, 'step': int(step_path.read_text()) if step_path.exists() else 0,
                   'log': log, 'truncated': total > 131072}
@@ -141,7 +147,8 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
             resolved = Path(final_cwd).resolve(strict=True)
             if resolved != workspace and workspace not in resolved.parents:
                 raise ValueError('Final working directory outside workspace')
-            check_native_settings(PROFILE, resolved, workspace)
+            if runtime == 'claude-code':
+                check_native_settings(profile, resolved, workspace)
             raw = (diagnostic_dir / 'env').read_bytes()
             variables = {}
             for item in raw.split(b'\x00'):
@@ -178,10 +185,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('recipe')
     parser.add_argument('result')
+    parser.add_argument('--runtime', choices=['claude-code', 'codex'], default='claude-code')
     args = parser.parse_args()
     try:
         recipe = json.loads(Path(args.recipe).read_text())
-        sys.exit(prepare(recipe, Path(args.result)))
+        sys.exit(prepare(recipe, Path(args.result), runtime=args.runtime))
     except (OSError, ValueError, TimeoutError, subprocess.SubprocessError):
         print('Managed preparation failed', file=sys.stderr)
         sys.exit(1)

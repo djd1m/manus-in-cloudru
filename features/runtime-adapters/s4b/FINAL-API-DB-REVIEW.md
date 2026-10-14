@@ -1,0 +1,18 @@
+# Final S4b API/DB/shared-contract review
+
+Verified delivered commit `40bc1db85b7402d131f49d2b4b3d74c275d136ea` over484801c in `/tmp/cloudru-manus-s4b-final-review`. Reviewed actual API/shared code and repair deltas against e087/1b34; project recall consulted. **Scoped API/DB/shared-contract GO. B1–B4 are closed in the returned source/tests.** No new actionable blocker found in this scope. This is not live Codex acceptance; runner/UI reviews and root execution gates remain separate.
+
+| Finding | Final closure |
+|---|---|
+| B1 runtime/stale preparation projection | Unresolved validations are fetched separately from capped history and matched by owner/harness plus stored runtime. They remain visible after recipe/source/revision changes; historical missing runtime maps only to Claude. Current eligibility is computed independently from the current runtime fingerprint. DB tests retain separate Claude/Codex job IDs through edits and failed/unknown cleanup. |
+| B2 recipe:null invalid default | saveRecipe reads source classification and protects every global/per-runtime default when removal would leave a nonpassive source without preparation. Passive default recipe removal remains allowed. DB tests assert refusal for preparation_required and successful null removal for passive. |
+| B3 Codex-first lazy Claude default | ownerRuntimeSetting initializes Claude before creating Codex state, takes the global harness only when that projection is Claude, and never overwrites existing rows on reads. The Codex-first/global-switch regression preserves the original Claude default. |
+| B4 negative/recipe coverage | Real-DB cases now exercise foreign source denial, failed latest personal check, runtime-specific recipe authority, stale preparation refusal through list/default/launch, default isolation and removal; the API-backed Codex scenario now includes recipe/default/override/failure/cancel/reload. Root owns actual test outcomes. |
+
+## No old preparation PASS fallback
+
+Traced all three authoritative/visible consumers: HarnessLibrary.list groups current-fingerprint preparation history by the latest createdAt/id; setDefault and createSelectedTaskInTransaction fetch the same latest record without prefiltering succeeded. Only succeeded+cleanupconfirmed is eligible. Failed, cancelled, pending or unresolved latest outcomes therefore cannot fall back to an older PASS. The new DB test creates an older success then newer failed record and asserts list false, default refusal and task-launch refusal while independent Claude readiness remains. Syntax-only records do not grant/revoke a preparation result because they are a distinct check kind.
+
+Runtime-specific personal readiness still selects the exact latest check pointer, stored runtime, generation/settings version/model/context/adapter/parser/observed asset; explicit credential revocation is not undone by historical settlement. Captured credential authorization remains inside the owner transaction, without provider/network work. Default-only preference CAS does not stale check identity. Internal task purpose boundaries, owned source digest loading, immutable v5 neutral material and legacy v1-v4 normalization remain intact. Probe wording now uses Codex's command tool while retaining the staged fixed-script/48-byte contract.
+
+No application/database/provider/test commands were run and no product files changed by reviewer. Root must attach final API/DB/runner/browser/build results and fresh native Codex check/source/recipe/artifact/cancel/cleanup evidence on this or reviewed descendant source. Existing native-only receipts are not that proof. OpenCode/Hermes/S5 remain outside this slice.

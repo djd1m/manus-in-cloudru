@@ -13,8 +13,8 @@ export async function harnessValidationRoutes(app: FastifyInstance, opts: { serv
   });
   app.post('/harnesses/:id/validations', { preHandler: [app.authenticate] }, async (req, reply) => {
     const params = id.parse(req.params);
-    const body = z.object({ revisionId: z.string().uuid(), kind: z.enum(['syntax', 'preparation']) }).parse(req.body);
-    const job = await opts.service.admit(req.user!.id, params.id, body.revisionId, body.kind);
+    const body = z.object({ revisionId: z.string().uuid(), kind: z.enum(['syntax', 'preparation']), runtimeId: z.enum(['claude', 'codex']).optional() }).parse(req.body);
+    const job = await opts.service.admit(req.user!.id, params.id, body.revisionId, body.kind, body.runtimeId);
     return reply.status(202).send(job);
   });
   app.get('/harness-validations/:id', { preHandler: [app.authenticate] }, async (req) => {

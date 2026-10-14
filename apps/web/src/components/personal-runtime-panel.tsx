@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 const checkLabel: Record<string, string> = { pending: 'выполняется', succeeded: 'успешна', failed: 'не прошла', cancelled: 'отменена' };
 const cleanupLabel: Record<string, string> = { not_needed: 'не требуется', pending: 'выполняется', confirmed: 'подтверждена', failed: 'ошибка', unknown: 'ожидает подтверждения' };
 
-export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken }: {
+export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken, runtimeId = 'claude' }: {
   onChanged?: () => void | Promise<void>;
   onStateChange?: (state: PersonalRuntimeState | null) => void;
-  refreshToken?: number;
+  refreshToken?: number | string; runtimeId?: 'claude' | 'codex';
 }) {
+  const label = runtimeId === 'codex' ? 'Codex' : 'Claude';
   const [state, setState] = useState<PersonalRuntimeState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken }:
     try {
       const list = await api.personalRuntime.list();
       if (id !== requestId.current) return;
-      const next = list.runtimes.find((item) => item.runtimeId === 'claude') ?? null;
+      const next = list.runtimes.find((item) => item.runtimeId === runtimeId) ?? null;
       setState(next);
       onStateChange?.(next);
       setError(null);
@@ -30,7 +31,7 @@ export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken }:
       setState(null); onStateChange?.(null);
       setError('Не удалось загрузить личную проверку среды');
     }
-  }, [onStateChange]);
+  }, [onStateChange, runtimeId]);
   useEffect(() => {
     requestId.current++;
     setState(null); onStateChange?.(null);
@@ -49,8 +50,8 @@ export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken }:
     catch (e) { setError(e instanceof ApiError ? e.message : 'Не удалось выполнить действие'); }
     finally { setBusy(false); }
   };
-  return <div className="rounded-md border p-3 text-sm" aria-label="Личная среда Claude">
-    <div className="font-medium">Личная среда Claude</div>
+  return <div className="rounded-md border p-3 text-sm" aria-label={`Личная среда ${label}`}>
+    <div className="font-medium">Личная среда {label}</div>
     {!state ? <><p>{error ? 'Состояние проверки недоступно' : 'Загрузка состояния…'}</p>
       <Button type="button" variant="outline" disabled={busy} onClick={() => void reload()}>Повторить загрузку проверки</Button></> : <>
       <p role="status">{state.ready ? 'Проверена и доступна для задач' : state.reason ?? 'Нужна личная проверка'}
@@ -58,10 +59,10 @@ export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken }:
       {state.latestCheck && <p>Проверка: {checkLabel[state.latestCheck.status] ?? 'неизвестное состояние'}; очистка: {cleanupLabel[state.latestCheck.cleanupState] ?? 'неизвестное состояние'}
         {state.latestCheck.reason ? ` · ${state.latestCheck.reason}` : ''}</p>}
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={busy} onClick={() => void action(() => api.personalRuntime.setEnabled(!state.enabled, state.settingsVersion!))}>
+        <Button type="button" variant="outline" disabled={busy} onClick={() => void action(() => runtimeId === 'claude' ? api.personalRuntime.setEnabled(!state.enabled, state.settingsVersion!) : api.personalRuntime.setEnabled(!state.enabled, state.settingsVersion!, runtimeId))}>
           {state.enabled ? 'Отключить' : 'Включить'}</Button>
         <Button type="button" disabled={busy || !state.enabled || !state.available || state.latestCheck?.status === 'pending'}
-          onClick={() => void action(() => api.personalRuntime.check(state.settingsVersion!))}>Проверить Claude</Button>
+          onClick={() => void action(() => runtimeId === 'claude' ? api.personalRuntime.check(state.settingsVersion!) : api.personalRuntime.check(state.settingsVersion!, runtimeId))}>{`Проверить ${label}`}</Button>
         {state.latestCheck?.cancellable && <Button type="button" variant="outline" disabled={busy}
           onClick={() => void action(() => api.personalRuntime.cancel(state.latestCheck!.id))}>Отменить проверку</Button>}
         {state.latestCheck?.cleanupState === 'failed' && <Button type="button" variant="outline" disabled={busy}

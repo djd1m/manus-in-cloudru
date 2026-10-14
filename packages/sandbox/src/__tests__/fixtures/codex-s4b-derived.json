@@ -1,0 +1,17 @@
+{
+  "provenance": "Reconstructed synthetic records from S4b native shape receipts; not a raw provider capture",
+  "success": [
+    {"type":"thread.started","thread_id":"synthetic-thread"},
+    {"type":"item.completed","item":{"id":"startup-error","type":"error","message":"synthetic startup diagnostic"}},
+    {"type":"item.started","item":{"id":"command-17","type":"command_execution","command":"false","status":"in_progress","exit_code":null}},
+    {"type":"item.completed","item":{"id":"command-17","type":"command_execution","command":"false","aggregated_output":"synthetic exit 17","status":"failed","exit_code":17}},
+    {"type":"item.started","item":{"id":"command-0","type":"command_execution","command":"printf ok","status":"in_progress","exit_code":null}},
+    {"type":"item.completed","item":{"id":"command-0","type":"command_execution","command":"printf ok","aggregated_output":"ok","status":"completed","exit_code":0}},
+    {"type":"item.completed","item":{"id":"answer","type":"agent_message","text":"done"}},
+    {"type":"turn.completed","usage":{"input_tokens":1,"output_tokens":1}}
+  ],
+  "failure": [
+    {"type":"error","message":"synthetic gateway diagnostic"},
+    {"type":"turn.failed","error":{"message":"synthetic failed turn"}}
+  ]
+}

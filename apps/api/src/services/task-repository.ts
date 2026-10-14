@@ -3,7 +3,7 @@ import { withinDeadline, type E2BSandboxFactory } from '@manusru/sandbox';
 import type { PrismaClient, Task, TaskEvent, Prisma } from '@manusru/db';
 import type { SandboxEvent } from '@manusru/shared';
 import type { Artifact } from '@manusru/shared';
-import { DEFAULT_TASK_TIMEOUT_MS, ExecutionSnapshotSchema, type ExecutionSnapshot } from '@manusru/shared';
+import { DEFAULT_TASK_TIMEOUT_MS, ExecutionSnapshotSchema, executionMaterialOf, type ExecutionSnapshot } from '@manusru/shared';
 import { reserveCleanupAttempt } from './cleanup-retry.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -73,13 +73,13 @@ function taskToRecord(task: Task, events: TaskEvent[] = []): TaskRecord {
 export class TaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async loadSelectedSource(taskId: string, snapshot: Extract<ExecutionSnapshot, { schemaVersion: 2 }> | Extract<ExecutionSnapshot, { schemaVersion: 3 }>) {
+  async loadSelectedSource(taskId: string, snapshot: ExecutionSnapshot) {
     const task = await this.prisma.task.findUnique({ where: { id: taskId }, select: { userId: true } });
     if (!task) throw new Error('Task unavailable');
-    const binding = snapshot.schemaVersion === 2 ? snapshot : snapshot.sourceBinding;
+    const binding = executionMaterialOf(snapshot)?.sourceBinding;
     if (!binding) throw new Error('Selected source unavailable');
     const source = await this.prisma.harnessSource.findFirst({ where: { id: binding.sourceId, userId: task.userId } });
-    if (!source || source.contentDigest !== binding.contentDigest || (snapshot.schemaVersion === 2 && (source.manifest as { eligibility?: string }).eligibility !== 'passive')) throw new Error('Selected source unavailable');
+    if (!source || source.contentDigest !== binding.contentDigest || (!executionMaterialOf(snapshot)?.recipe && (source.manifest as { eligibility?: string }).eligibility !== 'passive')) throw new Error('Selected source unavailable');
     return source.bundle;
   }
 

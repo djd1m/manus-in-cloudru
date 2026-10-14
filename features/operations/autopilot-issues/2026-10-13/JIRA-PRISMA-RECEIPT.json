@@ -1,0 +1,31 @@
+{
+  "issue": "AISDLC-877",
+  "commentId": "2444776",
+  "url": "https://jira.cloud.ru/browse/AISDLC-877?focusedCommentId=2444776&page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-2444776",
+  "created": "2026-10-13T11:39:27.914+0300",
+  "postHttp": 201,
+  "priorCommentsRead": 42,
+  "dedupMarker": "MANUS-20261013-remote-prisma-engine-checksum-403",
+  "bodySha256": "da4ce8421f3f12fc16418404ae9030f040e6ecc8a990b76a31fabc1e43d47734",
+  "readback": "verified exact body via GET200",
+  "duplicatesNotPosted": [
+    "transport timeouts",
+    "authentication refresh",
+    "delivery/capture recovery close analogue",
+    "stale final narrative",
+    "UI fixture/state gaps",
+    "host path portability"
+  ],
+  "revisions": [
+    {
+      "kind": "owner-requested clarity rewrite",
+      "previousBodySha256": "1fae138597295cf4e597219a1417eab9ab1aa8f4761e57147a4d8f894684ad41",
+      "updated": "2026-10-13T12:33:11.288+0300",
+      "putHttp": 200,
+      "sectionHeadingsPreserved": true,
+      "scope": "Only comment authored by this session today",
+      "readbackHttp": 200,
+      "bodyExact": true
+    }
+  ]
+}

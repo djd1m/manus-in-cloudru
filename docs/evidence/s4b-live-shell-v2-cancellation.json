@@ -1,0 +1,115 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "startedAt": "2026-10-14T21:55:09.626Z",
+  "scope": "One independent live Codex cancellation only",
+  "checks": [
+    {
+      "name": "existing_codex_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "key_field_empty",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_window",
+      "status": "PASS"
+    },
+    {
+      "name": "codex_cancel_interrupted",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_cancel-task",
+      "status": "PASS"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "cancel-task",
+      "id": "d9a4f205-2569-4dd1-8180-26f7837fc3aa",
+      "sandboxId": "iy0gb8gz1ckuxl64dkz4t",
+      "status": "interrupted",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "paidStarts": 1,
+  "keylessStarts": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "reuse-owned-session",
+      "at": "2026-10-14T21:55:09.630Z"
+    },
+    {
+      "name": "cancel-task-admit",
+      "at": "2026-10-14T21:55:10.756Z"
+    },
+    {
+      "name": "cancel-task-interrupt",
+      "at": "2026-10-14T21:55:35.811Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-14T21:55:36.280Z"
+    }
+  ],
+  "qaUserId": "0655fc8f-b0cd-426d-b5a7-5489876c98b2",
+  "cancelledTask": {
+    "id": "d9a4f205-2569-4dd1-8180-26f7837fc3aa",
+    "sandboxId": "iy0gb8gz1ckuxl64dkz4t",
+    "status": "interrupted",
+    "cleanupState": "confirmed"
+  },
+  "status": "PASS",
+  "finalCleanup": [
+    {
+      "sandboxId": "iy0gb8gz1ckuxl64dkz4t",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ish6xxy3hrm8x2gq9ue16",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "icsdbkg3csekea8sem96n",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "iq78eat1diljynsuah6ip",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i6n5rra1gtneyutfkgye1",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ilvrcpwmcirtoml9ilq8d",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ixv6qb3buip809vv9csog",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-14T21:55:37.424Z",
+  "postflight": {
+    "activeTasks": 0,
+    "pendingPersonalChecks": 0,
+    "unsettledTaskCleanup": 0,
+    "activeValidations": 0
+  }
+}

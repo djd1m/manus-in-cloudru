@@ -11,7 +11,7 @@ import { api, ApiError } from '@/lib/api-client';
 import { useTaskStore } from '@/stores/task-store';
 import type { TaskTemplate } from '@/types/api';
 import { TEMPLATE_LABELS } from '@/types/api';
-import type { HarnessList, ExecutionSelection } from '@/types/api';
+import { harnessEligibleForRuntime, type HarnessList, type ExecutionSelection } from '@/types/api';
 import type { PersonalRuntimeState } from '@/types/api';
 import { TaskExecutionPicker } from './task-execution-picker';
 
@@ -36,25 +36,33 @@ export function TaskCreateDialog() {
   const [libraryError, setLibraryError] = useState<string | null>(null);
   const [needsReselection, setNeedsReselection] = useState(false);
   const [personal, setPersonal] = useState<PersonalRuntimeState | null>(null);
+  const [personalStates, setPersonalStates] = useState<PersonalRuntimeState[]>([]);
   const [personalError, setPersonalError] = useState<string | null>(null);
   const personalRequest = useRef(0);
+  const targetRuntime = useRef<'claude' | 'codex'>('claude');
+  targetRuntime.current = selection?.runtimeId ?? library?.preference.runtimeId ?? 'claude';
 
   const refreshPersonal = useCallback(async () => {
     const request = ++personalRequest.current;
     try {
       const result = await api.personalRuntime.list();
       if (request !== personalRequest.current) return undefined;
-      const runtime = result.runtimes.find((item) => item.runtimeId === 'claude') ?? null;
+      setPersonalStates(result.runtimes);
+      const runtime = result.runtimes.find((item) => item.runtimeId === targetRuntime.current) ?? null;
       setPersonal(runtime);
       setPersonalError(null);
       return runtime;
     } catch {
       if (request !== personalRequest.current) return undefined;
       setPersonal(null);
+      setPersonalStates([]);
       setPersonalError('Не удалось загрузить личную проверку среды.');
       return null;
     }
   }, []);
+  useEffect(() => {
+    setPersonal(personalStates.find((item) => item.runtimeId === targetRuntime.current) ?? null);
+  }, [selection?.runtimeId, library?.preference.runtimeId, personalStates]);
 
   const refreshLibrary = useCallback(async () => {
     try {
@@ -82,12 +90,14 @@ export function TaskCreateDialog() {
 
   useEffect(() => {
     if (!library) return;
-    const requested = new URL(window.location.href).searchParams.get('harnessRevisionId');
+    const params = new URL(window.location.href).searchParams;
+    const requested = params.get('harnessRevisionId');
     if (!requested) return;
-    const chosen = library.harnesses.find((h) => h.currentRevision.id === requested && (h.currentRevision.recipe ? h.preparation?.eligible : h.currentRevision.source?.manifest.eligibility !== 'preparation_required'));
-    if (chosen) setSelection({ runtimeId: 'claude', harnessRevisionId: chosen.currentRevision.id, preferenceVersion: library.preference.version });
+    const runtimeId = params.get('runtimeId');
+    const chosen = (runtimeId === 'claude' || runtimeId === 'codex') && library.harnesses.find((h) => h.currentRevision.id === requested && harnessEligibleForRuntime(h, runtimeId));
+    if (chosen) setSelection({ runtimeId, harnessRevisionId: chosen.currentRevision.id, preferenceVersion: library.preference.version });
     else { setNeedsReselection(true); setError('Выбранные инструкции недоступны. Выберите актуальный набор.'); }
-    const next = new URL(window.location.href); next.searchParams.delete('harnessRevisionId');
+    const next = new URL(window.location.href); next.searchParams.delete('harnessRevisionId'); next.searchParams.delete('runtimeId');
     window.history.replaceState(window.history.state, '', next.pathname + next.search + next.hash);
   }, [library]);
 
@@ -107,7 +117,7 @@ export function TaskCreateDialog() {
       if (!library) { setError('Настройки среды ещё не загружены.'); return; }
       const runtime = await refreshPersonal();
       if (runtime === undefined) { setError('Состояние личной среды изменилось. Повторите запуск.'); return; }
-      if (!runtime?.ready) { setError('Проверьте личную среду Claude в настройках.'); return; }
+      if (!runtime?.ready) { setError('Проверьте выбранную личную среду в настройках.'); return; }
       const taskId = await createTask(text.trim(), template, selection ?? undefined);
       setText('');
       setTemplate(null);
@@ -130,7 +140,7 @@ export function TaskCreateDialog() {
       <Label htmlFor="task-text" className="mb-3 block text-sm font-medium">Что нужно сделать?</Label>
       <Textarea id="task-text" placeholder="Например: изучи рынок и подготовь краткий отчёт..." value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={10000} required className="resize-y border-0 px-0 shadow-none focus-visible:ring-0" />
       {configured === false && <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#E8F8F0] p-3 text-sm"><KeyRound className="mt-0.5 h-4 w-4 shrink-0" /><span>Для запуска нужен ключ Cloud.ru Foundation Models. <Link href="/settings" className="font-semibold underline">Открыть настройки</Link></span></div>}
-      <div className="mt-4"><TaskExecutionPicker library={library} personalReady={Boolean(personal?.ready)} value={selection} onChange={(next) => { setSelection(next); setNeedsReselection(false); setError(null); }} /></div>
+      <div className="mt-4"><TaskExecutionPicker library={library} personalReady={Boolean(personal?.ready)} readyRuntimeIds={personalStates.filter((item) => item.ready && (item.runtimeId === 'claude' || item.runtimeId === 'codex')).map((item) => item.runtimeId as 'claude' | 'codex')} value={selection} onChange={(next) => { setSelection(next); setNeedsReselection(false); setError(null); }} /></div>
       {libraryError && <div role="alert" className="mt-2 text-sm text-destructive">{libraryError} <Button type="button" variant="outline" onClick={() => void refreshLibrary()}>Повторить загрузку среды</Button></div>}
       {personalError && <div role="alert" className="mt-2 text-sm text-destructive">{personalError} <Button type="button" variant="outline" onClick={() => void refreshPersonal()}>Повторить загрузку проверки</Button></div>}
       {needsReselection && library && <div className="mt-2 text-sm">Выберите актуальные инструкции или <Button type="button" variant="outline" onClick={() => { setSelection(undefined); setNeedsReselection(false); setError(null); }}>Использовать актуальный выбор по умолчанию</Button></div>}

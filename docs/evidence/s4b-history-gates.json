@@ -1,0 +1,70 @@
+{
+  "codeSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "testSchema": "s4b_history_tests_20261014",
+  "liveQaSchemaUsed": false,
+  "providerCalls": false,
+  "gates": [
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 12.6,
+      "log": "/tmp/manus-s4b-history-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 1,
+      "durationSeconds": 14.3,
+      "log": "/tmp/manus-s4b-history-gates/test-api.log"
+    },
+    {
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 21.8,
+      "log": "/tmp/manus-s4b-history-gates/test-db.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 13.8,
+      "log": "/tmp/manus-s4b-history-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "log": "/tmp/manus-s4b-history-gates/build-api.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 10,
+      "log": "/tmp/manus-s4b-history-gates/test-api-confirmation.log"
+    }
+  ],
+  "counts": {
+    "sandboxPassed": 193,
+    "apiConfirmationPassed": 271,
+    "apiSkipped": 50,
+    "dbPassed": 50
+  },
+  "apiInitialTimeout": {
+    "test": "harness-source.test.ts:107 archive size boundary",
+    "limitMs": 5000,
+    "firstElapsedMs": 5020,
+    "isolatedCaseMs": 499,
+    "isolatedFilePassed": 28,
+    "defaultFullConfirmationPassed": true,
+    "sourceOrTimeoutChanged": false,
+    "causeEstablished": false,
+    "interpretation": "Consistent with scheduling/load sensitivity, not a proven root cause; initial failure retained."
+  },
+  "reusedUnchangedEvidence": {
+    "sourceSha": "7e4d10d34194c925ebae54be29c13e4f1b972f3b",
+    "receipt": "s4b-shell-gates.json",
+    "webPassed": 25,
+    "webBuildPassed": true,
+    "codexE2EPassed": 1,
+    "personalLocalE2EPassed": 1,
+    "justification": "Delta only widens shared historical Codex snapshot parsing plus focused tests; no web, browser fixture, package lock, native dispatch or current readiness identity change. Shared/API history and readiness rerun on current head."
+  }
+}

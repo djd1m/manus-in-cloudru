@@ -22,7 +22,7 @@ import { authPlugin } from './plugins/auth.js';
 import { authRoutes } from './routes/auth.js';
 import { taskRoutes } from './routes/tasks.js';
 import { HarnessLibrary } from './services/harness-library.js';
-import { loadPreparationConfig, type PreparationConfig } from './services/harness-preparation-config.js';
+import type { PreparationConfig } from './services/harness-preparation-config.js';
 import { HarnessValidationService } from './services/harness-validation.js';
 import { e2bAssetControl, observeAssetControl, observeGuest, type AssetControl } from './services/e2b-asset-observer.js';
 import { harnessValidationRoutes } from './routes/harness-validation.js';
@@ -30,10 +30,11 @@ import { harnessLibraryRoutes } from './routes/harness-library.js';
 import { wsStreamRoutes } from './routes/ws-stream.js';
 import { personalRuntimeRoutes } from './routes/personal-runtime.js';
 import { authorizeRuntimeLaunch } from './services/runtime-admission.js';
+import { loadRuntimeConfigs } from './services/runtime-configs.js';
 
 export async function createApp(options: { sandboxFactory?: E2BSandboxFactory; mode?: 'live' | 'demo';
   publicGitTransportFactory?: (hosts: Set<string>) => ExternalSourceFetch;
-  testPreparation?: { assetControl: AssetControl; config: PreparationConfig } } = {}) {
+  testPreparation?: { assetControl: AssetControl; config: PreparationConfig; codexConfig?: PreparationConfig } } = {}) {
 if (options.testPreparation && config.NODE_ENV !== 'test') throw new Error('Test preparation injection requires NODE_ENV=test');
 const mode = options.mode ?? config.SANDBOX_MODE;
 if (mode === 'demo' && config.NODE_ENV === 'production') throw new Error('Demo sandbox is unavailable in production');
@@ -74,9 +75,12 @@ await app.register(authPlugin, { lucia, allowedOrigins: config.CORS_ORIGINS } as
 
 // --- Services (singletons) ---
 
-const preparationConfig = options.testPreparation?.config ?? loadPreparationConfig();
+const runtimeConfigs = loadRuntimeConfigs();
+const preparationConfig = options.testPreparation?.config ?? runtimeConfigs.claude;
+runtimeConfigs.claude = preparationConfig;
+if (options.testPreparation?.codexConfig) runtimeConfigs.codex = options.testPreparation.codexConfig;
 const taskRepository = new TaskRepository(prisma);
-const harnessLibrary = new HarnessLibrary(prisma, templateReference, configured && mode === 'live', preparationConfig);
+const harnessLibrary = new HarnessLibrary(prisma, templateReference, configured && mode === 'live', preparationConfig, runtimeConfigs);
 const harnessImports = new HarnessImportService(prisma);
 const fmSettings = new FmSettingsService(prisma, config.FM_ENCRYPTION_KEY);
 const wsManager = createWsManager(app.log);
@@ -99,7 +103,7 @@ const e2bFactory = configured && mode === 'live' && !options.testPreparation
 
 const assetControl = options.testPreparation?.assetControl
   ?? (configured && mode === 'live' ? e2bAssetControl({ apiKey: config.E2B_API_KEY!, apiUrl: config.E2B_API_URL! }) : null);
-const validationService = new HarnessValidationService(prisma, options.sandboxFactory ?? e2bFactory, assetControl, preparationConfig, templateReference);
+const validationService = new HarnessValidationService(prisma, options.sandboxFactory ?? e2bFactory, assetControl, preparationConfig, templateReference, runtimeConfigs);
 await taskRepository.reconcileCleanup(options.sandboxFactory ?? e2bFactory).catch((error) => app.log.error({ error }, 'Task cleanup reconciliation failed'));
 await validationService.reconcile().catch((error) => app.log.error({ error }, 'Validation cleanup reconciliation failed'));
 const sandboxManager = new SandboxManager(
@@ -111,10 +115,11 @@ const sandboxManager = new SandboxManager(
   app.log as never,
   { pre: async (asset, deadlineAt) => {
       const identity = (value: typeof asset) => JSON.stringify(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
-      if (!assetControl || !preparationConfig.asset || identity(asset) !== identity(preparationConfig.asset)) throw new Error('Runtime asset changed');
+      if (!assetControl || ![runtimeConfigs.claude.asset, runtimeConfigs.codex.asset].some((candidate) => candidate && identity(asset) === identity(candidate))) throw new Error('Runtime asset changed');
       await observeAssetControl(asset, assetControl, deadlineAt);
     },
-    guest: async (asset, sandbox, deadlineAt) => { if (!assetControl) throw new Error('Runtime asset control unavailable'); await observeGuest(asset, sandbox, assetControl, deadlineAt); } },
+    guest: async (asset, sandbox, deadlineAt) => { if (!assetControl) throw new Error('Runtime asset control unavailable'); await observeGuest(asset, sandbox, assetControl, deadlineAt,
+      runtimeConfigs.codex.asset && asset.selector === runtimeConfigs.codex.asset.selector ? 'codex' : 'claude'); } },
 );
 
 // --- Routes ---
@@ -143,7 +148,7 @@ await app.register(
 
     await routeApp.register(fmSettingsRoutes, { prefix: '/settings/fm', fmSettings } as never);
     await routeApp.register(personalRuntimeRoutes, { db: prisma, fmSettings, taskRepository, sandboxManager,
-      wsManager, preparationConfig, templateReference, liveAvailable: configured && mode === 'live' });
+      wsManager, preparationConfig, runtimeConfigs, templateReference, liveAvailable: configured && mode === 'live' });
     await routeApp.register(harnessValidationRoutes, { service: validationService });
     await routeApp.register(harnessLibraryRoutes, { library: harnessLibrary, runtimeStatus: mode === 'demo' ? 'demo' : configured ? 'available' : 'unavailable' });
     await routeApp.register(harnessImportRoutes, { service: harnessImports, limiter: rateLimiter, transportFactory: options.publicGitTransportFactory });
@@ -156,7 +161,7 @@ await app.register(
       wsManager,
       rateLimiter,
       sandboxManager,
-      authorizeLaunch: (input: Parameters<typeof authorizeRuntimeLaunch>[2]) => authorizeRuntimeLaunch(prisma, fmSettings, input, preparationConfig),
+      authorizeLaunch: (input: Parameters<typeof authorizeRuntimeLaunch>[2]) => authorizeRuntimeLaunch(prisma, fmSettings, input, runtimeConfigs),
       isSandboxConfigured: () => configured,
       sandboxMode: mode,
       templateReference,

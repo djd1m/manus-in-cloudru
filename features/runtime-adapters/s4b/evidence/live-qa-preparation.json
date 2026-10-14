@@ -1,0 +1,113 @@
+{
+  "schema": "s4b-live-qa-preparation/1",
+  "codeSha": "12971be168abd261e747c2f28a191b3b551af51b",
+  "schemaName": "s4b_liveqa_20261013",
+  "database": "manusru_e2e",
+  "ports": {
+    "api": 4226,
+    "web": 3226
+  },
+  "assets": {
+    "claude": {
+      "file": "/tmp/cloudru-manus-s4b-final-review/.env.runtime-asset-claude-liveqa.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "s4b-qa-12971be-claude-20261013",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+      "imageDigest": null,
+      "controlObserved": {
+        "tagsHttp": 200,
+        "statusHttp": 200,
+        "tagMatches": true,
+        "buildReady": true
+      }
+    },
+    "codex": {
+      "file": "/tmp/cloudru-manus-s4b-final-review/.env.runtime-asset-codex-liveqa.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "s4b-qa-12971be-codex-20261013",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+      "imageDigest": null,
+      "controlObserved": {
+        "tagsHttp": 200,
+        "statusHttp": 200,
+        "tagMatches": true,
+        "buildReady": true
+      }
+    }
+  },
+  "helperSourceDistMatch": true,
+  "qaCryptoNew": true,
+  "fmCredentialRead": false,
+  "mainAssetsChanged": false,
+  "buildOrServerStarted": true,
+  "controlReadAt": "2026-10-13T08:51:07.568Z",
+  "migrations": [
+    "20260218000000_init",
+    "20260218100000_add_sessions",
+    "20260218200000_add_console_output_event",
+    "20261012000000_fm_settings_artifacts",
+    "202610120001_runtime_harness",
+    "202610120002_harness_sources",
+    "20261012010000_task_execution_mode",
+    "20261012010100_harness_preparation",
+    "202610130001_personal_runtime"
+  ],
+  "emptyCounts": {
+    "users": 0,
+    "tasks": 0,
+    "personalChecks": 0,
+    "preparations": 0
+  },
+  "assetSchemasAccepted": true,
+  "envMode": "600",
+  "preparedAt": "2026-10-13T08:51:35.485Z",
+  "previousPreparedCodeSha": "0ef2a711b42c18b940ac49ae8b4b8e6dea0e84b4",
+  "helperUnchangedSince0ef2": true,
+  "finalQaRefreshAt": "2026-10-13T18:16:21.642Z",
+  "builds": {
+    "api": "PASS",
+    "web": "PASS",
+    "webDist": ".next-s4b-live",
+    "nodeEnv": "production",
+    "apiUrl": "http://127.0.0.1:4226",
+    "wsUrl": "ws://localhost:4226"
+  },
+  "services": {
+    "api": {
+      "pid": 74860,
+      "session": 19599,
+      "port": 4226
+    },
+    "web": {
+      "pid": 74884,
+      "session": 49013,
+      "port": 3226
+    }
+  },
+  "health": {
+    "api": 200,
+    "login": 200,
+    "browserLoginVisible": true
+  },
+  "privateLogs": {
+    "directory": "/tmp/cloudru-manus-s4b-qa-logs",
+    "directoryMode": "0700",
+    "filesMode": "0600"
+  },
+  "providerOrSandboxCallsPerformed": false,
+  "readyAt": "2026-10-13T18:28:53.536Z"
+}

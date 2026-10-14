@@ -1,0 +1,26 @@
+# Codex runtime — integrated S4b source and scoped evidence
+
+2026-10-15: product `74f3f1536807d46d9f6daa5d1a6d16acdb183986` is integrated into the Documents working tree as the exact product delta from `484801c`. Final integrated-source documentation/test gates and a separate operational cutover remain root-owned. The running main release remains accepted S4a `44470392`; integration does not activate Codex there. [Validation ledger](../../../../../docs/evidence/runtime-codex-validation.md) distinguishes source behavior, local fixtures, actual live observations and limitations.
+
+## AC-052 — Runtime-specific owned readiness
+Claude and Codex settings/checks are independent. Enabled state and latest successful owned check must match runtime, credential generation, settings version, model/context metadata, adapter/parser and observed asset identity, with confirmed cleanup. One runtime's PASS never authorizes another. Unknown/missing runtime configuration fails without fallback or provider allocation. Internal personal-check tasks remain inaccessible through ordinary task surfaces; no automatic paid checks or seeded readiness.
+
+## AC-053 — Per-runtime defaults and explicit task choice
+Each runtime retains its own default harness; global runtime selection is separate. Default-only writes serialize through preference version and preserve readiness settingsVersion/check identity. Reads do not copy an inactive runtime's default from the global projection. Explicit runtime+revision task choice changes no default. Runtime/job generation fences preserve current validation history/actions, dirty drafts and cleanup visibility; failed readiness reads remove stale availability without losing task text.
+
+## AC-054 — Neutral Codex material and historical decoding
+New Codex v5 snapshots capture authority and runtime-neutral owned harness/source/recipe material; no inner claimed-Claude execution plan is fabricated. Legacy Claude v1–v4 and historical Codex v5 `s4b-codex` records remain readable. Only current `s4b-codex-shell-v2` identity authorizes new dispatch/readiness; historical decoding does not revive old PASS. Source bytes, selected entries, overlay and recipe identity remain immutable for submitted work.
+
+## AC-055 — Managed native profile and execution controls
+Codex initializes the observed CODEX_HOME/profile/gateway configuration keylessly, before the selected recipe. Protected model/provider/credential/config fields are checked with bounded TOML parsing; ordinary selected native content is retained. FM reaches only credentialed command env; the existing launcher starts its private loopback gateway and removes the original FM key from CLI env. Native context is set from shared M2.5 metadata (196608), not guessed from an unknown model. Post-SDK-login literal env/cwd restoration and managed native non-login/no-shell-snapshot controls preserve the approved execution context. Task deadline includes preparation/gateway/CLI; cancellation and cleanup retain the common lifecycle.
+
+## AC-056 — Native Codex events and terminal truth
+Correlate command item start/result by native item ID; deduplicate repeated phases and retain bounded output. Recovered tool exit 17 and startup item diagnostics are distinct from turn failure. Require genuine completed turn plus CLI exit 0; failed/missing terminal or process nonzero cannot succeed. Bound both stdout and stderr frames at chunk ingestion. Do not infer revoked credentials from generic text. Current persisted tool events retain command text, not independently auditable original workdir/env argument fields; that visibility limit is explicit.
+
+## AC-057 — Selected source, multi-skill root and recipe parity
+The selected source/reference tree and overlay reach the actual runtime; recipe validation and fresh task use the same staging/guard operation. Multiple supported skills from the selected recipe may coexist with imported source in one permitted active root, under a combined 1000-entry bound. Refuse second/inactive roots, unsafe paths/links, collisions and over-budget union before credential dispatch. This is not universal native plugin/package compatibility. Local tests prove boundary/refusal cases; live wrapper assertions prove installed files and effective context, not semantic consumption of every installed skill.
+
+## AC-058 — Personal probe, artifacts and cancellation evidence
+Stage the fixed controlled personal probe script keylessly; native agent dispatch must create the exact 48-byte nonce artifact and complete genuinely before readiness. Do not preseed, normalize or silently repair the result. User artifacts remain owned and downloadable; cancellation must preserve task identity and truthful cleanup. On exact candidate source, personal check and independent cancellation passed with direct sandbox404; a selected-task supplement observed successful bare native wrapper invocation and exact51-byte download. Its stricter exactly-one-native-call scenario remains FAIL (9 calls). This failure is retained, not reclassified as passing instruction adherence.
+
+OpenCode/Hermes, S5, arbitrary plugin formats, reboot readiness and a main S4b activation are outside this scoped contract. No final all-gates or complete S4 programme claim is made before root records the integrated-source verification baseline.

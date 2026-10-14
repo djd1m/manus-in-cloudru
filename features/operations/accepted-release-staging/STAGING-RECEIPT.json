@@ -1,0 +1,44 @@
+{
+  "acceptedCommit": "44470392a6f0e78f3b804037525e0a63d8525e1a",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+  "trackedBlobsVerified": 891,
+  "sourceMismatches": [],
+  "symlinksAudited": 41,
+  "documentsOrDanglingSymlinks": [],
+  "releaseAllocatedKiB": 947188,
+  "launchdAccessProbe": {
+    "envLoaded": true,
+    "applicationFilesReadable": true,
+    "assetReadable": true,
+    "caReadable": true,
+    "credentialFieldsPresent": true,
+    "providerCalls": 0
+  },
+  "mainCutoverPerformed": false,
+  "providerCalls": 0,
+  "dependencyInstall": "npm ci --ignore-scripts --no-audit --no-fund",
+  "builds": [
+    "db:generate PASS",
+    "build:db PASS",
+    "build:shared PASS",
+    "build:sandbox PASS",
+    "build:api PASS",
+    "build:web PASS"
+  ],
+  "webDist": ".next-s4a-publish",
+  "configRoot": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config",
+  "configMode": "0700 parent /0600 files",
+  "oneConfigSnapshot": true,
+  "sourceEnvUnchanged": true,
+  "protectedEnvFieldsPreserved": true,
+  "assetAndCaBytesPreserved": true,
+  "candidatePlistsLintPassed": true,
+  "candidatePlistsDirectory": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops",
+  "mainPidsUnchanged": [
+    90393,
+    90394
+  ],
+  "currentLaunchAgentsChanged": false,
+  "temporaryAccessJobUnloaded": true,
+  "rebootReadinessProven": false
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "accepted-release-cutover/1",
+  "startedAt": "2026-10-13T07:49:33.953Z",
+  "acceptedCommit": "44470392a6f0e78f3b804037525e0a63d8525e1a",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+  "configSource": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4a.env",
+  "preflight": {
+    "configFieldsMatch": true,
+    "assetBytesMatch": true,
+    "allResourceCountsZero": true,
+    "oldApiPid": 90393,
+    "oldWebPid": 90394
+  },
+  "steps": [
+    "owned web stopped",
+    "owned API stopped after repeated zero-work check"
+  ],
+  "pgTunnelSchemaChanged": false,
+  "automaticPersonalCheck": false,
+  "afterWebStop": {
+    "active": 0,
+    "checks": 0,
+    "prep": 0,
+    "cleanup": 0
+  },
+  "api": {
+    "pid": 7581,
+    "state": "running"
+  },
+  "web": {
+    "pid": 6164,
+    "state": "running"
+  },
+  "status": "CUTOVER_PASS",
+  "envSourceUnchanged": true,
+  "completedAt": "2026-10-13T07:49:46.685Z",
+  "realBrowserLoginVisible": true,
+  "respawnPreflight": {
+    "tasks": 0,
+    "checks": 0,
+    "prep": 0,
+    "cleanup": 0
+  },
+  "respawn": {
+    "performed": true,
+    "priorApiPid": 5921,
+    "newApiPid": 7581,
+    "healthRestored": true,
+    "elapsedMs": 1168
+  },
+  "updatedAt": "2026-10-13T07:52:05.329Z",
+  "readbacks": [
+    {
+      "observedAt": "2026-10-13T07:51:55.070Z",
+      "api": {
+        "pid": 7581,
+        "listenerMatches": true,
+        "cwdInRelease": true,
+        "httpStatus": 200,
+        "state": "running"
+      },
+      "web": {
+        "pid": 6164,
+        "listenerMatches": true,
+        "cwdInRelease": true,
+        "httpStatus": 200,
+        "state": "running"
+      }
+    },
+    {
+      "observedAt": "2026-10-13T07:52:05.328Z",
+      "api": {
+        "pid": 7581,
+        "listenerMatches": true,
+        "cwdInRelease": true,
+        "httpStatus": 200,
+        "state": "running"
+      },
+      "web": {
+        "pid": 6164,
+        "listenerMatches": true,
+        "cwdInRelease": true,
+        "httpStatus": 200,
+        "state": "running"
+      }
+    }
+  ],
+  "supervisionVerified": true,
+  "rebootReadinessClaimed": false
+}

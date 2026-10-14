@@ -29,7 +29,7 @@ export async function runSyntaxCheck(sandbox: E2BSandbox, recipe: HarnessRecipe,
 
 export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe, modelId: string, deadlineAt: number,
   onProgress?: (step: number, log: string) => Promise<void>, beforeDispatch?: () => void | Promise<void>,
-  atDispatch?: () => void): Promise<PreparationHandoff> {
+  atDispatch?: () => void, runtime: 'claude-code' | 'codex' = 'claude-code'): Promise<PreparationHandoff> {
   if (!modelId || /[\x00-\x1f]/.test(modelId)) throw new Error('Invalid model identity');
   const contextLength = modelContextLength(modelId);
   if (contextLength === null) throw new Error('Model context metadata unavailable');
@@ -53,7 +53,7 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   let result;
   try {
     result = await withinDeadline(() => { atDispatch?.(); return sandbox.commands.run(
-      'python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json',
+      `python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json --runtime ${runtime}`,
       { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: String(contextLength) }, timeoutMs: remaining }); }, deadlineAt);
   } finally { finished = true; if (timer) clearInterval(timer); await withinDeadline(progressWrites, deadlineAt).catch(() => {}); }
   const raw = await withinDeadline(() => sandbox.files.read('/tmp/manus-handoff.json'), deadlineAt);
@@ -64,17 +64,17 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   if (handoff.step !== recipe.steps.length || !handoff.cwd || !handoff.env) throw new Error('Incomplete preparation handoff');
   if (handoff.cwd !== '/workspace' && !handoff.cwd.startsWith('/workspace/')) throw new Error('Invalid handoff cwd');
   if (Object.entries(handoff.env).some(([key, value]) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)
-      || /^(FM_|ANTHROPIC_|CLAUDE_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)/.test(key)
+      || /^(FM_|ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)/.test(key)
       || Buffer.byteLength(value) > 16384)) throw new Error('Protected preparation environment');
   return handoff;
 }
 
 /** Initialize and verify the managed native profile without executing a user recipe. */
 export async function initializeClaudeProfile(sandbox: E2BSandbox, modelId: string, deadlineAt: number,
-  beforeDispatch?: () => void): Promise<PreparationHandoff> {
+  beforeDispatch?: () => void, runtime: 'claude-code' | 'codex' = 'claude-code'): Promise<PreparationHandoff> {
   const handoff = await runPreparation(sandbox, { schemaVersion: 1, steps: [], cwd: '/workspace',
     timeoutMs: Math.max(1000, Math.min(120_000, deadlineAt - Date.now())) }, modelId, deadlineAt,
-    undefined, beforeDispatch, beforeDispatch);
+    undefined, beforeDispatch, beforeDispatch, runtime);
   if (handoff.exitCode !== 0) throw new Error('Managed native profile initialization failed');
   return handoff;
 }

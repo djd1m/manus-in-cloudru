@@ -1,0 +1,323 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "startedAt": "2026-10-14T20:04:44.111Z",
+  "scope": "Continuation: selected source/reference/native skills/recipe task and cancellation; existing personal readiness reused",
+  "checks": [
+    {
+      "name": "existing_codex_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "key_field_empty",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_check_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_preparation_pass",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_preparation",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_completed",
+      "status": "PASS"
+    },
+    {
+      "name": "exact_reference_artifact",
+      "status": "PASS"
+    },
+    {
+      "name": "native_bare_wrapper_without_repair",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "preparation",
+      "id": "2965a212-38a9-4606-904e-935aacab0cc7",
+      "sandboxId": "ilvrcpwmcirtoml9ilq8d",
+      "status": "succeeded",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "paidStarts": 1,
+  "keylessStarts": 1,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "reuse-owned-session",
+      "at": "2026-10-14T20:04:44.111Z"
+    },
+    {
+      "name": "source-import",
+      "at": "2026-10-14T20:04:44.981Z"
+    },
+    {
+      "name": "recipe-editor",
+      "at": "2026-10-14T20:04:45.207Z"
+    },
+    {
+      "name": "recipe-validation-admit",
+      "at": "2026-10-14T20:04:45.382Z"
+    },
+    {
+      "name": "recipe-validation-settle",
+      "at": "2026-10-14T20:04:45.449Z"
+    },
+    {
+      "name": "selected-task-admit",
+      "at": "2026-10-14T20:04:49.908Z"
+    },
+    {
+      "name": "selected-task-settle",
+      "at": "2026-10-14T20:04:50.049Z"
+    },
+    {
+      "name": "selected-artifact-download",
+      "at": "2026-10-14T20:05:58.932Z"
+    },
+    {
+      "name": "native-command-audit",
+      "at": "2026-10-14T20:05:58.982Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-14T20:05:59.047Z"
+    }
+  ],
+  "qaUserId": "0655fc8f-b0cd-426d-b5a7-5489876c98b2",
+  "harnessId": "f1c69f12-cccb-4292-ab2f-8b404a565fb7",
+  "preparation": {
+    "id": "2965a212-38a9-4606-904e-935aacab0cc7",
+    "fingerprint": "8bfe8ab8674a32fe74c7182373e806956422b4a2812a74f5523d7a3a2670892d",
+    "status": "succeeded",
+    "currentStep": 3,
+    "exitCode": 0,
+    "keylessAssertionsObserved": true
+  },
+  "artifact": {
+    "bytes": 51,
+    "sha256": "3af7b29d83073e344a26ef8bbdf807bfd213062a8798a3c72d0a2db3aaf22de2",
+    "expectedSha256": "3af7b29d83073e344a26ef8bbdf807bfd213062a8798a3c72d0a2db3aaf22de2"
+  },
+  "nativeAudit": {
+    "bareWrapper": false,
+    "bareWrapperExitZero": false,
+    "noRepair": false,
+    "calls": 12,
+    "commandShapes": [
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": true,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": false
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      }
+    ],
+    "confirmedInvocation": {
+      "callId": "item_14",
+      "bodyTokens": [
+        "/workspace/qa-codex/bin/qa-codex",
+        "/artifacts/codex-proof.txt"
+      ],
+      "exitCode": 0,
+      "shell": "/bin/bash -c",
+      "bareInvocationObserved": false,
+      "cwdOrEnvironmentRepairObserved": false
+    }
+  },
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "native-command-audit",
+  "failedCheck": "native_bare_wrapper_without_repair",
+  "finalCleanup": [
+    {
+      "sandboxId": "ilvrcpwmcirtoml9ilq8d",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i6n5rra1gtneyutfkgye1",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ish6xxy3hrm8x2gq9ue16",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "icsdbkg3csekea8sem96n",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ixv6qb3buip809vv9csog",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-14T20:06:00.224Z",
+  "selectedTask": {
+    "id": "f6d35ef1-29bd-4cfa-8167-77b348c1e386",
+    "sandboxId": "i6n5rra1gtneyutfkgye1",
+    "status": "completed",
+    "cleanupState": "confirmed"
+  },
+  "cancellationNotStarted": true,
+  "failureClassification": "Strict bare-command criterion not met: successful absolute wrapper invocation, no observed cwd/environment repair. Not evidence of shell-v2 PATH loss."
+}

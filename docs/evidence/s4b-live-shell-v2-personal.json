@@ -1,0 +1,118 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "startedAt": "2026-10-14T20:03:59.459Z",
+  "scope": "One instrumented Codex personal check only",
+  "checks": [
+    {
+      "name": "key_field_empty",
+      "status": "PASS"
+    },
+    {
+      "name": "native_model_m25",
+      "status": "PASS"
+    },
+    {
+      "name": "old_identity_not_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_personal",
+      "status": "PASS"
+    },
+    {
+      "name": "codex_personally_ready",
+      "status": "PASS"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "personal",
+      "id": "d87d416e-4276-4fae-bb9b-4ee9827f0ef7",
+      "sandboxId": "icsdbkg3csekea8sem96n",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "paidStarts": 1,
+  "keylessStarts": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "reuse-owned-session",
+      "at": "2026-10-14T20:03:59.459Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-14T20:04:00.455Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-14T20:04:00.595Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-14T20:04:26.227Z"
+    }
+  ],
+  "qaUserId": "0655fc8f-b0cd-426d-b5a7-5489876c98b2",
+  "personal": {
+    "checkId": "12e5e23d-a64c-4e35-b913-3a49dca0c19e",
+    "taskId": "d87d416e-4276-4fae-bb9b-4ee9827f0ef7",
+    "status": "completed",
+    "cleanupState": "confirmed"
+  },
+  "nativeEvidence": {
+    "eventTypes": [
+      "console_output",
+      "console_output",
+      "agent_message",
+      "tool_call",
+      "tool_result",
+      "agent_message",
+      "artifacts_ready",
+      "task_complete"
+    ],
+    "toolCallCount": 1,
+    "toolResultCount": 1,
+    "errorCodes": [],
+    "probeScriptObserved": true
+  },
+  "artifact": {
+    "bytes": 48,
+    "sha256": "ba93671f3a920e326e23a15c07a5abc70cf04f3f243061321f40b4c6958beecf",
+    "exactNonceMatch": true
+  },
+  "status": "PASS",
+  "finalCleanup": [
+    {
+      "sandboxId": "icsdbkg3csekea8sem96n",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ish6xxy3hrm8x2gq9ue16",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ixv6qb3buip809vv9csog",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-14T20:04:27.338Z"
+}

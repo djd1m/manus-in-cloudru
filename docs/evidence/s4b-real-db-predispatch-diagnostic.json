@@ -1,0 +1,259 @@
+{
+  "schema": "s4b-real-db-predispatch-diagnostic/1",
+  "codeSha": "12971be168abd261e747c2f28a191b3b551af51b",
+  "startedAt": "2026-10-13T19:50:43.036Z",
+  "parity": {
+    "snapshotV5": true,
+    "runtimeCodex": true,
+    "purposeInternal": true,
+    "materialNull": true,
+    "assetMatchesCurrentConfig": true,
+    "originalLifecycleKnown": true,
+    "observerRuntime": "codex"
+  },
+  "realFmCredentialRead": false,
+  "originalRowsModified": false,
+  "credentialedRunnerDispatched": false,
+  "networkAllowOut": [],
+  "lifecycleMode": "actual compiled executeTask + TaskRepository, separate diagnostic task; original failed row unchanged",
+  "trace": [
+    {
+      "phase": "repository:updateStatus",
+      "passed": true
+    },
+    {
+      "phase": "ws-broadcast",
+      "eventType": "status_changed"
+    },
+    {
+      "phase": "repository:getById",
+      "passed": true
+    },
+    {
+      "phase": "repository:updateStatus",
+      "passed": true
+    },
+    {
+      "phase": "ws-broadcast",
+      "eventType": "status_changed"
+    },
+    {
+      "phase": "app-asset-pre",
+      "passed": true
+    },
+    {
+      "phase": "repository:lifecyclePending",
+      "passed": true
+    },
+    {
+      "phase": "repository:lifecycleKnown",
+      "passed": true
+    },
+    {
+      "phase": "guest-asset-probe",
+      "exitCode": 0,
+      "stdoutBytes": 206,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "app-asset-guest-complete",
+      "passed": true
+    },
+    {
+      "phase": "codex-executable-observation",
+      "exitCode": 0,
+      "stdoutBytes": 141,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "workspace-check",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "workspace-check",
+      "exitCode": 1,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "workspace-check",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "workspace-check",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "workspace-check",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "write:/tmp/manus-harness-prepare.py",
+      "passed": true,
+      "bytes": 9578
+    },
+    {
+      "phase": "write:/tmp/manus-recipe.json",
+      "passed": true,
+      "bytes": 67
+    },
+    {
+      "phase": "managed-profile-helper",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "read:/tmp/manus-handoff.json",
+      "passed": true,
+      "bytes": 315
+    },
+    {
+      "phase": "codex-executable-observation",
+      "exitCode": 0,
+      "stdoutBytes": 141,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "write:/tmp/manus-personal-runtime-probe.sh",
+      "passed": true,
+      "bytes": 124
+    },
+    {
+      "phase": "write:/tmp/prompt.txt",
+      "passed": true,
+      "bytes": 102
+    },
+    {
+      "phase": "project-profile-guard",
+      "exitCode": 2,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "managed-profile-guard",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "managed-profile-guard",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "read:/home/user/.local/share/e2b-agent/codex/config.toml",
+      "passed": true,
+      "bytes": 262
+    },
+    {
+      "phase": "managed-profile-guard",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "managed-profile-guard",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "read:/home/user/.local/share/e2b-agent/codex/runtime-env.json",
+      "passed": true,
+      "bytes": 62
+    },
+    {
+      "phase": "read:/home/user/.local/share/e2b-agent/codex/gateway.yaml",
+      "passed": true,
+      "bytes": 379
+    },
+    {
+      "phase": "read:/home/user/.local/share/e2b-agent/codex/profile.json",
+      "passed": true,
+      "bytes": 130
+    },
+    {
+      "phase": "write:/tmp/run-codex.sh",
+      "passed": true,
+      "bytes": 494
+    },
+    {
+      "phase": "runner-chmod",
+      "exitCode": 0,
+      "stdoutBytes": 0,
+      "stderrBytes": 0
+    },
+    {
+      "phase": "before-credentialed-runner",
+      "blockedBeforeTransport": true,
+      "runnerPathMatches": true,
+      "onlySyntheticCredential": true
+    },
+    {
+      "phase": "repository:lifecycleCleanup",
+      "passed": true
+    },
+    {
+      "phase": "repository:getById",
+      "passed": true
+    },
+    {
+      "phase": "repository:failWithEvent",
+      "passed": true
+    },
+    {
+      "phase": "ws-broadcast",
+      "eventType": "error"
+    }
+  ],
+  "lifecycle": [],
+  "diagnosticTaskId": "bbd63f41-32fd-49b7-8eda-13aaa1460e61",
+  "sandboxId": "idcyaof5bml8x6y2yn9a2",
+  "managerLog": {
+    "code": "AGENT_EXIT_FAILED",
+    "staticMessage": "Other manager diagnostic"
+  },
+  "persisted": {
+    "status": "failed",
+    "cleanupState": "confirmed",
+    "createOutcome": "known",
+    "sandboxId": "idcyaof5bml8x6y2yn9a2",
+    "eventTypes": [
+      "error"
+    ],
+    "errorCodes": [
+      "AGENT_EXIT_FAILED"
+    ]
+  },
+  "status": "REACHED_BLOCKED_CREDENTIALED_DISPATCH",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "originalFailureCauseEstablished": false,
+  "completedAt": "2026-10-13T19:50:45.104Z",
+  "intentionalBoundaryException": {
+    "phase": "before-credentialed-runner",
+    "class": "Error",
+    "staticMessage": "DIAGNOSTIC_STOP_BEFORE_RUNNER",
+    "provenance": "explicit operational wrapper throw; executeTask consumes mapped SandboxError and persists AGENT_EXIT_FAILED"
+  },
+  "originalReadback": {
+    "selectedFieldsAndEventMetadataUnchanged": true,
+    "activeTaskCount": 0,
+    "durationMs": 1260,
+    "deadlineRemainingAtFailureMs": 118740
+  },
+  "limitations": [
+    "Separate process using actual compiled executeTask and TaskRepository, not instrumentation of original HTTP server process.",
+    "Fresh diagnostic task/deadline, synthetic credential and deny-all network; runner dispatch intentionally blocked."
+  ]
+}

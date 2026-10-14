@@ -1,0 +1,31 @@
+{
+  "codeSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "worktree": "/tmp/cloudru-manus-s4b-history-review",
+  "testSchema": "s4b_history_tests_20261014",
+  "qaSchema": "s4b_liveqa_20261013",
+  "qaConfigPrivate": true,
+  "qaDeployed": false,
+  "providerCalls": 0,
+  "newSandboxes": 0,
+  "readOnlyTunnelChecks": [
+    {
+      "runtime": "claude",
+      "controlReadyTagMatches": true
+    },
+    {
+      "runtime": "codex",
+      "controlReadyTagMatches": true
+    }
+  ],
+  "at": "2026-10-14T15:40:39.703Z",
+  "proxyHealthHttpStatus": 400,
+  "proxyLimit": "HTTP health route observation only, not actual guest data-plane acceptance",
+  "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "helperMatchesBothAssets": true,
+  "adapterVersion": "s4b-codex-shell-v2",
+  "freshPersonalReadinessRequired": true,
+  "apiBuilt": true,
+  "webUnchangedFromValidated7e4": true,
+  "servicesStarted": false,
+  "requiresBeforeLive": "Independent review GO, verified idle QA process transition and explicit bounded live authorization."
+}

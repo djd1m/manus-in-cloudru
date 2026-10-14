@@ -1,6 +1,6 @@
 import type { E2BSandbox } from './sandbox-manager.js';
 import type { TaskInput } from '@manusru/shared';
-import { executionPlanOf } from '@manusru/shared';
+import { executionMaterialOf } from '@manusru/shared';
 import { SandboxError } from './sandbox-error.js';
 import { withinDeadline } from './deadline.js';
 
@@ -12,9 +12,9 @@ function shellQuote(value: string) { return "'" + value.replaceAll("'", "'\\''")
 export async function stageHarnessSource(sandbox: E2BSandbox, task: TaskInput) {
   const source = task.harnessSource;
   if (!source) return;
-  const snapshot = executionPlanOf(task.executionSnapshot);
-  if (!snapshot || (snapshot.schemaVersion !== 2 && snapshot.schemaVersion !== 3) || (snapshot.schemaVersion === 2 && snapshot.eligibility !== 'passive') || snapshot.harnessRevisionId !== source.revisionId) throw new SandboxError('Invalid source binding', 'STREAM_ERROR', task.taskId);
-  const expectedEntries = snapshot.schemaVersion === 2 ? snapshot.selectedSourceEntries : snapshot.sourceBinding?.selectedSourceEntries;
+  const snapshot = executionMaterialOf(task.executionSnapshot);
+  if (!snapshot?.sourceBinding || snapshot.harnessRevisionId !== source.revisionId) throw new SandboxError('Invalid source binding', 'STREAM_ERROR', task.taskId);
+  const expectedEntries = snapshot.sourceBinding.selectedSourceEntries;
   if (!expectedEntries || JSON.stringify(expectedEntries) !== JSON.stringify(source.entries)) throw new SandboxError('Invalid selected source entries', 'STREAM_ERROR', task.taskId);
   if (!source.files.length || source.files.length > 200 || source.files.some((f) => !validPath(f.path) || f.bytes.length > 256 * 1024)
     || source.entries.some((entry) => !validPath(entry) || !source.files.some((file) => file.path === entry))) throw new SandboxError('Invalid source files', 'STREAM_ERROR', task.taskId);

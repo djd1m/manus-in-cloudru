@@ -1,0 +1,20 @@
+{
+  "scope": "Local Mac operational verification only",
+  "installedVitestVersion": "3.2.7",
+  "supportEvidence": "node_modules/vitest/dist/chunks/cac.* maxWorkers option and vitest --help",
+  "variant": "npm run test:api -> npm run test -w @manusru/api -- --maxWorkers=2",
+  "shim": "/tmp/manus-s4b-verify-bin/npm",
+  "appliesOnlyTo": "workspace @manusru/api script test; preserves forwarded file arguments",
+  "passed": 271,
+  "skippedDb": 50,
+  "harnessSourceFileDurationMs": 709,
+  "timeoutChanged": false,
+  "testSelectionChanged": false,
+  "assertionsChanged": false,
+  "retriesEnabled": false,
+  "productEdited": false,
+  "preservedAttempt1": "/tmp/manus-s4b-main-docs-record-attempt1.log",
+  "preservedAttempt2": "/tmp/manus-s4b-main-docs-record-attempt2.log",
+  "boundedApiLog": "/tmp/manus-s4b-main-api-workers2.log",
+  "fullDocsRecordRunByThisTask": false
+}

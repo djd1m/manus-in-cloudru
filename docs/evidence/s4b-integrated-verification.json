@@ -1,0 +1,24 @@
+{
+  "recordedAt": "2026-10-14T22:29:58.641938+00:00",
+  "productReference": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "productFiles": 61,
+  "allProductFilesExact": true,
+  "docsRecordExitCode": 0,
+  "docsCheckExitCode": 0,
+  "features": 11,
+  "acceptanceIds": 58,
+  "verificationEnvironment": "isolated s4b_main_verify_20261015; TLS verified; API test maxWorkers=2; unchanged assertions/timeouts; build:web production",
+  "failedAttemptsRetained": [
+    "/tmp/manus-s4b-main-docs-record-attempt1.log",
+    "/tmp/manus-s4b-main-docs-record-attempt2.log"
+  ],
+  "passingLog": "/tmp/manus-s4b-main-docs-record.log",
+  "scope": "Integrated S4b source/local gates and scoped live personal, native bare selected task/artifact, cancellation and cleanup. Main service still S4a.",
+  "limitations": [
+    "Initial generic live STREAM_ERROR cause unknown",
+    "Exactly-one-call supplemental scenario remains FAIL (9 commands)",
+    "Persisted tool events do not independently expose separate workdir/env arguments",
+    "Native skill file presence does not prove semantic consumption of all skills",
+    "OpenCode/Hermes, web capability and B/C switching remain outstanding"
+  ]
+}

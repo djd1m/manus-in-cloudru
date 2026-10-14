@@ -12,7 +12,7 @@ describe('S1 task selection HTTP validation', () => {
     { runtimeId: 'claude' },
     { harnessRevisionId: revisionId },
     { runtimeId: null, harnessRevisionId: null },
-    { runtimeId: 'codex', harnessRevisionId: revisionId },
+    { runtimeId: 'opencode', harnessRevisionId: revisionId },
   ])('rejects incomplete or unavailable runtime selection %j before repository access', async (selection) => {
     const cookie = createAuthHeaders(ctx.lucia, userId);
     const res = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie }, payload: { text: 'Тест', ...selection } });

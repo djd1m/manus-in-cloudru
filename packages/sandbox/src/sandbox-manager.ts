@@ -12,9 +12,63 @@ import { withinDeadline } from './deadline.js';
 import { ensureWorkspacePaths } from './workspace-preflight.js';
 import { CLAUDE_ADAPTER_VERSION, CLAUDE_PARSER_VERSION, executionPlanOf, MODEL_METADATA_VERSION } from '@manusru/shared';
 import { claudeArgv, claudeCommandEnv } from './claude-runtime-adapter.js';
+import { codexArgv, CODEX_ADAPTER_VERSION, CODEX_PARSER_VERSION, stageCodexSelectedSkill, observeCodexExecutable } from './codex-runtime-adapter.js';
+import { newCodexStreamState, parseCodexStreamJson } from './codex-event-parser.js';
+import { guardCodexProfile } from './codex-profile-guard.js';
+import { executionMaterialOf } from '@manusru/shared';
 
 async function boundedKill(sandbox: E2BSandbox) {
   await withinDeadline(() => sandbox.kill(), Date.now() + 10000);
+}
+
+type FailurePhase = 'asset-control' | 'lifecycle-pending' | 'sandbox-create' | 'lifecycle-known'
+  | 'guest-asset-observation' | 'executable-before' | 'workspace-preflight' | 'source-staging'
+  | 'profile/preparation' | 'executable-after' | 'managed-probe-write' | 'native-skill-staging'
+  | 'instructions/prompt-write' | 'profile-guard' | 'runner-write' | 'runner-chmod'
+  | 'native-dispatch/wait' | 'artifact-collect' | 'artifact-persist';
+
+const failureReasons: Readonly<Record<string, string>> = {
+  'Runtime asset changed': 'asset-identity-changed',
+  'Runtime asset files changed': 'asset-files-changed',
+  'Create timeout': 'create-timeout',
+  'Codex profile identity changed': 'profile-identity-changed',
+  'Workspace path is unsafe': 'unsafe-workspace',
+  'Invalid handoff cwd': 'invalid-handoff',
+  'Incomplete preparation handoff': 'invalid-handoff',
+  'Preparation status mismatch': 'invalid-handoff',
+  'Codex executable observation invalid': 'executable-observation-invalid',
+  'Trusted Codex executable unavailable': 'executable-unavailable',
+  'Unmanaged Codex skill root exists': 'unmanaged-skill-root',
+  'Selected Codex skill target collides with recipe skill': 'skill-target-collision',
+  'Codex skill asset budget exceeded': 'skill-budget-exceeded',
+  'Unsafe project Codex layer': 'unsafe-project-config',
+  'Unsafe managed Codex file': 'unsafe-managed-config',
+};
+
+function safeField(value: unknown, field: string): unknown {
+  try { return value !== null && (typeof value === 'object' || typeof value === 'function') ? (value as Record<string, unknown>)[field] : undefined; }
+  catch { return undefined; }
+}
+
+function asSandboxError(value: unknown): SandboxError | null {
+  try { return value instanceof SandboxError ? value : null; }
+  catch { return null; }
+}
+
+function failureDiagnostic(error: unknown) {
+  try {
+    const name = safeField(error, 'name');
+    const exceptionClass = name === 'TypeError' ? 'type-error' : name === 'SyntaxError' ? 'syntax-error'
+      : name === 'TimeoutError' ? 'timeout' : name === 'TransportError' ? 'transport'
+        : error instanceof SandboxError ? 'sandbox-error' : error instanceof Error ? 'error' : 'non-error';
+    const message = safeField(error, 'message');
+    const reason = typeof message === 'string' && Object.hasOwn(failureReasons, message) ? failureReasons[message] : 'other';
+    const cause = safeField(error, 'cause');
+    const code = safeField(cause, 'code') ?? safeField(error, 'code');
+    const causeCode = code === 'ECONNRESET' ? 'connection-reset' : code === 'ETIMEDOUT' ? 'timed-out'
+      : code === 'ECONNREFUSED' ? 'connection-refused' : code === 'ENOTFOUND' ? 'dns-not-found' : 'unknown';
+    return { exceptionClass, reason, causeCode };
+  } catch { return { exceptionClass: 'unknown', reason: 'other', causeCode: 'unknown' }; }
 }
 
 export interface E2BSandbox {
@@ -77,6 +131,7 @@ export class SandboxManager {
   ): AsyncGenerator<SandboxEvent> {
     if (!fm?.apiKey || !fm.model) throw new SandboxError('FM credentials are missing', 'SANDBOX_CREATE_FAILED', task.taskId);
     const fmEnv = claudeCommandEnv(fm);
+    const codex = task.executionSnapshot?.schemaVersion === 5;
     if (task.executionSnapshot?.schemaVersion === 4 && (
       task.executionSnapshot.modelId !== fm.model ||
       task.executionSnapshot.contextLength !== Number(fmEnv.FM_CONTEXT_LENGTH) ||
@@ -86,6 +141,13 @@ export class SandboxManager {
       (task.executionSnapshot.purpose === 'user' && !task.executionSnapshot.executionPlan) ||
       (task.executionSnapshot.purpose === 'runtime_validation' && (!task.executionSnapshot.nonce || task.executionSnapshot.executionPlan))
     )) throw new SandboxError('Runtime authorization snapshot changed', 'SANDBOX_CREATE_FAILED', task.taskId);
+    if (codex && (task.executionSnapshot!.schemaVersion !== 5 ||
+      task.executionSnapshot!.modelId !== fm.model || task.executionSnapshot!.contextLength !== Number(fmEnv.FM_CONTEXT_LENGTH) ||
+      task.executionSnapshot!.modelMetadataVersion !== MODEL_METADATA_VERSION ||
+      task.executionSnapshot!.adapterVersion !== CODEX_ADAPTER_VERSION || task.executionSnapshot!.parserVersion !== CODEX_PARSER_VERSION ||
+      (task.executionSnapshot!.purpose === 'user' && !task.executionSnapshot!.material) ||
+      (task.executionSnapshot!.purpose === 'runtime_validation' && (!task.executionSnapshot!.nonce || task.executionSnapshot!.material))))
+      throw new SandboxError('Codex authorization snapshot changed', 'SANDBOX_CREATE_FAILED', task.taskId);
     let sandbox: E2BSandbox | undefined;
     let knownId: string | undefined;
     let identityPersisted = false;
@@ -102,20 +164,26 @@ export class SandboxManager {
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
     };
     const plan = executionPlanOf(task.executionSnapshot);
-    const probe = task.executionSnapshot?.schemaVersion === 4 && task.executionSnapshot.purpose === 'runtime_validation' ? task.executionSnapshot : null;
+    const material = executionMaterialOf(task.executionSnapshot);
+    const probe = (task.executionSnapshot?.schemaVersion === 4 || task.executionSnapshot?.schemaVersion === 5) && task.executionSnapshot.purpose === 'runtime_validation' ? task.executionSnapshot : null;
     if (probe && !/^[a-f0-9]{48}$/.test(probe.nonce ?? ''))
       throw new SandboxError('Invalid runtime check nonce', 'SANDBOX_CREATE_FAILED', task.taskId);
     const recipeSnapshot = plan?.schemaVersion === 3 ? plan : null;
-    const observedAsset = recipeSnapshot?.asset ?? (task.executionSnapshot?.schemaVersion === 4 ? task.executionSnapshot.asset : null);
-    const prepared = recipeSnapshot !== null;
+    const observedAsset = recipeSnapshot?.asset ?? ((task.executionSnapshot?.schemaVersion === 4 || task.executionSnapshot?.schemaVersion === 5) ? task.executionSnapshot.asset : null);
+    const prepared = Boolean(material?.recipe);
     let preparationStarted = false;
     let preparationSucceeded = false;
+    let phase: FailurePhase = 'asset-control';
+    let translatedDiagnostic: ReturnType<typeof failureDiagnostic> | undefined;
     const eventQueue: SandboxEvent[] = [];
     let resolveReady: (() => void) | undefined;
     let stdoutPending = '';
     let stderrPending = '';
+    let codexStreamOverflow = false;
     let resultText: string | undefined;
     let agentError = false;
+    let lastAgentText = '';
+    const codexState = newCodexStreamState();
 
     const signal = () => { resolveReady?.(); resolveReady = undefined; };
     const redact = (value: string) => value.replaceAll(fm.apiKey, '[REDACTED]');
@@ -133,9 +201,10 @@ export class SandboxManager {
       if (stream === 'stderr') {
         eventQueue.push({ type: 'console_output', data: { text: line, stream }, timestamp: Date.now() });
       } else {
-        for (const event of parseClaudeStreamJson(line)) {
+        for (const event of codex ? parseCodexStreamJson(line, codexState) : parseClaudeStreamJson(line)) {
           event.data = redactValue(event.data) as Record<string, unknown>;
-          if (event.type === 'task_complete') resultText = String(event.data['result'] ?? '');
+          if (event.type === 'agent_message') lastAgentText = String(event.data['text'] ?? lastAgentText);
+          if (event.type === 'task_complete') resultText = codex ? lastAgentText : String(event.data['result'] ?? '');
           else {
             if (event.type === 'error') agentError = true;
             eventQueue.push(event);
@@ -145,6 +214,31 @@ export class SandboxManager {
       signal();
     };
     const consumeChunk = (chunk: string, stream: 'stdout' | 'stderr') => {
+      if (codex) {
+        let start = 0;
+        while (start < chunk.length && !codexStreamOverflow) {
+          const newline = chunk.indexOf('\n', start);
+          const stop = newline < 0 ? chunk.length : newline;
+          const fragment = chunk.slice(start, stop);
+          const pending = stream === 'stdout' ? stdoutPending : stderrPending;
+          if (Buffer.byteLength(pending) + Buffer.byteLength(fragment) > 262_144) {
+            codexStreamOverflow = true;
+            codexState.terminal = 'failed';
+            stdoutPending = ''; stderrPending = '';
+            eventQueue.push({ type: 'error', data: { message: `Codex ${stream} record exceeded limit`, code: 'AGENT_EVENT_LIMIT' }, timestamp: Date.now() });
+            signal();
+            return;
+          }
+          if (stream === 'stdout') stdoutPending += fragment;
+          else stderrPending += fragment;
+          if (newline < 0) break;
+          consumeLine(stream === 'stdout' ? stdoutPending : stderrPending, stream);
+          if (stream === 'stdout') stdoutPending = '';
+          else stderrPending = '';
+          start = newline + 1;
+        }
+        return;
+      }
       let pending = (stream === 'stdout' ? stdoutPending : stderrPending) + chunk;
       const lines = pending.split('\n');
       pending = lines.pop() ?? '';
@@ -156,15 +250,17 @@ export class SandboxManager {
     try {
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
       if (task.executionSnapshot && (
-        task.executionSnapshot.templateReference !== this.config.templateId ||
-        task.executionSnapshot.registryVersion !== createHash('sha256').update(this.config.templateId).digest('hex')
+        (!codex && task.executionSnapshot.templateReference !== this.config.templateId) ||
+        task.executionSnapshot.registryVersion !== createHash('sha256').update(task.executionSnapshot.templateReference).digest('hex')
       )) throw new SandboxError('Runtime registry changed after task submission', 'SANDBOX_CREATE_FAILED', task.taskId);
       if (observedAsset) {
         if (!this.assetObserver) throw new SandboxError('Runtime asset observer unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
+        phase = 'asset-control';
         await withinDeadline(() => this.assetObserver!.pre(observedAsset, deadlineAt), deadlineAt);
       }
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
       remaining();
+      phase = 'lifecycle-pending';
       await lifecycle?.pending();
       if (this.cancelled.has(task.taskId)) {
         await lifecycle?.notCreated?.();
@@ -174,8 +270,9 @@ export class SandboxManager {
       try { createBudget = remaining(); }
       catch (error) { await lifecycle?.notCreated?.(); throw error; }
       let detached = false;
+      phase = 'sandbox-create';
       const creation = this.sandboxFactory.create(task.executionSnapshot?.templateReference ?? this.config.templateId, {
-          envs: task.executionSnapshot?.schemaVersion === 4 || prepared ? {} : fmEnv,
+          envs: task.executionSnapshot?.schemaVersion === 4 || codex || prepared ? {} : fmEnv,
           timeoutMs: createBudget, networkProfile: prepared ? 'npm-bootstrap-v1' : undefined,
         });
       void creation.then(async (created) => {
@@ -206,6 +303,7 @@ export class SandboxManager {
           createTimer = setTimeout(() => reject(new Error('Create timeout')), remaining());
         })]);
       } catch (error) {
+        translatedDiagnostic = failureDiagnostic(error);
         detached = true;
         if (isDefinitiveCreateRejection(error)) await lifecycle?.notCreated?.();
         else await lifecycle?.unknown();
@@ -213,16 +311,22 @@ export class SandboxManager {
       } finally {
         if (createTimer) clearTimeout(createTimer);
       }
+      phase = 'lifecycle-known';
       if (sandbox.sandboxId) await recordKnown(sandbox);
-      else if (prepared || task.executionSnapshot?.schemaVersion === 4) throw new SandboxError('Sandbox ID unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
+      else if (prepared || task.executionSnapshot?.schemaVersion === 4 || codex) throw new SandboxError('Sandbox ID unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
       this.active.set(task.taskId, sandbox);
       remaining();
+      phase = 'guest-asset-observation';
       if (observedAsset) await withinDeadline(() => this.assetObserver!.guest(observedAsset, sandbox!, deadlineAt), deadlineAt);
+      phase = 'executable-before';
+      const trustedCodex = codex ? await observeCodexExecutable(sandbox, deadlineAt) : null;
       remaining();
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
 
+      phase = 'workspace-preflight';
       await ensureWorkspacePaths(sandbox, deadlineAt);
 
+      phase = 'source-staging';
       for (const file of task.files) {
         if (!/^[^/\\.][^/\\]*$/.test(file.name) || file.name.includes('..')) {
           throw new SandboxError('Invalid input file name', 'STREAM_ERROR', task.taskId);
@@ -231,32 +335,53 @@ export class SandboxManager {
       }
       await withinDeadline(() => stageHarnessSource(sandbox!, { ...task, deadlineAt }), deadlineAt);
       remaining();
+      phase = 'profile/preparation';
       if (prepared) { preparationStarted = true; await lifecycle?.preparation?.('running'); }
-      const handoff = recipeSnapshot
-        ? await runPreparation(sandbox, recipeSnapshot.recipe, recipeSnapshot.modelId,
-          Math.min(deadlineAt, Date.now() + recipeSnapshot.recipe.timeoutMs, Date.now() + recipeSnapshot.preparationMaxMs),
-          undefined, beforeDispatch, beforeDispatch)
-        : task.executionSnapshot?.schemaVersion === 4
-          ? await initializeClaudeProfile(sandbox, fm.model, deadlineAt, beforeDispatch)
+      const handoff = material?.recipe
+        ? await runPreparation(sandbox, material.recipe, fm.model,
+          Math.min(deadlineAt, Date.now() + material.recipe.timeoutMs, Date.now() + (material.preparationMaxMs ?? 0)),
+          undefined, beforeDispatch, beforeDispatch, codex ? 'codex' : 'claude-code')
+        : task.executionSnapshot?.schemaVersion === 4 || codex
+          ? await initializeClaudeProfile(sandbox, fm.model, deadlineAt, beforeDispatch, codex ? 'codex' : 'claude-code')
           : undefined;
       if (handoff && handoff.exitCode !== 0) throw new SandboxError('Preparation failed', 'STREAM_ERROR', task.taskId);
+      if (trustedCodex) {
+        phase = 'executable-after';
+        const selectedCodex = await observeCodexExecutable(sandbox, deadlineAt, handoff ?? {});
+        if (selectedCodex.path !== trustedCodex.path || selectedCodex.sha256 !== trustedCodex.sha256)
+          throw new SandboxError('Recipe PATH selects an untrusted Codex executable', 'STREAM_ERROR', task.taskId);
+      }
       if (prepared) { preparationSucceeded = true; await lifecycle?.preparation?.('succeeded'); }
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
+      phase = 'managed-probe-write';
       if (probe) await withinDeadline(() => sandbox!.files.write('/tmp/manus-personal-runtime-probe.sh',
         `#!/bin/bash\nset -euo pipefail\nprintf '%s' '${probe.nonce}' > /artifacts/runtime-check.txt\n`), deadlineAt);
-      if (!probe) await withinDeadline(() => sandbox!.files.write('/workspace/CLAUDE.md', generateClaudeMd(task, this.config.taskTimeoutMs, fm.model)), deadlineAt);
+      if (!probe) {
+        const cwd = handoff?.cwd ?? '/workspace';
+        phase = 'native-skill-staging';
+        if (codex) await stageCodexSelectedSkill(sandbox, task.harnessSource, cwd, deadlineAt);
+        phase = 'instructions/prompt-write';
+        await withinDeadline(() => sandbox!.files.write(codex ? `${cwd}/AGENTS.md` : '/workspace/CLAUDE.md', generateClaudeMd(task, this.config.taskTimeoutMs, fm.model)), deadlineAt);
+      }
+      phase = 'instructions/prompt-write';
       let prompt = task.text;
       if (task.files.length) prompt += '\n\nFiles available in /workspace/:\n' + task.files.map((f) => `- ${f.name}`).join('\n');
       if (!probe) prompt += '\n\nSave output files to /artifacts/. Respond in Russian.';
       await withinDeadline(() => sandbox!.files.write('/tmp/prompt.txt', prompt), deadlineAt);
       remaining();
-      await withinDeadline(() => sandbox!.files.write('/tmp/run-claude.sh', claudeArgv(handoff)), deadlineAt);
-      const chmod = await withinDeadline(() => sandbox!.commands.run('chmod 700 /tmp/run-claude.sh', { timeoutMs: remaining() }), deadlineAt);
+      phase = 'profile-guard';
+      if (codex) await guardCodexProfile(sandbox, handoff?.cwd ?? '/workspace', fm.model, Number(fmEnv.FM_CONTEXT_LENGTH), deadlineAt);
+      const runner = codex ? '/tmp/run-codex.sh' : '/tmp/run-claude.sh';
+      phase = 'runner-write';
+      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : claudeArgv(handoff)), deadlineAt);
+      phase = 'runner-chmod';
+      const chmod = await withinDeadline(() => sandbox!.commands.run(`chmod 700 ${runner}`, { timeoutMs: remaining() }), deadlineAt);
       if (chmod.exitCode !== 0) throw new SandboxError('Could not start agent', 'STREAM_ERROR', task.taskId);
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
 
       let finished = false;
-      const cliPromise = withinDeadline(() => { beforeDispatch(); return sandbox!.commands.run('/tmp/run-claude.sh', {
+      phase = 'native-dispatch/wait';
+      const cliPromise = withinDeadline(() => { beforeDispatch(); return sandbox!.commands.run(runner, {
         onStdout: (chunk) => consumeChunk(chunk, 'stdout'),
         onStderr: (chunk) => consumeChunk(chunk, 'stderr'),
         timeoutMs: remaining(),
@@ -269,15 +394,18 @@ export class SandboxManager {
       }
       let cliResult;
       try { cliResult = await cliPromise; }
-      catch { throw new SandboxError('Agent process failed', 'AGENT_EXIT_FAILED', task.taskId); }
+      catch (error) { translatedDiagnostic = failureDiagnostic(error); throw new SandboxError('Agent process failed', 'AGENT_EXIT_FAILED', task.taskId); }
+      if (codexStreamOverflow) throw new SandboxError('Codex native stream record exceeded limit', 'STREAM_ERROR', task.taskId);
       if (stdoutPending) consumeLine(stdoutPending, 'stdout');
       if (stderrPending) consumeLine(stderrPending, 'stderr');
       while (eventQueue.length) yield eventQueue.shift()!;
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
       if (cliResult.exitCode !== 0) throw new SandboxError('Agent process exited unsuccessfully', 'AGENT_EXIT_FAILED', task.taskId);
       if (agentError) throw new SandboxError('Agent reported an error', 'AGENT_REPORTED_ERROR', task.taskId);
+      if (codex && codexState.terminal !== 'completed') throw new SandboxError('Codex finished without verified terminal event', 'STREAM_ERROR', task.taskId);
       if (resultText === undefined) throw new SandboxError('Agent finished without a native result', 'STREAM_ERROR', task.taskId);
 
+      phase = 'artifact-collect';
       const artifacts = await this.collector.collect(sandbox);
       if (probe) {
         const expected = Buffer.from(probe.nonce ?? '', 'utf8');
@@ -287,13 +415,17 @@ export class SandboxManager {
       if (artifacts.some((artifact) => artifact.path.includes(fm.apiKey) || artifact.content.includes(Buffer.from(fm.apiKey)))) {
         throw new SandboxError('Artifact contains a credential', 'ARTIFACT_COLLECT_FAILED', task.taskId);
       }
+      phase = 'artifact-persist';
       await persistArtifacts(artifacts);
       yield { type: 'artifacts_ready', data: { files: artifacts.map(({ path, size }) => ({ path, size })) }, timestamp: Date.now() };
       yield { type: 'task_complete', data: { result: resultText }, timestamp: Date.now() };
     } catch (error) {
       if (preparationStarted && !preparationSucceeded) await lifecycle?.preparation?.('failed');
-      this.logger.error({ taskId: task.taskId, code: error instanceof SandboxError ? error.code : 'STREAM_ERROR' }, 'Sandbox execution failed');
-      throw error instanceof SandboxError ? error : new SandboxError('Sandbox execution failed', 'STREAM_ERROR', task.taskId);
+      const publicError = asSandboxError(error);
+      this.logger.error({ taskId: task.taskId, runtime: codex ? 'codex' : 'claude', phase,
+        code: publicError?.code ?? 'STREAM_ERROR',
+        ...(translatedDiagnostic ?? failureDiagnostic(error)) }, 'Sandbox execution failed');
+      throw publicError ?? new SandboxError('Sandbox execution failed', 'STREAM_ERROR', task.taskId);
     } finally {
       this.active.delete(task.taskId);
       this.cancelled.delete(task.taskId);

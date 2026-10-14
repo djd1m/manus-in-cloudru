@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@manusru/db';
 import type { E2BSandbox, E2BSandboxFactory } from '@manusru/sandbox';
-import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, isDefinitiveCreateRejection, withinDeadline, ensureWorkspacePaths } from '@manusru/sandbox';
-import { modelContextLength, type RuntimeAsset } from '@manusru/shared';
+import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, stageCodexSelectedSkill, isDefinitiveCreateRejection, withinDeadline, ensureWorkspacePaths, guardCodexProfile, observeCodexExecutable } from '@manusru/sandbox';
+import { modelContextLength, type RuntimeAsset, type TaskInput } from '@manusru/shared';
 import { HarnessConflict, HarnessMissing, lockHarnessOwner } from './harness-library.js';
 import { currentRecipe, preparationFingerprint } from './harness-preparation-state.js';
 import type { PreparationConfig } from './harness-preparation-config.js';
@@ -10,6 +10,8 @@ import { decodeSourceBundle } from './harness-archive.js';
 import { observeAssetControl, observeGuest, type AssetControl } from './e2b-asset-observer.js';
 import { reserveCleanupAttempt } from './cleanup-retry.js';
 import { ownerValidationSlotBusy } from './validation-admission.js';
+import type { RuntimeConfigs } from './runtime-configs.js';
+import type { SupportedRuntimeId } from './runtime-registry.js';
 
 const terminal = ['succeeded', 'failed', 'cancelled', 'timed_out'];
 const processId = randomUUID();
@@ -22,9 +24,10 @@ export class HarnessValidationService {
   private cleaning = new Map<string, Promise<void>>();
   private lateIdentity = new Map<string, { sandboxId: string; cleanupState: 'pending' | 'confirmed' | 'failed' }>();
   constructor(private db: PrismaClient, private factory: E2BSandboxFactory,
-    private control: AssetControl | null, private config: PreparationConfig, private templateReference?: string) {}
+    private control: AssetControl | null, private config: PreparationConfig, private templateReference?: string,
+    private runtimeConfigs?: RuntimeConfigs) {}
 
-  async admit(userId: string, harnessId: string, revisionId: string, kind: 'syntax' | 'preparation') {
+  async admit(userId: string, harnessId: string, revisionId: string, kind: 'syntax' | 'preparation', runtimeId: SupportedRuntimeId = 'claude') {
     await this.flushLateIdentity().catch(() => {});
     const job = await this.db.$transaction(async (tx) => {
       await lockHarnessOwner(tx, userId);
@@ -38,14 +41,15 @@ export class HarnessValidationService {
       const model = await tx.fmSettings.findUnique({ where: { userId }, select: { model: true } });
       if (!model && kind === 'preparation') throw new HarnessConflict('Модель FM не настроена');
       if (kind === 'preparation' && model && modelContextLength(model.model) === null) throw new HarnessConflict('Контекст выбранной модели неизвестен');
-      const asset = this.config.asset;
-      if (!asset || !this.control || (this.templateReference && asset.selector !== this.templateReference)) throw new HarnessConflict(this.config.reason ?? 'Проверка среды недоступна');
+      const config = this.runtimeConfigs?.[runtimeId] ?? this.config;
+      const asset = config.asset;
+      if (!asset || !this.control || (runtimeId === 'claude' && this.templateReference && asset.selector !== this.templateReference)) throw new HarnessConflict(config.reason ?? 'Проверка среды недоступна');
       if (asset.helperSha256 !== helperDigest()) throw new HarnessConflict('Версия helper не совпадает с runtime asset');
       const fingerprint = asset ? preparationFingerprint({ harnessId, recipe, sourceDigest: revision.source?.contentDigest ?? null,
-        entries: revision.selectedSourceEntries as string[], asset, modelId: model?.model ?? '' }) : 'syntax-only';
-      const deadlineAt = new Date(Date.now() + Math.min(recipe.timeoutMs, this.config.maxMs));
+        entries: revision.selectedSourceEntries as string[], asset, modelId: model?.model ?? '', runtimeId }) : 'syntax-only';
+      const deadlineAt = new Date(Date.now() + Math.min(recipe.timeoutMs, config.maxMs));
       return tx.harnessValidation.create({ data: { userId, harnessRevisionId: revisionId, kind, fingerprint,
-        expectedConfig: { recipe, asset, modelId: model?.model ?? '' } as Prisma.InputJsonValue,
+        expectedConfig: { recipe, asset, modelId: model?.model ?? '', runtimeId } as Prisma.InputJsonValue,
         deadlineAt, ownerProcessId: processId, cleanupState: 'not_needed' } });
     });
     this.runningIds.add(job.id);
@@ -175,7 +179,8 @@ export class HarnessValidationService {
 
   private async run(id: string) {
     const job = await this.db.harnessValidation.findUniqueOrThrow({ where: { id } });
-    const expected = job.expectedConfig as { recipe: ReturnType<typeof currentRecipe>; asset: RuntimeAsset | null; modelId: string };
+    const expected = job.expectedConfig as { recipe: ReturnType<typeof currentRecipe>; asset: RuntimeAsset | null; modelId: string; runtimeId?: SupportedRuntimeId };
+    const runtimeId = expected.runtimeId ?? 'claude';
     if (!expected.recipe) return this.finish(id, 'failed');
     const started = await this.db.harnessValidation.updateMany({ where: { id, status: 'queued', cancelRequestedAt: null },
       data: { status: 'running', startedAt: new Date() } });
@@ -223,7 +228,9 @@ export class HarnessValidationService {
       await this.recordKnownIdentity(id, sandbox.sandboxId);
       this.active.set(id, sandbox);
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
-      await observeGuest(expected.asset, sandbox, this.control, job.deadlineAt.getTime());
+      await observeGuest(expected.asset, sandbox, this.control, job.deadlineAt.getTime(), runtimeId);
+      const trustedCodex = runtimeId === 'codex' && job.kind === 'preparation'
+        ? await observeCodexExecutable(sandbox, job.deadlineAt.getTime()) : null;
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       if (job.kind === 'syntax') {
         const result = await runSyntaxCheck(sandbox, expected.recipe, job.deadlineAt.getTime(), async () => {
@@ -236,18 +243,28 @@ export class HarnessValidationService {
       await ensureWorkspacePaths(sandbox, job.deadlineAt.getTime());
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       const revision = await this.db.harnessRevision.findUniqueOrThrow({ where: { id: job.harnessRevisionId }, include: { source: true } });
+      let selectedSource: TaskInput['harnessSource'];
       if (revision.source) {
         if (revision.source.userId !== job.userId) throw new Error('Source owner mismatch');
         const inspected = decodeSourceBundle(Buffer.from(revision.source.bundle), revision.source.contentDigest);
         const entries = revision.selectedSourceEntries as string[];
         if (entries.some((entry) => !inspected.files.some((file) => file.path === entry))) throw new Error('Selected source changed');
-        await stageSelectedSource(sandbox, { revisionId: revision.id, entries, files: inspected.files }, job.deadlineAt.getTime());
+        selectedSource = { revisionId: revision.id, entries, files: inspected.files };
+        await stageSelectedSource(sandbox, selectedSource, job.deadlineAt.getTime());
       }
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       const result = await runPreparation(sandbox, expected.recipe, expected.modelId, job.deadlineAt.getTime(),
         (step, log) => this.append(id, log, step, null), async () => {
           if (await this.cancelled(id)) throw new Error('Validation cancelled before preparation dispatch');
-        }, () => { if (this.cancellationRequested.has(id)) throw new Error('Validation cancelled before preparation dispatch'); });
+        }, () => { if (this.cancellationRequested.has(id)) throw new Error('Validation cancelled before preparation dispatch'); }, runtimeId === 'codex' ? 'codex' : 'claude-code');
+      if (runtimeId === 'codex' && result.exitCode === 0) {
+        const selectedCodex = await observeCodexExecutable(sandbox, job.deadlineAt.getTime(), result);
+        if (!trustedCodex || selectedCodex.path !== trustedCodex.path || selectedCodex.sha256 !== trustedCodex.sha256)
+          throw new Error('Recipe PATH selects an untrusted Codex executable');
+        await guardCodexProfile(sandbox, result.cwd ?? '/workspace', expected.modelId,
+          modelContextLength(expected.modelId) ?? 0, job.deadlineAt.getTime());
+        await stageCodexSelectedSkill(sandbox, selectedSource, result.cwd ?? '/workspace', job.deadlineAt.getTime());
+      }
       await this.append(id, result.log, result.step, result.exitCode, result.truncated);
       await this.finish(id, result.exitCode === 0 ? 'succeeded' : 'failed');
     } catch (error) {

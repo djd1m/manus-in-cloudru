@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { PrismaClient, Prisma, Task } from '@manusru/db';
-import { DEFAULT_TASK_TIMEOUT_MS, type ExecutionSelection, type ExecutionSnapshot } from '@manusru/shared';
+import { DEFAULT_TASK_TIMEOUT_MS, type ExecutionSelection, type ExecutionSnapshot, type ExecutionPlan, type HarnessExecutionMaterial } from '@manusru/shared';
 import { loadPreparationConfig, type PreparationConfig } from './harness-preparation-config.js';
 import { preparationFingerprint, currentRecipe } from './harness-preparation-state.js';
 import { helperDigest } from '@manusru/sandbox';
@@ -15,10 +15,15 @@ export interface SelectedTaskInput {
   userId: string; text: string; template: string | null; executionMode: 'live' | 'demo';
   selection: ExecutionSelection; templateReference: string; modelId: string; taskTimeoutMs?: number; preparationAvailable?: boolean;
   preparationConfig?: PreparationConfig;
+  runtimeId?: 'claude' | 'codex';
 }
 
 export async function createSelectedTask(db: PrismaClient, input: SelectedTaskInput) {
-  return db.$transaction((tx) => createSelectedTaskInTransaction(tx, input));
+  if (input.runtimeId === 'codex' || input.selection.runtimeId === 'codex') throw new HarnessConflict('Codex requires personal runtime admission');
+  const result = await db.$transaction((tx) => createSelectedTaskInTransaction(tx, input));
+  // The direct legacy helper is Claude-only; Codex admission uses the
+  // transaction helper and replaces the task's nullable snapshot with v5.
+  return { ...result, snapshot: result.snapshot as ExecutionPlan };
 }
 
 export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClient, input: SelectedTaskInput) {
@@ -28,6 +33,8 @@ export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClie
       throw new HarnessConflict('Настройки изменились');
     }
     const explicit = input.selection.runtimeId != null;
+    const runtimeId = input.runtimeId ?? (input.selection.runtimeId ?? preference.runtimeId);
+    if (runtimeId !== 'claude' && runtimeId !== 'codex' || (explicit && input.selection.runtimeId !== runtimeId)) throw new HarnessConflict('Среда недоступна');
     const revisionId = explicit ? input.selection.harnessRevisionId! : undefined;
     const harness = explicit
       ? await tx.harness.findFirst({ where: { userId: input.userId, deletedAt: null, currentRevisionId: revisionId } })
@@ -42,9 +49,10 @@ export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClie
     const asset = preparation?.asset;
     if (recipe && (input.preparationAvailable === false || !asset || asset.selector !== input.templateReference || asset.helperSha256 !== helperDigest())) throw new HarnessConflict('Подготовка среды недоступна');
     const fingerprint = recipe && asset ? preparationFingerprint({ harnessId: harness.id, recipe, sourceDigest: revision.source?.contentDigest ?? null,
-      entries: revision.selectedSourceEntries as string[], asset, modelId: input.modelId }) : null;
-    const validation = fingerprint ? await tx.harnessValidation.findFirst({ where: { userId: input.userId,
-      fingerprint, kind: 'preparation', status: 'succeeded', cleanupState: 'confirmed' }, orderBy: { createdAt: 'desc' } }) : null;
+      entries: revision.selectedSourceEntries as string[], asset, modelId: input.modelId, runtimeId }) : null;
+    const latest = fingerprint ? await tx.harnessValidation.findFirst({ where: { userId: input.userId,
+      fingerprint, kind: 'preparation' }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }) : null;
+    const validation = latest?.status === 'succeeded' && latest.cleanupState === 'confirmed' ? latest : null;
     if (recipe && !validation) throw new HarnessConflict('Сначала проверьте команды подготовки и очистку');
     const common = {
       runtimeId: 'claude' as const, runtimeVersion: null,
@@ -55,12 +63,17 @@ export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClie
       preparationFingerprint: registryVersion(input.templateReference), modelId: input.modelId,
     };
     const manifest = revision.source?.manifest as { format: 'skill' | 'markdown' | 'archive'; eligibility: 'passive' | 'preparation_required' } | undefined;
-    const snapshot: ExecutionSnapshot = recipe && asset && validation ? {
+    const sourceBinding = revision.source ? { sourceId: revision.source.id, contentDigest: revision.source.contentDigest,
+      sourceKind: revision.source.sourceKind as 'catalogue' | 'upload' | 'git', resolvedCommit: revision.source.resolvedCommit,
+      selectedSourceEntries: revision.selectedSourceEntries as string[], format: manifest!.format,
+      sourceEligibility: manifest!.eligibility } : null;
+    const material: HarnessExecutionMaterial = { harnessId: harness.id, harnessName: harness.name,
+      harnessRevisionId: revision.id, instructionDigest: revision.digest, instructions: revision.instructions,
+      sourceBinding, recipe, preparationFingerprint: fingerprint, preparationValidationId: validation?.id ?? null,
+      preparationMaxMs: recipe ? preparation!.maxMs : null };
+    const snapshot: ExecutionSnapshot | null = runtimeId === 'codex' ? null : recipe && asset && validation ? {
       ...common, schemaVersion: 3, adapterVersion: 's3-claude-preparation', recipe, asset,
-      sourceBinding: revision.source ? { sourceId: revision.source.id, contentDigest: revision.source.contentDigest,
-        sourceKind: revision.source.sourceKind as 'catalogue' | 'upload' | 'git', resolvedCommit: revision.source.resolvedCommit,
-        selectedSourceEntries: revision.selectedSourceEntries as string[], format: manifest!.format,
-        sourceEligibility: manifest!.eligibility } : null,
+      sourceBinding,
       preparationValidationId: validation.id, preparationFingerprint: fingerprint!, preparationMaxMs: preparation!.maxMs, networkProfile: 'npm-bootstrap-v1',
     } : revision.source ? {
       ...common, schemaVersion: 2, adapterVersion: 's2-source-bridge', sourceId: revision.source.id,
@@ -71,8 +84,8 @@ export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClie
     } : { ...common, schemaVersion: 1, adapterVersion: 's1-claude' };
     const task = await tx.task.create({ data: {
       userId: input.userId, inputText: input.text, template: input.template as Task['template'],
-      executionMode: input.executionMode, status: 'pending', executionSnapshot: snapshot as Prisma.InputJsonValue,
+      executionMode: input.executionMode, status: 'pending', ...(snapshot ? { executionSnapshot: snapshot as Prisma.InputJsonValue } : {}),
       lifecycleVersion: 2, cleanupState: 'not_needed', executionDeadlineAt: new Date(Date.now() + (input.taskTimeoutMs ?? DEFAULT_TASK_TIMEOUT_MS)),
     } });
-    return { task, snapshot };
+    return { task, snapshot, material };
 }

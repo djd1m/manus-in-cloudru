@@ -1,0 +1,348 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "74f3f1536807d46d9f6daa5d1a6d16acdb183986",
+  "startedAt": "2026-10-14T21:52:44.825Z",
+  "scope": "Single-command supplemental selected task; conditional separate cancellation; no new preparation/import/personal probe",
+  "checks": [
+    {
+      "name": "existing_codex_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "key_field_empty",
+      "status": "PASS"
+    },
+    {
+      "name": "prior_reference_hash_bound",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "same_validated_material",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_completed",
+      "status": "PASS"
+    },
+    {
+      "name": "exact_reference_artifact",
+      "status": "PASS"
+    },
+    {
+      "name": "native_bare_wrapper_without_repair",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [],
+  "paidStarts": 1,
+  "keylessStarts": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "reuse-owned-session",
+      "at": "2026-10-14T21:52:44.825Z"
+    },
+    {
+      "name": "existing-revision-selection",
+      "at": "2026-10-14T21:52:45.741Z"
+    },
+    {
+      "name": "selected-task-admit",
+      "at": "2026-10-14T21:52:45.895Z"
+    },
+    {
+      "name": "selected-task-settle",
+      "at": "2026-10-14T21:52:46.033Z"
+    },
+    {
+      "name": "selected-artifact-download",
+      "at": "2026-10-14T21:53:34.296Z"
+    },
+    {
+      "name": "native-command-audit",
+      "at": "2026-10-14T21:53:34.369Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-14T21:53:34.482Z"
+    }
+  ],
+  "qaUserId": "0655fc8f-b0cd-426d-b5a7-5489876c98b2",
+  "harnessId": "f1c69f12-cccb-4292-ab2f-8b404a565fb7",
+  "priorReceipt": "s4b-live-shell-v2-remaining.json",
+  "selectedTask": {
+    "id": "ff75eb13-41b0-41f3-a08c-5b4723c1dd52",
+    "sandboxId": "iq78eat1diljynsuah6ip",
+    "status": "completed",
+    "cleanupState": "confirmed"
+  },
+  "artifact": {
+    "bytes": 51,
+    "sha256": "3af7b29d83073e344a26ef8bbdf807bfd213062a8798a3c72d0a2db3aaf22de2",
+    "expectedSha256": "3af7b29d83073e344a26ef8bbdf807bfd213062a8798a3c72d0a2db3aaf22de2"
+  },
+  "nativeAudit": {
+    "bareWrapper": true,
+    "bareWrapperExitZero": true,
+    "noRepair": true,
+    "calls": 9,
+    "commandShapes": [
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": true,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "wrapperKinds": [
+          "/bin/bash:-c"
+        ],
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      }
+    ],
+    "correlations": [
+      {
+        "index": 0,
+        "callId": "item_2",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 1,
+        "callId": "item_4",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 2,
+        "callId": "item_6",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 3,
+        "callId": "item_8",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 4,
+        "callId": "item_10",
+        "exitCode": 0,
+        "bareWrapper": true,
+        "noRepair": true
+      },
+      {
+        "index": 5,
+        "callId": "item_12",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 6,
+        "callId": "item_14",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 7,
+        "callId": "item_16",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      },
+      {
+        "index": 8,
+        "callId": "item_18",
+        "exitCode": 0,
+        "bareWrapper": false,
+        "noRepair": true
+      }
+    ]
+  },
+  "exactCommandAudit": [
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": true
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    },
+    {
+      "nonLoginOuterShell": true,
+      "exactBody": false
+    }
+  ],
+  "toolArgumentVisibility": "Normalized adapter persists command text only; workdir/env argument absence not independently observable. Wrapper assertions verify effective inherited-context values.",
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "native-command-audit",
+  "failedCheck": "native_bare_wrapper_without_repair",
+  "finalCleanup": [
+    {
+      "sandboxId": "iq78eat1diljynsuah6ip",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ish6xxy3hrm8x2gq9ue16",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "icsdbkg3csekea8sem96n",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "i6n5rra1gtneyutfkgye1",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ilvrcpwmcirtoml9ilq8d",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ixv6qb3buip809vv9csog",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-14T21:53:35.634Z",
+  "cancellationNotStarted": true,
+  "failureClassification": "Exactly-one native call criterion failed; exact bare command with correlated exit0 and no command-text repairs observed among9calls."
+}

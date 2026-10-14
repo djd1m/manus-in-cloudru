@@ -1,0 +1,265 @@
+{
+  "deliveries": [
+    {
+      "sha": "40bc1db85b7402d131f49d2b4b3d74c275d136ea",
+      "commands": [
+        {
+          "command": "npm run typecheck",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-typecheck.log",
+          "startedAt": "2026-10-13T07:50:37.106299+00:00",
+          "finishedAt": "2026-10-13T07:50:50.175803+00:00"
+        },
+        {
+          "command": "npm run test:api",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-test-api.log",
+          "startedAt": "2026-10-13T07:50:50.176315+00:00",
+          "finishedAt": "2026-10-13T07:51:00.551626+00:00"
+        },
+        {
+          "command": "npm run test:db",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-test-db.log",
+          "startedAt": "2026-10-13T07:51:00.552334+00:00",
+          "finishedAt": "2026-10-13T07:51:21.855777+00:00"
+        },
+        {
+          "command": "npm run test:sandbox",
+          "exitCode": 1,
+          "log": "/tmp/cloudru-manus-s4b-final-test-sandbox.log",
+          "startedAt": "2026-10-13T07:51:21.857352+00:00",
+          "finishedAt": "2026-10-13T07:51:30.826093+00:00"
+        },
+        {
+          "command": "npm run test:web",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-test-web.log",
+          "startedAt": "2026-10-13T07:51:30.826773+00:00",
+          "finishedAt": "2026-10-13T07:51:32.989628+00:00"
+        },
+        {
+          "command": "npm run test:e2e",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-test-e2e.log",
+          "startedAt": "2026-10-13T07:51:32.991908+00:00",
+          "finishedAt": "2026-10-13T07:52:38.610871+00:00"
+        },
+        {
+          "command": "npm run test:e2e:preparation",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-test-e2e-preparation.log",
+          "startedAt": "2026-10-13T07:52:38.612256+00:00",
+          "finishedAt": "2026-10-13T07:52:58.419997+00:00"
+        },
+        {
+          "command": "npm run test:e2e:personal:local",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-test-e2e-personal-local.log",
+          "startedAt": "2026-10-13T07:52:58.422252+00:00",
+          "finishedAt": "2026-10-13T07:53:18.157759+00:00"
+        },
+        {
+          "command": "npm run test:e2e:codex",
+          "exitCode": 1,
+          "log": "/tmp/cloudru-manus-s4b-final-test-e2e-codex.log",
+          "startedAt": "2026-10-13T07:53:18.158366+00:00",
+          "finishedAt": "2026-10-13T07:53:44.401780+00:00"
+        },
+        {
+          "command": "npm run build:api",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-build-api.log",
+          "startedAt": "2026-10-13T07:53:44.402835+00:00",
+          "finishedAt": "2026-10-13T07:53:46.889130+00:00"
+        },
+        {
+          "command": "npm run build:web",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-final-build-web.log",
+          "startedAt": "2026-10-13T07:53:46.889753+00:00",
+          "finishedAt": "2026-10-13T07:53:56.907751+00:00"
+        }
+      ],
+      "checks": {
+        "api": 268,
+        "db": 49,
+        "sandbox": {
+          "passed": 160,
+          "failed": 1
+        },
+        "web": 20,
+        "defaultBrowser": 19,
+        "preparationBrowser": 1,
+        "claudePersonalLocalBrowser": 1,
+        "codexBrowser": {
+          "failed": 1
+        }
+      },
+      "outcome": "CHANGES_REQUIRED: stderr, portable fixture, UI races and wrong passive-removal test expectation"
+    },
+    {
+      "sha": "e3250d5ee418c4e711fe3d7b2aebbbbda67b6f7a",
+      "commands": [
+        {
+          "command": "npm run typecheck",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-typecheck.log",
+          "startedAt": "2026-10-13T08:22:12.830621+00:00",
+          "finishedAt": "2026-10-13T08:22:25.340010+00:00"
+        },
+        {
+          "command": "npm run test:api",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-api.log",
+          "startedAt": "2026-10-13T08:22:25.340489+00:00",
+          "finishedAt": "2026-10-13T08:22:34.276248+00:00"
+        },
+        {
+          "command": "npm run test:db",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-db.log",
+          "startedAt": "2026-10-13T08:22:34.277505+00:00",
+          "finishedAt": "2026-10-13T08:22:54.963363+00:00"
+        },
+        {
+          "command": "npm run test:sandbox",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-sandbox.log",
+          "startedAt": "2026-10-13T08:22:54.964403+00:00",
+          "finishedAt": "2026-10-13T08:23:03.875726+00:00"
+        },
+        {
+          "command": "npm run test:web",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-web.log",
+          "startedAt": "2026-10-13T08:23:03.880360+00:00",
+          "finishedAt": "2026-10-13T08:23:05.747413+00:00"
+        },
+        {
+          "command": "npm run test:e2e",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-e2e.log",
+          "startedAt": "2026-10-13T08:23:05.748557+00:00",
+          "finishedAt": "2026-10-13T08:24:17.023901+00:00"
+        },
+        {
+          "command": "npm run test:e2e:preparation",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-e2e-preparation.log",
+          "startedAt": "2026-10-13T08:24:17.025016+00:00",
+          "finishedAt": "2026-10-13T08:24:42.590692+00:00"
+        },
+        {
+          "command": "npm run test:e2e:personal:local",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-e2e-personal-local.log",
+          "startedAt": "2026-10-13T08:24:42.592972+00:00",
+          "finishedAt": "2026-10-13T08:25:03.292763+00:00"
+        },
+        {
+          "command": "npm run test:e2e:codex",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-test-e2e-codex.log",
+          "startedAt": "2026-10-13T08:25:03.294287+00:00",
+          "finishedAt": "2026-10-13T08:25:26.052038+00:00"
+        },
+        {
+          "command": "npm run build:api",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-build-api.log",
+          "startedAt": "2026-10-13T08:25:26.053797+00:00",
+          "finishedAt": "2026-10-13T08:25:28.898980+00:00"
+        },
+        {
+          "command": "npm run build:web",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-e325-build-web.log",
+          "startedAt": "2026-10-13T08:25:28.904170+00:00",
+          "finishedAt": "2026-10-13T08:25:37.187423+00:00"
+        }
+      ],
+      "allListedCommandsPass": true,
+      "outcome": "CHANGES_REQUIRED: save-during-active validation loses handle"
+    },
+    {
+      "sha": "0ef2a711b42c18b940ac49ae8b4b8e6dea0e84b4",
+      "commands": [
+        {
+          "command": "npm run typecheck",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-typecheck.log",
+          "startedAt": "2026-10-13T08:43:23.534940+00:00",
+          "finishedAt": "2026-10-13T08:43:36.535641+00:00"
+        },
+        {
+          "command": "npm run test:web",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-test-web.log",
+          "startedAt": "2026-10-13T08:43:36.536129+00:00",
+          "finishedAt": "2026-10-13T08:43:38.524932+00:00"
+        },
+        {
+          "command": "npm run test:e2e",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-test-e2e.log",
+          "startedAt": "2026-10-13T08:43:38.526299+00:00",
+          "finishedAt": "2026-10-13T08:44:44.531161+00:00"
+        },
+        {
+          "command": "npm run test:e2e:preparation",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-test-e2e-preparation.log",
+          "startedAt": "2026-10-13T08:44:44.532418+00:00",
+          "finishedAt": "2026-10-13T08:45:09.007407+00:00"
+        },
+        {
+          "command": "npm run test:e2e:personal:local",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-test-e2e-personal-local.log",
+          "startedAt": "2026-10-13T08:45:09.008070+00:00",
+          "finishedAt": "2026-10-13T08:45:28.451164+00:00"
+        },
+        {
+          "command": "npm run test:e2e:codex",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-test-e2e-codex.log",
+          "startedAt": "2026-10-13T08:45:28.453115+00:00",
+          "finishedAt": "2026-10-13T08:45:50.841323+00:00"
+        },
+        {
+          "command": "npm run build:web",
+          "exitCode": 0,
+          "log": "/tmp/cloudru-manus-s4b-0ef2-build-web.log",
+          "startedAt": "2026-10-13T08:45:50.842246+00:00",
+          "finishedAt": "2026-10-13T08:45:58.815105+00:00"
+        }
+      ],
+      "allListedCommandsPass": true,
+      "lineage": "Only editor and its tests changed from e325; unchanged backend/sandbox results retained from e325. UI delta review GO.",
+      "outcome": "CHANGES_REQUIRED: one-root contract was incorrectly narrowed to one skill; native multi-skill follow-up pending"
+    }
+  ],
+  "liveRuns": 0,
+  "codexMainActivated": false,
+  "autopilotTask": "0f65bc90-b802-471d-bbea-c97db4136c8f",
+  "mergeRequest": "https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp/-/merge_requests/6",
+  "followups": [
+    {
+      "turn": "turn-f6ad42c2-892e-430d-9c35-ade566d5810d",
+      "key": "097a31d6-d96c-4894-8816-ac412221ef14",
+      "delivered": "e3250d5"
+    },
+    {
+      "turn": "turn-4508513d-efd6-4b87-83f7-72ff9617a897",
+      "key": "a43afa78-aa32-45c9-b045-6bd754a3e09c",
+      "delivered": "0ef2a71"
+    },
+    {
+      "turn": "turn-fdee434a-c799-4a3e-80e9-c11dc9df6b48",
+      "key": "7fb94d36-b2c7-4352-9030-4dba38f8cb9c",
+      "scope": "Bounded multi-skill one-root source/recipe consistency",
+      "statusAtRecord": "accepted"
+    }
+  ]
+}

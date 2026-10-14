@@ -1,0 +1,38 @@
+[
+  {
+    "gate": "k1-native-cli",
+    "argv": [
+      "dz",
+      "name-check",
+      "--module",
+      "web-capability-contracts",
+      "--export",
+      "WebToolInputSchema,WebToolResultSchema,TaskWebBindingSchema",
+      "--project",
+      "/Users/dpzhechkov/Documents/cloudru-manus"
+    ],
+    "exitCode": 2,
+    "output": "/Users/dpzhechkov/Documents/cloudru-manus/features/mcp-web-access/evidence/k1-native-cli.txt"
+  },
+  {
+    "gate": "k1-source-census",
+    "argv": [
+      "node",
+      "features/mcp-web-access/evidence/run-k1-source-census.mjs"
+    ],
+    "exitCode": 0,
+    "output": "/Users/dpzhechkov/Documents/cloudru-manus/features/mcp-web-access/evidence/k1-source-census.txt"
+  },
+  {
+    "gate": "k2-plan",
+    "argv": [
+      "node",
+      ".agents/skills/feature-adr/scripts/check-plan-completeness.mjs",
+      "features/mcp-web-access",
+      "--tier=XL",
+      "--require-requirements"
+    ],
+    "exitCode": 0,
+    "output": "/Users/dpzhechkov/Documents/cloudru-manus/features/mcp-web-access/evidence/k2-plan.txt"
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "codeSha": "3d48a2630a34782d0f58b14ae00db169af66196d",
+  "parentSha": "12971be168abd261e747c2f28a191b3b551af51b",
+  "worktree": "/tmp/cloudru-manus-s4b-diagnostics-review",
+  "preparedAt": "2026-10-14T05:42:27.435696+00:00",
+  "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "helperMatchesBothAssets": true,
+  "assets": {
+    "claude": {
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "s4b-qa-12971be-claude-20261013",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+      "imageDigest": null
+    },
+    "codex": {
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "s4b-qa-12971be-codex-20261013",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+      "imageDigest": null
+    }
+  },
+  "privateFilesMode0600": true,
+  "qaCryptoPreserved": true,
+  "schema": "s4b_liveqa_20261013",
+  "plannedApiPort": 4226,
+  "plannedWebPort": 3226,
+  "servicesStarted": false,
+  "priorQaServicesUntouched": true,
+  "realFmKeyRead": false,
+  "sandboxCreated": false,
+  "testsUseQaSchema": false,
+  "requiresBeforeStart": "Stop verified old QA processes and switch isolated API to this built candidate; no credentialed check before explicit review GO."
+}

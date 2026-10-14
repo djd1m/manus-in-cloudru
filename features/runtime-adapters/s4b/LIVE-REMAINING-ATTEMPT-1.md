@@ -1,0 +1,11 @@
+# S4b selected recipe task — handoff acceptance FAIL
+
+Candidate `3d48a2630a34782d0f58b14ae00db169af66196d`, 2026-10-14. [Receipt](../../../docs/evidence/s4b-live-remaining.json). The existing ready QA account/session was reused; no new personal check or credential-source read occurred. Exactly one keyless recipe validation and one credentialed user task were admitted. Cancellation was not started after the failure.
+
+The actual UI imported a ZIP with SKILL instructions and a random marker confined to `references/expected.txt`. A three-step recipe installed pinned which 5.0.0/isexe 3.1.1 with checked lock integrities, created two passive native skills under `/home/user/.agents/skills`, and prepared a wrapper asserting cwd, ordinary environment, managed profile/model and dependency self-discovery. Keyless validation `8367faa7-b222-4a96-aca8-5ec34b4d2767` succeeded and confirmed the six credential names were absent. Its sandbox `ixv6qb3buip809vv9csog` was removed404.
+
+Selected task `01d6019a-7e65-4101-b97a-071460def42e` completed and the actual browser download matched the 51-byte private reference exactly. However, native call `item_8`, wrapped by `/bin/bash -lc`, invoked bare `qa-codex` and exited127 with command-not-found observed. Later calls used absolute wrapper paths and cwd/environment repairs. The shlex-based native audit therefore correctly failed `native_bare_wrapper_without_repair`. Exact output bytes after repairs do not prove prepared environment handoff, native multi-skill consumption or the required wrapper path. The precise environment-loss layer is not established by this run.
+
+Task sandbox `ish6xxy3hrm8x2gq9ue16` was removed; final direct control checks returned404 for both new sandboxes and the earlier personal-check sandbox. QA rows/source/recipe remain for diagnosis; original failed personal evidence is unchanged. No product/main/VM/network policy changes, paid retries or cancellation task followed.
+
+An earlier operational session preflight used Lucia's default cookie name rather than this app's `manusru_session`. It failed before any admission (zero sandbox/provider starts), was corrected from actual app source and is preserved separately as [session preflight](../../../docs/evidence/s4b-live-remaining-session-preflight.json). It is not a product failure.

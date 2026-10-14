@@ -1,0 +1,36 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "3d48a2630a34782d0f58b14ae00db169af66196d",
+  "startedAt": "2026-10-14T07:22:38.728Z",
+  "scope": "Continuation: selected source/reference/native skills/recipe task and cancellation; existing personal readiness reused",
+  "checks": [],
+  "resources": [],
+  "paidStarts": 0,
+  "keylessStarts": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "reuse-owned-session",
+      "at": "2026-10-14T07:22:38.729Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-14T07:23:04.444Z"
+    }
+  ],
+  "qaUserId": "0655fc8f-b0cd-426d-b5a7-5489876c98b2",
+  "status": "FAIL",
+  "errorClass": "TimeoutError",
+  "failurePhase": "reuse-owned-session",
+  "failedCheck": "operation-error",
+  "finalCleanup": [
+    {
+      "sandboxId": "ivxpr6or8fs4b5uff0xut",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-14T07:23:05.538Z"
+}

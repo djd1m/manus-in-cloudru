@@ -1,0 +1,32 @@
+# Independent native-shell fix review
+
+**NO-GO — one bounded compatibility blocker.** Exact delta `3d48a2630a34782d0f58b14ae00db169af66196d..7e4d10d34194c925ebae54be29c13e4f1b972f3b`, nine files, reviewed through git diff/show without switching main. Contract: NATIVE-SHELL-HANDOFF-FIX-BRIEF.md.
+
+## NS-1 HIGH — adapter bump makes existing task history unreadable
+
+`packages/shared/src/codex-execution-contracts.ts:22` replaces the persisted v5 adapter literal with only `s4b-codex-shell-v2`. Existing `apps/api/src/services/task-repository.ts:67` strictly parses every stored snapshot with ExecutionSnapshotSchema, including `getById` and `listByUser` (line338 maps every returned row). Thus the already completed live user task `01d6019a-7e65-4101-b97a-071460def42e`, captured under `s4b-codex`, now throws during decoding. Its owner's ordinary GET /tasks and task-detail flow fail instead of retaining historical results. This is not merely the intended stale personal readiness.
+
+Minimal fix: let the persisted v5 decoder accept the two known adapter versions without rewriting old records. Keep current descriptor equality in `runtimeIdentityMatches` and manager authorization equality so an old personal PASS cannot authorize a new launch and an old execution snapshot cannot dispatch. New check/task creation must continue emitting only shell-v2. Add an old-version persisted completed-task regression through real TaskRepository list/get, plus old personal-check readiness/launch refusal and a current-version positive control. Do not delete QA history, return null for unknown snapshots, loosen to arbitrary strings, or reauthorize by silently rewriting snapshot version.
+
+The current added test checks only direct manager rejection of old version, using a cast; it misses decoding/history behavior. The DB fixture was simply moved to the new version, so it also cannot catch this regression. This is a consumer-visible consequence of this delta, not a request for a new migration/versioning framework.
+
+## Correct within scope
+
+- Common managed argv contains all three fixed controls: allow_login_shell=false, shell_snapshot=false and shell_snapshot_v2=false. Existing context, literal cwd/env restoration, approval/sandbox/artifact settings remain. Pinned native-source rationale in the brief supports these options; no image/gateway/startup-file/provider changes were made.
+- Current adapter constant, shared schema literal, runtime descriptor and both creation paths consistently use shell-v2. The only remaining old literal in apps/packages/e2e source is the intentional negative manager fixture. Readiness checks reach `runtimeIdentityMatches`, which compares the current descriptor; preserving that comparison is sufficient when historical decoding is repaired.
+- The shell fixture runs the generated launcher across real outer login Bash and a native substitute which parses the actual argv to choose its child-shell behavior. A deterministic private profile resets PATH/env/cwd; removal of login control or enabling either snapshot path yields127. Correct controls yield0 for absolute and relative PATH, and the bare executable verifies cwd/ordinary env/self-discovery. Canonical temporary paths and finally cleanup address portability. This is meaningful causal local regression, explicitly not native Codex acceptance; snapshot replay is simulated by sourcing the fixture profile.
+- The production profile guard is unchanged and remains strict. New tests refuse login/snapshot/environment-policy changes in project configuration, and actual manager tests require refusal before credentialed dispatch with cleanup. Probe/manual/passive/recipe manager tests and the E2E fixture require the new managed flags. Existing assertions were not weakened.
+
+No additional concrete blocker identified in this bounded delta. Required root test results remain separate. After NS-1 correction, independently review that small delta, then resume the brief's fresh-identity live acceptance; do not claim the original handoff failure closed from the local shell substitute alone.
+
+Method: code-critic and absolute-project memory recall applied. No product edits, checkout changes, tests, provider calls, keys or VM actions performed by this reviewer. Historical v1–v4 and unrelated runtime behavior were not re-audited because this patch does not alter them.
+
+## NS-1 correction review — 74f3f1536807d46d9f6daa5d1a6d16acdb183986
+
+**Scoped GO; NS-1 closed.** Independently inspected the complete five-file delta from `7e4d10d34194c925ebae54be29c13e4f1b972f3b`. The sole production change replaces the v5 adapter literal with an explicit union of exactly `s4b-codex` and `s4b-codex-shell-v2`. Unknown values still fail decoding; historical snapshots are neither rewritten nor downgraded to null. All other schema constraints remain.
+
+Traced actual consumers: TaskRepository getById/listByUser/listByStatus all use the same taskToRecord decoder and can now retain old v5 history. Current `runtimeIdentityMatches` still compares against the shell-v2 descriptor, and requirePersonalReady uses that predicate before launch authorization. SandboxManager still compares against current CODEX_ADAPTER_VERSION before allocation. Both personal-check and user-task creation still emit shell-v2 only. Accepting the historical format therefore does not revive old readiness or permit dispatch with old authority.
+
+Tests are appropriately targeted: the added PostgreSQL case persists an old completed probe and user task, requires old readiness refusal and reads old user history through actual repository list/get. Repository unit coverage additionally exercises listByStatus and unknown-version refusal. Identity tests have old-negative/current-positive/unknown-negative controls. The manager regression now explicitly asserts zero factory allocations as well as zero commands for the old snapshot. No prior assertions were removed; no new skip/retry was added (the DB suite retains its existing explicit RUN_DB_TESTS gate).
+
+No further concrete blocker found in this correction. The earlier NS-1 NO-GO is superseded by this source-review closure. Native argv, guards and shell regression from the prior review are untouched and were not re-audited. No tests, checkout changes, product edits, provider calls or keys were used; exact-head test outcomes and fresh shell-v2 live acceptance remain root-owned gates. This GO does not claim live S4b acceptance.

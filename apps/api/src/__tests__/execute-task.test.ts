@@ -5,6 +5,7 @@ import { WsManager } from '../services/ws-manager.js';
 import type { SandboxEvent } from '@manusru/shared';
 import type { ExecutionSnapshot } from '@manusru/shared';
 import type { SandboxManager } from '@manusru/sandbox';
+import { SandboxError } from '@manusru/sandbox';
 
 // ── Mock logger ────────────────────────────────────────────────────────────
 
@@ -201,6 +202,19 @@ describe('executeTask', () => {
     const result = await taskRepository.getById(task.id);
     expect(result?.status).toBe('failed');
     expect(result?.error).toBe('Internal error');
+  });
+
+  it('keeps the public event and stored message for a sandbox stream failure', async () => {
+    const task = await taskRepository.create('user-1', 'test task', null);
+    const broadcast = vi.spyOn(wsManager, 'broadcast');
+    const mockSandbox = createErrorSandboxManager(new SandboxError('Sandbox execution failed', 'STREAM_ERROR', task.id));
+    await executeTask(task.id, 'test task', null, mockSandbox as never, taskRepository, wsManager, logger, fm);
+    const result = await taskRepository.getById(task.id);
+    expect(result?.status).toBe('failed');
+    expect(result?.error).toBe('Sandbox execution failed');
+    expect(result?.events.at(-1)).toMatchObject({ type: 'error', data: { message: 'Ошибка выполнения задачи', code: 'STREAM_ERROR' } });
+    expect(broadcast).toHaveBeenCalledWith(task.id, expect.objectContaining({ type: 'error',
+      data: { message: 'Ошибка выполнения задачи', code: 'STREAM_ERROR' } }));
   });
 
   it('stops execution when task is interrupted', async () => {

@@ -9,7 +9,7 @@
   "sourceMessageId": "aa7705f1-7c30-4b92-aaa3-559b8fbc016d",
   "inputSeq": 155,
   "disposition": "accepted",
-  "consumptionNotYetEstablished": true,
+  "consumptionNotYetEstablished": false,
   "scope": [
     "runtime preparation history/default guards/lazy init",
     "compact runtime-context A UI and causal tests",
@@ -22,5 +22,10 @@
   "planReview": "INDEPENDENT-REVIEW.md",
   "status": "CHANGES_REQUIRED",
   "liveRun": false,
-  "at": "2026-10-13T07:15:52.918017+00:00"
+  "at": "2026-10-13T07:15:52.918017+00:00",
+  "publicAcknowledgement": {
+    "itemId": "b64d768b-cf3f-4732-a1f4-a230b3c2466d",
+    "recordedAt": "2026-10-13T07:14:47.831048Z",
+    "summary": "Coder acknowledged Astra repair direction and preserves already-fixed recipe removal/PATH/browser changes while reconciling remaining defects."
+  }
 }

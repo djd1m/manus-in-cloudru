@@ -14,6 +14,41 @@ vi.mock('next/link', () => ({ default: ({ href, children }: { href: string; chil
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetAllMocks(); });
 describe('TaskCreateDialog personal state recovery', () => {
+  it('clears ready picker options after a failed refresh while keeping the task draft', async () => {
+    let visible!: () => void;
+    vi.stubGlobal('window', { location: { href: 'http://localhost/tasks' }, history: { state: null, replaceState: vi.fn() } });
+    vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: vi.fn((_event, callback) => { visible = callback; }), removeEventListener: vi.fn() });
+    remote.fm.mockResolvedValue({ configured: true });
+    remote.harnesses.mockResolvedValue({ preference: { runtimeId: 'claude', harnessId: 'base', version: 1 }, harnesses: [] });
+    remote.personal.mockResolvedValueOnce({ runtimes: [{ runtimeId: 'claude', ready: true }] }).mockRejectedValueOnce(new Error('offline'));
+    let renderer!: ReactTestRenderer;
+    await act(async () => { renderer = create(<TaskCreateDialog />); });
+    await act(async () => { renderer.root.findByProps({ id: 'task-text' }).props.onChange({ target: { value: 'draft kept' } }); });
+    expect(renderer.root.findAllByProps({ id: 'task-harness' })).toHaveLength(1);
+    await act(async () => { visible(); });
+    expect(renderer.root.findAllByProps({ id: 'task-harness' })).toHaveLength(0);
+    expect(renderer.root.findByProps({ id: 'task-text' }).props.value).toBe('draft kept');
+    await act(async () => { renderer.unmount(); });
+  });
+  it('keeps the linked runtime and rejects a recipe link without readiness for that runtime', async () => {
+    const harness = { id: 'selected', currentRevision: { id: 'rev-selected', instructions: '', recipe: { schemaVersion: 1, steps: ['echo ready'], cwd: '/workspace', timeoutMs: 300000 } },
+      preparation: { eligible: true }, codexPreparation: { eligible: false } };
+    remote.fm.mockResolvedValue({ configured: true });
+    remote.harnesses.mockResolvedValue({ preference: { runtimeId: 'codex', harnessId: 'selected', version: 3 }, harnesses: [harness] });
+    remote.personal.mockResolvedValue({ runtimes: [{ runtimeId: 'claude', ready: true }, { runtimeId: 'codex', ready: true }] });
+    vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    const history = { state: null, replaceState: vi.fn() };
+    vi.stubGlobal('window', { location: { href: 'http://localhost/tasks?runtimeId=claude&harnessRevisionId=rev-selected' }, history });
+    let renderer!: ReactTestRenderer;
+    await act(async () => { renderer = create(<TaskCreateDialog />); });
+    expect(renderer.root.findByProps({ id: 'task-harness' }).props.value).toBe('claude:rev-selected');
+    await act(async () => { renderer.unmount(); });
+    vi.stubGlobal('window', { location: { href: 'http://localhost/tasks?runtimeId=codex&harnessRevisionId=rev-selected' }, history });
+    await act(async () => { renderer = create(<TaskCreateDialog />); });
+    expect(renderer.root.findByProps({ id: 'task-harness' }).props.value).toBe('');
+    expect(renderer.root.findAllByProps({ role: 'alert' }).some((item) => String(item.props.children).includes('Выбранные инструкции недоступны'))).toBe(true);
+    await act(async () => { renderer.unmount(); });
+  });
   it('ignores an old ready visibility response after submit reads not-ready and keeps the draft', async () => {
     let visible!: () => void;
     vi.stubGlobal('window', { location: { href: 'http://localhost/tasks' }, history: { state: null, replaceState: vi.fn() } });

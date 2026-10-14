@@ -1,0 +1,11 @@
+# Shell-v2 supplemental selected task: bare dispatch observed, single-call criterion FAIL
+
+Mac UI orchestration used unchanged `74f3f1536807d46d9f6daa5d1a6d16acdb183986`, healthy QA API79702/4226 and web74884/3226. Cloud.ru E2B executed one additional selected task. [Receipt](../../../docs/evidence/s4b-live-shell-v2-supplement.json). The exact direct instruction from [the assessment](LIVE-SHELL-V2-ACCEPTANCE-ASSESSMENT.md) was used. Existing readiness, source, validated material and private-reference hash were reused; no import, personal check or standalone preparation ran.
+
+Task `ff75eb13-41b0-41f3-a08c-5b4723c1dd52` completed. Its fifth native command, `item_10`, had the exact parsed body `qa-codex /artifacts/codex-proof.txt` under non-login `/bin/bash -c`, and the same-ID tool result returned0. All9 observed calls returned0. No command-text cwd/environment repair, absolute-wrapper invocation, source or eval was detected. The browser-downloaded51-byte artifact matched the existing private reference exactly. The wrapper itself verifies effective cwd, ordinary environment, managed profile/model, dependency-based PATH lookup and expected skill files before copying/comparing bytes. Manager completion checks native terminal success and CLI0 before committing task completion.
+
+The strict supplemental scenario still FAILS because the model made9 native calls instead of exactly1. This record does not silently relax that requirement. Bare native PATH dispatch is now directly observed, but full single-call instruction adherence is not. Cancellation was not started, and no retry followed.
+
+Tool-argument visibility is limited: the shipped parser persists command text in `tool_call.input`, not the original tool's separate workdir/env arguments. The receipt does not claim independent proof that those unpersisted fields were absent; it records the command audit and wrapper's effective-context assertions.
+
+Sandbox `iq78eat1diljynsuah6ip` had confirmed application cleanup and direct GET404. All earlier owned sandbox IDs were also absent on final readback. Current and previous failed receipts/QA rows remain intact. One credentialed start was consumed; zero new keyless validations and zero cancellation starts. No main, product, VM or security-group changes were made.

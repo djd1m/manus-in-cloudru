@@ -10,8 +10,10 @@ import type { PreparationConfig } from '../services/harness-preparation-config.j
 import { executeTask } from '../services/execute-task.js';
 import { HarnessConflict, lockHarnessOwner } from '../services/harness-library.js';
 import { ownerRuntimeSetting, RuntimeUnavailable, runtimeIdentityMatches, settlePersonalCheck, startPersonalCheck } from '../services/runtime-admission.js';
+import type { RuntimeConfigs } from '../services/runtime-configs.js';
+import type { SupportedRuntimeId } from '../services/runtime-registry.js';
 
-const runtimeId = z.object({ runtimeId: z.literal('claude') });
+const runtimeId = z.object({ runtimeId: z.enum(['claude', 'codex']) });
 const checkId = z.object({ id: z.string().uuid() });
 
 export function personalRuntimeAssetAvailability(liveAvailable: boolean, config: PreparationConfig, templateReference: string) {
@@ -24,35 +26,37 @@ export function personalRuntimeAssetAvailability(liveAvailable: boolean, config:
 export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
   db: PrismaClient; fmSettings: FmSettingsService; taskRepository: TaskRepository;
   sandboxManager: SandboxManager; wsManager: WsManager; preparationConfig: PreparationConfig;
-  templateReference: string; liveAvailable: boolean;
+  runtimeConfigs?: RuntimeConfigs; templateReference: string; liveAvailable: boolean;
 }) {
-  const availability = () => personalRuntimeAssetAvailability(opts.liveAvailable, opts.preparationConfig, opts.templateReference);
+  const configOf = (id: SupportedRuntimeId) => opts.runtimeConfigs?.[id] ?? (id === 'claude' ? opts.preparationConfig : { asset: null, maxMs: 900000, reason: 'Codex asset не настроен' });
+  const referenceOf = (id: SupportedRuntimeId) => configOf(id).asset?.selector ?? opts.templateReference;
+  const availability = (id: SupportedRuntimeId) => personalRuntimeAssetAvailability(opts.liveAvailable, configOf(id), referenceOf(id));
   const owned = async (userId: string, id: string) => opts.db.personalRuntimeValidation.findFirst({
-    where: { id, userId, runtimeId: 'claude' }, include: { task: true } });
+    where: { id, userId }, include: { task: true } });
   const dto = (setting: { enabled: boolean; settingsVersion: number; latestCheckId: string | null; defaultHarnessId: string | null },
-    check: Awaited<ReturnType<typeof owned>>, current: boolean, hasFm: boolean, unavailableReason: string | null) => ({ runtimeId: 'claude', enabled: setting.enabled,
+    check: Awaited<ReturnType<typeof owned>>, current: boolean, hasFm: boolean, unavailableReason: string | null, id: SupportedRuntimeId) => ({ runtimeId: id, enabled: setting.enabled,
       settingsVersion: setting.settingsVersion, latestCheck: check ? { id: check.id, status: check.status,
         reason: check.reason, checkedAt: check.checkedAt?.toISOString() ?? null,
         cleanupState: check.task.cleanupState, cancellable: ['pending', 'creating_sandbox', 'executing'].includes(check.task.status) } : null,
-      ready: availability().available && setting.enabled && current && Boolean(check?.status === 'succeeded' && check.checkedAt
+      ready: availability(id).available && setting.enabled && current && Boolean(check?.status === 'succeeded' && check.checkedAt
         && check.task.purpose === 'runtime_validation' && check.task.status === 'completed' && check.task.cleanupState === 'confirmed'),
-      defaultHarnessId: setting.defaultHarnessId, available: availability().available && hasFm && !unavailableReason,
-      reason: !setting.enabled ? 'Среда отключена' : !hasFm ? 'Добавьте личный ключ FM' : unavailableReason ?? (!availability().available ? availability().reason : !current ? 'Запустите личную проверку после изменения FM или среды' :
+      defaultHarnessId: setting.defaultHarnessId, available: availability(id).available && hasFm && !unavailableReason,
+      reason: !setting.enabled ? 'Среда отключена' : !hasFm ? 'Добавьте личный ключ FM' : unavailableReason ?? (!availability(id).available ? availability(id).reason : !current ? 'Запустите личную проверку после изменения FM или среды' :
         check?.status === 'pending' ? 'Проверка выполняется' :
-          check?.status !== 'succeeded' ? check?.reason ?? 'Запустите личную проверку Claude' : null) });
-  const status = async (userId: string) => {
-    const setting = await opts.db.$transaction((tx) => ownerRuntimeSetting(tx, userId));
+          check?.status !== 'succeeded' ? check?.reason ?? `Запустите личную проверку ${id}` : null) });
+  const status = async (userId: string, id: SupportedRuntimeId = 'claude') => {
+    const setting = await opts.db.$transaction((tx) => ownerRuntimeSetting(tx, userId, id));
     if (setting.latestCheckId) await settlePersonalCheck(opts.db, userId, setting.latestCheckId);
     const check = setting.latestCheckId ? await owned(userId, setting.latestCheckId) : null;
     const fm = await opts.db.fmSettings.findUnique({ where: { userId }, select: { model: true, configurationGeneration: true } });
     return dto(setting, check, Boolean(check && check.task.userId === userId && fm && modelContextLength(fm.model) !== null && check.settingsVersion === setting.settingsVersion
       && check.configurationGeneration === fm.configurationGeneration && check.modelId === fm.model
-      && runtimeIdentityMatches(check.task.executionSnapshot, fm.model, opts.templateReference, opts.preparationConfig,
-        { checkId: check.id, settingsVersion: check.settingsVersion, configurationGeneration: check.configurationGeneration })),
-      Boolean(fm), fm && modelContextLength(fm.model) === null ? 'Контекст выбранной модели неизвестен' : null);
+      && check.runtimeId === id && runtimeIdentityMatches(check.task.executionSnapshot, fm.model, referenceOf(id), configOf(id),
+        { checkId: check.id, settingsVersion: check.settingsVersion, configurationGeneration: check.configurationGeneration }, id)),
+      Boolean(fm), fm && modelContextLength(fm.model) === null ? 'Контекст выбранной модели неизвестен' : null, id);
   };
-  app.get('/runtime-settings', { preHandler: [app.authenticate] }, async (req) => ({ runtimes: [await status(req.user!.id),
-    ...(['codex', 'opencode', 'hermes'] as const).map((id) => ({ runtimeId: id, enabled: false, available: false, ready: false, reason: 'Ожидает следующего этапа' }))] }));
+  app.get('/runtime-settings', { preHandler: [app.authenticate] }, async (req) => ({ runtimes: [await status(req.user!.id), await status(req.user!.id, 'codex'),
+    ...(['opencode', 'hermes'] as const).map((id) => ({ runtimeId: id, enabled: false, available: false, ready: false, reason: 'Ожидает следующего этапа' }))] }));
   app.patch('/runtime-settings/:runtimeId', { preHandler: [app.authenticate] }, async (req, reply) => {
     const params = runtimeId.safeParse(req.params);
     const body = z.object({ enabled: z.boolean(), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
@@ -60,25 +64,25 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     try {
       await opts.db.$transaction(async (tx) => {
         await lockHarnessOwner(tx, req.user!.id);
-        const setting = await ownerRuntimeSetting(tx, req.user!.id);
+        const setting = await ownerRuntimeSetting(tx, req.user!.id, params.data.runtimeId);
         if (setting.settingsVersion !== body.data.expectedSettingsVersion) throw new HarnessConflict('Настройки среды изменились');
         if (setting.enabled !== body.data.enabled) await tx.userRuntimeSetting.update({
-          where: { userId_runtimeId: { userId: req.user!.id, runtimeId: 'claude' } },
+          where: { userId_runtimeId: { userId: req.user!.id, runtimeId: params.data.runtimeId } },
           data: { enabled: body.data.enabled, settingsVersion: { increment: 1 }, latestCheckId: null } });
       });
-      return status(req.user!.id);
+      return status(req.user!.id, params.data.runtimeId);
     } catch (error) {
       if (error instanceof HarnessConflict) return reply.status(409).send({ error: 'SETTINGS_STALE', message: error.message });
       throw error;
     }
   });
   app.post('/runtime-validations', { preHandler: [app.authenticate] }, async (req, reply) => {
-    const body = z.object({ runtimeId: z.literal('claude'), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
+    const body = z.object({ runtimeId: z.enum(['claude', 'codex']), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: 'VALIDATION_ERROR' });
-    if (!availability().available) return reply.status(409).send({ error: 'RUNTIME_UNAVAILABLE', message: availability().reason });
+    if (!availability(body.data.runtimeId).available) return reply.status(409).send({ error: 'RUNTIME_UNAVAILABLE', message: availability(body.data.runtimeId).reason });
     try {
       const check = await startPersonalCheck(opts.db, opts.fmSettings, req.user!.id, body.data.expectedSettingsVersion,
-        opts.templateReference, opts.preparationConfig);
+        referenceOf(body.data.runtimeId), configOf(body.data.runtimeId), body.data.runtimeId);
       setImmediate(() => { void executeTask(check.task.id, check.task.inputText, null, opts.sandboxManager,
         opts.taskRepository, opts.wsManager, app.log, check.credential, check.snapshot)
         .finally(() => settlePersonalCheck(opts.db, req.user!.id, check.checkId))
@@ -96,7 +100,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     if (!check) return reply.status(404).send({ error: 'NOT_FOUND' });
     await settlePersonalCheck(opts.db, req.user!.id, params.data.id);
     const current = await owned(req.user!.id, params.data.id);
-    const setting = await opts.db.userRuntimeSetting.findUnique({ where: { userId_runtimeId: { userId: req.user!.id, runtimeId: 'claude' } } });
+    const setting = await opts.db.userRuntimeSetting.findUnique({ where: { userId_runtimeId: { userId: req.user!.id, runtimeId: check.runtimeId } } });
     return reply.send({ id: check.id, status: current?.status ?? check.status,
       reason: current ? current.reason : check.reason, checkedAt: (current?.checkedAt ?? check.checkedAt)?.toISOString() ?? null,
       cleanupState: current?.task.cleanupState ?? check.task.cleanupState,
@@ -115,7 +119,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
       if (changed) await opts.sandboxManager.interrupt(check.taskId);
     }
     await settlePersonalCheck(opts.db, req.user!.id, check.id);
-    return status(req.user!.id);
+    return status(req.user!.id, check.runtimeId as SupportedRuntimeId);
   });
   app.post('/runtime-validations/:id/cleanup', { preHandler: [app.authenticate] }, async (req, reply) => {
     const params = checkId.safeParse(req.params);
@@ -128,6 +132,6 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     try { await opts.sandboxManager.killById(sandboxId); } catch { failed = true; }
     await opts.taskRepository.lifecycleCleanup(check.taskId, failed ? 'failed' : 'confirmed');
     await settlePersonalCheck(opts.db, req.user!.id, check.id);
-    return status(req.user!.id);
+    return status(req.user!.id, check.runtimeId as SupportedRuntimeId);
   });
 }

@@ -115,10 +115,10 @@ test('ссылка Использовать в задаче сохраняет �
   const before = await (await page.request.get('/api/harnesses')).json();
   const chosen = before.harnesses.find((h: { name: string }) => h.name === 'Структурированный документ');
   expect(chosen).toBeTruthy();
-  const useInTask = card.getByRole('link', { name: 'Использовать в задаче' });
-  await expect(useInTask).toHaveAttribute('href', `/tasks?harnessRevisionId=${chosen.currentRevision.id}`);
+  const useInTask = card.getByRole('link', { name: 'Использовать в задаче · Claude' });
+  await expect(useInTask).toHaveAttribute('href', `/tasks?runtimeId=claude&harnessRevisionId=${chosen.currentRevision.id}`);
   await useInTask.click();
-  await expect(page.getByLabel('Среда и инструкции для задачи')).toHaveValue(chosen.currentRevision.id);
+  await expect(page.getByLabel('Среда и инструкции для задачи')).toHaveValue(`claude:${chosen.currentRevision.id}`);
   await page.getByLabel('Что нужно сделать?').fill('Используй выбранный источник');
   const [created] = await Promise.all([
     page.waitForResponse((response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/tasks'),

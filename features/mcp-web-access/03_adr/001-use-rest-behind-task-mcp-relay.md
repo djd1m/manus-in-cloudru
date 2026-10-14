@@ -16,3 +16,5 @@ Choose first option. Exactly search/fetch_content with product schemas, server p
 Accepted downside: host must stay connected, finite buffers/throughput and explicit transport errors; no transparent restart/replay. Reconsider after measured latency/availability constraint, not hypothetical scale. Root reviews after first all-runtime live matrix. No new public ports, provider key in guest or billing/automation tools.
 ## Confirmation
 Method: real MCP/fake provider tests, relay framing/cancel tests, authorized all-runtime TinyFish→native result→cited artifact loop. Success: exactly2tools, no secret/extraneous op, no fallback, cleanup confirmed. Owner coder/Astra/root respectively. Final exact test paths and targets deferred until accepted S3/S4; no K2 or acceptance PASS claimed.
+
+Concrete S5a confirmation targets (2026-10-15): packages/sandbox/src/__tests__/web-mcp-server.test.ts, packages/sandbox/src/__tests__/mcp-relay.test.ts, apps/api/src/__tests__/tinyfish-provider.test.ts, e2e/mcp-web.spec.ts. Their tasks are in06_implementation_plan.md; this binds implementation validation, not a test-pass claim. S5b adds remaining-runtime acceptance later.

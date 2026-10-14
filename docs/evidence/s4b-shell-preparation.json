@@ -1,0 +1,19 @@
+{
+  "codeSha": "7e4d10d34194c925ebae54be29c13e4f1b972f3b",
+  "worktree": "/tmp/cloudru-manus-s4b-shell-review",
+  "adapterVersion": "s4b-codex-shell-v2",
+  "freshPersonalReadinessRequired": true,
+  "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "helperMatchesBothAssets": true,
+  "assetIdentityUnchanged": true,
+  "privateQaConfig0600": true,
+  "qaSchema": "s4b_liveqa_20261013",
+  "testSchema": "s4b_shell_tests_20261014",
+  "qaDeployed": false,
+  "qaServicesUntouched": true,
+  "providerCalls": 0,
+  "newSandboxes": 0,
+  "productionWebBuild": "/tmp/cloudru-manus-s4b-shell-review/apps/web/.next-shell-gate",
+  "webBuildUsesTestApi4211NotLiveQA": "Rebuild with QA API4226 before using this dist for live QA",
+  "nextStep": "Independent review and explicit live authorization, then verified idle QA API replacement; fresh personal check required"
+}

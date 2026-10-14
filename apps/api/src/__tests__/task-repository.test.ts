@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { TaskRepository } from '../services/task-repository.js';
-import type { SandboxEvent } from '@manusru/shared';
+import { MODEL_METADATA_VERSION, type SandboxEvent } from '@manusru/shared';
+import { testRuntimeAsset } from './personal-runtime-fixture.js';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -444,6 +445,30 @@ describe('TaskRepository', () => {
       const result = await repo.listByUser(TEST_USER_ID);
       expect(result).toHaveLength(1);
       expect(result[0]?.text).toBe('user1 task');
+    });
+
+    it('reads completed historical Codex tasks with the previous adapter version', async () => {
+      const task = await repo.create(TEST_USER_ID, 'historical Codex task', null);
+      const material = {
+        harnessId: '11111111-2222-4333-8444-555555555560', harnessName: 'Selected',
+        harnessRevisionId: '11111111-2222-4333-8444-555555555561', instructionDigest: 'digest', instructions: 'historical',
+        sourceBinding: null, recipe: null, preparationFingerprint: null, preparationValidationId: null, preparationMaxMs: null,
+      };
+      const snapshot = { schemaVersion: 5, runtimeId: 'codex', purpose: 'user',
+        templateReference: testRuntimeAsset.selector, registryVersion: 'historical-registry',
+        modelId: 'MiniMaxAI/MiniMax-M2.5', contextLength: 196608, modelMetadataVersion: MODEL_METADATA_VERSION,
+        adapterVersion: 's4b-codex', parserVersion: 's4b-codex-json',
+        authorization: { checkId: '11111111-2222-4333-8444-555555555562', settingsVersion: 1,
+          configurationGeneration: '11111111-2222-4333-8444-555555555563' },
+        material, asset: testRuntimeAsset };
+      Object.assign(mockPrisma._tasks.get(task.id)!, { status: 'completed', executionSnapshot: snapshot });
+      expect((await repo.getById(task.id))?.executionSnapshot).toMatchObject(snapshot);
+      expect((await repo.listByUser(TEST_USER_ID))[0]?.executionSnapshot).toMatchObject(snapshot);
+      expect((await repo.listByStatus('completed'))[0]?.executionSnapshot).toMatchObject(snapshot);
+
+      Object.assign(mockPrisma._tasks.get(task.id)!, { executionSnapshot: { ...snapshot, adapterVersion: 'unknown-adapter' } });
+      await expect(repo.getById(task.id)).rejects.toThrow();
+      await expect(repo.listByUser(TEST_USER_ID)).rejects.toThrow();
     });
   });
 });

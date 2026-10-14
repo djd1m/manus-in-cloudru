@@ -33,32 +33,92 @@ async function main() {
     expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'fixture-template:build-00000000-0000-4000-8000-000000000000',
     operatorAssetRevision: 'fixture-v1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
     launcherSha256: 'a'.repeat(64), configuratorSha256: 'b'.repeat(64), helperSha256: helperDigest(), imageDigest: null };
-  const s3Stats = { creates: 0, kills: 0, preparationRuns: 0, agentRuns: 0 };
-  const s3Factory: E2BSandboxFactory = { async create(_selector, opts) {
+  const codexAsset = { ...s3Asset, expectedTemplateId: 'fixture-codex',
+    selector: 'fixture-codex:build-00000000-0000-4000-8000-000000000000', cliVersion: '0.162.1' };
+  const s3Stats = { creates: 0, kills: 0, preparationRuns: 0, agentRuns: 0, codexAgentRuns: 0, claudeAgentRuns: 0, codexSkillStages: 0 };
+  const s3Factory: E2BSandboxFactory = { async create(selector, opts) {
     if (Object.keys(opts.envs).length) throw new Error('S3 fixture must create keylessly');
     s3Stats.creates++;
+    const nativeAsset = selector === codexAsset.selector ? codexAsset : s3Asset;
     const sandbox = await demoSandboxFactory.create('fixture', opts);
+    let killed = false;
+    let heldCodex: (() => void) | null = null;
     const written = new Map<string, string>();
     const files = { write: async (path: string, content: string | Buffer) => {
       written.set(path, Buffer.isBuffer(content) ? content.toString('utf8') : content);
+      if (nativeAsset === codexAsset && path.includes('/.agents/skills/') && path.endsWith('/SKILL.md')) s3Stats.codexSkillStages++;
       await sandbox.files.write(path, content);
     }, read: sandbox.files.read };
     return { ...sandbox, sandboxId: `fixture-s3-${s3Stats.creates}`,
-      getInfo: async () => ({ templateId: s3Asset.expectedTemplateId }),
+      getInfo: async () => ({ templateId: nativeAsset.expectedTemplateId }),
       files,
       commands: { run: async (command, options) => {
         if (command.includes('sha256sum /opt/e2b-agent/run-agent.py')) return { exitCode: 0, stderr: '',
-          stdout: `${s3Asset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${s3Asset.configuratorSha256}  /opt/e2b-agent/configure.py\n${s3Asset.cliVersion} (Claude Code)\n` };
+          stdout: `${nativeAsset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${nativeAsset.configuratorSha256}  /opt/e2b-agent/configure.py\n${nativeAsset === codexAsset ? `codex-cli ${nativeAsset.cliVersion}` : `${nativeAsset.cliVersion} (Claude Code)`}\n` };
+        if (nativeAsset === codexAsset && command.includes('/usr/bin/python3 -c ') && command.includes('shutil.which("codex")'))
+          return { exitCode: 0, stderr: '', stdout: JSON.stringify({ path: command.includes('PATH=/workspace/bin:')
+            ? '/workspace/bin/codex' : '/usr/local/bin/codex', sha256: 'c'.repeat(64) }) };
+        if (nativeAsset === codexAsset && command.includes('S4B_SKILL_SCAN')) return { exitCode: 0, stderr: '', stdout: '{"activeRoot":null,"entryCount":0}' };
+        if (command.includes('if test -e') && command.includes('.codex/config.toml')) return { exitCode: 2, stdout: '', stderr: '' };
         if (command.startsWith('python3 /tmp/manus-harness-prepare.py')) {
           s3Stats.preparationRuns++;
           if (options?.envs?.FM_API_KEY) throw new Error('Preparation received FM key');
           const recipe = JSON.parse(await files.read('/tmp/manus-recipe.json')) as { steps: string[] };
           await files.write('/tmp/manus-handoff.json', JSON.stringify({ exitCode: 0, step: recipe.steps.length,
-            log: 'fixture prepared', truncated: false, cwd: '/workspace', env: { TEST_VALUE: 'fixture' } }));
+            log: 'fixture prepared', truncated: false, cwd: '/workspace', env: { TEST_VALUE: 'fixture',
+              ...(recipe.steps.some((step) => step.includes('PATH=/workspace/bin:')) ? { PATH: '/workspace/bin:/usr/local/bin:/usr/bin' } : {}) } }));
+          if (nativeAsset === codexAsset) {
+            const home = '/home/user/.local/share/e2b-agent/codex';
+            const model = options?.envs?.FM_MODEL ?? 'MiniMaxAI/MiniMax-M2.5';
+            await files.write(`${home}/config.toml`, 'model = "fm-agent"\nmodel_provider = "cloudru_fm"\n[model_providers.cloudru_fm]\nname = "Cloud.ru FM via local gateway"\nbase_url = "http://127.0.0.1:4000/v1"\nenv_key = "FM_GATEWAY_KEY"\nwire_api = "responses"\nrequires_openai_auth = false\nsupports_websockets = false\n');
+            await files.write(`${home}/gateway.yaml`, JSON.stringify({ model_list: [{ model_name: 'fm-agent', litellm_params: {
+              model: `openai/${model}`, api_base: 'https://foundation-models.api.cloud.ru/v1', api_key: 'os.environ/FM_API_KEY', use_chat_completions_api: true,
+            } }], general_settings: { master_key: 'os.environ/FM_GATEWAY_KEY' } }));
+            await files.write(`${home}/profile.json`, JSON.stringify({ runtime: 'codex', model, base: 'https://foundation-models.api.cloud.ru/v1', context: '196608' }));
+            await files.write(`${home}/runtime-env.json`, JSON.stringify({ CODEX_HOME: home }));
+          }
+          return { exitCode: 0, stdout: '', stderr: '' };
+        }
+        if (command === '/tmp/run-codex.sh') {
+          s3Stats.agentRuns++;
+          s3Stats.codexAgentRuns++;
+          if (!options?.envs?.FM_API_KEY || options.envs.FM_CONTEXT_LENGTH !== '196608') throw new Error('Codex credential phase mismatch');
+          if (!(written.get('/tmp/run-codex.sh') ?? '').includes('exec -c approval_policy=never -c model_context_window=196608 -c allow_login_shell=false -c features.shell_snapshot=false -c features.shell_snapshot_v2=false'))
+            throw new Error('Codex native context override missing');
+          const prompt = await files.read('/tmp/prompt.txt');
+          if (prompt.includes('S4B_HOLD')) {
+            await new Promise<void>((resolve) => { heldCodex = resolve; pending.add(resolve); });
+            if (heldCodex) pending.delete(heldCodex);
+            heldCodex = null;
+            if (killed) return { exitCode: 137, stdout: '', stderr: 'interrupted' };
+          }
+          if (prompt.includes('S4B_FAIL')) {
+            options.onStdout?.('{"type":"turn.failed","error":{"message":"synthetic CLI failure"}}\n');
+            return { exitCode: 1, stdout: '', stderr: 'synthetic CLI failure' };
+          }
+          if (prompt === 'Use your shell command tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.') {
+            const probe = written.get('/tmp/manus-personal-runtime-probe.sh')?.match(/^#!\/bin\/bash\nset -euo pipefail\nprintf '%s' '([a-f0-9]{48})' > \/artifacts\/runtime-check\.txt\n$/);
+            if (!probe || written.has('/artifacts/runtime-check.txt')) throw new Error('Codex probe preseeded');
+            await files.write('/artifacts/runtime-check.txt', probe[1]!);
+          } else {
+            const selected = [...written.entries()].find(([path, content]) =>
+              path.includes('/.agents/skills/') && path.endsWith('/SKILL.md') && content.includes('S4B_CODEX_ONLY'));
+            if (prompt.includes('S4B_SOURCE')) {
+              if (!selected || !(written.get('/workspace/AGENTS.md') ?? '').includes('/workspace/.manus/harness/')) throw new Error('Selected Codex source missing');
+              await files.write('/artifacts/codex-proof.txt', 's4b-codex-selected-source-ok');
+            } else if (prompt.includes('S4B_NATIVE_SOURCE')) {
+              if (![...written.entries()].some(([path, content]) => path.includes('/.agents/skills/') && path.endsWith('/SKILL.md')
+                && content === '# Native fixture')) throw new Error('Selected Codex native source missing');
+              await files.write('/artifacts/codex-native.txt', 's4b-codex-native-ok');
+            } else if (prompt.includes('S4B_RECIPE')) await files.write('/artifacts/codex-recipe.txt', 's4b-codex-recipe-ok');
+            else await files.write('/artifacts/codex-manual.txt', 's4b-codex-manual-ok');
+          }
+          options.onStdout?.('{"type":"item.completed","item":{"id":"reply","type":"agent_message","text":"done"}}\n{"type":"turn.completed"}\n');
           return { exitCode: 0, stdout: '', stderr: '' };
         }
         if (command === '/tmp/run-claude.sh') {
           s3Stats.agentRuns++;
+          s3Stats.claudeAgentRuns++;
           if (!options?.envs?.FM_API_KEY || !options.envs.FM_MODEL || options.envs.FM_CONTEXT_LENGTH !== '196608'
             || Object.keys(options.envs).sort().join(',') !== 'FM_API_KEY,FM_CONTEXT_LENGTH,FM_MODEL') {
             throw new Error('Agent SDK credential phase mismatch');
@@ -98,13 +158,14 @@ async function main() {
         }
         return sandbox.commands.run(command, options);
       } },
-      kill: async () => { s3Stats.kills++; await sandbox.kill(); } };
+      kill: async () => { killed = true; if (heldCodex) { pending.delete(heldCodex); heldCodex(); heldCodex = null; } s3Stats.kills++; await sandbox.kill(); } };
   }, async killById() { s3Stats.kills++; } };
   const s3 = process.env.S3_E2E === '1';
   const app = await createApp({ mode: 'live', sandboxFactory: s3Factory,
     testPreparation: { config: { asset: s3Asset, maxMs: 900000, reason: null },
+      codexConfig: { asset: codexAsset, maxMs: 900000, reason: null },
       assetControl: { getTags: async () => [{ tag: `build-${s3Asset.expectedBuildId}`, buildId: s3Asset.expectedBuildId }],
-        getBuildStatus: async () => ({ templateID: s3Asset.expectedTemplateId, buildID: s3Asset.expectedBuildId, status: 'ready' }) } },
+        getBuildStatus: async (id, buildId) => ({ templateID: id, buildID: buildId, status: 'ready' }) } },
     publicGitTransportFactory: (hosts) => new ExternalSourceFetch(hosts, {
     resolve: async () => [{ address: '8.8.8.8', family: 4 }],
     connect: async (url) => {

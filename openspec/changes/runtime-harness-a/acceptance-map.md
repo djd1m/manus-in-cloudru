@@ -9,3 +9,7 @@
 | RH-8 | web-capability quota/ownership tests + actual MCP call receipt | Autopilot; root live |
 
 After each tested slice allocate canonical AC IDs and update existing central acceptance-map and manifest together. Future tests are intentionally not inserted into docs/evidence/feature-manifest.json before they exist and run.
+
+## S4b integrated-source mapping
+
+Canonical AC-052–058 map Codex runtime identity/defaults/material, native config/events, selected roots and managed check/artifact/cleanup to existing tests in the [central map](../cloudru-manus-web/acceptance-map.md) and manifest. [Scoped contract](specs/codex-runtime/spec.md) and [ledger](../../../docs/evidence/runtime-codex-validation.md) retain final-gate/activation status and failed strict supplemental criteria. This does not mark all RH-7 runtimes accepted.

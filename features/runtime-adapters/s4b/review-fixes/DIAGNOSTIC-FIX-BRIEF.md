@@ -1,0 +1,32 @@
+# Bounded diagnostic fix brief — Autopilot Sol
+
+## Evidence and scope
+
+Base: `12971be168abd261e747c2f28a191b3b551af51b`. Original personal check failed with `STREAM_ERROR` / `Sandbox execution failed`; known sandbox cleanup was confirmed by HTTP404. Root's subsequent helper, compiled-manager and actual executeTask + TaskRepository/real-DB diagnostics reached the enforced pre-dispatch stop successfully. They did not reproduce or establish the original cause. Preserve those receipts and the original failure; stop repeating equivalent keyless diagnostics.
+
+This is a small observability repair under the existing S4b ADR and lifecycle, not a speculative runtime fix. Current `SandboxManager` catches an unknown exception, logs only taskId/public code and discards its useful category. Add safe operator-only diagnostic context while retaining the existing public error, events, persistence and cleanup contracts. No new service, endpoint, config knob, migration, runtime behavior, retry or dependency.
+
+## Minimal implementation
+
+Targets: `packages/sandbox/src/sandbox-manager.ts` and existing `packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts` / `sandbox-manager.test.ts`. Extend `apps/api/src/__tests__/execute-task.test.ts` only if needed for the public-event regression. Keep helpers private in the existing small module; no new export required.
+
+1. Track a local finite phase immediately before each relevant awaited operation. Distinguish asset-control, lifecycle-pending, sandbox-create, lifecycle-known, guest-asset-observation, executable-before, workspace-preflight, source-staging, profile/preparation, executable-after, managed-probe-write, native-skill-staging, instructions/prompt-write, profile-guard, runner-write, runner-chmod, native-dispatch/wait, artifact-collect and artifact-persist. These are fixed labels, never commands, paths derived from input, prompts or environment. Reuse existing control flow; do not wrap every service in a new framework.
+2. Enhance the existing failure log with taskId, runtime enum, phase, public code, a finite exception-class category, and finite diagnostic reason/cause-code categories. Runtime is derived from the captured snapshot. A bounded static mapping of known local guard errors to distinct labels (e.g. asset-files-changed, profile-identity-changed, unsafe-workspace, invalid-handoff) can preserve useful detail without emitting messages. Include only categories justified by actual current throw sites. Unknown values become `unknown`/`other`; do not treat length-limited or regex-shaped arbitrary text as safe.
+3. For platform/SDK failures, accept only a small explicit set of known class/code literals (for example Error/TypeError/SyntaxError/timeout/transport and observed ECONNRESET/ETIMEDOUT codes), mapping everything else to a constant. Inspect at most the original exception and one immediate `cause`; do not recursively serialize arbitrary objects. Do not copy a raw constructor/name/code simply because it exists. Classification must not throw and replace the original failure.
+4. Preserve original categories across the existing create/native catch blocks that translate failures into public SandboxError. A private diagnostic snapshot or a safe log at the translation boundary is sufficient; avoid duplicate noise and avoid attaching raw causes to an externally serialized error. Current public codes/messages remain exactly as before; no diagnostics are added to task events, WS, API responses, artifacts or persisted user-facing error strings.
+5. Never log the exception object (`err`), message/stack/cause object, stdout/stderr, request/response body, credentials, URLs/headers, prompt, recipe, source text or handoff env. No key-based replacement is a substitute for finite allowlists. Existing cancellation/deadline, keyless preparation, exact artifact verification, kill and durable cleanup behavior must remain unchanged.
+
+## Required regression evidence
+
+- Inject a raw failure at an actual Codex pre-dispatch seam (e.g. guest observer), then a different seam (e.g. profile guard or runner write). Exercise `createAndExecute`, not a standalone classifier: logs identify the correct phase and safe category; returned SandboxError remains `STREAM_ERROR` / `Sandbox execution failed`; credentialed runner is never invoked and cleanup still runs.
+- Inject a transport-like error at native command dispatch, including an immediate allowlisted cause code. The safe operator diagnostic retains the underlying classification while the returned/public code remains `AGENT_EXIT_FAILED`.
+- Put synthetic secret/prompt/provider text in message, stack, arbitrary name/code and nested cause fields. Assert across captured logger arguments that none appears; unknown categories collapse to constants. Include a non-Error rejection. Preserve useful allowlisted diagnostics in the same tests so a logger that drops all details cannot pass.
+- Confirm executeTask's externally visible failure event/persisted message remains the prior contract (reuse/extend its existing tests). No actual provider, key, sandbox or DB dependency is needed for these regressions. Do not weaken prior assertions or add retries/skips.
+
+## Review, validation and one live check
+
+Autopilot Sol returns exact commit/diff and its executed test evidence. Root runs the targeted sandbox/API regression suites, relevant typecheck/build and existing required gates on the returned head; independent Astra reviews the actual delta for both diagnostic usefulness and secret exclusion. No new full planning pipeline is required; no new public names are anticipated.
+
+Only after that source review and tests pass, root performs **exactly one instrumented live Codex personal check**, using the previously authorized dedicated FM credential through the existing app flow. Bind the receipt to final source and capture safe diagnostic phase/categories if it fails, exact artifact/native result if it passes, plus sandbox termination and independent HTTP404 cleanup confirmation. Do not expose/decrypt the key for reporting, perform automatic retries or continue into other paid tasks. If the check fails, use the new evidence to choose the next bounded repair; if it passes, record the original failure as unreproduced, not retrospectively diagnosed. This single check is not full S4b source/recipe/cancellation acceptance.
+
+Planning only: code-impl/code-critic and absolute-project memory recall applied. No product code, tests, provider calls or keys were changed/read by this author.

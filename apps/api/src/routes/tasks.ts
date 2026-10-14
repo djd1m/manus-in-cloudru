@@ -137,7 +137,7 @@ export async function taskRoutes(
         app.log,
         fm,
         snapshot,
-        snapshot.schemaVersion === 4 ? () => invalidateCurrentCredentialCheck(opts.db, userId, snapshot.authorization) : undefined,
+        snapshot.schemaVersion === 4 || snapshot.schemaVersion === 5 ? () => invalidateCurrentCredentialCheck(opts.db, userId, snapshot.authorization, snapshot.runtimeId) : undefined,
       ).catch((error) => {
         app.log.error({ taskId: task.id, err: error }, 'Unhandled error in executeTask');
       });

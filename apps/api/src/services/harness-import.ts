@@ -65,7 +65,8 @@ export class HarnessImportService {
         if (target.currentRevisionId !== preview.expectedRevisionId || target.name !== preview.expectedName) throw new HarnessConflict('Исходный набор изменился');
         const preference = await tx.runtimePreference.findUnique({ where: { userId } });
         const current = await tx.harnessRevision.findUniqueOrThrow({ where: { id: target.currentRevisionId! } });
-        if (preference?.harnessId === target.id && (manifest.eligibility !== 'passive' || current.recipe)) throw new HarnessConflict('Сначала выберите другой набор по умолчанию');
+        const runtimeDefault = await tx.userRuntimeSetting.findFirst({ where: { userId, defaultHarnessId: target.id }, select: { runtimeId: true } });
+        if ((preference?.harnessId === target.id || runtimeDefault) && (manifest.eligibility !== 'passive' || current.recipe)) throw new HarnessConflict('Сначала выберите другой набор по умолчанию');
         harnessId = target.id; overlay = current.instructions; recipe = current.recipe as Prisma.InputJsonValue ?? undefined;
       } else {
         const harness = await tx.harness.create({ data: { userId, name, currentRevisionId: null } }); harnessId = harness.id;

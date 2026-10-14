@@ -1,6 +1,6 @@
-# Main service supervision — attempted, not active
+# Main service supervision — historical attempt and later accepted cutover
 
-2026-10-13 [receipt](../../../docs/evidence/main-service-supervision.json). **BLOCKED: LaunchAgent supervision is not active. Working fallback API/web were restored.** No application/env/PG/tunnel changes. Prior disappearance of S3 listeners still has unknown cause; it is not attributed to agent-turn or exec-session lifetime.
+2026-10-13 [receipt](../../../docs/evidence/main-service-supervision.json). **Historical attempt BLOCKED:** LaunchAgent supervision was not active then; working fallback API/web were restored. This status was subsequently superseded by the Library release cutover below. No application/env/PG/tunnel changes. Prior disappearance of S3 listeners still has unknown cause; it is not attributed to agent-turn or exec-session lifetime.
 
 Owned user jobs `ru.cloudmanus.api` and `ru.cloudmanus.web` were staged at `~/Library/LaunchAgents/`, plist mode600 and lintPASS. They use `/opt/homebrew/bin/node`, maincwd, `--env-file` pointing to the existing main.env, explicit TLS1/corporate CA/PATH/production mode and localhost ports4210/3210. No keys are in plists. Web selects `.next-s4a-publish`. RunAtLoad/KeepAlive, throttle10s, private log directory700 and files600 were configured.
 
@@ -17,7 +17,7 @@ launchctl bootout gui/501/ru.cloudmanus.api
 launchctl bootout gui/501/ru.cloudmanus.web
 ```
 
-Currently these jobs are already unloaded/disabled; do not mistake a not-found bootout for a stopped fallback process. Fallback PIDs must be verified by current listener/cwd before stopping. Never kill by stale PID alone.
+At that historical attempt these jobs were unloaded/disabled; do not mistake a not-found bootout for a stopped fallback process. Fallback PIDs must be verified by current listener/cwd before stopping. Never kill by stale PID alone.
 
 After PG is healthy and access to the existing env/application files is resolved, stop only verified fallback listeners, then:
 
@@ -37,3 +37,7 @@ Root subsequently replaced the fallback processes with ordinary detached OS sess
 The effective health route is **`/api/health`**: app.ts registers `/health` inside the `/api` prefix. Its HTTP200 and real browser login passed on the detached services, with a later second listener/PID/health readback. Unprefixed `/health` returns404; that result alone is not an API outage.
 
 These are ordinary detached processes, not restarted LaunchAgents, a KeepAlive guarantee or automatic reboot recovery. Failed/disabled launchd jobs and their original failure receipt remain unchanged. PG still uses manual control; no automatic personal/provider check was run. This follow-up only read status/metadata and added evidence; it did not mutate services, environment, application code or private operator metadata.
+
+## Superseding accepted Library release cutover
+
+The later [cutover](../../operations/accepted-release-staging/CUTOVER.md) and [exact receipt](../../operations/accepted-release-staging/CUTOVER-RECEIPT.json) establish accepted S4a release44470392 under the API/web user LaunchAgents, using Library-local release/config paths. Job/listener/cwd/health and browser login were checked, and one controlled API termination demonstrated KeepAlive respawn. The original Documents-path failure and detached-session receipts remain historical, not current startup instructions. Do not run the earlier fallback/unloaded-job procedures as though they described the current release. PostgreSQL and tunnel controls remain unchanged; reboot readiness is not claimed. Documents S4b source integration does not update this running release.

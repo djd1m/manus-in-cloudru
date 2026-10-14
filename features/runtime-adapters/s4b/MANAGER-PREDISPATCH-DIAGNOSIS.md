@@ -1,0 +1,23 @@
+# S4b actual manager pre-dispatch diagnostic
+
+On 2026-10-13, one authorized keyless sandbox ran the actual compiled `SandboxManager` and private E2B factory from candidate `12971be168abd261e747c2f28a191b3b551af51b`. [Sanitized receipt](../../../docs/evidence/s4b-manager-predispatch-diagnostic.json). Operational script: `/tmp/manus-s4b-manager-predispatch.mjs`.
+
+The manager reached `/tmp/run-codex.sh` dispatch after successful control/guest asset observation, trusted executable observation, workspace preparation, managed profile initialization, second executable observation, fixed probe and prompt writes, Codex profile guard, runner write and chmod. The wrapper stopped that command **before forwarding it to E2B**, with only a synthetic credential in host memory. No real FM credential was read or decrypted; no model request was made; outbound allow-list was empty. The intentional stop produced `SandboxError/AGENT_EXIT_FAILED`, as expected from the actual manager's command-error mapping.
+
+Caller parity included the original failed task's schema-v5 snapshot, internal validation purpose, null material, model, template, synthetic probe text and exact configured asset identity; the app's observer selection explicitly chose Codex. Lifecycle callbacks were stateful no-DB stand-ins, not the original repository callbacks. Original failed rows were not modified. The invocation used a fresh task ID and deadline, and does not reproduce original HTTP context, in-memory server state or real credential material.
+
+Owned sandbox `iycle5synib0dfrjlhoxp` was killed; a direct authenticated control lookup returned 404. The manager lifecycle also reported confirmed cleanup. The receipt's shared mutable phase label can be overwritten by concurrent profile reads, so individual read-path labels are not reliable attribution; successful arrival at the separately intercepted dispatch boundary is reliable.
+
+**The original live `STREAM_ERROR` cause remains unknown.** This result closes the previously untested deterministic manager pre-dispatch stages under the stated invocation, but does not establish app acceptance or justify another paid retry. Remaining differences include original service/process context and real lifecycle persistence, followed by actual credentialed runner/gateway/native dispatch. A production-caller reproduction with safe phase-aware error instrumentation would distinguish these; it requires separate authorization and any product change remains Autopilot-owned.
+
+The earlier [helper-only diagnostic](KEYLESS-PRECREDENTIAL-DIAGNOSIS.md), including its preserved invalid-runtime first attempt, remains historical evidence. No further sandbox or provider retry followed this run.
+
+## Actual application caller and database lifecycle follow-up
+
+A separately authorized single keyless sandbox then ran actual compiled `executeTask`, `SandboxManager` and `TaskRepository` against isolated schema `s4b_liveqa_20261013`. [Receipt](../../../docs/evidence/s4b-real-db-predispatch-diagnostic.json); operational script `/tmp/manus-s4b-real-db-predispatch.mjs`. Each concurrent operation now captures its own phase label.
+
+Read-only preflight showed the original task failed after 1.260 seconds, with 118.740 seconds remaining before its deadline. It had lifecycle version 2, create outcome known and cleanup confirmed. API PID 74860 worked from the expected review checkout and started after the inspected dist files were built. Its two safe log entries contain only `STREAM_ERROR`, without underlying exception or stage. Original task fields/events remained unchanged on a second readback.
+
+Real repository status transitions, snapshot loading, `lifecyclePending`, `lifecycleKnown`, `lifecycleCleanup` and `failWithEvent` all succeeded. All guest pre-dispatch work completed, and the enforced transport boundary stopped `/tmp/run-codex.sh` before E2B execution. The separate diagnostic task `bbd63f41-32fd-49b7-8eda-13aaa1460e61` therefore correctly persisted failed/`AGENT_EXIT_FAILED`, known sandbox identity and confirmed cleanup. It remains as diagnostic evidence; no original task/user was updated. Sandbox `idcyaof5bml8x6y2yn9a2` was killed and direct GET404 confirmed. No real FM key was read, decrypted or dispatched.
+
+This rules out a deterministic failure in the tested real repository lifecycle under this fresh caller invocation. It still does not explain the original live failure. The original running server's HTTP admission/in-memory context, original timing and actual runner dispatch remain unreproduced. The probe runs a separate process with the same compiled application functions and QA configuration; it does not instrument the original server process. No further sandbox or paid retry followed.

@@ -1,0 +1,11 @@
+# S4b instrumented personal check — scoped PASS
+
+On 2026-10-14, the owner-authorized single personal Codex check passed against exact diagnostic candidate `3d48a2630a34782d0f58b14ae00db169af66196d`. [Receipt](../../../docs/evidence/s4b-live-personal-diagnostics.json). This proves the personal-check flow only; selected source/native skills/recipe/user task/cancellation remain outside this run.
+
+Before switching the isolated QA API, fresh database inspection found zero active tasks, pending checks, unsettled task cleanup and active preparation validations. PID 74860 was verified as the old review API listening on 127.0.0.1:4226, then gracefully stopped. The new API PID 74506 runs the built diagnostic candidate from `/tmp/cloudru-manus-s4b-diagnostics-review`; `/api/health` passed. Existing QA web 3226 remained unchanged because this commit has no UI delta. Main Library services and owner data were untouched.
+
+A fresh QA account saved the dedicated approved FM credential and explicit `MiniMaxAI/MiniMax-M2.5` through the actual browser UI. The key field cleared after saving; no screenshots, traces or raw Playwright errors were captured. Exactly one personal check was admitted. The operational script `/tmp/manus-s4b-personal-diagnostic-live.cjs` removes all subsequent recipe/task/cancel steps.
+
+Task `18743058-90df-4f9e-a5e9-de686740ff16` completed, check `091510ac-a968-40ed-a125-502431c2f357` became ready, and the UI displayed the ready state. Persisted native events include one tool call and result, the managed probe script, artifacts-ready and task-complete. The artifact was exactly 48 bytes and matched the execution snapshot nonce byte-for-byte; only its hash is retained in the receipt. Sandbox `ivxpr6or8fs4b5uff0xut` had confirmed application cleanup and direct control GET404, including the final owned-resource check.
+
+QA user `0655fc8f-b0cd-426d-b5a7-5489876c98b2` and this run's rows are retained for review. Original failed evidence remains unchanged. The diagnostic API log contains no error-level entry for this run. The original `STREAM_ERROR` was not reproduced: this success does not establish its cause or attribute its disappearance to the diagnostics-only patch. No automatic retry or additional provider run followed.

@@ -750,7 +750,9 @@
         "docs/evidence/main-service-supervision.json",
         "features/runtime-adapters/s4a/MAIN-ACTIVATION.md",
         "features/runtime-adapters/s4a/MAIN-SERVICE-SUPERVISION.md",
-        "docs/evidence/main-service-detached-start.json"
+        "docs/evidence/main-service-detached-start.json",
+        "features/operations/accepted-release-staging/CUTOVER.md",
+        "features/operations/accepted-release-staging/CUTOVER-RECEIPT.json"
       ],
       "sourceDirs": [
         "apps/api/src",
@@ -794,7 +796,119 @@
         "build:api",
         "build:web"
       ],
-      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; ordinary startup healthy, LaunchAgent supervision not established; other runtime adapters/MCP/B-C future"
+      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; Library S4a release44470392 user LaunchAgent cutover/controlled respawn verified; reboot readiness not claimed; other runtime adapters/MCP/B-C future"
+    },
+    {
+      "id": "codex-runtime",
+      "acceptance": {
+        "AC-052": [
+          "apps/api/src/__tests__/codex-runtime-db.test.ts",
+          "apps/api/src/__tests__/codex-runtime-config.test.ts",
+          "apps/api/src/__tests__/runtime-identity.test.ts"
+        ],
+        "AC-053": [
+          "apps/api/src/__tests__/codex-runtime-db.test.ts",
+          "apps/web/src/components/runtime-settings-a-poll.test.tsx",
+          "apps/web/src/components/harness-recipe-editor.test.tsx",
+          "e2e/codex-runtime.spec.ts"
+        ],
+        "AC-054": [
+          "apps/api/src/__tests__/codex-runtime-db.test.ts",
+          "apps/api/src/__tests__/task-repository.test.ts",
+          "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts"
+        ],
+        "AC-055": [
+          "packages/sandbox/src/__tests__/codex-profile-guard.test.ts",
+          "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+          "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts"
+        ],
+        "AC-056": [
+          "packages/sandbox/src/__tests__/codex-event-parser.test.ts",
+          "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts"
+        ],
+        "AC-057": [
+          "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+          "apps/api/src/__tests__/codex-runtime-db.test.ts",
+          "e2e/codex-runtime.spec.ts"
+        ],
+        "AC-058": [
+          "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+          "apps/api/src/__tests__/codex-runtime-db.test.ts",
+          "e2e/codex-runtime.spec.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/codex-runtime/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/tasks.md",
+        "docs/evidence/runtime-codex-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "features/runtime-adapters/s4b/01_requirements.md",
+        "features/runtime-adapters/s4b/05_architecture.md",
+        "features/runtime-adapters/s4b/AUTOPILOT.md",
+        "features/runtime-adapters/s4b/FINAL-API-DB-REVIEW.md",
+        "features/runtime-adapters/s4b/FINAL-RUNNER-REVIEW.md",
+        "features/runtime-adapters/s4b/FINAL-UI-REVIEW.md",
+        "features/runtime-adapters/s4b/LIVE-SHELL-V2-ACCEPTANCE-ASSESSMENT.md",
+        "features/runtime-adapters/s4b/LIVE-SHELL-V2-SUPPLEMENT.md",
+        "features/runtime-adapters/s4b/review-fixes/DIAGNOSTIC-FIX-REVIEW.md",
+        "features/runtime-adapters/s4b/review-fixes/NATIVE-SHELL-HANDOFF-FIX-REVIEW.md",
+        "docs/evidence/s4b-shell-gates.json",
+        "docs/evidence/s4b-history-gates.json",
+        "docs/evidence/s4b-live-shell-v2-personal.json",
+        "docs/evidence/s4b-live-shell-v2-remaining.json",
+        "docs/evidence/s4b-live-shell-v2-supplement.json",
+        "docs/evidence/s4b-live-shell-v2-cancellation.json"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/assets/harness-prepare.py",
+        "scripts/copy-sandbox-asset.mjs",
+        "packages/shared/src/model-metadata.ts",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "playwright.personal.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".env.example",
+        "playwright.codex.config.ts",
+        "packages/sandbox/src/__tests__/fixtures/codex-s4b-derived.json"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:web",
+        "test:e2e",
+        "test:e2e:preparation",
+        "test:e2e:personal:local",
+        "test:e2e:codex",
+        "typecheck",
+        "build:api",
+        "build:web"
+      ],
+      "mode": "S4b source74f3f153 integrated; scoped QA personal48bytes and selected bare-wrapper51bytes/cancellation cleanup404; strict exactly-one-call supplement FAIL(9); native workdir/env arguments not persisted; all-skills semantic consumption unproved; main remains accepted S4a Library release44470392"
     }
   ]
 }

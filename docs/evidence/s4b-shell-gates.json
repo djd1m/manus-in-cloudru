@@ -1,0 +1,81 @@
+{
+  "codeSha": "7e4d10d34194c925ebae54be29c13e4f1b972f3b",
+  "testSchema": "s4b_shell_tests_20261014",
+  "liveQaSchemaUsed": false,
+  "providerCalls": false,
+  "gates": [
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 14.3,
+      "log": "/tmp/manus-s4b-shell-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 12,
+      "log": "/tmp/manus-s4b-shell-gates/test-api.log"
+    },
+    {
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 22.9,
+      "log": "/tmp/manus-s4b-shell-gates/test-db.log"
+    },
+    {
+      "gate": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 2.2,
+      "log": "/tmp/manus-s4b-shell-gates/test-web.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 12.3,
+      "log": "/tmp/manus-s4b-shell-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.6,
+      "log": "/tmp/manus-s4b-shell-gates/build-api.log"
+    },
+    {
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 11.4,
+      "log": "/tmp/manus-s4b-shell-gates/build-web.log"
+    },
+    {
+      "gate": "test:e2e:codex",
+      "exitCode": 0,
+      "durationSeconds": 24.6,
+      "log": "/tmp/manus-s4b-shell-gates/test-e2e-codex.log"
+    },
+    {
+      "gate": "test:e2e:personal:local",
+      "exitCode": 0,
+      "durationSeconds": 19.3,
+      "log": "/tmp/manus-s4b-shell-gates/test-e2e-personal-local.log"
+    }
+  ],
+  "counts": {
+    "sandbox": 193,
+    "api": 269,
+    "db": 49,
+    "web": 25,
+    "codexE2E": 1,
+    "personalLocalE2E": 1
+  },
+  "tlsVerification": true,
+  "initialFailure": {
+    "gate": "test:db",
+    "cause": "Operational test CORS allowed3212 only; existing DB test origin3210 rejected403",
+    "correction": "Test-only env permits3210 and3212; no product edits",
+    "preservedReceipt": "s4b-shell-gates-attempt1.json"
+  },
+  "generatedTrackedFilesRestored": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json"
+  ]
+}

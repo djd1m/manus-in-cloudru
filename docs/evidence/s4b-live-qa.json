@@ -1,0 +1,80 @@
+{
+  "schema": "s4b-live-qa/1",
+  "codeSha": "12971be168abd261e747c2f28a191b3b551af51b",
+  "startedAt": "2026-10-13T18:33:44.039Z",
+  "scope": "Codex personal probe, selected reference/multi-skill recipe task and cancellation",
+  "checks": [
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [],
+  "paidStarts": 1,
+  "keylessStarts": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "browser-registration",
+      "at": "2026-10-13T18:33:44.039Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-13T18:33:44.976Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-13T18:33:45.189Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-13T18:33:45.320Z"
+    },
+    {
+      "name": "owned-cleanup",
+      "at": "2026-10-13T18:33:46.943Z"
+    }
+  ],
+  "qaUserId": "986bea6f-5c88-4738-bc02-7eddead0be45",
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "personal-check-settle",
+  "failedCheck": "personal_probe_completed48",
+  "finalCleanup": [
+    {
+      "sandboxId": "irfic981jwbjkrucyz6kv",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaDataPreserved": true,
+  "completedAt": "2026-10-13T18:33:48.014Z",
+  "failedPersonalCheck": {
+    "id": "a94fdfa5-286b-4716-aad6-a00ba7b22515",
+    "taskId": "64cb28ea-1fbb-491b-a022-6f4b5f815bb4",
+    "sandboxId": "irfic981jwbjkrucyz6kv",
+    "taskStatus": "failed",
+    "checkStatus": "failed",
+    "cleanupState": "confirmed",
+    "controlGetStatus": 404,
+    "createOutcome": "known",
+    "preparationState": "not_required",
+    "publicErrorCode": "STREAM_ERROR",
+    "persistedEventTypes": [
+      "error"
+    ],
+    "artifactPresent": false
+  },
+  "diagnosisLimit": "SandboxManager converts non-SandboxError exceptions to generic Sandbox execution failed/STREAM_ERROR and logs no underlying class/phase. Existing safe task/events/logs cannot localize the native startup failure.",
+  "costScope": "One admitted credentialed personal-check operation; actual FM dispatch/provider requests not established by retained events. No automatic retry.",
+  "remainingSteps": "Source import, keyless recipe validation, selected task and cancellation not run"
+}

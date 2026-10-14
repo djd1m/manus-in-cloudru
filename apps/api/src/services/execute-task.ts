@@ -1,6 +1,6 @@
 import type { SandboxEvent } from '@manusru/shared';
 import type { ExecutionSnapshot } from '@manusru/shared';
-import { executionPlanOf } from '@manusru/shared';
+import { executionMaterialOf } from '@manusru/shared';
 import type { SandboxManager } from '@manusru/sandbox';
 import type { FmRuntimeCredential } from '@manusru/sandbox';
 import { SandboxError } from '@manusru/sandbox';
@@ -35,10 +35,10 @@ export async function executeTask(
 
   let preciseCredentialFailure = false;
   try {
-    const plan = executionPlanOf(executionSnapshot);
-    const binding = plan?.schemaVersion === 2 ? plan : plan?.schemaVersion === 3 ? plan.sourceBinding : null;
+    const plan = executionMaterialOf(executionSnapshot);
+    const binding = plan?.sourceBinding;
     const harnessSource = binding ? (() => {
-      return taskRepository.loadSelectedSource(taskId, plan as Extract<NonNullable<typeof plan>, { schemaVersion: 2 | 3 }>).then((bundle) => {
+      return taskRepository.loadSelectedSource(taskId, executionSnapshot!).then((bundle) => {
         const inspected = decodeSourceBundle(Buffer.from(bundle), binding.contentDigest);
         if (binding.selectedSourceEntries.some((entry) => !inspected.files.some((file) => file.path === entry))) throw new Error('Selected entry unavailable');
         return { revisionId: plan!.harnessRevisionId, entries: binding.selectedSourceEntries, files: inspected.files };

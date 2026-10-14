@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ExecutionSnapshotV5Schema } from '@manusru/shared';
 import { runtimeIdentityMatches } from '../services/runtime-admission.js';
 import { testProbeSnapshot, testRuntimeAsset, testRuntimeConfig } from './personal-runtime-fixture.js';
 
@@ -26,5 +27,17 @@ describe('nonsecret personal Claude runtime identity', () => {
     expect(runtimeIdentityMatches(snapshot, snapshot.modelId, testRuntimeAsset.selector, testRuntimeConfig,
       { checkId: '11111111-2222-4333-8444-555555555599', settingsVersion: snapshot.authorization.settingsVersion,
         configurationGeneration: snapshot.authorization.configurationGeneration })).toBe(false);
+  });
+});
+
+describe('historical Codex personal check identity', () => {
+  it('decodes a prior check for history but never treats it as current readiness', () => {
+    const prior = { ...snapshot, schemaVersion: 5, runtimeId: 'codex', executionPlan: undefined,
+      adapterVersion: 's4b-codex', parserVersion: 's4b-codex-json', material: null, nonce: 'a'.repeat(48) };
+    expect(ExecutionSnapshotV5Schema.parse(prior).adapterVersion).toBe('s4b-codex');
+    expect(runtimeIdentityMatches(prior, prior.modelId, testRuntimeAsset.selector, testRuntimeConfig, undefined, 'codex')).toBe(false);
+    expect(runtimeIdentityMatches({ ...prior, adapterVersion: 's4b-codex-shell-v2' }, prior.modelId,
+      testRuntimeAsset.selector, testRuntimeConfig, undefined, 'codex')).toBe(true);
+    expect(ExecutionSnapshotV5Schema.safeParse({ ...prior, adapterVersion: 'unknown-adapter' }).success).toBe(false);
   });
 });

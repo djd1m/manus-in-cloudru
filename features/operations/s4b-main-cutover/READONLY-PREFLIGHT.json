@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-14T22:01:47.946Z",
+  "currentRelease": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+  "currentConfig": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4a.env",
+  "readOnly": true,
+  "activeTasks": 0,
+  "pendingChecks": 0,
+  "unsettledTaskCleanup": 1,
+  "activeValidations": 0,
+  "successfulPersonalChecks": 0,
+  "runtimeSettings": [
+    {
+      "runtimeId": "claude",
+      "enabled": true,
+      "latestCheckId": null
+    }
+  ],
+  "fmModels": [
+    {
+      "model": "MiniMaxAI/MiniMax-M2.5"
+    }
+  ],
+  "migrations": [
+    {
+      "migration_name": "20260218000000_init",
+      "applied": true
+    },
+    {
+      "migration_name": "20260218100000_add_sessions",
+      "applied": true
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event",
+      "applied": true
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts",
+      "applied": true
+    },
+    {
+      "migration_name": "202610120001_runtime_harness",
+      "applied": true
+    },
+    {
+      "migration_name": "202610120002_harness_sources",
+      "applied": true
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode",
+      "applied": true
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation",
+      "applied": true
+    },
+    {
+      "migration_name": "202610130001_personal_runtime",
+      "applied": true
+    }
+  ],
+  "oldHelperSha256": "9555a2d2d88f9f0f4840268aaab9e05fb43443f70950678abb0b372c08433b2d",
+  "newHelperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "helperChanges": true,
+  "currentCodexAssetConfigured": false
+}
