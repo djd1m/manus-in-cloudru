@@ -1,0 +1,70 @@
+{
+  "acceptedCommit": "f297958403ebe2998fd89d6bb837da2ae4603739",
+  "startedAt": "2026-10-14T22:35:39.118Z",
+  "providerCalls": 0,
+  "pgStopped": false,
+  "migrationsApplied": false,
+  "dbRestorePerformed": false,
+  "phases": [
+    {
+      "phase": "fresh-preflight",
+      "at": "2026-10-14T22:35:39.120Z"
+    },
+    {
+      "phase": "stop-web",
+      "at": "2026-10-14T22:35:39.372Z"
+    },
+    {
+      "phase": "stop-api",
+      "at": "2026-10-14T22:35:39.387Z"
+    },
+    {
+      "phase": "bootstrap-api",
+      "at": "2026-10-14T22:35:39.401Z"
+    },
+    {
+      "phase": "pretraffic-rollback",
+      "at": "2026-10-14T22:35:39.424Z"
+    }
+  ],
+  "beforeJobs": {
+    "api": {
+      "pid": 7581,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+      "listenerVerified": true
+    },
+    "web": {
+      "pid": 6164,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+      "listenerVerified": true
+    }
+  },
+  "preflight": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparations": 0,
+    "currentUnsettled": 0
+  },
+  "taskCountBefore": 1,
+  "afterWebStop": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparations": 0,
+    "currentUnsettled": 0
+  },
+  "status": "CUTOVER_FAILED",
+  "errorClass": "Error",
+  "safeReason": "Operational command failed",
+  "finishedAt": "2026-10-14T22:35:39.461Z",
+  "recovery": {
+    "oldReleaseRestored": true,
+    "apiPid": 65919,
+    "webPid": 65996,
+    "apiHealthHttp": 200,
+    "webLoginHttp": 200,
+    "launchdSupervisionRestored": true,
+    "bootstrapErrorCauseEstablished": false,
+    "operationalFlaw": "No explicit job-absence/old-PID-exit barrier before immediate bootstrap",
+    "ownerStateComparisonCompleted": false
+  }
+}

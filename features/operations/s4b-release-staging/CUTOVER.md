@@ -1,0 +1,13 @@
+# S4b Library main activation
+
+Published accepted release `f297958403ebe2998fd89d6bb837da2ae4603739` is now served on this Mac by owned user LaunchAgents `ru.cloudmanus.api` and `ru.cloudmanus.web`. [Final receipt](CUTOVER-RECEIPT.json). API PID68913 listens on127.0.0.1:4210; web PID68957 listens on127.0.0.1:3210. Both jobs use the new immutable Library release and authoritative `Library/Application Support/cloudru-manus/config/s4b-f297958.env`. Documents.env remains independent.
+
+Fresh preflight verified old job/listener/cwd identity and zero active tasks, pending checks, active preparations and current unresolved cleanup. The known terminal lifecycle-v1/no-SID row was explicitly excluded and preserved unchanged. Web stopped first; zero work was rechecked before API stopped. Explicit job-absence and old-PID-exit barriers preceded replacement/bootstrap. New API became healthy before web opened. Private prior plists and old release44470392/config remain intact.
+
+Protected owner FM ciphertext/model/settings and the preserved legacy row compared equal in memory before/after service activation; no secret or secret hash is in the receipt. Both runtime descriptors load through compiled configuration, but no personal readiness was seeded or paid check run. Current owner was already unchecked before activation. Helper/adapter identity changes remain authoritative for future readiness/recipe eligibility.
+
+No PostgreSQL stop, migration, backup, database restore, VM/security-group/tunnel change or provider call occurred. Schema remains at the same9 migrations. Real browser smoke checks rendered the login email/password fields without logging into an owner account; this is page reachability, not an authenticated owner acceptance test. Later HTTP/job-PID readback is recorded separately in the receipt. User-session supervision does not establish reboot readiness because PostgreSQL remains manually controlled.
+
+The first operational attempt hit generic launchctl bootstrap error5 and restored old S4a availability before this corrected attempt. [Attempt1](CUTOVER-ATTEMPT-1.json) is preserved. Its precise OS cause is not established; the missing removal/exit synchronization was corrected. No product change was made to solve this deployment issue.
+
+Before maintenance, require fresh zero-work checks and boot out web/API jobs to prevent KeepAlive restarting against unavailable dependencies. Restore only with known-good dependency health. After reopening user traffic, do not automatically roll back the database; old S4a may not parse newly created Codex v5 histories. Prefer forward repair or an explicitly reviewed compatibility decision. No tested-restore claim is made.

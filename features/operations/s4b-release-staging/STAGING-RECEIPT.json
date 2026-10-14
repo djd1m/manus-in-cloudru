@@ -1,0 +1,120 @@
+{
+  "acceptedCommit": "f297958403ebe2998fd89d6bb837da2ae4603739",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/f297958403ebe2998fd89d6bb837da2ae4603739",
+  "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4b-f297958.env",
+  "oldConfigUnchanged": true,
+  "protectedEnvPreserved": true,
+  "builds": [
+    {
+      "command": "npm ci --include=dev --ignore-scripts --no-audit --no-fund",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run db:generate",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:db",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:shared",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:sandbox",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:api",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:web",
+      "exitCode": 0
+    }
+  ],
+  "providerCalls": 0,
+  "mainCutoverPerformed": false,
+  "initialInstallOmittedDevDependencies": true,
+  "trackedBlobsVerified": 999,
+  "sourceMismatches": [],
+  "symlinksAudited": 41,
+  "documentsOrDanglingSymlinks": [],
+  "helperSourceDistMatch": true,
+  "sourceHelperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "distHelperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+  "webDist": ".next-s4b-publish",
+  "candidatePlistsDirectory": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4b-f297958",
+  "candidatePlistsLintPassed": true,
+  "installedLaunchAgentsUnchanged": true,
+  "oldReleasePreserved": true,
+  "rebootReadinessProven": false,
+  "configVerification": {
+    "protectedFieldsEqual": true,
+    "oldEnvStillAuthoritativeForLiveJobs": true,
+    "configMode": "600",
+    "configParentMode": "700",
+    "bothRuntimeAssetsLoaded": true,
+    "claudeAsset": {
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "main-f297958-claude-20261015",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+      "imageDigest": null
+    },
+    "codexAsset": {
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "main-f297958-codex-20261015",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "64a712cfc3cc672d8fa849eaaa2757b944b568d1021007434365ce55f503d8a6",
+      "imageDigest": null
+    },
+    "tlsVerified": true,
+    "caOutsideDocuments": true
+  },
+  "mainReadOnlyCounters": {
+    "at": "2026-10-14T22:33:45.893Z",
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activeValidations": 0,
+    "unsettledTaskCleanup": 1,
+    "successfulPersonalChecks": 0,
+    "legacyExclusion": {
+      "taskId": "ef04c6d1-7442-457f-8b67-1bad28ed0e81",
+      "lifecycleVersion": 1,
+      "status": "failed",
+      "sandboxId": null,
+      "createOutcome": "not_started",
+      "rowMutated": false
+    },
+    "currentLifecycleUnsettled": 0
+  },
+  "mainListenerPids": {
+    "api": 7581,
+    "web": 6164
+  },
+  "migrationsApplied": 9,
+  "migrationDelta": false,
+  "newConfigActivated": false,
+  "backupPerformed": false,
+  "initialStageFailure": {
+    "cause": "NODE_ENVproduction npm ci omitted devDependencies needed by TS build including tests",
+    "correction": "Exact-lock npm ci --include=dev --ignore-scripts followed by all builds",
+    "productCodeChanged": false,
+    "preservedPrivateReceipt": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4b-f297958/staging-progress-attempt1.json"
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "acceptedCommit": "f297958403ebe2998fd89d6bb837da2ae4603739",
+  "startedAt": "2026-10-14T22:37:50.157Z",
+  "providerCalls": 0,
+  "pgStopped": false,
+  "migrationsApplied": false,
+  "dbRestorePerformed": false,
+  "phases": [
+    {
+      "phase": "fresh-preflight",
+      "at": "2026-10-14T22:37:50.159Z"
+    },
+    {
+      "phase": "stop-web",
+      "at": "2026-10-14T22:37:50.399Z"
+    },
+    {
+      "phase": "stop-api",
+      "at": "2026-10-14T22:37:50.945Z"
+    },
+    {
+      "phase": "bootstrap-api",
+      "at": "2026-10-14T22:37:51.485Z"
+    },
+    {
+      "phase": "bootstrap-web",
+      "at": "2026-10-14T22:37:53.189Z"
+    },
+    {
+      "phase": "services-healthy",
+      "at": "2026-10-14T22:37:54.154Z"
+    }
+  ],
+  "beforeJobs": {
+    "api": {
+      "pid": 65919,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+      "listenerVerified": true
+    },
+    "web": {
+      "pid": 65996,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/44470392a6f0e78f3b804037525e0a63d8525e1a",
+      "listenerVerified": true
+    }
+  },
+  "preflight": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparations": 0,
+    "currentUnsettled": 0
+  },
+  "taskCountBefore": 1,
+  "afterWebStop": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparations": 0,
+    "currentUnsettled": 0
+  },
+  "newApi": {
+    "pid": 68913,
+    "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/f297958403ebe2998fd89d6bb837da2ae4603739",
+    "listenerVerified": true
+  },
+  "newWeb": {
+    "pid": 68957,
+    "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/f297958403ebe2998fd89d6bb837da2ae4603739",
+    "listenerVerified": true
+  },
+  "protectedOwnerStateUnchanged": true,
+  "postflight": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparations": 0,
+    "currentUnsettled": 0
+  },
+  "newConfig": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4b-f297958.env",
+  "status": "CUTOVER_PASS",
+  "finishedAt": "2026-10-14T22:37:54.154Z",
+  "browserSmoke": {
+    "loginHttpStatus": 200,
+    "emailAndPasswordVisible": true,
+    "authenticatedOwnerLoginAttempted": false,
+    "screenshotsOrTraces": false
+  },
+  "runtimeConfiguration": {
+    "claudeAssetLoaded": true,
+    "codexAssetLoaded": true,
+    "personalReadinessNotSeeded": true,
+    "providerChecksRun": 0,
+    "scope": "Compiled config availability only; no authenticated readiness claim."
+  },
+  "activeJobConfig": {
+    "api": {
+      "expectedReleaseAndEnv": true,
+      "pid": 68913
+    },
+    "web": {
+      "expectedReleaseAndEnv": true,
+      "pid": 68957
+    }
+  },
+  "secondReadback": {
+    "at": "2026-10-14T22:38:46.511Z",
+    "api": {
+      "httpStatus": 200,
+      "pid": 68913,
+      "stablePid": true
+    },
+    "web": {
+      "httpStatus": 200,
+      "pid": 68957,
+      "stablePid": true
+    }
+  },
+  "completedAt": "2026-10-14T22:38:46.565Z",
+  "attempt1Receipt": "CUTOVER-ATTEMPT-1.json",
+  "rebootReadinessProven": false,
+  "rollbackAfterTrafficWarning": "Old S4a may not parse new Codex v5 histories; no automatic database rollback."
+}
