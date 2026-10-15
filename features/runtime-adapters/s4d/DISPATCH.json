@@ -1,0 +1,21 @@
+{
+  "expectedSeed": "2ac8523d48094f322b828c26a79c3ac95a12ff19",
+  "model": "gpt-6-sol",
+  "branch": "manus/runtime-adapters-s4d",
+  "externalReviewModel": "gpt-6-astra",
+  "skipValidation": true,
+  "reason": "Separate independent Astra validation and local gates after coding; do not run an LLM review stage under the Sol coding model",
+  "task_id": "b04055b0-fc1f-4ddf-b248-c8d6e61c8f86",
+  "observedStatus": "in_progress",
+  "observedPhase": "implementing",
+  "observedModelRouting": "gpt-6-sol",
+  "actualSeed": "2ac8523d48094f322b828c26a79c3ac95a12ff19",
+  "appliedMode": {
+    "planning": false,
+    "validation": false
+  },
+  "observedAt": "2026-10-15T12:40:22.738359+00:00",
+  "routingQualification": "get_task model is a routing choice, not independent execution attestation",
+  "acceptance": "Not implemented/reviewed/accepted by admission; separate Astra review and local/live gates required",
+  "authentication": "Restored for get_options/create/get_task; historical blocked wording superseded for this task admission only"
+}
