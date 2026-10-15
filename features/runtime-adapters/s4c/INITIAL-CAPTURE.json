@@ -1,0 +1,13 @@
+{
+  "taskId": "ba3049bb-b623-4d81-a8ba-d9ae89dd9ebc",
+  "snapshotId": "28c3c988-dfcd-5da6-acfd-fdeedfbf7a8a",
+  "captureStatus": "complete",
+  "base": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "capturedHead": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "deliveredCommit": null,
+  "files": 47,
+  "patchSha256": "07ced74a1c2de7efc068b3d9534c438fed314a759413ff7bb7ddbd1e0da838b4",
+  "worktree": "/tmp/cloudru-manus-s4c-review",
+  "gitApplyCheck": true,
+  "scope": "Immutable captured working-tree delta for independent review; final Autopilot validation/delivery pending"
+}

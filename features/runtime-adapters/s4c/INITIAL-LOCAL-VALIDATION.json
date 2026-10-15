@@ -1,0 +1,228 @@
+{
+  "snapshotIdPrefix": "28c3c988",
+  "baseCommit": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "finalCommit": false,
+  "patchSha256": "07ced74a1c2de7efc068b3d9534c438fed314a759413ff7bb7ddbd1e0da838b4",
+  "testSchema": "s4c_initial_tests_20261015",
+  "connectionLimit": 2,
+  "apiAndSandboxMaxWorkers": 2,
+  "independentDependencies": true,
+  "realProviderOrE2bCalls": 0,
+  "gates": [
+    {
+      "command": "npm ci --include=dev --ignore-scripts --no-audit --no-fund",
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 6.3,
+      "log": "/tmp/manus-s4c-initial-gates/dependencies.log"
+    },
+    {
+      "command": "npm run db:generate",
+      "gate": "db:generate",
+      "exitCode": 0,
+      "durationSeconds": 1.7,
+      "log": "/tmp/manus-s4c-initial-gates/db-generate.log"
+    },
+    {
+      "command": "npm run build:db",
+      "gate": "build:db",
+      "exitCode": 0,
+      "durationSeconds": 1.5,
+      "log": "/tmp/manus-s4c-initial-gates/build-db.log"
+    },
+    {
+      "command": "npm run build:shared",
+      "gate": "build:shared",
+      "exitCode": 0,
+      "durationSeconds": 1.1,
+      "log": "/tmp/manus-s4c-initial-gates/build-shared.log"
+    },
+    {
+      "command": "npm run build:sandbox",
+      "gate": "build:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 2,
+      "log": "/tmp/manus-s4c-initial-gates/build-sandbox.log"
+    },
+    {
+      "command": "npm run db:migrate",
+      "gate": "db:migrate",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "log": "/tmp/manus-s4c-initial-gates/db-migrate.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 12,
+      "log": "/tmp/manus-s4c-initial-gates/typecheck.log"
+    },
+    {
+      "command": "npm run build:api",
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.4,
+      "log": "/tmp/manus-s4c-initial-gates/build-api.log"
+    },
+    {
+      "command": "npm run test:api",
+      "gate": "test:api",
+      "exitCode": 1,
+      "durationSeconds": 15,
+      "log": "/tmp/manus-s4c-initial-gates/test-api.log"
+    },
+    {
+      "command": "npm run test:db",
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 31.1,
+      "log": "/tmp/manus-s4c-initial-gates/test-db.log"
+    },
+    {
+      "command": "npm run test:sandbox",
+      "gate": "test:sandbox",
+      "exitCode": 1,
+      "durationSeconds": 15.1,
+      "log": "/tmp/manus-s4c-initial-gates/test-sandbox.log"
+    },
+    {
+      "command": "npm run test:web",
+      "gate": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 2.1,
+      "log": "/tmp/manus-s4c-initial-gates/test-web.log"
+    },
+    {
+      "command": "npm run test:mcp",
+      "gate": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 11.2,
+      "log": "/tmp/manus-s4c-initial-gates/test-mcp.log"
+    },
+    {
+      "command": "npm run build:web",
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 12.2,
+      "log": "/tmp/manus-s4c-initial-gates/build-web.log"
+    },
+    {
+      "command": "npm run test:e2e:opencode",
+      "gate": "test:e2e:opencode",
+      "exitCode": 0,
+      "durationSeconds": 23.7,
+      "log": "/tmp/manus-s4c-initial-gates/test-e2e-opencode.log"
+    },
+    {
+      "command": "npm run test:e2e:mcp",
+      "gate": "test:e2e:mcp",
+      "exitCode": 0,
+      "durationSeconds": 27.9,
+      "log": "/tmp/manus-s4c-initial-gates/test-e2e-mcp.log"
+    },
+    {
+      "command": "npm run test:e2e",
+      "gate": "test:e2e",
+      "exitCode": 0,
+      "durationSeconds": 67.5,
+      "log": "/tmp/manus-s4c-initial-gates/test-e2e.log"
+    },
+    {
+      "command": "npm run test:e2e:preparation",
+      "gate": "test:e2e:preparation",
+      "exitCode": 0,
+      "durationSeconds": 27.1,
+      "log": "/tmp/manus-s4c-initial-gates/test-e2e-preparation.log"
+    },
+    {
+      "command": "npm run test:e2e:personal:local",
+      "gate": "test:e2e:personal:local",
+      "exitCode": 0,
+      "durationSeconds": 21.9,
+      "log": "/tmp/manus-s4c-initial-gates/test-e2e-personal-local.log"
+    },
+    {
+      "command": "npm run test:e2e:codex",
+      "gate": "test:e2e:codex",
+      "exitCode": 0,
+      "durationSeconds": 30.6,
+      "log": "/tmp/manus-s4c-initial-gates/test-e2e-codex.log"
+    }
+  ],
+  "continuedIndependentGatesAfterApiFailure": true,
+  "actualLogCounts": {
+    "test-api": {
+      "passed": 288,
+      "failed": 2,
+      "skipped": 59
+    },
+    "test-db": {
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0
+    },
+    "test-sandbox": {
+      "passed": 220,
+      "failed": 3,
+      "skipped": 0
+    },
+    "test-web": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0
+    },
+    "test-mcp": {
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "browserCounts": {
+    "baselinePassed": 19,
+    "baselineSkipped": 6,
+    "opencodePassed": 1,
+    "mcpPassed": 1,
+    "preparationPassed": 1,
+    "personalLocalPassed": 1,
+    "codexPassed": 1
+  },
+  "failures": [
+    {
+      "gate": "test:api",
+      "path": "apps/api/src/__tests__/codex-runtime-config.test.ts:22",
+      "detail": "Still expects registered opencode descriptor to throw."
+    },
+    {
+      "gate": "test:api",
+      "path": "apps/api/src/__tests__/harness-route-validation.test.ts:19",
+      "detail": "Valid opencode selector expected400 received201 with mocked repository."
+    },
+    {
+      "gate": "test:sandbox",
+      "path": "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts:34",
+      "detail": "Raw Mac temp root /var differs from resolved/private/var; helper reports cwd outside workspace."
+    },
+    {
+      "gate": "test:sandbox",
+      "path": "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts:81",
+      "detail": "Host fixture only substitutes paths then runs Linux stat-c with BSDstat; safe-filecheck fails beforeJSONC scan."
+    },
+    {
+      "gate": "test:sandbox",
+      "path": "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts:76",
+      "detail": "Fixture compares pwd-P canonicalprivate/var with uncanonicalizedtemp cwd; wrapper exits92."
+    }
+  ],
+  "knownGeneratedFilesRestoredFromExactPretestBytes": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json",
+    "docs/evidence/workspace-desktop.png",
+    "docs/evidence/workspace-mobile.png"
+  ],
+  "productFixesApplied": false,
+  "allIndependentRunnableGatesCompleted": true,
+  "status": "FAIL_REQUIRES_REMOTE_REPAIR",
+  "capturedPatchFilesVerifiedAfterTests": 47,
+  "sourceMismatchesAfterGeneratedRestore": []
+}
