@@ -1,0 +1,26 @@
+# S4c runner repair review
+
+**NO-GO — one new bounded discovery regression remains.** Complete snapshot `3438143a-4d8f-5c9c-9b4d-92d8bc90b705`, base54c314,55 files, actual repair tree `/tmp/cloudru-manus-s4c-repair-review`. Compared relevant delta against frozen initial snapshot28c3. Autopilot is validating/delivering; final commit still requires binding. No product edits, tests, provider calls or VM operations performed.
+
+## O-R7 HIGH — `/etc/opencode` config priority was incorrectly turned into skill discovery
+
+`packages/sandbox/src/opencode-runtime-adapter.ts:112` newly includes `/etc/opencode/skills` and `/etc/opencode/skill` in the active-root selection. If a recipe provides one valid skill there, stageOpenCodeSelectedSkill chooses that root and places selected source beside it, passes final union checks and allows preparation PASS. But pinned native [ConfigPaths.directories](https://github.com/anomalyco/opencode/blob/53d1eabb61e21162157817bf677da0a4ad3332e3/packages/opencode/src/config/paths.ts) lists global config/home/project .opencode/custom config-dir roots, **not** `/etc/opencode`; native skill discovery scans those directories. Managed `/etc/opencode` is read separately for config-file overlay only. The newly accepted/staged source is therefore not natively discovered by this route.
+
+Preserve the repaired `/etc/opencode` JSON/JSONC guard. Remove those paths from eligible active skill roots, or explicitly treat them as unsupported/inactive rather than staging there; do not add a native custom path to make an accidental expanded root contract work. A focused fixture should prove a genuine home/cwd singular/plural root still stages successfully and `/etc` is never chosen as the selected-source discovery root. Map any inspected system path into the fixture's owned temp directory; no host /etc mutations. No new framework or plugin scope is needed.
+
+## Original finding closure
+
+| Finding | Actual repair assessment |
+| --- | --- |
+| O-R1 managed config | Closed. Profile scanner now reads bounded `/etc/opencode` JSON/JSONC alongside existing layers. New actual-filesystem mapped tests refuse model/web overrides there. Retain this protection when fixing O-R7; config roots and skill roots are different native concepts. |
+| O-R2 semantic name union | Closed for the reported collisions. Incremental scan now collects bounded SKILL.md prefixes throughout existing native roots, including nested markers; the same YAML metadata helper validates all names and rejects recipe/recipe duplicates. Selected/recipe name collision is checked before writing the selected subtree; final shared scan also verifies the resulting union before credential dispatch. Tests cover distinct nested skills, recipe/selected shadowing, recipe/recipe duplicates and selected/selected names with preserved references. No remaining concrete nested-name collision was found in this delta. |
+| O-R3 quoting/parity | Closed. New focused inspectOpenCodeInstructions uses existing literal shellQuote and validates cwd/file/read byte bounds. Both HarnessValidationService and SandboxManager call it at their post-preparation boundary. The actual fixture creates an apostrophe cwd through the real helper, then stages source and reads existing AGENTS; symlink/oversize controls refuse. No task-only raw quote interpolation remains. |
+| O-R4 dependency pin/URLs | Closed in source. New jsonc-parser3.3.1/yaml2.8.1 direct versions are exact and their resolved tarballs use registry.npmjs.org. Clean install/integrity/build execution remains root-owned; unrelated inherited lock rows are not part of this correction. |
+| O-R5 macOS temp aliases | Closed in source. New filesystem/helper/shell tests canonicalize mkdtemp root with realpath; guest stat is explicitly translated to host stat syntax for the local fixture, without changing production Linux behavior. Assertions and finally cleanup remain. |
+| O-R6 singular native root | Closed for native-supported home/project roots. Scanner accepts both skill and skills, with the same one-active-root and combined entry accounting. Positive singular-root source/reference union fixture added. O-R7 is the separate accidental addition of a non-discovered system root, not a reason to undo singular support. |
+
+## Changed shared boundary and scope
+
+`harness-source-staging.ts` changes only shellQuote from private to exported; its escaping implementation and source staging behavior are unchanged. The focused instruction helper reuses that quoting, and both callers share the same admissibility check. Existing selected bytes/ref paths, combined1000-entry traversal, protected model/context/output/web fields and runtime-specific preparation authority remain. No whole-directory freeze, extra lifecycle or new post-start secrecy promise was introduced.
+
+OpenCode parser is byte-identical to the initially reviewed parser; its observed terminal/recovered-tool behavior was not re-reviewed broadly. API/DB/UI test coverage and returned-code gate results have a separate reviewer. Added filesystem fixtures are causal and appropriate, but do not establish actual native skill consumption or paid app acceptance. After O-R7 correction, inspect the exact small final delta and root test results before the already planned OpenCode native source/recipe/check/artifact/cancel/404 sequence.

@@ -1,0 +1,17 @@
+{
+  "taskId": "ba3049bb-b623-4d81-a8ba-d9ae89dd9ebc",
+  "snapshotId": "3438143a-4d8f-5c9c-9b4d-92d8bc90b705",
+  "captureStatus": "complete",
+  "base": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "capturedHead": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "deliveredCommit": null,
+  "files": 55,
+  "patchSha256": "feaee819d45d37237b5416eabdcd49d77616d32bdd9b01830be935a859ae6c12",
+  "worktree": "/tmp/cloudru-manus-s4c-repair-review",
+  "gitApplyCheck": true,
+  "scope": "Repaired immutable working-tree snapshot; final delivery pending. Compare initial28c3.",
+  "publishedBranchHead": "9f3a0795eaeb20f74290908f870556df2794bbef",
+  "publishedFilesExact": 55,
+  "publishedFileMismatches": [],
+  "taskDeliveryPending": true
+}

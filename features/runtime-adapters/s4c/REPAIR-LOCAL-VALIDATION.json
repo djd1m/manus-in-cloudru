@@ -1,0 +1,239 @@
+{
+  "snapshotIdPrefix": "3438143a",
+  "baseCommit": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "finalCommit": false,
+  "patchSha256": "feaee819d45d37237b5416eabdcd49d77616d32bdd9b01830be935a859ae6c12",
+  "testSchema": "s4c_repair_tests_20261015",
+  "connectionLimit": 2,
+  "apiAndSandboxMaxWorkers": 2,
+  "independentDependencies": true,
+  "realProviderOrE2bCalls": 0,
+  "gates": [
+    {
+      "command": "npm ci --include=dev --ignore-scripts --no-audit --no-fund",
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 7.2,
+      "log": "/tmp/manus-s4c-repair-gates/dependencies.log"
+    },
+    {
+      "command": "npm run db:generate",
+      "gate": "db:generate",
+      "exitCode": 0,
+      "durationSeconds": 1.8,
+      "log": "/tmp/manus-s4c-repair-gates/db-generate.log"
+    },
+    {
+      "command": "npm run build:db",
+      "gate": "build:db",
+      "exitCode": 0,
+      "durationSeconds": 1.4,
+      "log": "/tmp/manus-s4c-repair-gates/build-db.log"
+    },
+    {
+      "command": "npm run build:shared",
+      "gate": "build:shared",
+      "exitCode": 0,
+      "durationSeconds": 1.1,
+      "log": "/tmp/manus-s4c-repair-gates/build-shared.log"
+    },
+    {
+      "command": "npm run build:sandbox",
+      "gate": "build:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 1.9,
+      "log": "/tmp/manus-s4c-repair-gates/build-sandbox.log"
+    },
+    {
+      "command": "npm run db:migrate",
+      "gate": "db:migrate",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "log": "/tmp/manus-s4c-repair-gates/db-migrate.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 12.2,
+      "log": "/tmp/manus-s4c-repair-gates/typecheck.log"
+    },
+    {
+      "command": "npm run build:api",
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.5,
+      "log": "/tmp/manus-s4c-repair-gates/build-api.log"
+    },
+    {
+      "command": "npm run test:api",
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 15.6,
+      "log": "/tmp/manus-s4c-repair-gates/test-api.log",
+      "testSummaries": [
+        "292 passed | 62 skipped (354)"
+      ],
+      "passedTests": 292,
+      "skippedTests": 62
+    },
+    {
+      "command": "npm run test:db",
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 24.7,
+      "log": "/tmp/manus-s4c-repair-gates/test-db.log",
+      "testSummaries": [
+        "1 passed (1)",
+        "4 passed (4)",
+        "3 passed (3)",
+        "1 passed (1)",
+        "8 passed (8)",
+        "19 passed (19)",
+        "1 passed (1)",
+        "4 passed (4)",
+        "3 passed (3)",
+        "1 passed (1)",
+        "5 passed (5)",
+        "4 passed (4)",
+        "3 passed (3)",
+        "1 passed (1)",
+        "4 passed (4)"
+      ],
+      "passedTests": 62,
+      "skippedTests": 0
+    },
+    {
+      "command": "npm run test:sandbox",
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 16,
+      "log": "/tmp/manus-s4c-repair-gates/test-sandbox.log",
+      "testSummaries": [
+        "228 passed (228)"
+      ],
+      "passedTests": 228,
+      "skippedTests": 0
+    },
+    {
+      "command": "npm run test:web",
+      "gate": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 2,
+      "log": "/tmp/manus-s4c-repair-gates/test-web.log",
+      "testSummaries": [
+        "29 passed (29)"
+      ],
+      "passedTests": 29,
+      "skippedTests": 0
+    },
+    {
+      "command": "npm run test:mcp",
+      "gate": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 11.8,
+      "log": "/tmp/manus-s4c-repair-gates/test-mcp.log",
+      "testSummaries": [
+        "15 passed (15)",
+        "16 passed (16)"
+      ],
+      "passedTests": 31,
+      "skippedTests": 0
+    },
+    {
+      "command": "npm run build:web",
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 12,
+      "log": "/tmp/manus-s4c-repair-gates/build-web.log"
+    },
+    {
+      "command": "npm run test:e2e:opencode",
+      "gate": "test:e2e:opencode",
+      "exitCode": 1,
+      "durationSeconds": 31.9,
+      "log": "/tmp/manus-s4c-repair-gates/test-e2e-opencode.log",
+      "browserSummary": [
+        "1 failed"
+      ]
+    },
+    {
+      "command": "npm run test:e2e:mcp",
+      "gate": "test:e2e:mcp",
+      "exitCode": 0,
+      "durationSeconds": 23.4,
+      "log": "/tmp/manus-s4c-repair-gates/test-e2e-mcp.log",
+      "browserSummary": [
+        "1 passed (16.9s)"
+      ]
+    },
+    {
+      "command": "npm run test:e2e",
+      "gate": "test:e2e",
+      "exitCode": 0,
+      "durationSeconds": 68.2,
+      "log": "/tmp/manus-s4c-repair-gates/test-e2e.log",
+      "browserSummary": [
+        "6 skipped",
+        "19 passed (1.0m)"
+      ]
+    },
+    {
+      "command": "npm run test:e2e:preparation",
+      "gate": "test:e2e:preparation",
+      "exitCode": 0,
+      "durationSeconds": 26.6,
+      "log": "/tmp/manus-s4c-repair-gates/test-e2e-preparation.log",
+      "browserSummary": [
+        "1 passed (19.5s)"
+      ]
+    },
+    {
+      "command": "npm run test:e2e:personal:local",
+      "gate": "test:e2e:personal:local",
+      "exitCode": 0,
+      "durationSeconds": 22.3,
+      "log": "/tmp/manus-s4c-repair-gates/test-e2e-personal-local.log",
+      "browserSummary": [
+        "1 passed (15.2s)"
+      ]
+    },
+    {
+      "command": "npm run test:e2e:codex",
+      "gate": "test:e2e:codex",
+      "exitCode": 0,
+      "durationSeconds": 24.6,
+      "log": "/tmp/manus-s4c-repair-gates/test-e2e-codex.log",
+      "browserSummary": [
+        "1 passed (17.8s)"
+      ]
+    }
+  ],
+  "status": "FAILED_OPEN_CODE_BROWSER_FIXTURE",
+  "sourceVerification": {
+    "patchIndexBlobCount": 55,
+    "postGateMismatches": [],
+    "knownGeneratedOutputsRestored": true
+  },
+  "failure": {
+    "gate": "test:e2e:opencode",
+    "location": "e2e/opencode-runtime.spec.ts:67",
+    "expected": "completed:confirmed",
+    "actual": "failed:confirmed",
+    "stage": "manual-harness task before source/recipe task",
+    "cause": "fixture-server.ts S4C_SKILL_SCAN returns activeRoot and entryCount but omits newly required markers array",
+    "localCompiledReproduction": {
+      "function": "stageOpenCodeSelectedSkill",
+      "source": null,
+      "fixtureResponse": {
+        "activeRoot": null,
+        "entryCount": 0
+      },
+      "exceptionClass": "Error",
+      "message": "OpenCode skill root observation invalid"
+    },
+    "traceRetained": false,
+    "traceLimitation": "Next Playwright gate cleared shared test-results before copy; exact failure log retained. Future runner must archive artifacts before next gate."
+  },
+  "scope": "Local synthetic API-backed tests only; no live runtime acceptance; no product edits."
+}
