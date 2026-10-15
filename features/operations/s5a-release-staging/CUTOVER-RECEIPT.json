@@ -1,0 +1,270 @@
+{
+  "acceptedCommit": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "startedAt": "2026-10-15T01:04:00.763Z",
+  "providerCalls": 0,
+  "automaticDbRestore": false,
+  "phases": [
+    {
+      "name": "preflight",
+      "at": "2026-10-15T01:04:00.764Z"
+    },
+    {
+      "name": "stop-web",
+      "at": "2026-10-15T01:04:01.474Z"
+    },
+    {
+      "name": "stop-api",
+      "at": "2026-10-15T01:04:02.020Z"
+    },
+    {
+      "name": "fresh-all-database-proof",
+      "at": "2026-10-15T01:04:02.563Z"
+    },
+    {
+      "name": "cold-backup",
+      "at": "2026-10-15T01:04:02.835Z"
+    },
+    {
+      "name": "migration10",
+      "at": "2026-10-15T01:04:08.233Z"
+    },
+    {
+      "name": "bootstrap-api",
+      "at": "2026-10-15T01:04:09.426Z"
+    },
+    {
+      "name": "bootstrap-web",
+      "at": "2026-10-15T01:04:11.081Z"
+    },
+    {
+      "name": "services-healthy",
+      "at": "2026-10-15T01:04:11.906Z"
+    }
+  ],
+  "jobsBefore": {
+    "api": {
+      "pid": 68913,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/f297958403ebe2998fd89d6bb837da2ae4603739",
+      "listenerVerified": true
+    },
+    "web": {
+      "pid": 68957,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/f297958403ebe2998fd89d6bb837da2ae4603739",
+      "listenerVerified": true
+    }
+  },
+  "countsBefore": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparations": 0,
+    "unsettledTasks": 0
+  },
+  "protectedEnvFieldsEqual": true,
+  "taskCountBefore": 1,
+  "migrationsBefore": [
+    {
+      "migration_name": "20260218000000_init"
+    },
+    {
+      "migration_name": "20260218100000_add_sessions"
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event"
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts"
+    },
+    {
+      "migration_name": "202610120001_runtime_harness"
+    },
+    {
+      "migration_name": "202610120002_harness_sources"
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode"
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation"
+    },
+    {
+      "migration_name": "202610130001_personal_runtime"
+    }
+  ],
+  "quiescenceProof": {
+    "at": "2026-10-15T01:04:02.663Z",
+    "databases": [
+      "manusru",
+      "manusru_e2e"
+    ],
+    "allQuiescent": true,
+    "activeClientTransactions": 0
+  },
+  "backup": {
+    "publishedCommit": "54c314153aad95b701f4da16190f285ffebb88cc",
+    "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/backups/pre-s5a-20261015T010403Z",
+    "pgVersion": "17",
+    "restoreTested": false,
+    "automaticRestore": false,
+    "status": "BACKUP_VERIFIED",
+    "cleanFastStopReported": true,
+    "postmasterPidAbsent": true,
+    "entriesVerified": 2773,
+    "bytesVerified": 94671541,
+    "sourceCopyBytesAndModesMatch": true,
+    "symlinksPreserved": true,
+    "externalSymlinks": false,
+    "pgRestartReported": true,
+    "pgStatusRunning": true,
+    "finishedAt": "2026-10-15T01:04:08.208127+00:00"
+  },
+  "pgRestartSqlHealthy": true,
+  "migrationsAfter": [
+    {
+      "migration_name": "20260218000000_init"
+    },
+    {
+      "migration_name": "20260218100000_add_sessions"
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event"
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts"
+    },
+    {
+      "migration_name": "202610120001_runtime_harness"
+    },
+    {
+      "migration_name": "202610120002_harness_sources"
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode"
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation"
+    },
+    {
+      "migration_name": "202610130001_personal_runtime"
+    },
+    {
+      "migration_name": "202610150001_web_capability"
+    }
+  ],
+  "protectedOwnerStateUnchanged": true,
+  "newApi": {
+    "pid": 66600,
+    "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/54c314153aad95b701f4da16190f285ffebb88cc",
+    "listenerVerified": true
+  },
+  "mainPolicy": [
+    {
+      "id": "tinyfish-main",
+      "enabled": true,
+      "revision": "s5a-main-v1",
+      "search_cap": 100,
+      "fetch_cap": 100
+    }
+  ],
+  "mainWebReceipts": 0,
+  "newWeb": {
+    "pid": 66624,
+    "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/54c314153aad95b701f4da16190f285ffebb88cc",
+    "listenerVerified": true
+  },
+  "countsAfter": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparations": 0,
+    "unsettledTasks": 0
+  },
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s5a-54c314.env",
+  "status": "CUTOVER_PASS",
+  "finishedAt": "2026-10-15T01:04:11.907Z",
+  "browserSmoke": {
+    "loginHttpStatus": 200,
+    "emailAndPasswordVisible": true,
+    "authenticatedOwnerLoginAttempted": false,
+    "screenshotsOrTraces": false
+  },
+  "runtimeConfiguration": {
+    "claudeAssetLoaded": true,
+    "codexAssetLoaded": true,
+    "personalReadinessNotSeeded": true,
+    "providerChecksRun": 0,
+    "scope": "Compiled config availability only; no authenticated readiness claim."
+  },
+  "activeJobConfig": {
+    "api": {
+      "expectedReleaseAndEnv": true,
+      "pid": 66600
+    },
+    "web": {
+      "expectedReleaseAndEnv": true,
+      "pid": 66624
+    }
+  },
+  "secondReadback": {
+    "at": "2026-10-15T01:04:52.544Z",
+    "api": {
+      "httpStatus": 200,
+      "pid": 66600,
+      "stablePid": true
+    },
+    "web": {
+      "httpStatus": 200,
+      "pid": 66624,
+      "stablePid": true
+    }
+  },
+  "completedAt": "2026-10-15T01:04:52.595Z",
+  "rebootReadinessProven": false,
+  "rollbackAfterTrafficWarning": "Old S4b may not support new web-bound histories; no automatic database restore or usage reset.",
+  "compiledReadOnlyAvailability": {
+    "claude": {
+      "available": true,
+      "reason": null
+    },
+    "codex": {
+      "available": false,
+      "reason": "Веб-доступ для этой среды пока недоступен"
+    }
+  },
+  "availabilityScope": "Compiled actual capability service and main DB; not personal FM readiness or paid verification.",
+  "mainMigrations": 10,
+  "qaUsageRetained": {
+    "receipts": 2,
+    "search": 1,
+    "fetch": 1
+  },
+  "pgPid": 66555,
+  "reviewedScriptHashesVerifiedBeforeExecution": true,
+  "oldReleaseAndConfigPreserved": true,
+  "oldPlistBackupDirectory": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s5a-54c314",
+  "noAutomaticReadinessSeed": true,
+  "noCommitsMade": true,
+  "afterBrowserOwnerReadback": {
+    "at": "2026-10-15T01:06:54.993Z",
+    "fmModels": [
+      "MiniMaxAI/MiniMax-M2.5"
+    ],
+    "fmSettingsUpdatedAfterCutover": false,
+    "runtimeSettings": [
+      {
+        "runtimeId": "claude",
+        "enabled": true,
+        "settingsVersion": 1,
+        "hasPersonalCheck": false
+      }
+    ],
+    "preferences": [
+      {
+        "runtimeId": "claude",
+        "version": 1
+      }
+    ],
+    "taskCountUnchanged": true,
+    "pendingChecks": 0,
+    "mainWebReceipts": 0,
+    "scope": "Post-browser read-only metadata; exact encrypted-byte/settings/preference comparison was completed inside cutover after new web startup and before anonymous login-page smoke. No owner authentication or write was performed."
+  }
+}

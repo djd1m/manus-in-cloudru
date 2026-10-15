@@ -1,0 +1,29 @@
+{
+  "release": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "purpose": "Refresh verified documentation baseline after actual S5a main activation; product source unchanged",
+  "recordedAt": "2026-10-15T01:11:06.818Z",
+  "docsRecordExitCode": 0,
+  "docsCheckExitCode": 0,
+  "features": 12,
+  "acceptanceIds": 64,
+  "distinctCommands": [
+    "npm run test:api",
+    "npm run test:db",
+    "npm run test:sandbox",
+    "npm run test:web",
+    "npm run test:e2e",
+    "npm run build:web",
+    "npm run typecheck",
+    "npm run build:api",
+    "npm run test:e2e:preparation",
+    "npm run test:e2e:personal:local",
+    "npm run test:e2e:codex",
+    "npm run test:mcp",
+    "npm run test:e2e:mcp"
+  ],
+  "log": "/tmp/manus-s5a-post-cutover-docs-record.log",
+  "databaseScope": "manusru_e2e schema s5a_main_verify_20261015, connection_limit=2",
+  "providerCalls": 0,
+  "mainOwnerStateMutation": false,
+  "generatedNextEnvRestored": true
+}

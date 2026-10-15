@@ -1,4 +1,4 @@
-# S4c OpenCode implementation handoff — await S5a publication
+# S4c OpenCode implementation handoff
 
 Planner: Astra; coder: Autopilot GPT-6 Sol; independent reviewer: separate Astra. Existing parent ADR-002, current project AGENTS and code-impl apply. Source baseline is actual integrated S5a product4af6bef3a49d463b189ee828b5c4e9da00c60aab in main working tree; exact published head is a required root handoff amendment. Do not dispatch from an unpublished tree or overlap shared-runner coders. Requirements, architecture and06 plan in this folder are normative; earlier PROVISIONAL-BRIEF/PINNED-SOURCE-NOTES are retained historical research, superseded below where resolved.
 
@@ -35,3 +35,25 @@ If installed image/cache metadata still cannot establish cold config initializat
 ## Completion
 
 Final K1/K2 receipts and independent plan GO on published accepted S5a head precede coding. Autopilot returns exact source/tests, independent code review, root required full local gates and real OpenCode personal+selected source/recipe+exact artifact+cancel/404. Preserve S3/Claude/Codex/S5a regressions and failed receipts; update tested OpenSpec/manifest/docs only afterward. Full four-runtime goal still needs Hermes and remaining web adapters; no paid/source/VM actions are authorized by this planning document.
+
+## Root publication binding and admission — 2026-10-15
+
+The conditional source gate above is satisfied by accepted published S5a head
+`54c314153aad95b701f4da16190f285ffebb88cc`, tree identical to local83e56e0,
+containing exact product4af6 and separately reviewed docs-toolfb3eaaf. Integrated
+record/check passed12features64AC. Actual-source K1 was repeated and retained the
+same fingerprint21815486f85255af54c55c184d884a46e69686010f5cef06a7b19226880a9320.
+Independent plan GO is recorded in INDEPENDENT-PLAN-REVIEW.md.
+
+The optional keyless proposal was subsequently executed once: see
+COLD-CONFIG-PROBE.md and s4c-opencode-cold-config.json. Native1.18.35 debug-config
+accepted the context/output/web-deny settings under deny-all outbound, without
+FM credentials/model calls; sandbox404. This does not prove full plugin/model
+startup, and no repeat probe is requested.
+
+Autopilot task `ba3049bb-b623-4d81-a8ba-d9ae89dd9ebc`, initial turn
+`turn-0a38cc82-930b-48ec-b7c9-349255e6332d`, resolved repository base
+manus/runtime-harness-a-base to54c3141. Output branch manus/runtime-adapters-s4c.
+Requested Sol/medium8CPU15360MiB; applied planning=false/validation=true.
+Follow-up polling confirmed implementing with gpt-6-sol routing. Main S5a
+activation is a separate operation, not a source implementation blocker.

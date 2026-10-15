@@ -1,6 +1,6 @@
 {
   "byok-fm": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.818Z",
     "mode": "local API/DB tests plus bounded live per-user FM QA; broader key lifecycle unverified",
     "passed": [
       "npm run test:api",
@@ -95,7 +95,7 @@
       "apps/api/src/services/ws-manager.ts": "bf6cfe485cc6ef543668fc56d65777fafa1bb2aebc4d1b7c56b44ecd27cceec8",
       "apps/api/src/types/fastify.d.ts": "6a4ea104972985e32de8e6deaca7f0fed243813fd8df4434aa7870005369124e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/e2b-live-cleanup.json": "c50f41672c9200c5ad555e3aa8579ac2d5f2f861e30ad1c83a689b900f3ada75",
       "docs/evidence/e2b-live-summary.json": "4bef5c77c16bb36956f35993ff51cd90cd3f66d47aa4c6747777f3364c22380a",
       "docs/evidence/e2b-live-ui.json": "02e831723a8a3e3b9633664758caf961da0e1ef13ca5ac0bcc0e47ab79aeef75",
@@ -135,7 +135,7 @@
     }
   },
   "cloudru-e2b": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "local SDK/API tests plus bounded live E2B/FM UI QA; production readiness unverified",
     "passed": [
       "npm run test:api",
@@ -231,7 +231,7 @@
       "apps/api/src/services/ws-manager.ts": "bf6cfe485cc6ef543668fc56d65777fafa1bb2aebc4d1b7c56b44ecd27cceec8",
       "apps/api/src/types/fastify.d.ts": "6a4ea104972985e32de8e6deaca7f0fed243813fd8df4434aa7870005369124e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/e2b-live-cleanup.json": "c50f41672c9200c5ad555e3aa8579ac2d5f2f861e30ad1c83a689b900f3ada75",
       "docs/evidence/e2b-live-summary.json": "4bef5c77c16bb36956f35993ff51cd90cd3f66d47aa4c6747777f3364c22380a",
       "docs/evidence/e2b-live-transport.json": "9f3a17bc60e218a136b5f366b93c0e592d795ddac4d55a91801c95bf4eaca142",
@@ -318,7 +318,7 @@
     }
   },
   "web-workspace": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "local demo browser E2E plus bounded live UI QA; mobile/cross-user live scope limited",
     "passed": [
       "npm run test:web",
@@ -388,7 +388,7 @@
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docker-compose.yml": "72b8e96fe0fc5d575b3d380155e0b8ceabe6597594f055f36d8e3b62c7796263",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/e2b-live-cleanup.json": "c50f41672c9200c5ad555e3aa8579ac2d5f2f861e30ad1c83a689b900f3ada75",
       "docs/evidence/e2b-live-summary.json": "4bef5c77c16bb36956f35993ff51cd90cd3f66d47aa4c6747777f3364c22380a",
       "docs/evidence/e2b-live-ui.json": "02e831723a8a3e3b9633664758caf961da0e1ef13ca5ac0bcc0e47ab79aeef75",
@@ -430,7 +430,7 @@
     }
   },
   "e2b-embed-connection": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "local SDK transport tests plus bounded live private tunnel/E2B/FM QA",
     "passed": [
       "npm run test:api",
@@ -528,7 +528,7 @@
       "apps/api/src/services/ws-manager.ts": "bf6cfe485cc6ef543668fc56d65777fafa1bb2aebc4d1b7c56b44ecd27cceec8",
       "apps/api/src/types/fastify.d.ts": "6a4ea104972985e32de8e6deaca7f0fed243813fd8df4434aa7870005369124e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/e2b-embed-validation.md": "3a02bbfc5bf7e2cfbaf552a9783dae4f0737b8b6ef66e2dabd0148e5c9899bf1",
       "docs/evidence/e2b-live-cleanup.json": "c50f41672c9200c5ad555e3aa8579ac2d5f2f861e30ad1c83a689b900f3ada75",
       "docs/evidence/e2b-live-summary.json": "4bef5c77c16bb36956f35993ff51cd90cd3f66d47aa4c6747777f3364c22380a",
@@ -554,7 +554,7 @@
     }
   },
   "e2b-template-workspace": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "local sandbox/API regression plus live workspace repair and bounded FM UI QA",
     "passed": [
       "npm run test:sandbox",
@@ -651,7 +651,7 @@
       "apps/api/src/services/ws-manager.ts": "bf6cfe485cc6ef543668fc56d65777fafa1bb2aebc4d1b7c56b44ecd27cceec8",
       "apps/api/src/types/fastify.d.ts": "6a4ea104972985e32de8e6deaca7f0fed243813fd8df4434aa7870005369124e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/e2b-live-cleanup.json": "c50f41672c9200c5ad555e3aa8579ac2d5f2f861e30ad1c83a689b900f3ada75",
       "docs/evidence/e2b-live-summary.json": "4bef5c77c16bb36956f35993ff51cd90cd3f66d47aa4c6747777f3364c22380a",
       "docs/evidence/e2b-live-ui-attempt-01.json": "e6feab7fed222bc12ac631a24e85091192650efcd1c2f6c7674434918ed18eb8",
@@ -712,7 +712,7 @@
     }
   },
   "operator-task-timeout": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "local strict configuration/runtime tests, separate non-FM 610-second SDK boundary PASS, and safe compiled API activation for future tasks",
     "passed": [
       "npm run test:api",
@@ -811,7 +811,7 @@
       "apps/api/src/services/ws-manager.ts": "bf6cfe485cc6ef543668fc56d65777fafa1bb2aebc4d1b7c56b44ecd27cceec8",
       "apps/api/src/types/fastify.d.ts": "6a4ea104972985e32de8e6deaca7f0fed243813fd8df4434aa7870005369124e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/independent-review.md": "104ee8530b8637186430bf6dbdea617a407e7aefbfeb23c798e0489c0938d273",
       "docs/evidence/operator-task-timeout-validation.md": "e4647ce49bd341a098e9b160a3e57fcd71e5c5dc8f2ab3b6187ecdda1a3bfe9a",
@@ -880,7 +880,7 @@
     }
   },
   "runtime-harness-manual": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "S1 manual Claude harness; local API/DB/browser checks and scoped live instruction-to-artifact PASS on runtime-equivalent snapshot96d89f96; final7b42229 delta reviewed separately; imports/recipes/other runtimes/MCP pending",
     "passed": [
       "npm run test:api",
@@ -1035,7 +1035,7 @@
       "apps/web/src/types/api.ts": "5450edf658e4908c27046a457c1f0a6ec3c2bb4b80f6f8d8f3ef7e4387b1c82b",
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/runtime-harness-s1-live-ui.json": "480518ee2e72e264c8ffc57d7737397101da895e7ee1bc9cfb8891af6ea6ac35",
       "docs/evidence/runtime-harness-s1-validation.md": "ed2369b74d5223aa90fb6abb692214e73360d8f0c60dd73e9f140574c889f7df",
@@ -1126,7 +1126,7 @@
     }
   },
   "harness-source-import": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "S2 passive Claude source imports; final f4385bd local API/DB/browser checks; product9b live ZIP/reference exact55-byte artifact PASS attempt2 with prior failure retained; executable preparation/other adapters/MCP pending",
     "passed": [
       "npm run test:api",
@@ -1285,7 +1285,7 @@
       "apps/web/src/types/api.ts": "5450edf658e4908c27046a457c1f0a6ec3c2bb4b80f6f8d8f3ef7e4387b1c82b",
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/harness-import-desktop.png": "94903baebf9e0ebda7c4b8f2e9019d8159e7314a6d91382c43a8f5b6bda54a2e",
       "docs/evidence/harness-import-mobile.png": "5b435b15e5afcde99bcc2751055593e21ae0acc6f332e44a1cf034a457e76fb7",
@@ -1383,7 +1383,7 @@
     }
   },
   "harness-preparation": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "S3 accepted product971b455/browser9dcf430/test-isolationb4299d1; final local gates incl mandatory S3_E2E; live L2/L3 attempt3 exact48bytes/no env repair/cleanup404; L1/L4-L6 lineage on unchanged validation code; main activation health/browser smoke PASS; Claude only",
     "passed": [
       "npm run test:api",
@@ -1540,7 +1540,7 @@
       "apps/web/src/types/api.ts": "5450edf658e4908c27046a457c1f0a6ec3c2bb4b80f6f8d8f3ef7e4387b1c82b",
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/package-egress-security-group.json": "2cfad97436a14689c1a2d311f5314d48ebf8430279ad63ffc0e0f5af5cdb97a0",
       "docs/evidence/preparation-egress-enabled-probe.json": "14eaadd593c130d4279fdc1c6617dcb34d3352ea14967d93e5fb999e3a6c3dfc",
@@ -1659,7 +1659,7 @@
     }
   },
   "personal-runtime": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; historical Library S4a release44470392 cutover/controlled respawn verified; current main S4b f297958 CUTOVER_PASS separately recorded; reboot readiness not claimed; OpenCode/Hermes/MCP/B-C future",
     "passed": [
       "npm run test:api",
@@ -1817,7 +1817,7 @@
       "apps/web/src/types/api.ts": "5450edf658e4908c27046a457c1f0a6ec3c2bb4b80f6f8d8f3ef7e4387b1c82b",
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/main-service-detached-start.json": "8115769f46fed83ddbda191ebf6c27bafdf3f83a5f78dba16f30bcfdc710e1ce",
       "docs/evidence/main-service-supervision.json": "813a0d4b69ab0a5c2f174db163de32e8f56013f26ee25e230989de3503c0c5c0",
@@ -1938,7 +1938,7 @@
     }
   },
   "codex-runtime": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "S4b source74f3f153 accepted/published f297958 after integrated gates/docs baseline; scoped QA personal48bytes and selected bare-wrapper51bytes/cancellation cleanup404; strict exactly-one-call supplement FAIL(9); native workdir/env arguments not persisted; all-skills semantic consumption unproved; main accepted S4b Library releasef297958 CUTOVER_PASS; no seeded readiness or provider calls during cutover; S5 unavailable on running main; separate source/QA acceptance recorded",
     "passed": [
       "npm run test:api",
@@ -2097,7 +2097,7 @@
       "apps/web/src/types/api.ts": "5450edf658e4908c27046a457c1f0a6ec3c2bb4b80f6f8d8f3ef7e4387b1c82b",
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/runtime-codex-validation.md": "8ce2e54f2baff54319629329879e9a88f500db954196819c16fe4c1832de3151",
       "docs/evidence/s4b-history-gates.json": "a65265cf534df91b3d5a8632721f8143b971b852f7f1b95d02f7da67bb76f4c3",
@@ -2207,7 +2207,7 @@
     }
   },
   "claude-web-access": {
-    "recordedAt": "2026-10-15T00:38:26.053Z",
+    "recordedAt": "2026-10-15T01:11:06.819Z",
     "mode": "S5a Claude-only source4af6bef independently reviewed/local gates and scoped live PASS; integrated source pending fresh gates; personal48nonce no web, enabled-relay cancel zero provider, native search/fetch1/1 and1268-byte artifact citing returned fetch URL, all3sandbox404/postflight0; search description not exact search-result citation; trusted localhost/E2B pilot only,8MiB traffic guard not SDK RSS/small-chunk guarantee; provider DNS/billing limits; running main S4bf297958 no web pending separate cutover",
     "passed": [
       "npm run test:api",
@@ -2369,8 +2369,8 @@
       "apps/web/src/types/api.ts": "5450edf658e4908c27046a457c1f0a6ec3c2bb4b80f6f8d8f3ef7e4387b1c82b",
       "apps/web/vitest.config.ts": "164140fb8f675fad3fb550fa71e5647066356ea6b4ff6d2c75f5bce69d7c1c8e",
       "docs/Specification.md": "c3d493e63128fddb5c992cc5774552a10ef4601a7b9ce42204b21aa1ccbd2e2a",
-      "docs/delivery-status.md": "53539fbbc6c97d77b91bcc43bb41e5989e114c3924c8dc7102c1b0bfc513533b",
-      "docs/evidence/claude-web-access-validation.md": "835754cbb03e416a36284c6f018bb912ee908c52c7283198da6d7c4e33717ff1",
+      "docs/delivery-status.md": "b4c982f697feb790e03fbeef69a4d255c537b2a246b8373dae86b435c8865d48",
+      "docs/evidence/claude-web-access-validation.md": "1ca09ee638b014530c0cd947716804aa5c341b5f8f886ea03ee705b392039368",
       "docs/evidence/feature-manifest.json": "4954616be40571d4387f30c38ff745b41443071eea6b036ae9a986570333dd98",
       "docs/evidence/s5a-final-4af6-browser-gate.json": "58aa7e19a101976d6ff2851c12679061d755c33e0177534253aae589f3e90714",
       "docs/evidence/s5a-final-4af6-nonbrowser-gates.json": "9bcbb4dc513c69ce0989681e8ef129259b2282dfea6f4f34e773785341e5bdaa",

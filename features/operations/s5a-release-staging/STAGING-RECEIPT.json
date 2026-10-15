@@ -1,0 +1,155 @@
+{
+  "acceptedCommit": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/54c314153aad95b701f4da16190f285ffebb88cc",
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s5a-54c314.env",
+  "helperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "oldConfigUnchanged": true,
+  "providerKeyMatchesTestedSource": true,
+  "providerKeyFileMode": "0600",
+  "fmUserKeyRead": false,
+  "mainAccountId": "tinyfish-main",
+  "policyRevision": "s5a-main-v1",
+  "searchCap": 100,
+  "fetchCap": 100,
+  "deliberateMainAllocation": true,
+  "qaLedgerUntouched": true,
+  "providerCalls": 0,
+  "mainActivated": false,
+  "pgStopped": false,
+  "migrationApplied": false,
+  "builds": [
+    {
+      "command": "npm ci --include=dev --ignore-scripts --no-audit --no-fund",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run db:generate",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:db",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:shared",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:sandbox",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:api",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build:web",
+      "exitCode": 0
+    }
+  ],
+  "guestMcpBundleSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+  "trackedBlobsVerified": 1085,
+  "sourceMismatches": [],
+  "symlinksAudited": 42,
+  "documentsOrDanglingSymlinks": [],
+  "helperSourceDistMatch": true,
+  "sourceHelperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "distHelperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "webDist": ".next-s5a-publish",
+  "candidatePlistsDirectory": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s5a-54c314",
+  "candidatePlistsLintPassed": true,
+  "installedLaunchAgentsUnchanged": true,
+  "oldReleasePreserved": true,
+  "rebootReadinessProven": false,
+  "configVerification": {
+    "protectedFieldsEqual": true,
+    "oldEnvStillAuthoritativeForLiveJobs": true,
+    "configMode": "600",
+    "configParentMode": "700",
+    "bothRuntimeAssetsLoaded": true,
+    "claudeAsset": {
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "main-54c314-claude-20261015",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+      "imageDigest": null
+    },
+    "codexAsset": {
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "main-54c314-codex-20261015",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+      "imageDigest": null
+    },
+    "tlsVerified": true,
+    "caOutsideDocuments": true
+  },
+  "readOnlyDatabaseFacts": {
+    "mainMigrations": 9,
+    "qaRetainedUsage": {
+      "receipts": 2,
+      "search": 1,
+      "fetch": 1
+    }
+  },
+  "freshQuiescence": {
+    "at": "2026-10-15T00:59:16.428Z",
+    "databases": [
+      "manusru",
+      "manusru_e2e"
+    ],
+    "allQuiescent": true,
+    "activeClientTransactions": 0,
+    "nonzeroTables": [],
+    "legacyException": "Terminal main public task ef04c6d1-7442-457f-8b67-1bad28ed0e81 v1/noSID/not_started only; never mutate it."
+  },
+  "mainListenerPids": {
+    "api": 68913,
+    "web": 68957
+  },
+  "qaListenersAbsent": true,
+  "mainMigrationNotApplied": true,
+  "coldBackupNotExecuted": true,
+  "mainProviderKeyMode": "0o600",
+  "mainProviderAccountAllocation": {
+    "id": "tinyfish-main",
+    "revision": "s5a-main-v1",
+    "searchCap": 100,
+    "fetchCap": 100,
+    "deliberateNewProductionAllocation": true,
+    "qaSpentUnitsRetainedSeparately": true,
+    "billingGuarantee": false
+  },
+  "guestBundleMatchesLiveCandidate": true,
+  "nodeCompatibility": {
+    "buildTarget": "node20",
+    "guestStartupMinimum": 20,
+    "liveNormalRelayPreflightPassed": true,
+    "literalGuestVersionNotClaimed": true
+  },
+  "preparedScripts": [
+    {
+      "path": "/tmp/manus-s5a-cold-cutover.mjs",
+      "sha256": "b219b2a963b7d631a2df10c12193c80b4f5e69945e733f2931d08d35d8a24104",
+      "executed": false
+    },
+    {
+      "path": "/tmp/manus-s5a-cold-backup.py",
+      "sha256": "b9c57c00d48944a7baa9ec28472724a56c34b4ef8c0420d321acc99fbbeed068",
+      "executed": false
+    }
+  ],
+  "quiescenceScriptReadOnlyExecuted": true
+}

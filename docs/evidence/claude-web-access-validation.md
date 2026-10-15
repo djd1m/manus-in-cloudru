@@ -1,6 +1,6 @@
 # S5a Claude web validation ledger
 
-2026-10-15. Exact candidate **4af6bef3a49d463b189ee828b5c4e9da00c60aab**, based on accepted S4b f297958. Root reports final independent source GO and candidate local gates PASS, then integrated the exact product delta. Integrated-main gates and new docs baseline remain pending; no hash record is written by this ledger. Earlier failed reviews/gates remain historical evidence, not rewritten as PASS.
+2026-10-15. Exact candidate **4af6bef3a49d463b189ee828b5c4e9da00c60aab**, based on accepted S4b f297958. Root reports final independent source GO and candidate local gates PASS, then integrated the exact product delta. Integrated-main verification subsequently passed13 distinct commands and docs:check12features/64AC, as recorded in [integrated verification](s5a-integrated-verification.json). Published accepted release is54c314153aad95b701f4da16190f285ffebb88cc; feature-hashes are produced by the verification script, not manually by this ledger. Earlier failed reviews/gates remain historical evidence, not rewritten as PASS.
 
 ## Actual live scope
 
@@ -21,4 +21,4 @@ Canonical `test:db` includes real PostgreSQL budget/capability/race suites; ordi
 
 TinyFish controls target DNS/redirects independently. Shared external account usage is outside service receipts; limits do not prove free-tier/no-overage. Cancellation does not guarantee stopped upstream billing. retrievedAt means host completion, not cache/origin freshness. Other runtimes' web support remains future; ordinary offline trusted recipe MCP behavior is preserved.
 
-Current main remains accepted **S4b f297958 without S5 web**, as recorded in [CUTOVER_PASS](../../features/operations/s4b-release-staging/CUTOVER-RECEIPT.json). S5 migration/operator configuration and activation require a separate controlled cutover. No owner readiness is seeded and no further paid call is authorized by documentation.
+Current main serves accepted **S5a54c314**, as recorded in [CUTOVER_PASS](../../features/operations/s5a-release-staging/CUTOVER-RECEIPT.json): verified cold PG17 backup (restore untested), migration9→10, protected owner state unchanged, actual Library release/config for API/web, browser login-page smoke and stable health200. Compiled Claude web availability is enabled; other runtime web remains unavailable. Main tinyfish-main/s5a-main-v1 begins with100search/100URL and0receipts; the separate QA1/1spent ledger remains retained. Activation made no provider calls and seeded no readiness. This is localhost pilot activation, not reboot or broader production readiness.

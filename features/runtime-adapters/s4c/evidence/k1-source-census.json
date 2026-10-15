@@ -1,5 +1,5 @@
 {
-  "sourceHead": "0d22f9843f3781d37f180ad4e36e297bd2ba5757",
+  "sourceHead": "83e56e033500d772c4e2c9e2e1f5a4303fdcea65",
   "productReference": "4af6bef3a49d463b189ee828b5c4e9da00c60aab",
   "workingTree": "Integrated S5a changes may be uncommitted: fingerprint covers actual on-disk source including untracked files, not HEAD alone.",
   "method": "Installed harness-core exportedNamesIn/decideNameCheck applied to actual apps/packages/e2e/scripts source census; native CLI NOT ESTABLISHED retained separately. Not native CLI PASS. No commands introduced.",
