@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@manusru/db';
 import type { E2BSandbox, E2BSandboxFactory } from '@manusru/sandbox';
-import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, stageCodexSelectedSkill, isDefinitiveCreateRejection, withinDeadline, ensureWorkspacePaths, guardCodexProfile, observeCodexExecutable } from '@manusru/sandbox';
+import { helperDigest, runPreparation, runSyntaxCheck, stageSelectedSource, stageCodexSelectedSkill, stageOpenCodeSelectedSkill, inspectOpenCodeInstructions, isDefinitiveCreateRejection, withinDeadline, ensureWorkspacePaths, guardCodexProfile, guardOpenCodeProfile, observeCodexExecutable, observeOpenCodeExecutable } from '@manusru/sandbox';
 import { modelContextLength, type RuntimeAsset, type TaskInput } from '@manusru/shared';
 import { HarnessConflict, HarnessMissing, lockHarnessOwner } from './harness-library.js';
 import { currentRecipe, preparationFingerprint } from './harness-preparation-state.js';
@@ -231,6 +231,8 @@ export class HarnessValidationService {
       await observeGuest(expected.asset, sandbox, this.control, job.deadlineAt.getTime(), runtimeId);
       const trustedCodex = runtimeId === 'codex' && job.kind === 'preparation'
         ? await observeCodexExecutable(sandbox, job.deadlineAt.getTime()) : null;
+      const trustedOpenCode = runtimeId === 'opencode' && job.kind === 'preparation'
+        ? await observeOpenCodeExecutable(sandbox, job.deadlineAt.getTime()) : null;
       if (await this.cancelled(id)) { await this.finish(id, 'failed'); return; }
       if (job.kind === 'syntax') {
         const result = await runSyntaxCheck(sandbox, expected.recipe, job.deadlineAt.getTime(), async () => {
@@ -256,7 +258,7 @@ export class HarnessValidationService {
       const result = await runPreparation(sandbox, expected.recipe, expected.modelId, job.deadlineAt.getTime(),
         (step, log) => this.append(id, log, step, null), async () => {
           if (await this.cancelled(id)) throw new Error('Validation cancelled before preparation dispatch');
-        }, () => { if (this.cancellationRequested.has(id)) throw new Error('Validation cancelled before preparation dispatch'); }, runtimeId === 'codex' ? 'codex' : 'claude-code');
+        }, () => { if (this.cancellationRequested.has(id)) throw new Error('Validation cancelled before preparation dispatch'); }, runtimeId === 'codex' ? 'codex' : runtimeId === 'opencode' ? 'opencode' : 'claude-code');
       if (runtimeId === 'codex' && result.exitCode === 0) {
         const selectedCodex = await observeCodexExecutable(sandbox, job.deadlineAt.getTime(), result);
         if (!trustedCodex || selectedCodex.path !== trustedCodex.path || selectedCodex.sha256 !== trustedCodex.sha256)
@@ -264,6 +266,14 @@ export class HarnessValidationService {
         await guardCodexProfile(sandbox, result.cwd ?? '/workspace', expected.modelId,
           modelContextLength(expected.modelId) ?? 0, job.deadlineAt.getTime());
         await stageCodexSelectedSkill(sandbox, selectedSource, result.cwd ?? '/workspace', job.deadlineAt.getTime());
+      }
+      if (runtimeId === 'opencode' && result.exitCode === 0) {
+        const selected = await observeOpenCodeExecutable(sandbox, job.deadlineAt.getTime(), result);
+        if (!trustedOpenCode || selected.path !== trustedOpenCode.path || selected.sha256 !== trustedOpenCode.sha256)
+          throw new Error('Recipe PATH selects an untrusted OpenCode executable');
+        await stageOpenCodeSelectedSkill(sandbox, selectedSource, result.cwd ?? '/workspace', job.deadlineAt.getTime());
+        await inspectOpenCodeInstructions(sandbox, result.cwd ?? '/workspace', job.deadlineAt.getTime());
+        await guardOpenCodeProfile(sandbox, result.cwd ?? '/workspace', expected.modelId, job.deadlineAt.getTime());
       }
       await this.append(id, result.log, result.step, result.exitCode, result.truncated);
       await this.finish(id, result.exitCode === 0 ? 'succeeded' : 'failed');

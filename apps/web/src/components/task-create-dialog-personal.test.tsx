@@ -14,6 +14,28 @@ vi.mock('next/link', () => ({ default: ({ href, children }: { href: string; chil
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetAllMocks(); });
 describe('TaskCreateDialog personal state recovery', () => {
+  it('keeps a stale OpenCode global default unavailable even while Claude is ready', async () => {
+    vi.stubGlobal('window', { location: { href: 'http://localhost/tasks' }, history: { state: null, replaceState: vi.fn() } });
+    vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    remote.fm.mockResolvedValue({ configured: true });
+    remote.harnesses.mockResolvedValue({ preference: { runtimeId: 'opencode', harnessId: 'base', version: 4 }, harnesses: [
+      { id: 'base', name: 'Base', currentRevision: { id: 'base-rev', instructions: '' } },
+    ] });
+    remote.personal.mockResolvedValue({ runtimes: [{ runtimeId: 'claude', ready: true },
+      { runtimeId: 'opencode', ready: false, reason: 'Запустите личную проверку после изменения FM или среды' }] });
+    let renderer!: ReactTestRenderer;
+    await act(async () => { renderer = create(<TaskCreateDialog />); });
+    await act(async () => { renderer.root.findByProps({ id: 'task-text' }).props.onChange({ target: { value: 'draft kept' } }); });
+    const picker = renderer.root.findByProps({ id: 'task-harness' });
+    expect(picker.findAllByType('option')[0]?.children.filter((child) => typeof child === 'string').join(''))
+      .toContain('OpenCode · по умолчанию');
+    expect(renderer.root.findAllByType(Button).find((item) => item.props.type === 'submit')?.props.disabled).toBe(true);
+    await act(async () => { await renderer.root.findByProps({ id: 'compose' }).props.onSubmit({ preventDefault: vi.fn() }); });
+    expect(remote.createTask).not.toHaveBeenCalled();
+    expect(renderer.root.findAllByProps({ role: 'alert' }).some((item) => String(item.props.children).includes('Проверьте выбранную личную среду'))).toBe(true);
+    expect(renderer.root.findByProps({ id: 'task-text' }).props.value).toBe('draft kept');
+    await act(async () => { renderer.unmount(); });
+  });
   it('clears ready picker options after a failed refresh while keeping the task draft', async () => {
     let visible!: () => void;
     vi.stubGlobal('window', { location: { href: 'http://localhost/tasks' }, history: { state: null, replaceState: vi.fn() } });

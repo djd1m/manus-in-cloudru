@@ -1014,6 +1014,134 @@
         "build:web"
       ],
       "mode": "S5a Claude-only source4af6bef independently reviewed/local gates and scoped live PASS; integrated source pending fresh gates; personal48nonce no web, enabled-relay cancel zero provider, native search/fetch1/1 and1268-byte artifact citing returned fetch URL, all3sandbox404/postflight0; search description not exact search-result citation; trusted localhost/E2B pilot only,8MiB traffic guard not SDK RSS/small-chunk guarantee; provider DNS/billing limits; running main S4bf297958 no web pending separate cutover"
+    },
+    {
+      "id": "opencode-runtime",
+      "acceptance": {
+        "AC-065": [
+          "apps/api/src/__tests__/opencode-runtime-db.test.ts",
+          "apps/api/src/__tests__/opencode-runtime-identity.test.ts",
+          "e2e/opencode-runtime.spec.ts"
+        ],
+        "AC-066": [
+          "apps/api/src/__tests__/opencode-runtime-db.test.ts",
+          "apps/web/src/components/runtime-settings-a.test.tsx",
+          "e2e/opencode-runtime.spec.ts"
+        ],
+        "AC-067": [
+          "apps/api/src/__tests__/opencode-runtime-identity.test.ts",
+          "apps/api/src/__tests__/opencode-runtime-db.test.ts",
+          "apps/api/src/__tests__/personal-runtime-boundary.test.ts"
+        ],
+        "AC-068": [
+          "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts",
+          "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts",
+          "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts"
+        ],
+        "AC-069": [
+          "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts",
+          "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts",
+          "apps/api/src/__tests__/opencode-runtime-db.test.ts",
+          "e2e/opencode-runtime.spec.ts"
+        ],
+        "AC-070": [
+          "packages/sandbox/src/__tests__/opencode-event-parser.test.ts",
+          "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts"
+        ],
+        "AC-071": [
+          "apps/web/src/components/personal-runtime-panel.test.tsx",
+          "apps/web/src/components/task-create-dialog-personal.test.tsx",
+          "e2e/opencode-runtime.spec.ts",
+          "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts"
+        ],
+        "AC-072": [
+          "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts",
+          "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts",
+          "apps/api/src/__tests__/opencode-runtime-identity.test.ts",
+          "e2e/mcp-web.spec.ts",
+          "e2e/opencode-runtime.spec.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/opencode-runtime/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/tasks.md",
+        "docs/evidence/opencode-runtime-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "features/runtime-adapters/s4c/01_requirements.md",
+        "features/runtime-adapters/s4c/05_architecture.md",
+        "features/runtime-adapters/s4c/AUTOPILOT.md",
+        "features/runtime-adapters/s4c/FINAL-API-DB-UI-REVIEW.md",
+        "features/runtime-adapters/s4c/FINAL-RUNNER-REVIEW.md",
+        "features/runtime-adapters/s4c/FINAL-LOCAL-VALIDATION.json",
+        "features/runtime-adapters/s4c/FINAL-BROWSER-RECOVERY.json",
+        "features/runtime-adapters/s4c/FINAL-BROWSER-LOCATOR.json",
+        "features/runtime-adapters/s4c/WORKSPACE-HANDOFF-LOCAL-VALIDATION.json",
+        "features/runtime-adapters/s4c/FINAL-LIVE-ACCEPTANCE.md",
+        "features/runtime-adapters/s4c/ATTEMPT6-ACCEPTANCE-CRITERION-REVIEW.md",
+        "features/runtime-adapters/s4c/POST-SEMANTIC-READBACK.json",
+        "features/runtime-adapters/s4c/QA-NETWORK-ROOT-CAUSE.md",
+        "docs/evidence/s4c-live-full-attempt6.json",
+        "docs/evidence/s4c-attempt6-semantic-readback.json",
+        "docs/evidence/s4c-live-cancel-supplement.json",
+        "DEVELOPMENT_GUIDE.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/assets/harness-prepare.py",
+        "scripts/copy-sandbox-asset.mjs",
+        "packages/shared/src/model-metadata.ts",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "playwright.personal.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".env.example",
+        "playwright.codex.config.ts",
+        "packages/sandbox/src/__tests__/fixtures/codex-s4b-derived.json",
+        "packages/sandbox/assets/web-mcp-server.ts",
+        "scripts/build-web-mcp-asset.mjs",
+        "playwright.mcp.config.ts",
+        "playwright.opencode.config.ts"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:mcp",
+        "test:web",
+        "test:e2e",
+        "test:e2e:mcp",
+        "test:e2e:preparation",
+        "test:e2e:personal:local",
+        "test:e2e:codex",
+        "typecheck",
+        "build:api",
+        "build:web",
+        "test:e2e:opencode"
+      ],
+      "mode": "S4c OpenCode ebd3986 integrated; exact local gates/scoped live accepted integrated verification only via generated feature-hashes/docs:check; personal48/keyless3step/exact51byte source-reference OR evidence/cancel native marker+404; original attempt6 driverFAIL retained; no native skill-tool/discovery/all-skills or inherited-cwd-only claim; zero web receipts; observed integration baseline2026-10-15 main S5a54c314; subsequent activation requires ops receipt"
     }
   ]
 }

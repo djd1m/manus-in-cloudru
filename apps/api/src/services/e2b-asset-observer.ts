@@ -18,13 +18,13 @@ export async function observeAssetControl(asset: RuntimeAsset, control: AssetCon
   const [tags, status] = deadlineAt ? await withinDeadline(check, deadlineAt) : await check();
   if (tags.find((item) => item.tag === tag)?.buildId !== asset.expectedBuildId || status.templateID !== asset.expectedTemplateId || status.buildID !== asset.expectedBuildId || status.status !== 'ready') throw new Error('Runtime asset changed');
 }
-export async function observeGuest(asset: RuntimeAsset, sandbox: E2BSandbox, control: AssetControl, deadlineAt?: number, runtimeId: 'claude' | 'codex' = 'claude') {
+export async function observeGuest(asset: RuntimeAsset, sandbox: E2BSandbox, control: AssetControl, deadlineAt?: number, runtimeId: 'claude' | 'codex' | 'opencode' = 'claude') {
   if (!sandbox.getInfo) throw new Error('Sandbox identity unavailable');
   const info = deadlineAt ? await withinDeadline(() => sandbox.getInfo!(), deadlineAt) : await sandbox.getInfo();
   if (info.templateId !== asset.expectedTemplateId) throw new Error('Sandbox template mismatch');
   await observeAssetControl(asset, control, deadlineAt);
-  const native = runtimeId === 'codex' ? 'codex' : 'claude-code';
-  const cli = runtimeId === 'codex' ? 'codex' : 'claude';
+  const native = runtimeId === 'codex' ? 'codex' : runtimeId === 'opencode' ? 'opencode' : 'claude-code';
+  const cli = runtimeId === 'codex' ? 'codex' : runtimeId === 'opencode' ? 'opencode' : 'claude';
   const probeWork = () => sandbox.commands.run(`test "$(cat /opt/e2b-agent/runtime)" = ${native} && test "\${E2B_AGENT_RUNTIME:-${native}}" = ${native} && test -f /opt/e2b-agent/run-agent.py && test ! -L /opt/e2b-agent/run-agent.py && test -f /opt/e2b-agent/configure.py && test ! -L /opt/e2b-agent/configure.py && test "$(stat -c %s /opt/e2b-agent/run-agent.py)" -le 262144 && test "$(stat -c %s /opt/e2b-agent/configure.py)" -le 262144 && sha256sum /opt/e2b-agent/run-agent.py /opt/e2b-agent/configure.py && ${cli} --version`, { timeoutMs: deadlineAt ? Math.min(10000, Math.max(1, deadlineAt - Date.now())) : 10000 });
   const probe = deadlineAt ? await withinDeadline(probeWork, deadlineAt) : await probeWork();
   if (probe.exitCode !== 0 || probe.stdout.length > 4096) throw new Error('Runtime asset probe failed');

@@ -28,6 +28,7 @@ describe('source staging', () => {
     expect(written.get(`/workspace/.manus/harness/${revisionId}/source/references/notes.md`)).toEqual(Buffer.from('fixture-marker-2'));
     const context = generateClaudeMd(task, 60000);
     expect(context).toContain(`/workspace/.manus/harness/${revisionId}/source/SKILL.md`);
+    expect(context).toContain('от расположения выбранного файла');
     expect(context).toContain('extra');
   });
   it('refuses traversal at the staging boundary', async () => {

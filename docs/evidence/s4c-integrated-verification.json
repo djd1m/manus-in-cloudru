@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "sourceCandidate": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "integrationParent": "92818e1",
+  "scope": "Exact59 product files plus canonical OpenSpec integration; no provider or live E2B calls in automated gates",
+  "commands": [
+    "test:api",
+    "test:db",
+    "test:sandbox",
+    "typecheck",
+    "test:web",
+    "test:e2e",
+    "build:web",
+    "build:api",
+    "test:e2e:preparation",
+    "test:e2e:personal:local",
+    "test:e2e:codex",
+    "test:mcp",
+    "test:e2e:mcp",
+    "test:e2e:opencode"
+  ],
+  "distinctCommandCount": 14,
+  "log": "/tmp/manus-s4c-main-docs-record.log",
+  "logSha256": "60cfe1c3b529107875931f3a2b0a0879812f4784168cb79689fddd1ea360ac2d",
+  "schema": "s4c_main_verify_20261015",
+  "connectionLimit": 2,
+  "apiSandboxWorkers": 2,
+  "docsCheck": {
+    "status": "PASS",
+    "features": 13,
+    "acceptanceIds": 72
+  },
+  "knownGeneratedOutputsRestored": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json",
+    "docs/evidence/workspace-desktop.png",
+    "docs/evidence/workspace-mobile.png"
+  ],
+  "mainActivation": "Not performed by verification; separate operational receipt required"
+}

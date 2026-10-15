@@ -19,7 +19,8 @@ describe('fixed runtime configuration', () => {
       expect(configs.codex.asset).toBeNull();
       expect(getRuntimeDescriptor('codex').nativeId).toBe('codex');
       expect(getRuntimeDescriptor('codex').adapterVersion).toBe('s4b-codex-shell-v2');
-      expect(() => getRuntimeDescriptor('opencode')).toThrow();
+      expect(getRuntimeDescriptor('opencode').nativeId).toBe('opencode');
+      expect(() => getRuntimeDescriptor('hermes' as never)).toThrow();
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
   it('parses the two bounded assets independently', () => {

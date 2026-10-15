@@ -21,7 +21,7 @@ export async function harnessLibraryRoutes(app: FastifyInstance, opts: { library
       ...(opts.runtimeStatus === 'unavailable' ? { reason: 'Сервер E2B не настроен' } : {}),
       ...(opts.runtimeStatus === 'demo' ? { reason: 'Только тестовая среда без FM/E2B' } : {}) },
     { id: 'codex', label: 'Codex', status: opts.library.codexAvailable() ? opts.runtimeStatus : 'unavailable', reason: opts.library.codexAvailable() ? null : 'Codex asset не настроен' },
-    { id: 'opencode', label: 'OpenCode', status: 'pending', reason: 'Адаптер появится в следующем этапе' },
+    { id: 'opencode', label: 'OpenCode', status: opts.library.opencodeAvailable() ? opts.runtimeStatus : 'unavailable', reason: opts.library.opencodeAvailable() ? null : 'OpenCode asset не настроен' },
     { id: 'hermes', label: 'Hermes', status: 'pending', reason: 'Адаптер появится в следующем этапе' },
   ] }));
   app.get('/harnesses', { preHandler: [app.authenticate] }, async (req) => opts.library.list(req.user!.id));
@@ -48,7 +48,7 @@ export async function harnessLibraryRoutes(app: FastifyInstance, opts: { library
     return reply.status(204).send();
   });
   app.put('/runtime-preferences', { preHandler: [app.authenticate] }, async (req) => {
-    const body = z.object({ runtimeId: z.enum(['claude', 'codex']), harnessId: z.string().uuid().nullable().optional(), expectedVersion: z.number().int().positive(), makeGlobal: z.boolean().optional() }).parse(req.body);
+    const body = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode']), harnessId: z.string().uuid().nullable().optional(), expectedVersion: z.number().int().positive(), makeGlobal: z.boolean().optional() }).parse(req.body);
     return opts.library.setDefault(req.user!.id, body.harnessId ?? null, body.expectedVersion, body.runtimeId, body.makeGlobal ?? true);
   });
 }

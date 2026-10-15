@@ -22,7 +22,7 @@ run(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'
 for (const file of ['fm-settings-db.test.ts', 'harness-selection.test.ts', 'harness-library.test.ts',
   'harness-http-db.test.ts', 'harness-import-db.test.ts', 'harness-validation-db.test.ts',
   'personal-runtime-validation.test.ts', 'personal-runtime-validation-db.test.ts',
-  'runtime-launch.test.ts', 'runtime-settings-db.test.ts', 'codex-runtime-db.test.ts',
+  'runtime-launch.test.ts', 'runtime-settings-db.test.ts', 'codex-runtime-db.test.ts', 'opencode-runtime-db.test.ts',
   'web-budget-db.test.ts', 'web-capability-db.test.ts', 'web-capability-races-db.test.ts']) {
   run('npm', ['run', 'test', '-w', '@manusru/api', '--', file]);
 }

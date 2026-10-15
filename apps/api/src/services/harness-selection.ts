@@ -15,11 +15,11 @@ export interface SelectedTaskInput {
   userId: string; text: string; template: string | null; executionMode: 'live' | 'demo';
   selection: ExecutionSelection; templateReference: string; modelId: string; taskTimeoutMs?: number; preparationAvailable?: boolean;
   preparationConfig?: PreparationConfig;
-  runtimeId?: 'claude' | 'codex';
+  runtimeId?: 'claude' | 'codex' | 'opencode';
 }
 
 export async function createSelectedTask(db: PrismaClient, input: SelectedTaskInput) {
-  if (input.runtimeId === 'codex' || input.selection.runtimeId === 'codex') throw new HarnessConflict('Codex requires personal runtime admission');
+  if (input.runtimeId === 'codex' || input.selection.runtimeId === 'codex' || input.runtimeId === 'opencode' || input.selection.runtimeId === 'opencode') throw new HarnessConflict('Native runtime requires personal runtime admission');
   const result = await db.$transaction((tx) => createSelectedTaskInTransaction(tx, input));
   // The direct legacy helper is Claude-only; Codex admission uses the
   // transaction helper and replaces the task's nullable snapshot with v5.
@@ -34,7 +34,7 @@ export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClie
     }
     const explicit = input.selection.runtimeId != null;
     const runtimeId = input.runtimeId ?? (input.selection.runtimeId ?? preference.runtimeId);
-    if (runtimeId !== 'claude' && runtimeId !== 'codex' || (explicit && input.selection.runtimeId !== runtimeId)) throw new HarnessConflict('Среда недоступна');
+    if (runtimeId !== 'claude' && runtimeId !== 'codex' && runtimeId !== 'opencode' || (explicit && input.selection.runtimeId !== runtimeId)) throw new HarnessConflict('Среда недоступна');
     const revisionId = explicit ? input.selection.harnessRevisionId! : undefined;
     const harness = explicit
       ? await tx.harness.findFirst({ where: { userId: input.userId, deletedAt: null, currentRevisionId: revisionId } })
@@ -71,7 +71,7 @@ export async function createSelectedTaskInTransaction(tx: Prisma.TransactionClie
       harnessRevisionId: revision.id, instructionDigest: revision.digest, instructions: revision.instructions,
       sourceBinding, recipe, preparationFingerprint: fingerprint, preparationValidationId: validation?.id ?? null,
       preparationMaxMs: recipe ? preparation!.maxMs : null };
-    const snapshot: ExecutionSnapshot | null = runtimeId === 'codex' ? null : recipe && asset && validation ? {
+    const snapshot: ExecutionSnapshot | null = runtimeId === 'codex' || runtimeId === 'opencode' ? null : recipe && asset && validation ? {
       ...common, schemaVersion: 3, adapterVersion: 's3-claude-preparation', recipe, asset,
       sourceBinding,
       preparationValidationId: validation.id, preparationFingerprint: fingerprint!, preparationMaxMs: preparation!.maxMs, networkProfile: 'npm-bootstrap-v1',

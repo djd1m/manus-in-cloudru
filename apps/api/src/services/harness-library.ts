@@ -31,6 +31,7 @@ export class HarnessLibrary {
     private readonly preparationConfig?: PreparationConfig, private readonly runtimeConfigs?: RuntimeConfigs) {}
 
   codexAvailable() { return Boolean(this.runtimeConfigs?.codex.asset); }
+  opencodeAvailable() { return Boolean(this.runtimeConfigs?.opencode.asset); }
 
   async list(userId: string) {
     return this.db.$transaction(async (tx) => {
@@ -49,8 +50,8 @@ export class HarnessLibrary {
         const revision = h.revisions.find((r) => r.id === h.currentRevisionId);
         const recipe = revision && currentRecipe(revision.recipe);
         if (!this.preparationRuntimeAvailable || !revision || !recipe || !model || metadataReason) return [];
-        return (['claude', 'codex'] as const).flatMap((id) => {
-          const selected = id === 'claude' ? config : this.runtimeConfigs?.codex;
+        return (['claude', 'codex', 'opencode'] as const).flatMap((id) => {
+          const selected = id === 'claude' ? config : this.runtimeConfigs?.[id];
           return selected?.asset && selected.asset.helperSha256 === helperDigest() && (id !== 'claude' || !this.templateReference || selected.asset.selector === this.templateReference)
             ? [preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: revision.source?.contentDigest ?? null,
               entries: revision.selectedSourceEntries as string[], asset: selected.asset, modelId: model.model, runtimeId: id })] : [];
@@ -75,7 +76,11 @@ export class HarnessLibrary {
           const codexFingerprint = this.preparationRuntimeAvailable && recipe && codexAsset && model && !metadataReason && codexAsset.helperSha256 === helperDigest()
             ? preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: currentRevision.source?.contentDigest ?? null,
               entries: currentRevision.selectedSourceEntries as string[], asset: codexAsset, modelId: model.model, runtimeId: 'codex' }) : null;
-          const forRuntime = (runtimeId: 'claude' | 'codex', activeFingerprint: string | null) => active.find((v) => {
+          const opencodeAsset = this.runtimeConfigs?.opencode.asset;
+          const opencodeFingerprint = this.preparationRuntimeAvailable && recipe && opencodeAsset && model && !metadataReason && opencodeAsset.helperSha256 === helperDigest()
+            ? preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: currentRevision.source?.contentDigest ?? null,
+              entries: currentRevision.selectedSourceEntries as string[], asset: opencodeAsset, modelId: model.model, runtimeId: 'opencode' }) : null;
+          const forRuntime = (runtimeId: SupportedRuntimeId, activeFingerprint: string | null) => active.find((v) => {
             const expected = v.expectedConfig as { runtimeId?: unknown } | null;
             return (expected?.runtimeId ?? 'claude') === runtimeId && v.revision.harnessId === h.id
               && (!['succeeded', 'failed', 'cancelled', 'timed_out'].includes(v.status) || ['pending', 'failed', 'unknown'].includes(v.cleanupState));
@@ -86,7 +91,9 @@ export class HarnessLibrary {
           }) ?? null;
           const recent = forRuntime('claude', fingerprint);
           const codexValidation = forRuntime('codex', codexFingerprint);
-          return { ...h, currentRevision, codexPreparation: { fingerprint: codexFingerprint, eligible: codexFingerprint ? eligibleFingerprints.has(codexFingerprint) : false,
+          const opencodeValidation = forRuntime('opencode', opencodeFingerprint);
+          return { ...h, currentRevision, opencodePreparation: { fingerprint: opencodeFingerprint, eligible: opencodeFingerprint ? eligibleFingerprints.has(opencodeFingerprint) : false,
+            validation: opencodeValidation ? { id: opencodeValidation.id, status: opencodeValidation.status, cleanupState: opencodeValidation.cleanupState } : null }, codexPreparation: { fingerprint: codexFingerprint, eligible: codexFingerprint ? eligibleFingerprints.has(codexFingerprint) : false,
             validation: codexValidation ? { id: codexValidation.id, status: codexValidation.status, cleanupState: codexValidation.cleanupState } : null }, preparation: { fingerprint, eligible: checked,
             validation: recent ? { id: recent.id, status: recent.status, cleanupState: recent.cleanupState } : null } };
         }) };

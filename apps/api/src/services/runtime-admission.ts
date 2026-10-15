@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@manusru/db';
-import { CLAUDE_ADAPTER_VERSION, CLAUDE_PARSER_VERSION, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema,
+import { CLAUDE_ADAPTER_VERSION, CLAUDE_PARSER_VERSION, OPENCODE_ADAPTER_VERSION, OPENCODE_PARSER_VERSION,
+  OPENCODE_OUTPUT_TOKEN_BUDGET, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema, ExecutionSnapshotV6Schema,
   MODEL_METADATA_VERSION, RuntimeAssetSchema, executionMaterialOf, modelContextLength, type ExecutionSnapshot } from '@manusru/shared';
 import { helperDigest, webMcpAssetDigest, webMcpConfigDigest } from '@manusru/sandbox';
 import { loadWebCapabilityPolicy } from './web-policy.js';
@@ -20,7 +21,8 @@ const CLEANUP_FAILED_REASON = 'Очистка среды не завершена
 export function runtimeIdentityMatches(snapshot: unknown, model: string, templateReference: string, config: PreparationConfig,
   authority?: { checkId: string; settingsVersion: number; configurationGeneration: string }, runtimeId: SupportedRuntimeId = 'claude') {
   if (!config.asset || config.asset.selector !== templateReference || config.asset.helperSha256 !== helperDigest()) return false;
-  const parsed = runtimeId === 'claude' ? ExecutionSnapshotV4Schema.safeParse(snapshot) : ExecutionSnapshotV5Schema.safeParse(snapshot);
+  const parsed = runtimeId === 'claude' ? ExecutionSnapshotV4Schema.safeParse(snapshot) : runtimeId === 'codex'
+    ? ExecutionSnapshotV5Schema.safeParse(snapshot) : ExecutionSnapshotV6Schema.safeParse(snapshot);
   if (!parsed.success || parsed.data.purpose !== 'runtime_validation' || executionMaterialOf(parsed.data) !== null) return false;
   const currentContext = modelContextLength(model);
   if (currentContext === null) return false;
@@ -29,6 +31,7 @@ export function runtimeIdentityMatches(snapshot: unknown, model: string, templat
     && candidate.registryVersion === registryVersion(templateReference)
     && candidate.modelId === model && candidate.contextLength === currentContext
     && candidate.modelMetadataVersion === MODEL_METADATA_VERSION
+    && (runtimeId !== 'opencode' || ('outputTokenBudget' in candidate && candidate.outputTokenBudget === OPENCODE_OUTPUT_TOKEN_BUDGET))
     && candidate.adapterVersion === getRuntimeDescriptor(runtimeId).adapterVersion && candidate.parserVersion === getRuntimeDescriptor(runtimeId).parserVersion
     && (!authority || (candidate.authorization.checkId === authority.checkId
       && candidate.authorization.settingsVersion === authority.settingsVersion
@@ -71,7 +74,7 @@ export async function authorizeRuntimeLaunch(db: PrismaClient, fmSettings: FmSet
     await lockHarnessOwner(tx, input.userId);
     const preference = await ensureBase(tx, input.userId);
     const runtimeId: string = input.selection.runtimeId ?? preference.runtimeId;
-    if (runtimeId !== 'claude' && runtimeId !== 'codex') throw new RuntimeUnavailable('Среда недоступна');
+    if (runtimeId !== 'claude' && runtimeId !== 'codex' && runtimeId !== 'opencode') throw new RuntimeUnavailable('Среда недоступна');
     const config = 'claude' in configs ? configs[runtimeId] : configs;
     const templateReference = config.asset?.selector ?? input.templateReference;
     const { setting, check, fm } = await requirePersonalReady(tx, input.userId, templateReference, config, runtimeId);
@@ -98,7 +101,10 @@ export async function authorizeRuntimeLaunch(db: PrismaClient, fmSettings: FmSet
         webAvailable = (spent._sum.searchUnits ?? 0) < account.searchCap && (spent._sum.fetchUnits ?? 0) < account.fetchCap;
       }
     }
-    const snapshot: ExecutionSnapshot = runtimeId === 'codex'
+    const snapshot: ExecutionSnapshot = runtimeId === 'opencode'
+      ? { ...common, schemaVersion: 6, runtimeId, adapterVersion: OPENCODE_ADAPTER_VERSION,
+        parserVersion: OPENCODE_PARSER_VERSION, outputTokenBudget: OPENCODE_OUTPUT_TOKEN_BUDGET, material }
+      : runtimeId === 'codex'
       ? { ...common, schemaVersion: 5, runtimeId, adapterVersion: 's4b-codex-shell-v2', parserVersion: 's4b-codex-json', material }
       : { ...common, schemaVersion: 4, runtimeId, adapterVersion: CLAUDE_ADAPTER_VERSION, parserVersion: CLAUDE_PARSER_VERSION, executionPlan: plan!,
         ...(webAvailable ? { web: { version: 1 as const,
@@ -133,10 +139,15 @@ export async function startPersonalCheck(db: PrismaClient, fmSettings: FmSetting
       asset: config.asset, nonce,
       authorization: { checkId, settingsVersion: setting.settingsVersion,
         configurationGeneration: fm.configurationGeneration } };
-    const snapshot: ExecutionSnapshot = runtimeId === 'codex'
+    const snapshot: ExecutionSnapshot = runtimeId === 'opencode'
+      ? { ...common, schemaVersion: 6, runtimeId, adapterVersion: OPENCODE_ADAPTER_VERSION,
+        parserVersion: OPENCODE_PARSER_VERSION, outputTokenBudget: OPENCODE_OUTPUT_TOKEN_BUDGET, material: null }
+      : runtimeId === 'codex'
       ? { ...common, schemaVersion: 5, runtimeId, adapterVersion: 's4b-codex-shell-v2', parserVersion: 's4b-codex-json', material: null }
       : { ...common, schemaVersion: 4, runtimeId, adapterVersion: CLAUDE_ADAPTER_VERSION, parserVersion: CLAUDE_PARSER_VERSION, executionPlan: null };
-    const text = runtimeId === 'codex'
+    const text = runtimeId === 'opencode'
+      ? 'Use your bash shell tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.'
+      : runtimeId === 'codex'
       ? 'Use your shell command tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.'
       : 'Use the Bash tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.';
     const task = await tx.task.create({ data: { userId, purpose: 'runtime_validation', inputText: text,

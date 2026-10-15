@@ -19,6 +19,11 @@ function makeTask(overrides: Partial<TaskInput> = {}): TaskInput {
 
 describe('generateClaudeMd', () => {
   describe('generic task (template: null)', () => {
+    it('uses the selected handoff cwd while preserving the legacy workspace default', () => {
+      expect(generateClaudeMd(makeTask(), DEFAULT_TASK_TIMEOUT_MS)).toContain('Рабочая директория: `/workspace/`');
+      expect(generateClaudeMd(makeTask(), DEFAULT_TASK_TIMEOUT_MS, 'owner/model', '/workspace/qa-opencode'))
+        .toContain('Рабочая директория: `/workspace/qa-opencode/`');
+    });
     it('includes the task text verbatim', () => {
       const task = makeTask({ text: 'Analyse sales data for Q1' });
       const md = generateClaudeMd(task, DEFAULT_TASK_TIMEOUT_MS);

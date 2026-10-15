@@ -8,7 +8,7 @@ function validPath(path: string) {
   return path.length > 0 && Buffer.byteLength(path) <= 512 && !path.startsWith('/') && !/[\\\u0000-\u001f\u007f]/u.test(path)
     && !/^[A-Za-z]:/.test(path) && path.split('/').every((p) => p && p !== '.' && p !== '..');
 }
-function shellQuote(value: string) { return "'" + value.replaceAll("'", "'\\''") + "'"; }
+export function shellQuote(value: string) { return "'" + value.replaceAll("'", "'\\''") + "'"; }
 export async function stageHarnessSource(sandbox: E2BSandbox, task: TaskInput) {
   const source = task.harnessSource;
   if (!source) return;

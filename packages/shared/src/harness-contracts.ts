@@ -1,6 +1,7 @@
 import { HarnessRecipeSchema, RuntimeAssetSchema } from './harness-preparation-contracts.js';
 import { z } from 'zod';
 import { ExecutionSnapshotV5Schema } from './codex-execution-contracts.js';
+import { ExecutionSnapshotV6Schema } from './opencode-execution-contracts.js';
 import { TaskWebBindingSchema } from './web-capability-contracts.js';
 
 export const ExecutionSnapshotV1Schema = z.object({
@@ -53,15 +54,15 @@ export const ExecutionSnapshotV4Schema = z.object({
 }).superRefine((value, ctx) => {
   if (value.purpose !== 'user' && value.web) ctx.addIssue({ code: 'custom', message: 'Validation cannot have web capability' });
 });
-export const ExecutionSnapshotSchema = z.union([ExecutionPlanSchema, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema]);
+export const ExecutionSnapshotSchema = z.union([ExecutionPlanSchema, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema, ExecutionSnapshotV6Schema]);
 export type ExecutionSnapshot = z.infer<typeof ExecutionSnapshotSchema>;
 export type ExecutionPlan = z.infer<typeof ExecutionPlanSchema>;
 export function executionPlanOf(snapshot: ExecutionSnapshot | undefined): ExecutionPlan | null {
-  return snapshot?.schemaVersion === 4 ? snapshot.executionPlan : snapshot?.schemaVersion === 5 ? null : snapshot ?? null;
+  return snapshot?.schemaVersion === 4 ? snapshot.executionPlan : snapshot?.schemaVersion === 5 || snapshot?.schemaVersion === 6 ? null : snapshot ?? null;
 }
 
 export const ExecutionSelectionSchema = z.object({
-  runtimeId: z.enum(['claude', 'codex']).nullable().optional(),
+  runtimeId: z.enum(['claude', 'codex', 'opencode']).nullable().optional(),
   harnessRevisionId: z.string().uuid().nullable().optional(),
   preferenceVersion: z.number().int().positive().optional(),
 }).superRefine((value, ctx) => {

@@ -1,0 +1,349 @@
+{
+  "schema": "s4c-live-qa/1",
+  "codeSha": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+  "operatorAssetRevision": "s4c-qa-ebd3986-opencode",
+  "contractStatus": "Reviewed ebd3986 source and actual owned listeners; root authorized attempt6 max3 appadmissions plus1preparation",
+  "nativeModelRequestCount": "Not observed at HTTP boundary",
+  "startedAt": "2026-10-15T06:59:29.203Z",
+  "scope": "OpenCode personal probe, selected reference/multi-skill recipe task and cancellation",
+  "checks": [
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_personal-check-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_native_authority",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_personal",
+      "status": "PASS"
+    },
+    {
+      "name": "opencode_personally_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "manual_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "default_mutation_success",
+      "status": "PASS"
+    },
+    {
+      "name": "chosen_opencode_default",
+      "status": "PASS"
+    },
+    {
+      "name": "default_does_not_stale_check",
+      "status": "PASS"
+    },
+    {
+      "name": "global_default_preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_owned_source_binding",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_recipe-validation-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_check_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "validation_exact_revision",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_preparation_pass",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_preparation",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_selected-task-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_completed",
+      "status": "PASS"
+    },
+    {
+      "name": "exact_reference_artifact",
+      "status": "PASS"
+    },
+    {
+      "name": "native_shell_arguments_parse",
+      "status": "PASS"
+    },
+    {
+      "name": "native_bare_wrapper_without_repair",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_native_source_semantics",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "personal",
+      "id": "90f7d506-c961-43b6-9147-f84bea4cbf27",
+      "sandboxId": "i4gnfexfo2f4ufdaux1h8",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    },
+    {
+      "kind": "preparation",
+      "id": "24df2eb8-c9d6-49c1-ab5d-266b8e5495b1",
+      "sandboxId": "innm4yng3y7eksc43tzc1",
+      "status": "succeeded",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "fmTaskAdmissions": 2,
+  "preparationAdmissions": 1,
+  "priorRunAccounting": {
+    "previousAppAdmissions": 6,
+    "previousDirectFmDiagnostics": 1,
+    "previousCredentialedNativeDiagnostics": 2
+  },
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "browser-registration",
+      "at": "2026-10-15T06:59:29.203Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-15T06:59:30.097Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-15T06:59:30.374Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-15T06:59:30.493Z"
+    },
+    {
+      "name": "manual-default-preservation",
+      "at": "2026-10-15T06:59:40.973Z"
+    },
+    {
+      "name": "source-import",
+      "at": "2026-10-15T06:59:41.160Z"
+    },
+    {
+      "name": "recipe-editor",
+      "at": "2026-10-15T06:59:41.331Z"
+    },
+    {
+      "name": "recipe-validation-admit",
+      "at": "2026-10-15T06:59:41.497Z"
+    },
+    {
+      "name": "recipe-validation-settle",
+      "at": "2026-10-15T06:59:41.571Z"
+    },
+    {
+      "name": "selected-task-admit",
+      "at": "2026-10-15T06:59:50.032Z"
+    },
+    {
+      "name": "selected-task-settle",
+      "at": "2026-10-15T06:59:50.176Z"
+    },
+    {
+      "name": "selected-artifact-download",
+      "at": "2026-10-15T07:00:25.589Z"
+    },
+    {
+      "name": "native-command-audit",
+      "at": "2026-10-15T07:00:25.644Z"
+    }
+  ],
+  "qaUserId": "c372df27-8bf6-4ca0-83f3-bc69144bcfc6",
+  "defaultBeforeTask": {
+    "userId": "c372df27-8bf6-4ca0-83f3-bc69144bcfc6",
+    "runtimeId": "claude",
+    "harnessId": "fc6cf8b0-7610-462b-85de-9e007af78967",
+    "version": 2
+  },
+  "openCodeDefaultBeforeTask": "08593fd0-716c-4141-b89d-503594265f22",
+  "harnessId": "184ab74c-48a4-437e-be89-5b2085d25287",
+  "validatedRevisionId": "99bd950b-9c02-4bc2-8052-8e11d410df92",
+  "preparation": {
+    "id": "24df2eb8-c9d6-49c1-ab5d-266b8e5495b1",
+    "fingerprint": "26eefd0ab4f7c99f7e5f510188fc4c98ef3dd520cd0a686954a2a0dfd866128c",
+    "status": "succeeded",
+    "currentStep": 3,
+    "exitCode": 0,
+    "keylessAssertionsObserved": true
+  },
+  "artifact": {
+    "bytes": 51,
+    "sha256": "1ae331d0f0ecb17afa4cf7dbf8cd4d1f25e27c05c88654381469fb07f0363270",
+    "expectedSha256": "1ae331d0f0ecb17afa4cf7dbf8cd4d1f25e27c05c88654381469fb07f0363270"
+  },
+  "nativeAudit": {
+    "shellCalls": 8,
+    "bareWrapperExitZero": true,
+    "noCommandTextRepair": true,
+    "wrapperContextValid": true,
+    "wrapperExplicitDirectorySelection": true,
+    "cwdEvidenceScope": "Validated recipe cwd, fresh-task recipe rerun and wrapper PWD assertion; explicit native directory selection allowed only for that exact validated path. No absent-override or inherited-cwd claim.",
+    "selectedNativeContentObserved": false,
+    "explicitWorkdirPresent": true,
+    "explicitEnvironmentPresent": false,
+    "commandShapes": [
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": true,
+        "bareWrapper": true,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      },
+      {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "noRepair": true
+      }
+    ],
+    "toolArgumentVisibility": "Only retained normalized fields inspected; no claim about dropped native arguments.",
+    "supportingSkillScope": "Two distinct supporting files plus selected file asserted in one native root; semantic consumption of every passive skill not claimed."
+  },
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "native-command-audit",
+  "failedCheck": "selected_native_source_semantics",
+  "qaDataPreserved": true,
+  "finalCleanup": [
+    {
+      "sandboxId": "i4gnfexfo2f4ufdaux1h8",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "innm4yng3y7eksc43tzc1",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ioftd2az2apqmjb08tuxi",
+      "httpStatus": 404
+    }
+  ],
+  "reconciledOwnedTaskAdmissions": 2,
+  "admissionAcknowledgementGap": false,
+  "unresolvedOwnedIds": [],
+  "lateUnconfirmedSandboxIds": [],
+  "unresolvedOwnedCount": 0,
+  "allOwnedAbsent": true,
+  "completedAt": "2026-10-15T07:00:25.782Z"
+}

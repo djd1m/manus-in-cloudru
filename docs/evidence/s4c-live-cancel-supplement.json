@@ -1,0 +1,141 @@
+{
+  "schema": "s4c-live-qa/1",
+  "codeSha": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+  "operatorAssetRevision": "s4c-qa-ebd3986-opencode",
+  "contractStatus": "Root reviewed cancellation-only ebd3986/e2f binding; exactly one new task for existing attempt6 owner after fresh guards, priorapp8",
+  "nativeModelRequestCount": "Not observed at HTTP boundary",
+  "startedAt": "2026-10-15T09:16:22.661Z",
+  "scope": "One cancellation-only task using existing attempt6 QA owner/readiness; no registration/check/preparation/source starts",
+  "checks": [
+    {
+      "name": "existing_owner_settled",
+      "status": "PASS"
+    },
+    {
+      "name": "reused_session_owner",
+      "status": "PASS"
+    },
+    {
+      "name": "existing_opencode_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "existing_model_m25",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_only_admission_budget",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_window",
+      "status": "PASS"
+    },
+    {
+      "name": "opencode_cancel_interrupted",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_cancel-task",
+      "status": "PASS"
+    },
+    {
+      "name": "final_budget",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_no_web_binding",
+      "status": "PASS"
+    },
+    {
+      "name": "cancel_exact_runtime_model",
+      "status": "PASS"
+    },
+    {
+      "name": "final_zero_web_receipts",
+      "status": "PASS"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "cancel-task",
+      "id": "aa4f3802-4069-4bea-a0e4-019a04756118",
+      "sandboxId": "iqc7bsifu24rg332nxdoc",
+      "status": "interrupted",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "fmTaskAdmissions": 1,
+  "preparationAdmissions": 0,
+  "priorRunAccounting": {
+    "previousAppAdmissions": 8,
+    "previousDirectFmDiagnostics": 1,
+    "previousCredentialedNativeDiagnostics": 2
+  },
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "owned-session-reuse",
+      "at": "2026-10-15T09:16:22.662Z"
+    },
+    {
+      "name": "cancel-task-admit",
+      "at": "2026-10-15T09:16:23.760Z"
+    },
+    {
+      "name": "cancel-task-interrupt",
+      "at": "2026-10-15T09:16:36.275Z"
+    }
+  ],
+  "qaUserId": "c372df27-8bf6-4ca0-83f3-bc69144bcfc6",
+  "previousAppAdmissions": 8,
+  "factoryPolicy": {
+    "parsedConfigPolicy": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "ordinaryFactoryNetwork": {
+      "allowOut": [
+        "37.44.197.215/32",
+        "8.8.8.8/32"
+      ],
+      "denyOut": [
+        "0.0.0.0/0"
+      ],
+      "allowPublicTraffic": false
+    },
+    "realSdkCreateCalled": false,
+    "mode": "live"
+  },
+  "existingCheckId": "8a6a18e7-c3d8-47b9-b2b8-61063f83c7e5",
+  "existingCheckedAt": "2026-10-15T06:59:39.956Z",
+  "cancelStart": {
+    "taskId": "aa4f3802-4069-4bea-a0e4-019a04756118",
+    "sandboxId": "iqc7bsifu24rg332nxdoc",
+    "markerObserved": true,
+    "signal": "owned native-written file, not completed tool_call"
+  },
+  "status": "PASS",
+  "cumulativeAppAdmissions": 9,
+  "qaDataPreserved": true,
+  "finalCleanup": [
+    {
+      "sandboxId": "iqc7bsifu24rg332nxdoc",
+      "httpStatus": 404
+    }
+  ],
+  "reconciledOwnedTaskAdmissions": 1,
+  "admissionAcknowledgementGap": false,
+  "unresolvedOwnedIds": [],
+  "lateUnconfirmedSandboxIds": [],
+  "unresolvedOwnedCount": 0,
+  "allOwnedAbsent": true,
+  "completedAt": "2026-10-15T09:16:36.838Z"
+}

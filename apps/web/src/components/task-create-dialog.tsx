@@ -39,7 +39,7 @@ export function TaskCreateDialog() {
   const [personalStates, setPersonalStates] = useState<PersonalRuntimeState[]>([]);
   const [personalError, setPersonalError] = useState<string | null>(null);
   const personalRequest = useRef(0);
-  const targetRuntime = useRef<'claude' | 'codex'>('claude');
+  const targetRuntime = useRef<'claude' | 'codex' | 'opencode'>('claude');
   targetRuntime.current = selection?.runtimeId ?? library?.preference.runtimeId ?? 'claude';
 
   const refreshPersonal = useCallback(async () => {
@@ -94,7 +94,7 @@ export function TaskCreateDialog() {
     const requested = params.get('harnessRevisionId');
     if (!requested) return;
     const runtimeId = params.get('runtimeId');
-    const chosen = (runtimeId === 'claude' || runtimeId === 'codex') && library.harnesses.find((h) => h.currentRevision.id === requested && harnessEligibleForRuntime(h, runtimeId));
+    const chosen = (runtimeId === 'claude' || runtimeId === 'codex' || runtimeId === 'opencode') && library.harnesses.find((h) => h.currentRevision.id === requested && harnessEligibleForRuntime(h, runtimeId));
     if (chosen) setSelection({ runtimeId, harnessRevisionId: chosen.currentRevision.id, preferenceVersion: library.preference.version });
     else { setNeedsReselection(true); setError('Выбранные инструкции недоступны. Выберите актуальный набор.'); }
     const next = new URL(window.location.href); next.searchParams.delete('harnessRevisionId'); next.searchParams.delete('runtimeId');
@@ -140,7 +140,7 @@ export function TaskCreateDialog() {
       <Label htmlFor="task-text" className="mb-3 block text-sm font-medium">Что нужно сделать?</Label>
       <Textarea id="task-text" placeholder="Например: изучи рынок и подготовь краткий отчёт..." value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={10000} required className="resize-y border-0 px-0 shadow-none focus-visible:ring-0" />
       {configured === false && <div className="mt-3 flex items-start gap-2 rounded-lg bg-[#E8F8F0] p-3 text-sm"><KeyRound className="mt-0.5 h-4 w-4 shrink-0" /><span>Для запуска нужен ключ Cloud.ru Foundation Models. <Link href="/settings" className="font-semibold underline">Открыть настройки</Link></span></div>}
-      <div className="mt-4"><TaskExecutionPicker library={library} personalReady={Boolean(personal?.ready)} readyRuntimeIds={personalStates.filter((item) => item.ready && (item.runtimeId === 'claude' || item.runtimeId === 'codex')).map((item) => item.runtimeId as 'claude' | 'codex')} value={selection} onChange={(next) => { setSelection(next); setNeedsReselection(false); setError(null); }} /></div>
+      <div className="mt-4"><TaskExecutionPicker library={library} personalReady={Boolean(personal?.ready)} readyRuntimeIds={personalStates.filter((item) => item.ready && (item.runtimeId === 'claude' || item.runtimeId === 'codex' || item.runtimeId === 'opencode')).map((item) => item.runtimeId as 'claude' | 'codex' | 'opencode')} value={selection} onChange={(next) => { setSelection(next); setNeedsReselection(false); setError(null); }} /></div>
       {personal?.ready && <p className="mt-2 text-xs text-muted-foreground">Веб-доступ: {personal.web?.available ? 'доступен для обычной задачи Claude' : personal.web?.reason ?? 'состояние неизвестно; задача выполняется без веб-инструментов'}</p>}
       {libraryError && <div role="alert" className="mt-2 text-sm text-destructive">{libraryError} <Button type="button" variant="outline" onClick={() => void refreshLibrary()}>Повторить загрузку среды</Button></div>}
       {personalError && <div role="alert" className="mt-2 text-sm text-destructive">{personalError} <Button type="button" variant="outline" onClick={() => void refreshPersonal()}>Повторить загрузку проверки</Button></div>}

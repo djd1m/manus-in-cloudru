@@ -16,4 +16,10 @@ Canonical AC-052–058 map Codex runtime identity/defaults/material, native conf
 
 ## S5a scoped mapping
 
-AC-059–064 map Claude-only host authority, strict provider operations, durable accounting, cancellation/recovery, bounded relay and native source/artifact delivery to the [central map](../cloudru-manus-web/acceptance-map.md). [Contract](specs/claude-web-access/spec.md) and [ledger](../../../docs/evidence/claude-web-access-validation.md) bind source4af6bef and scoped live evidence; integrated gates pending and main remains S4b without web. SDK retained-memory and provider trust qualifications remain part of acceptance.
+AC-059–064 map Claude-only host authority, strict provider operations, durable accounting, cancellation/recovery, bounded relay and native source/artifact delivery to the [central map](../cloudru-manus-web/acceptance-map.md). [Contract](specs/claude-web-access/spec.md) and [ledger](../../../docs/evidence/claude-web-access-validation.md) bind accepted source4af6bef/published54c314 and scoped live evidence; S5a integrated verification and separate main cutover passed. SDK retained-memory and provider trust qualifications remain part of acceptance.
+
+## S4c scoped mapping
+
+AC-065–072 map owned readiness, defaults, v6/history, native config/handoff/source union, terminal truth and cleanup to the [central map](../cloudru-manus-web/acceptance-map.md) and [contract](specs/opencode-runtime/spec.md). Exactebd3986 local/scoped live acceptance preserves attempt6 FAIL; separate OR/readback/cancel evidence closes the agreed scope. Native skill-tool/discovery remains unproved. Integrated verification follows generated evidence and docs:check; observed integration baseline on2026-10-15 is S5a54c314.
+
+Verification authority: integrated verification is established only by the generated [feature-hashes record](../../../docs/evidence/feature-hashes.json) and `npm run docs:check`, not this static document. Operational baseline observed at integration on2026-10-15: [S5a54c314 cutover](../../../features/operations/s5a-release-staging/CUTOVER-RECEIPT.json). Subsequent activation is established by the latest applicable operations receipt; this document does not assert an S4c cutover.

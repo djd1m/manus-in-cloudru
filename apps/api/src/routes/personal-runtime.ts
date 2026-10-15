@@ -14,14 +14,15 @@ import type { RuntimeConfigs } from '../services/runtime-configs.js';
 import type { SupportedRuntimeId } from '../services/runtime-registry.js';
 import { getWebAvailability, type loadWebCapabilityPolicy } from '../services/web-policy.js';
 
-const runtimeId = z.object({ runtimeId: z.enum(['claude', 'codex']) });
+const runtimeId = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode']) });
 const checkId = z.object({ id: z.string().uuid() });
 
-export function personalRuntimeAssetAvailability(liveAvailable: boolean, config: PreparationConfig, templateReference: string) {
+export function personalRuntimeAssetAvailability(liveAvailable: boolean, config: PreparationConfig, templateReference: string,
+  runtimeId: SupportedRuntimeId = 'claude') {
   const available = Boolean(liveAvailable && config.asset && config.asset.selector === templateReference
     && config.asset.helperSha256 === helperDigest());
   return { available, reason: available ? null : !liveAvailable ? 'Реальная среда E2B недоступна'
-    : config.reason ?? 'Наблюдаемая сборка Claude недоступна' };
+    : config.reason ?? `Наблюдаемая сборка ${runtimeId === 'claude' ? 'Claude' : runtimeId === 'codex' ? 'Codex' : 'OpenCode'} недоступна` };
 }
 
 export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
@@ -30,9 +31,9 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
   runtimeConfigs?: RuntimeConfigs; templateReference: string; liveAvailable: boolean;
   webPolicy?: ReturnType<typeof loadWebCapabilityPolicy>;
 }) {
-  const configOf = (id: SupportedRuntimeId) => opts.runtimeConfigs?.[id] ?? (id === 'claude' ? opts.preparationConfig : { asset: null, maxMs: 900000, reason: 'Codex asset не настроен' });
+  const configOf = (id: SupportedRuntimeId) => opts.runtimeConfigs?.[id] ?? (id === 'claude' ? opts.preparationConfig : { asset: null, maxMs: 900000, reason: `${id === 'codex' ? 'Codex' : 'OpenCode'} asset не настроен` });
   const referenceOf = (id: SupportedRuntimeId) => configOf(id).asset?.selector ?? opts.templateReference;
-  const availability = (id: SupportedRuntimeId) => personalRuntimeAssetAvailability(opts.liveAvailable, configOf(id), referenceOf(id));
+  const availability = (id: SupportedRuntimeId) => personalRuntimeAssetAvailability(opts.liveAvailable, configOf(id), referenceOf(id), id);
   const owned = async (userId: string, id: string) => opts.db.personalRuntimeValidation.findFirst({
     where: { id, userId }, include: { task: true } });
   const dto = (setting: { enabled: boolean; settingsVersion: number; latestCheckId: string | null; defaultHarnessId: string | null },
@@ -59,7 +60,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     return { ...state, web: await getWebAvailability(opts.db, id, opts.webPolicy) };
   };
   app.get('/runtime-settings', { preHandler: [app.authenticate] }, async (req) => ({ runtimes: [await status(req.user!.id), await status(req.user!.id, 'codex'),
-    ...(['opencode', 'hermes'] as const).map((id) => ({ runtimeId: id, enabled: false, available: false, ready: false, reason: 'Ожидает следующего этапа' }))] }));
+    await status(req.user!.id, 'opencode'), { runtimeId: 'hermes', enabled: false, available: false, ready: false, reason: 'Ожидает следующего этапа' }] }));
   app.patch('/runtime-settings/:runtimeId', { preHandler: [app.authenticate] }, async (req, reply) => {
     const params = runtimeId.safeParse(req.params);
     const body = z.object({ enabled: z.boolean(), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
@@ -80,7 +81,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     }
   });
   app.post('/runtime-validations', { preHandler: [app.authenticate] }, async (req, reply) => {
-    const body = z.object({ runtimeId: z.enum(['claude', 'codex']), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
+    const body = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode']), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: 'VALIDATION_ERROR' });
     if (!availability(body.data.runtimeId).available) return reply.status(409).send({ error: 'RUNTIME_UNAVAILABLE', message: availability(body.data.runtimeId).reason });
     try {

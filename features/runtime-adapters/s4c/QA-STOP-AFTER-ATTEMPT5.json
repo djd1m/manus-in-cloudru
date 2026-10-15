@@ -1,0 +1,40 @@
+{
+  "scope": "Owned S4c QA stop only, preserve rows/config",
+  "services": [
+    {
+      "kind": "web",
+      "pid": 78201,
+      "port": 3230,
+      "exitConfirmed": true
+    },
+    {
+      "kind": "api",
+      "pid": 13189,
+      "port": 4230,
+      "exitConfirmed": true
+    }
+  ],
+  "mainUntouched": true,
+  "before": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparation": 0,
+    "unresolved": 0,
+    "retainedTaskRows": 6
+  },
+  "afterWeb": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparation": 0,
+    "unresolved": 0,
+    "retainedTaskRows": 6
+  },
+  "after": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "activePreparation": 0,
+    "unresolved": 0,
+    "retainedTaskRows": 6
+  },
+  "status": "STOPPED_QA_ONLY"
+}

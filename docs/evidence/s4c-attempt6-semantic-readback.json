@@ -1,0 +1,256 @@
+{
+  "taskId": "df6a20bf-e893-4dde-bd5d-7cf65dee509f",
+  "status": "completed",
+  "sourceSnapshotBindingPresent": true,
+  "tools": [
+    {
+      "id": "chatcmpl-tool-95db608cf34d51c2",
+      "tool": "read",
+      "argumentKeys": [
+        "filePath"
+      ],
+      "filePath": "/workspace/.manus/harness/99bd950b-9c02-4bc2-8052-8e11d410df92/source/SKILL.md",
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": null,
+      "resultToolError": false,
+      "outputHasSelectedDirective": true,
+      "outputBytes": 606
+    },
+    {
+      "id": "chatcmpl-tool-8222a3996e579cfc",
+      "tool": "glob",
+      "argumentKeys": [
+        "pattern"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": null,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 14
+    },
+    {
+      "id": "chatcmpl-tool-9f057cdb0daad121",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 137
+    },
+    {
+      "id": "chatcmpl-tool-a6ae2effd927d421",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 193
+    },
+    {
+      "id": "chatcmpl-tool-b32b5591bbe59919",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 143
+    },
+    {
+      "id": "chatcmpl-tool-87dd9edc638ab7d5",
+      "tool": "read",
+      "argumentKeys": [
+        "filePath"
+      ],
+      "filePath": "/workspace/.manus/harness/99bd950b-9c02-4bc2-8052-8e11d410df92/source/references/expected.txt",
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": null,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 230
+    },
+    {
+      "id": "chatcmpl-tool-b47f18cbfcf68a1c",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 2,
+      "resultToolError": true,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 77
+    },
+    {
+      "id": "chatcmpl-tool-a6cc38be5bf3427c",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 39
+    },
+    {
+      "id": "chatcmpl-tool-a776f1b903ad338e",
+      "tool": "bash",
+      "argumentKeys": [
+        "command",
+        "workdir"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 11
+    },
+    {
+      "id": "chatcmpl-tool-ae577efd7795b4da",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 69
+    },
+    {
+      "id": "chatcmpl-tool-b0f4532ec4aad122",
+      "tool": "read",
+      "argumentKeys": [
+        "filePath"
+      ],
+      "filePath": "/workspace/qa-opencode/expected.txt",
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": null,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 172
+    },
+    {
+      "id": "chatcmpl-tool-90626002d231a0b9",
+      "tool": "bash",
+      "argumentKeys": [
+        "command"
+      ],
+      "filePath": null,
+      "writeTargetsArtifact": false,
+      "writeBytes": null,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": 0,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 11
+    },
+    {
+      "id": "chatcmpl-tool-9a5e92ad34d91e7f",
+      "tool": "write",
+      "argumentKeys": [
+        "filePath",
+        "content"
+      ],
+      "filePath": "/artifacts/summary.md",
+      "writeTargetsArtifact": false,
+      "writeBytes": 694,
+      "commandIsCat": false,
+      "commandMentionsNativeSkill": false,
+      "commandMentionsCanonicalSource": false,
+      "readPathNativeSkill": false,
+      "correlatedResult": true,
+      "resultExitCode": null,
+      "resultToolError": false,
+      "outputHasSelectedDirective": false,
+      "outputBytes": 24
+    }
+  ]
+}

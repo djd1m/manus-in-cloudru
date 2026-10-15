@@ -1,0 +1,206 @@
+{
+  "commit": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "schema": "s4c_workspace_tests_20261015",
+  "connectionLimit": 2,
+  "workers": 2,
+  "providerCalls": 0,
+  "liveEnvironmentPreserved": true,
+  "gates": [
+    {
+      "name": "db:generate",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/db-generate.log",
+      "durationSeconds": 1.979
+    },
+    {
+      "name": "build:db",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/build-db.log",
+      "durationSeconds": 2.042
+    },
+    {
+      "name": "build:shared",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/build-shared.log",
+      "durationSeconds": 2.285
+    },
+    {
+      "name": "build:sandbox",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/build-sandbox.log",
+      "durationSeconds": 3.437
+    },
+    {
+      "name": "db:migrate",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/db-migrate.log",
+      "durationSeconds": 1.303
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/typecheck.log",
+      "durationSeconds": 22.496
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/build-api.log",
+      "durationSeconds": 3.516
+    },
+    {
+      "name": "test:api",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-api.log",
+      "durationSeconds": 23.291,
+      "unitSummaries": [
+        "292 passed | 62 skipped (354)"
+      ],
+      "passedTests": 292,
+      "skippedTests": 62
+    },
+    {
+      "name": "test:db",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-db.log",
+      "durationSeconds": 57.6,
+      "unitSummaries": [
+        "1 passed (1)",
+        "4 passed (4)",
+        "3 passed (3)",
+        "1 passed (1)",
+        "8 passed (8)",
+        "19 passed (19)",
+        "1 passed (1)",
+        "4 passed (4)",
+        "3 passed (3)",
+        "1 passed (1)",
+        "5 passed (5)",
+        "4 passed (4)",
+        "3 passed (3)",
+        "1 passed (1)",
+        "4 passed (4)"
+      ],
+      "passedTests": 62,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:sandbox",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-sandbox.log",
+      "durationSeconds": 20.565,
+      "unitSummaries": [
+        "232 passed (232)"
+      ],
+      "passedTests": 232,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:web",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-web.log",
+      "durationSeconds": 3.502,
+      "unitSummaries": [
+        "29 passed (29)"
+      ],
+      "passedTests": 29,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:mcp",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-mcp.log",
+      "durationSeconds": 14.039,
+      "unitSummaries": [
+        "15 passed (15)",
+        "16 passed (16)"
+      ],
+      "passedTests": 31,
+      "skippedTests": 0
+    },
+    {
+      "name": "build:web",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/build-web.log",
+      "durationSeconds": 16.013
+    },
+    {
+      "name": "test:e2e:opencode",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-e2e-opencode.log",
+      "durationSeconds": 67.025,
+      "browserSummaries": [
+        "2 passed (50.5s)"
+      ]
+    },
+    {
+      "name": "test:e2e:mcp",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-e2e-mcp.log",
+      "durationSeconds": 65.149,
+      "browserSummaries": [
+        "1 passed (16.2s)"
+      ]
+    },
+    {
+      "name": "test:e2e",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-e2e.log",
+      "durationSeconds": 63.189,
+      "browserSummaries": [
+        "7 skipped",
+        "19 passed (56.8s)"
+      ]
+    },
+    {
+      "name": "test:e2e:preparation",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-e2e-preparation.log",
+      "durationSeconds": 25.139,
+      "browserSummaries": [
+        "1 passed (18.4s)"
+      ]
+    },
+    {
+      "name": "test:e2e:personal:local",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-e2e-personal-local.log",
+      "durationSeconds": 18.233,
+      "browserSummaries": [
+        "1 passed (12.0s)"
+      ]
+    },
+    {
+      "name": "test:e2e:codex",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-workspace-gates-ebd3986e/test-e2e-codex.log",
+      "durationSeconds": 21.98,
+      "browserSummaries": [
+        "1 passed (15.9s)"
+      ]
+    }
+  ],
+  "trackedSourceClean": true,
+  "knownGeneratedOutputsRestored": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json",
+    "docs/evidence/workspace-desktop.png",
+    "docs/evidence/workspace-mobile.png"
+  ],
+  "status": "PASS",
+  "helperSourceAndDistSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+  "proposedAssetRefresh": {
+    "applied": false,
+    "runtimes": [
+      "claude",
+      "codex",
+      "opencode"
+    ],
+    "operatorRevisionPattern": "s4c-qa-ebd3986-<runtime>",
+    "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+    "identityKind": "operator-observed-build-v1",
+    "imageSelectorsAndObservedLauncherConfiguratorUnchanged": true,
+    "freshNativeControlOrGuestAttestation": false,
+    "readinessImpact": "Shared helper identity changes, so existing runtime readiness/preparation proofs become stale honestly; no seeding."
+  }
+}

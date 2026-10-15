@@ -25,11 +25,12 @@ describe('private runtime task HTTP boundary', () => {
     }
   });
 
-  it('ignores a client supplied internal purpose and creates an ordinary user task', async () => {
+  it.each([undefined, { runtimeId: 'opencode', harnessRevisionId: '00000000-0000-4000-8000-000000000001' }])
+  ('ignores a client supplied internal purpose and creates an ordinary user task for %j', async (selection) => {
     const owner = '11111111-2222-4333-8444-555555555555';
     const cookie = createAuthHeaders(ctx.lucia, owner);
     const response = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie },
-      payload: { text: 'normal task', purpose: 'runtime_validation' } });
+      payload: { text: 'normal task', purpose: 'runtime_validation', ...selection } });
     expect(response.statusCode).toBe(201);
     expect(ctx.taskRepo._tasks.get(response.json().taskId)?.purpose).toBe('user');
   });

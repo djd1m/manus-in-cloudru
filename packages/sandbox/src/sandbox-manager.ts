@@ -6,6 +6,7 @@ import { ArtifactCollector } from './artifact-collector.js';
 import { SandboxError } from './sandbox-error.js';
 import { createHash } from 'node:crypto';
 import { stageHarnessSource } from './harness-source-staging.js';
+import { inspectOpenCodeInstructions } from './opencode-instructions.js';
 import { initializeClaudeProfile, runPreparation } from './harness-preparation.js';
 import { isDefinitiveCreateRejection } from './create-outcome.js';
 import { withinDeadline } from './deadline.js';
@@ -15,6 +16,10 @@ import { claudeArgv, claudeCommandEnv } from './claude-runtime-adapter.js';
 import { codexArgv, CODEX_ADAPTER_VERSION, CODEX_PARSER_VERSION, stageCodexSelectedSkill, observeCodexExecutable } from './codex-runtime-adapter.js';
 import { newCodexStreamState, parseCodexStreamJson } from './codex-event-parser.js';
 import { guardCodexProfile } from './codex-profile-guard.js';
+import { opencodeArgv, OPENCODE_ADAPTER_VERSION, OPENCODE_PARSER_VERSION, stageOpenCodeSelectedSkill, observeOpenCodeExecutable } from './opencode-runtime-adapter.js';
+import { newOpenCodeStreamState, parseOpenCodeStreamJson } from './opencode-event-parser.js';
+import { guardOpenCodeProfile } from './opencode-profile-guard.js';
+import { OPENCODE_OUTPUT_TOKEN_BUDGET } from '@manusru/shared';
 import { executionMaterialOf } from '@manusru/shared';
 import { startTaskMcpRelay, webMcpAssetDigest, webMcpConfigDigest, type WebRelayHost } from './mcp-relay.js';
 
@@ -137,6 +142,8 @@ export class SandboxManager {
     if (!fm?.apiKey || !fm.model) throw new SandboxError('FM credentials are missing', 'SANDBOX_CREATE_FAILED', task.taskId);
     const fmEnv = claudeCommandEnv(fm);
     const codex = task.executionSnapshot?.schemaVersion === 5;
+    const opencode = task.executionSnapshot?.schemaVersion === 6;
+    const native = codex || opencode;
     const web = task.executionSnapshot?.schemaVersion === 4 ? task.executionSnapshot.web : undefined;
     if (web && (!task.webHost || web.bundleDigest !== webMcpAssetDigest() || web.configDigest !== webMcpConfigDigest() ||
       (task.executionSnapshot?.schemaVersion === 4 && task.executionSnapshot.purpose !== 'user')))
@@ -157,6 +164,14 @@ export class SandboxManager {
       (task.executionSnapshot!.purpose === 'user' && !task.executionSnapshot!.material) ||
       (task.executionSnapshot!.purpose === 'runtime_validation' && (!task.executionSnapshot!.nonce || task.executionSnapshot!.material))))
       throw new SandboxError('Codex authorization snapshot changed', 'SANDBOX_CREATE_FAILED', task.taskId);
+    if (opencode && (task.executionSnapshot!.schemaVersion !== 6 ||
+      task.executionSnapshot!.modelId !== fm.model || task.executionSnapshot!.contextLength !== Number(fmEnv.FM_CONTEXT_LENGTH) ||
+      task.executionSnapshot!.modelMetadataVersion !== MODEL_METADATA_VERSION ||
+      task.executionSnapshot!.adapterVersion !== OPENCODE_ADAPTER_VERSION || task.executionSnapshot!.parserVersion !== OPENCODE_PARSER_VERSION ||
+      task.executionSnapshot!.outputTokenBudget !== OPENCODE_OUTPUT_TOKEN_BUDGET ||
+      (task.executionSnapshot!.purpose === 'user' && !task.executionSnapshot!.material) ||
+      (task.executionSnapshot!.purpose === 'runtime_validation' && (!task.executionSnapshot!.nonce || task.executionSnapshot!.material))))
+      throw new SandboxError('OpenCode authorization snapshot changed', 'SANDBOX_CREATE_FAILED', task.taskId);
     let sandbox: E2BSandbox | undefined;
     let relay: { configPath: string; stop(): Promise<void>; failed(): boolean } | undefined;
     let knownId: string | undefined;
@@ -176,11 +191,11 @@ export class SandboxManager {
     };
     const plan = executionPlanOf(task.executionSnapshot);
     const material = executionMaterialOf(task.executionSnapshot);
-    const probe = (task.executionSnapshot?.schemaVersion === 4 || task.executionSnapshot?.schemaVersion === 5) && task.executionSnapshot.purpose === 'runtime_validation' ? task.executionSnapshot : null;
+    const probe = (task.executionSnapshot?.schemaVersion === 4 || task.executionSnapshot?.schemaVersion === 5 || task.executionSnapshot?.schemaVersion === 6) && task.executionSnapshot.purpose === 'runtime_validation' ? task.executionSnapshot : null;
     if (probe && !/^[a-f0-9]{48}$/.test(probe.nonce ?? ''))
       throw new SandboxError('Invalid runtime check nonce', 'SANDBOX_CREATE_FAILED', task.taskId);
     const recipeSnapshot = plan?.schemaVersion === 3 ? plan : null;
-    const observedAsset = recipeSnapshot?.asset ?? ((task.executionSnapshot?.schemaVersion === 4 || task.executionSnapshot?.schemaVersion === 5) ? task.executionSnapshot.asset : null);
+    const observedAsset = recipeSnapshot?.asset ?? ((task.executionSnapshot?.schemaVersion === 4 || task.executionSnapshot?.schemaVersion === 5 || task.executionSnapshot?.schemaVersion === 6) ? task.executionSnapshot.asset : null);
     const prepared = Boolean(material?.recipe);
     let preparationStarted = false;
     let preparationSucceeded = false;
@@ -190,11 +205,12 @@ export class SandboxManager {
     let resolveReady: (() => void) | undefined;
     let stdoutPending = '';
     let stderrPending = '';
-    let codexStreamOverflow = false;
+    let nativeStreamOverflow = false;
     let resultText: string | undefined;
     let agentError = false;
     let lastAgentText = '';
     const codexState = newCodexStreamState();
+    const opencodeState = newOpenCodeStreamState();
 
     const signal = () => { resolveReady?.(); resolveReady = undefined; };
     const redact = (value: string) => value.replaceAll(fm.apiKey, '[REDACTED]');
@@ -212,10 +228,10 @@ export class SandboxManager {
       if (stream === 'stderr') {
         eventQueue.push({ type: 'console_output', data: { text: line, stream }, timestamp: Date.now() });
       } else {
-        for (const event of codex ? parseCodexStreamJson(line, codexState) : parseClaudeStreamJson(line)) {
+        for (const event of codex ? parseCodexStreamJson(line, codexState) : opencode ? parseOpenCodeStreamJson(line, opencodeState) : parseClaudeStreamJson(line)) {
           event.data = redactValue(event.data) as Record<string, unknown>;
           if (event.type === 'agent_message') lastAgentText = String(event.data['text'] ?? lastAgentText);
-          if (event.type === 'task_complete') resultText = codex ? lastAgentText : String(event.data['result'] ?? '');
+          if (event.type === 'task_complete') resultText = native ? lastAgentText : String(event.data['result'] ?? '');
           else {
             if (event.type === 'error') agentError = true;
             eventQueue.push(event);
@@ -225,18 +241,18 @@ export class SandboxManager {
       signal();
     };
     const consumeChunk = (chunk: string, stream: 'stdout' | 'stderr') => {
-      if (codex) {
+      if (native) {
         let start = 0;
-        while (start < chunk.length && !codexStreamOverflow) {
+        while (start < chunk.length && !nativeStreamOverflow) {
           const newline = chunk.indexOf('\n', start);
           const stop = newline < 0 ? chunk.length : newline;
           const fragment = chunk.slice(start, stop);
           const pending = stream === 'stdout' ? stdoutPending : stderrPending;
           if (Buffer.byteLength(pending) + Buffer.byteLength(fragment) > 262_144) {
-            codexStreamOverflow = true;
-            codexState.terminal = 'failed';
+            nativeStreamOverflow = true;
+            if (codex) codexState.terminal = 'failed'; else opencodeState.terminal = 'failed';
             stdoutPending = ''; stderrPending = '';
-            eventQueue.push({ type: 'error', data: { message: `Codex ${stream} record exceeded limit`, code: 'AGENT_EVENT_LIMIT' }, timestamp: Date.now() });
+            eventQueue.push({ type: 'error', data: { message: `${codex ? 'Codex' : 'OpenCode'} ${stream} record exceeded limit`, code: 'AGENT_EVENT_LIMIT' }, timestamp: Date.now() });
             signal();
             return;
           }
@@ -261,7 +277,7 @@ export class SandboxManager {
     try {
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
       if (task.executionSnapshot && (
-        (!codex && task.executionSnapshot.templateReference !== this.config.templateId) ||
+        (!native && task.executionSnapshot.templateReference !== this.config.templateId) ||
         task.executionSnapshot.registryVersion !== createHash('sha256').update(task.executionSnapshot.templateReference).digest('hex')
       )) throw new SandboxError('Runtime registry changed after task submission', 'SANDBOX_CREATE_FAILED', task.taskId);
       if (observedAsset) {
@@ -283,7 +299,7 @@ export class SandboxManager {
       let detached = false;
       phase = 'sandbox-create';
       const creation = this.sandboxFactory.create(task.executionSnapshot?.templateReference ?? this.config.templateId, {
-          envs: task.executionSnapshot?.schemaVersion === 4 || codex || prepared ? {} : fmEnv,
+          envs: task.executionSnapshot?.schemaVersion === 4 || native || prepared ? {} : fmEnv,
           timeoutMs: createBudget, networkProfile: prepared ? 'npm-bootstrap-v1' : undefined,
         });
       void creation.then(async (created) => {
@@ -324,13 +340,14 @@ export class SandboxManager {
       }
       phase = 'lifecycle-known';
       if (sandbox.sandboxId) await recordKnown(sandbox);
-      else if (prepared || task.executionSnapshot?.schemaVersion === 4 || codex) throw new SandboxError('Sandbox ID unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
+      else if (prepared || task.executionSnapshot?.schemaVersion === 4 || native) throw new SandboxError('Sandbox ID unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
       this.active.set(task.taskId, sandbox);
       remaining();
       phase = 'guest-asset-observation';
       if (observedAsset) await withinDeadline(() => this.assetObserver!.guest(observedAsset, sandbox!, deadlineAt), deadlineAt);
       phase = 'executable-before';
       const trustedCodex = codex ? await observeCodexExecutable(sandbox, deadlineAt) : null;
+      const trustedOpenCode = opencode ? await observeOpenCodeExecutable(sandbox, deadlineAt) : null;
       remaining();
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
 
@@ -351,9 +368,9 @@ export class SandboxManager {
       const handoff = material?.recipe
         ? await runPreparation(sandbox, material.recipe, fm.model,
           Math.min(deadlineAt, Date.now() + material.recipe.timeoutMs, Date.now() + (material.preparationMaxMs ?? 0)),
-          undefined, beforeDispatch, beforeDispatch, codex ? 'codex' : 'claude-code', Boolean(web))
-        : task.executionSnapshot?.schemaVersion === 4 || codex
-          ? await initializeClaudeProfile(sandbox, fm.model, deadlineAt, beforeDispatch, codex ? 'codex' : 'claude-code', Boolean(web))
+          undefined, beforeDispatch, beforeDispatch, codex ? 'codex' : opencode ? 'opencode' : 'claude-code', Boolean(web))
+        : task.executionSnapshot?.schemaVersion === 4 || native
+          ? await initializeClaudeProfile(sandbox, fm.model, deadlineAt, beforeDispatch, codex ? 'codex' : opencode ? 'opencode' : 'claude-code', Boolean(web))
           : undefined;
       if (handoff?.reason === 'unmanaged_mcp_config')
         throw new SandboxError('Unmanaged MCP configuration conflicts with managed web', 'WEB_CAPABILITY_FAILED', task.taskId);
@@ -364,6 +381,12 @@ export class SandboxManager {
         if (selectedCodex.path !== trustedCodex.path || selectedCodex.sha256 !== trustedCodex.sha256)
           throw new SandboxError('Recipe PATH selects an untrusted Codex executable', 'STREAM_ERROR', task.taskId);
       }
+      if (trustedOpenCode) {
+        phase = 'executable-after';
+        const selected = await observeOpenCodeExecutable(sandbox, deadlineAt, handoff ?? {});
+        if (selected.path !== trustedOpenCode.path || selected.sha256 !== trustedOpenCode.sha256)
+          throw new SandboxError('Recipe PATH selects an untrusted OpenCode executable', 'STREAM_ERROR', task.taskId);
+      }
       if (prepared) { preparationSucceeded = true; await lifecycle?.preparation?.('succeeded'); }
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
       phase = 'managed-probe-write';
@@ -373,9 +396,12 @@ export class SandboxManager {
         const cwd = handoff?.cwd ?? '/workspace';
         phase = 'native-skill-staging';
         if (codex) await stageCodexSelectedSkill(sandbox, task.harnessSource, cwd, deadlineAt);
+        if (opencode) await stageOpenCodeSelectedSkill(sandbox, task.harnessSource, cwd, deadlineAt);
         phase = 'instructions/prompt-write';
-        await withinDeadline(() => sandbox!.files.write(codex ? `${cwd}/AGENTS.md` : '/workspace/CLAUDE.md',
-          generateClaudeMd(task, this.config.taskTimeoutMs, fm.model) + (web ? '\nWhen using manus_web search or fetch_content, cite the returned source URLs in your answer and any report saved to /artifacts/. Do not use native WebSearch or WebFetch.\n' : '')), deadlineAt);
+        const instructionPath = native ? `${cwd}/AGENTS.md` : '/workspace/CLAUDE.md';
+        const priorInstructions = opencode ? await inspectOpenCodeInstructions(sandbox, cwd, deadlineAt) : '';
+        await withinDeadline(() => sandbox!.files.write(instructionPath,
+          priorInstructions + (priorInstructions ? '\n\n' : '') + generateClaudeMd(task, this.config.taskTimeoutMs, fm.model, cwd) + (web ? '\nWhen using manus_web search or fetch_content, cite the returned source URLs in your answer and any report saved to /artifacts/. Do not use native WebSearch or WebFetch.\n' : '')), deadlineAt);
       }
       phase = 'instructions/prompt-write';
       let prompt = task.text;
@@ -385,6 +411,7 @@ export class SandboxManager {
       remaining();
       phase = 'profile-guard';
       if (codex) await guardCodexProfile(sandbox, handoff?.cwd ?? '/workspace', fm.model, Number(fmEnv.FM_CONTEXT_LENGTH), deadlineAt);
+      if (opencode) await guardOpenCodeProfile(sandbox, handoff?.cwd ?? '/workspace', fm.model, deadlineAt);
       if (web) {
         beforeDispatch();
         phase = 'mcp-relay';
@@ -393,9 +420,9 @@ export class SandboxManager {
         this.relays.set(task.taskId, relay);
         beforeDispatch();
       }
-      const runner = codex ? '/tmp/run-codex.sh' : '/tmp/run-claude.sh';
+      const runner = codex ? '/tmp/run-codex.sh' : opencode ? '/tmp/run-opencode.sh' : '/tmp/run-claude.sh';
       phase = 'runner-write';
-      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : claudeArgv(handoff, Boolean(web))), deadlineAt);
+      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : opencode ? opencodeArgv(handoff ?? {}, fm.model) : claudeArgv(handoff, Boolean(web))), deadlineAt);
       phase = 'runner-chmod';
       const chmod = await withinDeadline(() => sandbox!.commands.run(`chmod 700 ${runner}`, { timeoutMs: remaining() }), deadlineAt);
       if (chmod.exitCode !== 0) throw new SandboxError('Could not start agent', 'STREAM_ERROR', task.taskId);
@@ -422,7 +449,7 @@ export class SandboxManager {
         translatedDiagnostic = failureDiagnostic(error);
         throw new SandboxError('Agent process failed', 'AGENT_EXIT_FAILED', task.taskId);
       }
-      if (codexStreamOverflow) throw new SandboxError('Codex native stream record exceeded limit', 'STREAM_ERROR', task.taskId);
+      if (nativeStreamOverflow) throw new SandboxError(codex ? 'Codex native stream record exceeded limit' : 'OpenCode native stream record exceeded limit', 'STREAM_ERROR', task.taskId);
       if (stdoutPending) consumeLine(stdoutPending, 'stdout');
       if (stderrPending) consumeLine(stderrPending, 'stderr');
       while (eventQueue.length) yield eventQueue.shift()!;
@@ -431,6 +458,7 @@ export class SandboxManager {
       if (cliResult.exitCode !== 0) throw new SandboxError('Agent process exited unsuccessfully', 'AGENT_EXIT_FAILED', task.taskId);
       if (agentError) throw new SandboxError('Agent reported an error', 'AGENT_REPORTED_ERROR', task.taskId);
       if (codex && codexState.terminal !== 'completed') throw new SandboxError('Codex finished without verified terminal event', 'STREAM_ERROR', task.taskId);
+      if (opencode && opencodeState.terminal !== 'completed') throw new SandboxError('OpenCode finished without verified terminal stop', 'STREAM_ERROR', task.taskId);
       if (resultText === undefined) throw new SandboxError('Agent finished without a native result', 'STREAM_ERROR', task.taskId);
 
       phase = 'artifact-collect';
@@ -450,7 +478,7 @@ export class SandboxManager {
     } catch (error) {
       if (preparationStarted && !preparationSucceeded) await lifecycle?.preparation?.('failed');
       const publicError = asSandboxError(error);
-      this.logger.error({ taskId: task.taskId, runtime: codex ? 'codex' : 'claude', phase,
+      this.logger.error({ taskId: task.taskId, runtime: codex ? 'codex' : opencode ? 'opencode' : 'claude', phase,
         code: publicError?.code ?? 'STREAM_ERROR',
         ...(translatedDiagnostic ?? failureDiagnostic(error)) }, 'Sandbox execution failed');
       throw publicError ?? new SandboxError('Sandbox execution failed', 'STREAM_ERROR', task.taskId);

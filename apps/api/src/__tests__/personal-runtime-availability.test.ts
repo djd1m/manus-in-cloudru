@@ -15,5 +15,7 @@ describe('personal runtime asset availability', () => {
       .toMatchObject({ available: false });
     expect(personalRuntimeAssetAvailability(true, { asset, maxMs: 120000, reason: null }, asset.selector))
       .toEqual({ available: true, reason: null });
+    expect(personalRuntimeAssetAvailability(true, { asset: null, maxMs: 120000, reason: null }, asset.selector, 'opencode'))
+      .toEqual({ available: false, reason: 'Наблюдаемая сборка OpenCode недоступна' });
   });
 });

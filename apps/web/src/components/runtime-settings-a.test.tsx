@@ -27,4 +27,20 @@ describe('TaskExecutionPicker', () => {
     select.props.onChange({ target: { value: '' } });
     expect(change).toHaveBeenLastCalledWith(undefined);
   });
+  it('offers OpenCode only when that runtime is ready and its recipe is validated', () => {
+    const change = vi.fn();
+    const chosen: HarnessList = { ...library, preference: { runtimeId: 'opencode', harnessId: 'custom', version: 8 },
+      harnesses: library.harnesses.map((h) => h.id === 'custom' ? { ...h,
+        currentRevision: { ...h.currentRevision, recipe: { schemaVersion: 1, steps: ['echo ready'], cwd: '/workspace', timeoutMs: 300000 } },
+        opencodePreparation: { fingerprint: 'current', eligible: true, validation: null },
+        codexPreparation: { fingerprint: 'other', eligible: false, validation: null } } : h) };
+    const root = TaskExecutionPicker({ library: chosen, value: undefined, onChange: change,
+      personalReady: true, readyRuntimeIds: ['opencode', 'codex'] }) as ReactElement<{ children: ReactElement[] }>;
+    const select = root.props.children[1] as ReactElement<{ children: ReactElement[]; onChange: (event: { target: { value: string } }) => void }>;
+    const values = select.props.children[1] as unknown as Array<ReactElement<{ value: string }>>;
+    expect(values.map((item) => item.props.value)).toContain('opencode:rev-custom');
+    expect(values.map((item) => item.props.value)).not.toContain('codex:rev-custom');
+    select.props.onChange({ target: { value: 'opencode:rev-custom' } });
+    expect(change).toHaveBeenCalledWith({ runtimeId: 'opencode', harnessRevisionId: 'rev-custom', preferenceVersion: 8 });
+  });
 });

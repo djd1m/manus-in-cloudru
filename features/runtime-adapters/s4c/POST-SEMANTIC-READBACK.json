@@ -1,0 +1,26 @@
+{
+  "commit": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "scope": "Read-only skipped predicates after original attempt6 semantic audit; original FAIL retained",
+  "qaUserId": "c372df27-8bf6-4ca0-83f3-bc69144bcfc6",
+  "taskId": "df6a20bf-e893-4dde-bd5d-7cf65dee509f",
+  "revisionId": "99bd950b-9c02-4bc2-8052-8e11d410df92",
+  "sourceId": "cb6c7f85-a4f1-4eb2-95be-8947d8b65ac4",
+  "checks": {
+    "ownedRevision": true,
+    "exactRevision": true,
+    "exactSourceId": true,
+    "exactContentDigest": true,
+    "exactSelectedEntries": true,
+    "noNativeWebOrMcp": true,
+    "zeroSchemaWebReceipts": true,
+    "globalPreferenceUnchanged": true,
+    "opencodeDefaultUnchanged": true,
+    "taskCompleted": true,
+    "taskCleanupConfirmed": true,
+    "priorDirect404": true
+  },
+  "webReceipts": 0,
+  "status": "PASS",
+  "noNewAdmission": true,
+  "noSessionRead": true
+}

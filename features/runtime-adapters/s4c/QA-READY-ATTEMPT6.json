@@ -1,0 +1,64 @@
+{
+  "commit": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "apiBuildCommit": "ebd3986e5cdaaba6e5534bad46fc6e4ad6ffa46c",
+  "webProductBuildCommit": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+  "webProductUnchanged": true,
+  "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+  "apiPid": 46668,
+  "webPid": 46669,
+  "envFile": "/tmp/cloudru-manus-s4c-final-review/.env.live-qa",
+  "schema": "s4c_liveqa_20261015",
+  "emptyBefore": {
+    "users": 5,
+    "tasks": 6,
+    "checks": 5,
+    "preparations": 1,
+    "webReceipts": 0,
+    "activeTasks": 0,
+    "activeChecks": 0,
+    "activePreparation": 0,
+    "unresolvedTasks": 0
+  },
+  "servicesOnly": true,
+  "driverStillBlocked": true,
+  "providerCalls": 0,
+  "api": {
+    "port": 4230,
+    "pid": 46668,
+    "httpStatus": 200,
+    "cwdVerified": true,
+    "environmentFromBoundFile": true
+  },
+  "web": {
+    "port": 3230,
+    "pid": 46669,
+    "httpStatus": 200,
+    "cwdVerified": true,
+    "environmentFromBoundFile": true
+  },
+  "loginPage": {
+    "emailVisible": true,
+    "passwordVisible": true,
+    "authenticated": false
+  },
+  "status": "READY_NO_LIVE_RUN",
+  "effectiveFactoryReadback": {
+    "parsedConfigPolicy": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "ordinaryFactoryNetwork": {
+      "allowOut": [
+        "37.44.197.215/32",
+        "8.8.8.8/32"
+      ],
+      "denyOut": [
+        "0.0.0.0/0"
+      ],
+      "allowPublicTraffic": false
+    },
+    "realSdkCreateCalled": false,
+    "mode": "live"
+  },
+  "actualFactoryConsumerLimit": "Compiled config and same factory invoked with normal QA process environment; SDK create intercepted locally before network. Normal API has no instrumentation."
+}

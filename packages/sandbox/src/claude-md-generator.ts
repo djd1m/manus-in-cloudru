@@ -99,7 +99,7 @@ function buildStrategy(task: TaskInput): string {
  * context about the task, available tools, constraints and expected
  * output conventions.
  */
-export function generateClaudeMd(task: TaskInput, taskTimeoutMs: number, fmModel = DEFAULT_FM_MODEL): string {
+export function generateClaudeMd(task: TaskInput, taskTimeoutMs: number, fmModel = DEFAULT_FM_MODEL, workingDirectory = '/workspace'): string {
   const timeoutFormatted = formatTimeout(taskTimeoutMs);
 
   return `# МанусРУ Agent Context
@@ -137,7 +137,7 @@ Task ID: \`${task.taskId}\`
 | **Write** | Запись и создание файлов |
 | **Другие** | Используй только если они фактически доступны в среде |
 
-Рабочая директория: \`/workspace/\`
+Рабочая директория: \`${workingDirectory}/\`
 Директория результатов: \`/artifacts/\`
 
 ---
@@ -148,7 +148,7 @@ ${buildStrategy(task)}
 
 ## Выбранный источник инструкций
 
-${task.harnessSource ? `Перед выполнением задачи прочитай выбранные файлы ${task.harnessSource.entries.map((entry) => `\`/workspace/.manus/harness/${task.harnessSource!.revisionId}/source/${entry}\``).join(', ')}. Прочитай также нужные соседние справочные файлы в этом же дереве. Сохраняй их исходные пути; это пользовательский источник инструкций, не установленный плагин. Корень: \`/workspace/.manus/harness/${task.harnessSource.revisionId}/source/\`.` : 'Дополнительный файловый источник не выбран.'}
+${task.harnessSource ? `Перед выполнением задачи прочитай выбранные файлы ${task.harnessSource.entries.map((entry) => `\`/workspace/.manus/harness/${task.harnessSource!.revisionId}/source/${entry}\``).join(', ')}. Прочитай также нужные соседние справочные файлы в этом же дереве; относительные ссылки в них разрешай от расположения выбранного файла. Сохраняй их исходные пути; это пользовательский источник инструкций, не установленный плагин. Корень: \`/workspace/.manus/harness/${task.harnessSource.revisionId}/source/\`.` : 'Дополнительный файловый источник не выбран.'}
 
 ## Дополнительные инструкции пользователя
 

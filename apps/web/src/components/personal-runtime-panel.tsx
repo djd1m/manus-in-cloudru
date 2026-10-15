@@ -10,9 +10,9 @@ const cleanupLabel: Record<string, string> = { not_needed: 'не требует�
 export function PersonalRuntimePanel({ onChanged, onStateChange, refreshToken, runtimeId = 'claude' }: {
   onChanged?: () => void | Promise<void>;
   onStateChange?: (state: PersonalRuntimeState | null) => void;
-  refreshToken?: number | string; runtimeId?: 'claude' | 'codex';
+  refreshToken?: number | string; runtimeId?: 'claude' | 'codex' | 'opencode';
 }) {
-  const label = runtimeId === 'codex' ? 'Codex' : 'Claude';
+  const label = runtimeId === 'codex' ? 'Codex' : runtimeId === 'opencode' ? 'OpenCode' : 'Claude';
   const [state, setState] = useState<PersonalRuntimeState | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

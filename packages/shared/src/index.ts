@@ -1,6 +1,7 @@
 export * from './types/index.js';
 export * from './harness-contracts.js';
 export * from './codex-execution-contracts.js';
+export * from './opencode-execution-contracts.js';
 export * from './execution-material.js';
 export * from './harness-source-contracts.js';
 

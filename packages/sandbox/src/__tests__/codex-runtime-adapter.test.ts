@@ -414,6 +414,7 @@ exec /bin/bash -c qa-codex
     for await (const event of f.manager.createAndExecute(f.task, { apiKey: 'synthetic-key', model })) events.push(event.type);
     expect(events).toContain('task_complete');
     expect(String(f.writes.get('/workspace/sub/AGENTS.md'))).toContain('selected');
+    expect(String(f.writes.get('/workspace/sub/AGENTS.md'))).toContain('Рабочая директория: `/workspace/sub/`');
     expect(String(f.writes.get('/tmp/run-codex.sh'))).toContain('workspace-write --add-dir /artifacts --json');
     expect(String(f.writes.get('/tmp/run-codex.sh'))).toContain('-c model_context_window=196608');
     expect(String(f.writes.get('/tmp/run-codex.sh'))).toContain('-c allow_login_shell=false -c features.shell_snapshot=false -c features.shell_snapshot_v2=false');

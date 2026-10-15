@@ -32,6 +32,23 @@ function button(renderer: ReactTestRenderer, label: string) {
 afterEach(() => { vi.restoreAllMocks(); vi.resetAllMocks(); });
 
 describe('PersonalRuntimePanel', () => {
+  it('explains a failed OpenCode check and rechecks that runtime without presenting Claude readiness', async () => {
+    remote.state = state({ runtimeId: 'opencode', reason: 'Проверка OpenCode не прошла', latestCheck: {
+      id: 'failed-open', status: 'failed', reason: 'Проверка OpenCode не прошла',
+      checkedAt: '2026-10-12T00:00:00.000Z', cleanupState: 'confirmed', cancellable: false } });
+    remote.list.mockImplementation(async () => ({ runtimes: [state({ ready: true, reason: null }), remote.state] }));
+    remote.check.mockImplementation(async () => { remote.state = state({ runtimeId: 'opencode', ready: true, reason: null,
+      latestCheck: { id: 'passed-open', status: 'succeeded', reason: null,
+        checkedAt: '2026-10-12T00:01:00.000Z', cleanupState: 'confirmed', cancellable: false } }); });
+    let renderer!: ReactTestRenderer;
+    await act(async () => { renderer = create(<PersonalRuntimePanel runtimeId="opencode" />); });
+    expect(JSON.stringify(renderer.toJSON())).toContain('Проверка OpenCode не прошла');
+    expect(JSON.stringify(renderer.toJSON())).not.toContain('Проверена и доступна для задач');
+    await act(async () => { button(renderer, 'Проверить OpenCode').props.onClick(); });
+    expect(remote.check).toHaveBeenCalledWith(3, 'opencode');
+    expect(JSON.stringify(renderer.toJSON())).toContain('Проверена и доступна для задач');
+    await act(async () => { renderer.unmount(); });
+  });
   it('retries an initial load failure and shows Russian check states', async () => {
     remote.list.mockRejectedValueOnce(new Error('offline'));
     remote.state = state({ latestCheck: { id: 'check-1', status: 'failed', reason: 'Проверка отменена',

@@ -41,6 +41,7 @@
     "test:e2e:personal": "S4A_PERSONAL_REAL_API=1 playwright test --config=playwright.personal.config.ts e2e/personal-runtime.spec.ts",
     "test:e2e:personal:local": "S4A_PERSONAL_LOCAL=1 npm run test:e2e -- e2e/personal-runtime-local.spec.ts",
     "test:e2e:codex": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && S4B_CODEX_LOCAL=1 playwright test --config=playwright.codex.config.ts e2e/codex-runtime.spec.ts",
+    "test:e2e:opencode": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && S4C_OPENCODE_LOCAL=1 playwright test --config=playwright.opencode.config.ts e2e/opencode-runtime.spec.ts",
     "typecheck": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && npm run typecheck -w @manusru/db && npm run typecheck -w @manusru/shared && npm run typecheck -w @manusru/sandbox && npm run typecheck -w @manusru/api && npm run typecheck -w @manusru/web",
     "docs:check": "node scripts/docs-drift.mjs check",
     "docs:record": "node scripts/docs-drift.mjs record"
