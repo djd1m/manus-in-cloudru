@@ -1,0 +1,26 @@
+{
+  "commit": "7c95a4b5b25609503d1ed11c577efec610fef975",
+  "scope": "Actual compiled guard command capture and syntax-only Python parse/compile; no guest filesystem walk or native execution",
+  "runCalls": 1,
+  "captureStoppedBeforeExecution": true,
+  "compiledModuleSha256": "2817daeb4efd80b2abf89411171d2073a6b4368a6d4ade1a0e77bef5f05ba49c",
+  "actual": {
+    "valid": false,
+    "exceptionClass": "SyntaxError",
+    "message": "unterminated string literal (detected at line 19)",
+    "line": 19,
+    "offset": 7,
+    "lineText": "print('"
+  },
+  "knownValidControl": {
+    "valid": true
+  },
+  "decodedPythonSha256": "e4625f14d860e4ed3a88589831ddcbc914565ea60dafc98d83c58cd4a572122d",
+  "decodedPythonBytes": 952,
+  "literalNewlineInsidePrintQuotes": true,
+  "executionPerformed": false,
+  "networkCalls": 0,
+  "productEdits": false,
+  "reproScript": "/tmp/manus-s4d-guard-command-repro.mjs",
+  "status": "DEFECT_REPRODUCED"
+}

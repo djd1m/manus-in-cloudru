@@ -1,0 +1,33 @@
+{
+  "taskId": "b04055b0-fc1f-4ddf-b248-c8d6e61c8f86",
+  "turnId": "turn-f549a042-0928-4da6-bc78-8470a059b3b0",
+  "turnNumber": 2,
+  "sourceCandidate": "7c95a4b5b25609503d1ed11c577efec610fef975",
+  "observedAt": "2026-10-15T15:12:07.256524+00:00",
+  "status": "in_progress",
+  "phase": "implementing",
+  "observedModelRouting": "gpt-6-sol",
+  "reviewModel": "gpt-6-astra",
+  "reviewFindings": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "reports": [
+    "INITIAL-RUNNER-REVIEW.md",
+    "INITIAL-API-DB-UI-REVIEW.md",
+    "INITIAL-LOCAL-VALIDATION.json",
+    "GUARD-COMMAND-REPRO.json"
+  ],
+  "scope": "One scoped Autopilot repair batch; actual generated Python defect independently reproduced offline; failed local evidence retained",
+  "mainReleaseUnchanged": "18612efbf064f2aff49850bd4048fc72d1c77390",
+  "providerCalls": 0,
+  "liveAcceptance": false,
+  "independentReviewAndNewLocalGatesRequired": true
+}
