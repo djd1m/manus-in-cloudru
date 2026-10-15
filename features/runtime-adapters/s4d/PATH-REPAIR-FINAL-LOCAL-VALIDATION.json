@@ -1,0 +1,260 @@
+{
+  "commit": "96433a9041c01ec71ad066f5d8cd1f095da0ab67",
+  "seed": "2ac8523d48094f322b828c26a79c3ac95a12ff19",
+  "scope": "Exact candidate local synthetic gates, not live acceptance",
+  "schema": "s4d_local_tests_20261015",
+  "connectionLimit": 2,
+  "apiSandboxWorkers": 2,
+  "dependencyLockUnchangedFromPreparedSeed": true,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "name": "db:generate",
+      "exitCode": 0,
+      "durationSeconds": 1.365,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/db-generate.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "build:db",
+      "exitCode": 0,
+      "durationSeconds": 1.401,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/build-db.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "build:shared",
+      "exitCode": 0,
+      "durationSeconds": 1.462,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/build-shared.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "build:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 2.34,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/build-sandbox.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "db:migrate",
+      "exitCode": 0,
+      "durationSeconds": 1.517,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/db-migrate.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 13.206,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/typecheck.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.885,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/build-api.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 16.697,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-api.log",
+      "unitSummaries": [
+        "Tests  299 passed | 67 skipped (366)"
+      ],
+      "browserSummaries": null,
+      "status": "PASS",
+      "passedTests": 299,
+      "skippedTests": 67
+    },
+    {
+      "name": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 29.433,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-db.log",
+      "unitSummaries": [
+        "Tests  1 passed (1)",
+        "Tests  4 passed (4)",
+        "Tests  3 passed (3)",
+        "Tests  1 passed (1)",
+        "Tests  8 passed (8)",
+        "Tests  19 passed (19)",
+        "Tests  1 passed (1)",
+        "Tests  4 passed (4)",
+        "Tests  3 passed (3)",
+        "Tests  1 passed (1)",
+        "Tests  5 passed (5)",
+        "Tests  4 passed (4)",
+        "Tests  5 passed (5)",
+        "Tests  3 passed (3)",
+        "Tests  1 passed (1)",
+        "Tests  4 passed (4)"
+      ],
+      "browserSummaries": null,
+      "status": "PASS",
+      "passedTests": 67,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 18.599,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-sandbox.log",
+      "unitSummaries": [
+        "Tests  262 passed (262)"
+      ],
+      "browserSummaries": null,
+      "status": "PASS",
+      "passedTests": 262,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 2.364,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-web.log",
+      "unitSummaries": [
+        "Tests  31 passed (31)"
+      ],
+      "browserSummaries": null,
+      "status": "PASS",
+      "passedTests": 31,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 11.242,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-mcp.log",
+      "unitSummaries": [
+        "Tests  15 passed (15)",
+        "Tests  16 passed (16)"
+      ],
+      "browserSummaries": null,
+      "status": "PASS",
+      "passedTests": 31,
+      "skippedTests": 0
+    },
+    {
+      "name": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 11.794,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/build-web.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "PASS"
+    },
+    {
+      "name": "test:e2e",
+      "exitCode": 77,
+      "durationSeconds": 0.069,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    },
+    {
+      "name": "test:e2e:preparation",
+      "exitCode": 77,
+      "durationSeconds": 0.047,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e-preparation.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    },
+    {
+      "name": "test:e2e:personal:local",
+      "exitCode": 77,
+      "durationSeconds": 0.04,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e-personal-local.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    },
+    {
+      "name": "test:e2e:codex",
+      "exitCode": 77,
+      "durationSeconds": 0.051,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e-codex.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    },
+    {
+      "name": "test:e2e:opencode",
+      "exitCode": 77,
+      "durationSeconds": 0.045,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e-opencode.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    },
+    {
+      "name": "test:e2e:mcp",
+      "exitCode": 77,
+      "durationSeconds": 0.044,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e-mcp.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    },
+    {
+      "name": "test:e2e:hermes",
+      "exitCode": 77,
+      "durationSeconds": 0.044,
+      "log": "/tmp/manus-s4d-path-final-gates-96433a90/test-e2e-hermes.log",
+      "unitSummaries": null,
+      "browserSummaries": null,
+      "status": "HELD_NOT_EXECUTED",
+      "holdReason": "Root source blocker; shim returned77 before browser/server execution",
+      "testFailure": false
+    }
+  ],
+  "trackedSourceClean": true,
+  "syntheticEnvPreserved": true,
+  "sourceHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "distHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "helperSourceDistMatch": true,
+  "knownGeneratedOutputsRestored": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json",
+    "docs/evidence/workspace-desktop.png",
+    "docs/evidence/workspace-mobile.png"
+  ],
+  "status": "PARTIAL_NONBROWSER_PASS_SOURCE_BLOCKED",
+  "sourceReviewBlocker": "Native context/init semantics gap reported by independent Astra review; root held browser matrix pending repair.",
+  "actualCommandsExecuted": 13,
+  "browserCommandsHeldBeforeExecution": 7,
+  "temporaryScopedHoldShimRestored": true,
+  "fullMatrixAccepted": false,
+  "previousPartialReceiptPreserved": "PATH-REPAIR-LOCAL-VALIDATION.json"
+}
