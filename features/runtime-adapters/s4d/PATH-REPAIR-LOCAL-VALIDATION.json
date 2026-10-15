@@ -1,0 +1,114 @@
+{
+  "commit": "883760228f4aef1c6743849fd2aa1f48527d6ac5",
+  "seed": "2ac8523d48094f322b828c26a79c3ac95a12ff19",
+  "scope": "Exact candidate local synthetic gates, not live acceptance",
+  "schema": "s4d_local_tests_20261015",
+  "connectionLimit": 2,
+  "apiSandboxWorkers": 2,
+  "dependencyLockUnchangedFromPreparedSeed": true,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "name": "db:generate",
+      "exitCode": 0,
+      "durationSeconds": 1.561,
+      "log": "/tmp/manus-s4d-path-gates-88376022/db-generate.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:db",
+      "exitCode": 0,
+      "durationSeconds": 1.596,
+      "log": "/tmp/manus-s4d-path-gates-88376022/build-db.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:shared",
+      "exitCode": 0,
+      "durationSeconds": 1.334,
+      "log": "/tmp/manus-s4d-path-gates-88376022/build-shared.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 2.269,
+      "log": "/tmp/manus-s4d-path-gates-88376022/build-sandbox.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 13.912,
+      "log": "/tmp/manus-s4d-path-gates-88376022/typecheck.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.716,
+      "log": "/tmp/manus-s4d-path-gates-88376022/build-api.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 17.439,
+      "log": "/tmp/manus-s4d-path-gates-88376022/test-api.log",
+      "unitSummaries": [
+        "Tests  299 passed | 67 skipped (366)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 299,
+      "skippedTests": 67
+    },
+    {
+      "name": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 17.699,
+      "log": "/tmp/manus-s4d-path-gates-88376022/test-sandbox.log",
+      "unitSummaries": [
+        "Tests  258 passed (258)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 258,
+      "skippedTests": 0
+    }
+  ],
+  "trackedSourceClean": true,
+  "syntheticEnvPreserved": true,
+  "sourceHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "distHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "helperSourceDistMatch": true,
+  "knownGeneratedOutputsRestored": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json",
+    "docs/evidence/workspace-desktop.png",
+    "docs/evidence/workspace-mobile.png"
+  ],
+  "status": "PARTIAL_TARGETED_PASS_SOURCE_BLOCKED",
+  "fullMatrixHeldByRoot": true,
+  "heldGates": [
+    "test:db",
+    "test:web",
+    "test:mcp",
+    "build:web",
+    "all browser gates"
+  ],
+  "reason": "Independent review found native init ordering/default semantics defect; no full acceptance claim.",
+  "dependencyPreparation": {
+    "method": "APFS cp -cR from previous independent review dependencies",
+    "lockByteEqual": true,
+    "nodeModulesRootSymlink": false,
+    "sampleInodesDistinct": true,
+    "oldLiveDotenvRead": false,
+    "syntheticLocalTestEnvValidated": true
+  },
+  "sourceReviewBlocker": "Native init semantics: omitted default .bash_profile, auto_source_bashrc=false/empty-list handling, home/env path expansion; independently reported by Astra, not closed by these tests."
+}
