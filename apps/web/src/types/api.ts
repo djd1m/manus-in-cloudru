@@ -69,6 +69,7 @@ export type ExecutionSnapshot = LegacyExecutionSnapshot | { schemaVersion: 4; ru
 
 export interface PersonalRuntimeState {
   runtimeId: string; enabled: boolean; available: boolean; ready: boolean;
+  web?: { available: boolean; reason: string | null };
   settingsVersion?: number; defaultHarnessId?: string | null; reason?: string | null;
   latestCheck?: { id: string; status: string; reason: string | null; checkedAt: string | null;
     cleanupState: string; cancellable: boolean } | null;

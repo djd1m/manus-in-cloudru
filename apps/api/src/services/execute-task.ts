@@ -7,6 +7,7 @@ import { SandboxError } from '@manusru/sandbox';
 import type { TaskRepository } from './task-repository.js';
 import type { WsManager } from './ws-manager.js';
 import { decodeSourceBundle } from './harness-archive.js';
+import type { WebRelayHost } from '@manusru/sandbox';
 
 interface ExecuteTaskLogger {
   info(obj: Record<string, unknown>, msg: string): void;
@@ -24,6 +25,7 @@ export async function executeTask(
   fm: FmRuntimeCredential,
   executionSnapshot?: ExecutionSnapshot,
   onPreciseCredentialFailure?: () => Promise<void>,
+  webHost?: WebRelayHost,
 ): Promise<void> {
   const creating = await taskRepository.updateStatus(taskId, 'creating_sandbox');
   if (creating === false) return;
@@ -51,6 +53,7 @@ export async function executeTask(
       files: [] as Array<{ name: string; content: Buffer; size: number }>,
       template: template as 'research' | 'code' | 'browse' | 'webapp' | 'document' | null,
       executionSnapshot,
+      webHost,
       harnessSource: selectedSource,
       deadlineAt: (await taskRepository.getById(taskId))?.executionDeadlineAt?.getTime(),
     };
@@ -108,7 +111,7 @@ export async function executeTask(
       storedMessage = error.message;
       publicEvent = {
         type: 'error',
-        data: { message: 'Ошибка выполнения задачи', code: error.code },
+        data: { message: error.code === 'WEB_CAPABILITY_FAILED' ? 'Веб-доступ для задачи недоступен' : 'Ошибка выполнения задачи', code: error.code },
         timestamp: Date.now(),
       };
     } else {
@@ -124,6 +127,7 @@ export async function executeTask(
     if (failed) wsManager.broadcast(taskId, publicEvent);
     if (preciseCredentialFailure) await onPreciseCredentialFailure?.();
   } finally {
+    webHost?.revoke();
     wsManager.cleanup(taskId);
   }
 }

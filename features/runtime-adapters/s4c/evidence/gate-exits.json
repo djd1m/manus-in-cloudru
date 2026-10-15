@@ -1,0 +1,35 @@
+[
+  {
+    "gate": "k1-native-cli",
+    "argv": [
+      "dz",
+      "name-check",
+      "--module",
+      "opencode-runtime-adapter",
+      "--export",
+      "opencodeArgv,ExecutionSnapshotV6Schema",
+      "--project",
+      "/Users/dpzhechkov/Documents/cloudru-manus"
+    ],
+    "exitCode": 2
+  },
+  {
+    "gate": "k1-source-census",
+    "argv": [
+      "node",
+      "features/runtime-adapters/s4c/evidence/run-k1-source-census.mjs"
+    ],
+    "exitCode": 0
+  },
+  {
+    "gate": "k2-plan",
+    "argv": [
+      "node",
+      ".agents/skills/feature-adr/scripts/check-plan-completeness.mjs",
+      "features/runtime-adapters/s4c",
+      "--tier=XL",
+      "--require-requirements"
+    ],
+    "exitCode": 0
+  }
+]

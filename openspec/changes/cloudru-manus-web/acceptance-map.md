@@ -78,3 +78,16 @@ S3 adds AC-038–044 under [harness-preparation](../runtime-harness-a/specs/harn
 [Personal Claude runtime S4a](../runtime-harness-a/specs/personal-runtime/spec.md), AC-045–051, is source/live-accepted with main activated after verified backup/migration. Mandatory automated verification uses test:e2e:personal:local; paid test:e2e:personal remains root-authorized live only. Codex S4b has separate AC-052–058 below; OpenCode/Hermes, S5 and B/C remain future.
 
 [Codex S4b](../runtime-harness-a/specs/codex-runtime/spec.md), AC-052–058, describes accepted source f297958 and bounded live evidence; current main serves S4b per the [CUTOVER_PASS receipt](../../../features/operations/s4b-release-staging/CUTOVER-RECEIPT.json). Exactly-one-call adherence remains FAIL, original tool workdir/env fields are not persisted, and installed skill files are not proof of semantic use of every skill. Final hashes are root-recorded after integrated gates.
+
+## S5a Claude managed web access
+
+[Scoped contract](../runtime-harness-a/specs/claude-web-access/spec.md) and [ledger](../../../docs/evidence/claude-web-access-validation.md): source4af6bef/local and actual live scope accepted; integrated gates pending; main remains S4bf297958 without web. Trusted pilot/SDK limits remain explicit.
+
+| Acceptance | Feature | Tests |
+| --- | --- | --- |
+| AC-059 | claude-web-access | `apps/api/src/__tests__/web-capability-db.test.ts`, `packages/sandbox/src/__tests__/v4-plan-runner.test.ts`, `e2e/mcp-web.spec.ts` |
+| AC-060 | claude-web-access | `apps/api/src/__tests__/tinyfish-provider.test.ts`, `packages/sandbox/src/__tests__/web-mcp-server.test.ts` |
+| AC-061 | claude-web-access | `apps/api/src/__tests__/web-budget-db.test.ts`, `apps/api/src/__tests__/web-capability-db.test.ts`, `apps/api/src/__tests__/web-capability-races-db.test.ts` |
+| AC-062 | claude-web-access | `apps/api/src/__tests__/web-capability-races-db.test.ts`, `apps/api/src/__tests__/web-capability-db.test.ts` |
+| AC-063 | claude-web-access | `apps/api/src/__tests__/tinyfish-provider.test.ts`, `packages/sandbox/src/__tests__/mcp-relay.test.ts`, `packages/sandbox/src/__tests__/web-mcp-server.test.ts`, `packages/sandbox/src/__tests__/v4-plan-runner.test.ts` |
+| AC-064 | claude-web-access | `packages/sandbox/src/__tests__/claude-event-parser.test.ts`, `apps/web/src/components/task-event-item.test.tsx`, `e2e/mcp-web.spec.ts` |

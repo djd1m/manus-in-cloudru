@@ -13,3 +13,7 @@ After each tested slice allocate canonical AC IDs and update existing central ac
 ## S4b integrated-source mapping
 
 Canonical AC-052–058 map Codex runtime identity/defaults/material, native config/events, selected roots and managed check/artifact/cleanup to existing tests in the [central map](../cloudru-manus-web/acceptance-map.md) and manifest. [Scoped contract](specs/codex-runtime/spec.md) and [ledger](../../../docs/evidence/runtime-codex-validation.md) record accepted f297958 source and current [S4b CUTOVER_PASS](../../../features/operations/s4b-release-staging/CUTOVER-RECEIPT.json), retaining failed strict supplemental criteria. This does not mark all RH-7 runtimes accepted.
+
+## S5a scoped mapping
+
+AC-059–064 map Claude-only host authority, strict provider operations, durable accounting, cancellation/recovery, bounded relay and native source/artifact delivery to the [central map](../cloudru-manus-web/acceptance-map.md). [Contract](specs/claude-web-access/spec.md) and [ledger](../../../docs/evidence/claude-web-access-validation.md) bind source4af6bef and scoped live evidence; integrated gates pending and main remains S4b without web. SDK retained-memory and provider trust qualifications remain part of acceptance.

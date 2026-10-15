@@ -1,4 +1,8 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { createApp } from '../apps/api/src/app.js';
 import { demoSandboxFactory } from '../packages/sandbox/src/demo-sandbox.js';
 import type { E2BSandboxFactory } from '../packages/sandbox/src/sandbox-manager.js';
@@ -43,6 +47,8 @@ async function main() {
     const sandbox = await demoSandboxFactory.create('fixture', opts);
     let killed = false;
     let heldCodex: (() => void) | null = null;
+    let heldWeb: (() => void) | null = null;
+    const background: ChildProcessWithoutNullStreams[] = [];
     const written = new Map<string, string>();
     const files = { write: async (path: string, content: string | Buffer) => {
       written.set(path, Buffer.isBuffer(content) ? content.toString('utf8') : content);
@@ -52,7 +58,21 @@ async function main() {
     return { ...sandbox, sandboxId: `fixture-s3-${s3Stats.creates}`,
       getInfo: async () => ({ templateId: nativeAsset.expectedTemplateId }),
       files,
-      commands: { run: async (command, options) => {
+      commands: { startBackground: process.env.S5A_MCP_E2E === '1' ? async (_command, options) => {
+        const path = `/tmp/manus-web-fixture-${randomUUID()}.cjs`;
+        await writeFile(path, written.get('/tmp/manus-web-mcp-server.cjs') ?? '');
+        const processHandle = spawn(process.execPath, [path], { env: { ...process.env, ...options.envs } });
+        background.push(processHandle);
+        processHandle.stdout.on('data', (chunk: Buffer) => options.onStdout(chunk.toString('utf8')));
+        processHandle.stderr.on('data', (chunk: Buffer) => options.onStderr(chunk.toString('utf8')));
+        return { pid: processHandle.pid!, sendStdin: async (data: string) => { processHandle.stdin.write(data); },
+          wait: () => new Promise((resolve) => processHandle.once('exit', resolve)),
+          kill: async () => processHandle.kill('SIGKILL'),
+          disconnect: async () => { processHandle.stdout.removeAllListeners('data'); processHandle.stderr.removeAllListeners('data'); } };
+      } : undefined,
+      run: async (command, options) => {
+        if (process.env.S5A_MCP_E2E === '1' && command === '/usr/local/bin/node --version')
+          return { exitCode: 0, stdout: process.version, stderr: '' };
         if (command.includes('sha256sum /opt/e2b-agent/run-agent.py')) return { exitCode: 0, stderr: '',
           stdout: `${nativeAsset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${nativeAsset.configuratorSha256}  /opt/e2b-agent/configure.py\n${nativeAsset === codexAsset ? `codex-cli ${nativeAsset.cliVersion}` : `${nativeAsset.cliVersion} (Claude Code)`}\n` };
         if (nativeAsset === codexAsset && command.includes('/usr/bin/python3 -c ') && command.includes('shutil.which("codex")'))
@@ -124,6 +144,37 @@ async function main() {
             throw new Error('Agent SDK credential phase mismatch');
           }
           const prompt = await files.read('/tmp/prompt.txt');
+          if (process.env.S5A_MCP_E2E === '1' && prompt.startsWith('S5A_WEB_')) {
+            const config = JSON.parse(written.get('/tmp/manus-web-mcp.json') ?? '{}') as { mcpServers?: { manus_web?: { url: string } } };
+            if (!config.mcpServers?.manus_web?.url || !(written.get('/tmp/run-claude.sh') ?? '').includes('--strict-mcp-config'))
+              throw new Error('Managed web config unavailable');
+            const client = new Client({ name: 'fixture-native-substitute', version: '1' });
+            try {
+              await client.connect(new StreamableHTTPClientTransport(new URL(config.mcpServers.manus_web.url)));
+              const tools = await client.listTools();
+              if (tools.tools.map((tool) => tool.name).sort().join(',') !== 'fetch_content,search') throw new Error('Unexpected MCP tools');
+              const fetchOnly = prompt.startsWith('S5A_WEB_FETCH_ONLY');
+              const search = fetchOnly ? null : await client.callTool({ name: 'search', arguments: { query: 'fixture source' } });
+              const fetched = await client.callTool({ name: 'fetch_content', arguments: { urls: ['https://example.com/'] } });
+              if (search?.isError || fetched.isError || !JSON.stringify(fetched).includes('fixture page')) throw new Error('MCP fixture call failed');
+              const report = '# Источник\n\nМатериал: https://example.com/\n';
+              await files.write('/artifacts/web-report.md', report);
+              if (search) {
+                options?.onStdout?.(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'search-1', name: 'mcp__manus_web__search', input: { query: 'fixture source' } }] } }) + '\n');
+                options?.onStdout?.(JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'search-1', content: search.content }] } }) + '\n');
+              }
+              options?.onStdout?.(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'tool_use', id: 'fetch-1', name: 'mcp__manus_web__fetch_content', input: { urls: ['https://example.com/'] } }] } }) + '\n');
+              options?.onStdout?.(JSON.stringify({ type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: 'fetch-1', content: fetched.content }] } }) + '\n');
+              if (prompt.startsWith('S5A_WEB_HOLD')) {
+                await new Promise<void>((resolve) => { heldWeb = resolve; pending.add(resolve); });
+                if (heldWeb) pending.delete(heldWeb);
+                heldWeb = null;
+                if (killed) return { exitCode: 137, stdout: '', stderr: 'interrupted' };
+              }
+              options?.onStdout?.(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: report }) + '\n');
+              return { exitCode: 0, stdout: '', stderr: '' };
+            } finally { await client.close(); }
+          }
           if (prompt === 'Use the Bash tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.') {
             const script = written.get('/tmp/manus-personal-runtime-probe.sh');
             const probe = script?.match(/^#!\/bin\/bash\nset -euo pipefail\nprintf '%s' '([a-f0-9]{48})' > \/artifacts\/runtime-check\.txt\n$/);
@@ -158,10 +209,21 @@ async function main() {
         }
         return sandbox.commands.run(command, options);
       } },
-      kill: async () => { killed = true; if (heldCodex) { pending.delete(heldCodex); heldCodex(); heldCodex = null; } s3Stats.kills++; await sandbox.kill(); } };
+      kill: async () => { killed = true; for (const processHandle of background) processHandle.kill('SIGKILL');
+        if (heldWeb) { pending.delete(heldWeb); heldWeb(); heldWeb = null; }
+        if (heldCodex) { pending.delete(heldCodex); heldCodex(); heldCodex = null; } s3Stats.kills++; await sandbox.kill(); } };
   }, async killById() { s3Stats.kills++; } };
   const s3 = process.env.S3_E2E === '1';
   const app = await createApp({ mode: 'live', sandboxFactory: s3Factory,
+    ...(process.env.S5A_MCP_E2E === '1' ? { testWebTransport: (async (url: string | URL | Request) => {
+      const value = String(url);
+      if (value.startsWith('https://api.search.tinyfish.ai/')) return Response.json({ query: 'fixture source', total_results: 1, page: 1,
+        results: [{ position: 1, site_name: 'Fixture', url: 'https://example.com/', title: 'Fixture', snippet: 'fixture source' }] });
+      if (value === 'https://api.fetch.tinyfish.ai/') return Response.json({ results: [{ url: 'https://example.com/',
+        final_url: 'https://example.com/', title: null, description: null, language: null,
+        author: null, published_date: null, format: 'markdown', text: 'fixture page ' + 'x'.repeat(20_000) }], errors: [] });
+      throw new Error('Unexpected provider endpoint');
+    }) as typeof fetch } : {}),
     testPreparation: { config: { asset: s3Asset, maxMs: 900000, reason: null },
       codexConfig: { asset: codexAsset, maxMs: 900000, reason: null },
       assetControl: { getTags: async () => [{ tag: `build-${s3Asset.expectedBuildId}`, buildId: s3Asset.expectedBuildId }],

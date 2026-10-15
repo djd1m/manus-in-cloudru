@@ -1,0 +1,78 @@
+{
+  "commit": "4af6bef3a49d463b189ee828b5c4e9da00c60aab",
+  "finalCommit": true,
+  "testSchema": "s5a_final_tests_20261015",
+  "apiMaxWorkers": 2,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 7.2,
+      "log": "/tmp/manus-s5a-final2-gates/dependencies.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 16.5,
+      "log": "/tmp/manus-s5a-final2-gates/test-api.log"
+    },
+    {
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 26.3,
+      "log": "/tmp/manus-s5a-final2-gates/test-db.log"
+    },
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 19.3,
+      "log": "/tmp/manus-s5a-final2-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 13.3,
+      "log": "/tmp/manus-s5a-final2-gates/test-mcp.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 21.3,
+      "log": "/tmp/manus-s5a-final2-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 3.5,
+      "log": "/tmp/manus-s5a-final2-gates/build-api.log"
+    }
+  ],
+  "counts": {
+    "apiPassed": 287,
+    "apiDbSkipped": 58,
+    "canonicalDbPassed": 58,
+    "sandboxPassed": 212,
+    "mcpCommandPassed": 31
+  },
+  "apiAndSandboxMaxWorkers": 2,
+  "typecheckAndApiBuildPassed": true,
+  "priorCompileFailureClosed": true,
+  "browserGatesNotRun": "Root main docsrecord owns4211/3212; explicit root clearance required before browser gates.",
+  "mainOrLiveQaSchemaUsed": false,
+  "workingTreeClean": true,
+  "helperSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "guestMcpBundleSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+  "guestMcpTestScope": "Actual bundled guest-server code/maintained MCP client on local Mac; not Cloud.ru guest acceptance.",
+  "lineage": {
+    "parent": "62b4e56dbacf7dd9f664171276ae4ab7c9a267ec",
+    "changedFiles": [
+      "apps/api/src/__tests__/tinyfish-provider.test.ts",
+      "apps/api/src/__tests__/web-capability-races-db.test.ts",
+      "packages/sandbox/assets/web-mcp-server.ts",
+      "packages/sandbox/src/__tests__/web-mcp-server.test.ts"
+    ],
+    "parentMcpBrowserPassed": true,
+    "currentMcpBrowserMustRerunAfterPortsClear": true
+  }
+}

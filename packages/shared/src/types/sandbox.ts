@@ -101,6 +101,7 @@ export const SANDBOX_ERROR_CODES = [
   'SANDBOX_TIMEOUT',
   'AGENT_EXIT_FAILED',
   'AGENT_REPORTED_ERROR',
+  'WEB_CAPABILITY_FAILED',
 ] as const;
 
 export type SandboxErrorCode = (typeof SANDBOX_ERROR_CODES)[number];

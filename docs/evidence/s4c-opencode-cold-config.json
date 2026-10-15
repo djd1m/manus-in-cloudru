@@ -1,0 +1,147 @@
+{
+  "startedAt": "2026-10-15T00:39:16.167Z",
+  "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+  "providerOrModelInvocation": false,
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "scope": "One keyless native cold debug-config prerequisite; not application/model acceptance",
+  "controlReady": true,
+  "sandboxId": "iztqtrldoi2dpx4fosq4u",
+  "guestCommandExitCode": 0,
+  "observation": {
+    "credentialNamesAbsent": true,
+    "syntheticCredentialInjected": false,
+    "runtimeMarker": "opencode",
+    "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+    "before": {
+      "config": {
+        "entries": 0,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "xdg-config": {
+        "entries": 0,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "cache": {
+        "entries": 0,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "data": {
+        "entries": 0,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "state": {
+        "entries": 0,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      }
+    },
+    "version": {
+      "exitCode": 0,
+      "boundedStop": null,
+      "stdoutBytes": 8,
+      "stderrBytes": 0
+    },
+    "observedCliVersion": "1.18.35",
+    "help": {
+      "exitCode": 0,
+      "boundedStop": null,
+      "stdoutBytes": 0,
+      "stderrBytes": 1367
+    },
+    "debugConfigListed": true,
+    "configure": {
+      "exitCode": 0,
+      "boundedStop": null,
+      "stdoutBytes": 75,
+      "stderrBytes": 0
+    },
+    "debug": {
+      "exitCode": 0,
+      "boundedStop": null,
+      "stdoutBytes": 696,
+      "stderrBytes": 0
+    },
+    "diagnosticCategories": {
+      "networkErrorCodes": [],
+      "configErrorMentioned": false,
+      "packageKeywordMatchedConfigField": true,
+      "installAttemptEstablished": false,
+      "installFailureDiagnosticObservedOnStderr": false
+    },
+    "resolved": {
+      "model": "cloudru_fm/MiniMaxAI/MiniMax-M2.5",
+      "limit": {
+        "context": 196608,
+        "output": 32000
+      },
+      "permission": {
+        "webfetch": "deny",
+        "websearch": "deny"
+      },
+      "providerPackage": "@ai-sdk/openai-compatible"
+    },
+    "configAccepted": true,
+    "after": {
+      "config": {
+        "entries": 1,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "xdg-config": {
+        "entries": 2,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "cache": {
+        "entries": 2,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "data": {
+        "entries": 7,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      },
+      "state": {
+        "entries": 8,
+        "nodeModulesPresent": false,
+        "lockPresent": false,
+        "packageManifests": []
+      }
+    },
+    "elapsedMs": 4035,
+    "status": "CONFIG_ACCEPTED"
+  },
+  "status": "CONFIG_ACCEPTED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T00:39:20.936Z",
+  "realFmOrTinyFishCredentialReadOrInjected": false,
+  "operatorControlCredentialUsedHostOnly": true,
+  "instrumentationCorrection": "Initial generic npm/install keyword matched the resolved configuration npm field. It is not evidence of a native install attempt; stderr was empty.",
+  "limitations": [
+    "Only fresh explicit config and XDG roots were observed; image-wide caches were not removed or claimed cold.",
+    "Debug config completion does not prove provider construction, external plugin dependency waiting, native shell/task execution or app acceptance.",
+    "Background install attempts not independently instrumented; no package manifests/lockfiles/node_modules appeared in observed roots before sandbox cleanup.",
+    "Output32000 is approved service generation policy, not asserted provider capacity."
+  ]
+}

@@ -102,6 +102,16 @@ describe('parseClaudeStreamJson', () => {
       expect(output.length).toBeLessThan(15_000);
       expect(output).toContain('[truncated]');
     });
+
+    it('keeps fetch-only source URLs before truncating a long native tool result', () => {
+      const source = 'https://example.org/fetch-only';
+      const result = JSON.stringify({ results: [{ url: source, text: 'x'.repeat(20_000) }] });
+      const line = ndjson({ type: 'user', message: { content: [{ type: 'tool_result',
+        tool_use_id: 'web-fetch-1', content: [{ type: 'text', text: result }] }] } });
+      const event = parseClaudeStreamJson(line)[0]!;
+      expect((event.data.output as string).length).toBeLessThanOrEqual(10_000);
+      expect(event.data.sources).toEqual([source]);
+    });
   });
 
   // ── result event ──────────────────────────────────────────────────────────

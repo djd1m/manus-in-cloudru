@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Logger } from 'pino';
 import { CLAUDE_ADAPTER_VERSION, CLAUDE_PARSER_VERSION, MODEL_METADATA_VERSION, type TaskInput } from '@manusru/shared';
 import { SandboxManager, type E2BSandbox } from '../sandbox-manager.js';
+import { webMcpAssetDigest, webMcpConfigDigest } from '../mcp-relay.js';
 
 const selector = 'template:build-00000000-0000-4000-8000-000000000000';
 const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'template',
@@ -56,6 +57,58 @@ function fixture(nativeResult: string | null, plan: typeof passive | typeof reci
 }
 
 describe('v4 runner retains S3 and S2 execution plans', () => {
+  it('cancels while the relay handle is starting and cleans a late handle', async () => {
+    const f = fixture(null, passive);
+    let started!: () => void;
+    let release!: (handle: import('../sandbox-manager.js').SandboxBackgroundHandle) => void;
+    const entered = new Promise<void>((resolve) => { started = resolve; });
+    const pendingHandle = new Promise<import('../sandbox-manager.js').SandboxBackgroundHandle>((resolve) => { release = resolve; });
+    const originalRun = f.sandbox.commands.run;
+    f.sandbox.commands.run = vi.fn(async (command, options) => command === '/usr/local/bin/node --version'
+      ? { stdout: process.version, stderr: '', exitCode: 0 } : originalRun(command, options));
+    f.sandbox.commands.startBackground = vi.fn(() => { started(); return pendingHandle; });
+    const host = { call: vi.fn(async () => ({})), revoke: vi.fn() };
+    const task = { ...f.task, deadlineAt: Date.now() + 850, executionSnapshot: { ...outer, executionPlan: passive,
+      web: { version: 1 as const, providerAccountId: 'fixture', policyRevision: 'v1',
+        bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest(),
+        generation: '11111111-2222-4333-8444-555555555564' } }, webHost: host } as TaskInput & { webHost: typeof host };
+    const execution = (async () => { for await (const _ of f.manager.createAndExecute(task, credential)) { /* drain */ } })();
+    await entered;
+    await f.manager.interrupt(task.taskId);
+    await expect(execution).rejects.toMatchObject({ code: 'WEB_CAPABILITY_FAILED' });
+    const kill = vi.fn(async () => true); const disconnect = vi.fn(async () => {});
+    release({ pid: 1, sendStdin: async () => {}, wait: async () => {}, kill, disconnect });
+    await vi.waitFor(() => expect(kill).toHaveBeenCalledOnce());
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(host.revoke).toHaveBeenCalled();
+    expect(f.sandbox.kill).toHaveBeenCalled();
+    expect(f.runs).not.toContain('/tmp/run-claude.sh');
+  });
+  it('refuses a relay that dies after ready and before the credentialed native command', async () => {
+    const f = fixture(null, passive);
+    let finish!: () => void;
+    const exited = new Promise<void>((resolve) => { finish = resolve; });
+    const originalRun = f.sandbox.commands.run;
+    f.sandbox.commands.run = vi.fn(async (command, options) => {
+      if (command === '/usr/local/bin/node --version') return { stdout: process.version, stderr: '', exitCode: 0 };
+      if (command === 'chmod 700 /tmp/run-claude.sh') { finish(); await Promise.resolve(); }
+      return originalRun(command, options);
+    });
+    f.sandbox.commands.startBackground = vi.fn(async (_command, options) => {
+      options.onStdout(JSON.stringify({ version: 1, nonce: options.envs!.MANUS_WEB_NONCE, ready: true }) + '\n');
+      return { pid: 1, sendStdin: async () => {}, wait: () => exited, kill: async () => true, disconnect: async () => {} };
+    });
+    const host = { call: vi.fn(async () => ({})), revoke: vi.fn() };
+    const task = { ...f.task, executionSnapshot: { ...outer, executionPlan: passive,
+      web: { version: 1 as const, providerAccountId: 'fixture', policyRevision: 'v1',
+        bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest(),
+        generation: '11111111-2222-4333-8444-555555555563' } }, webHost: host } as TaskInput & { webHost: typeof host };
+    await expect((async () => { for await (const _ of f.manager.createAndExecute(task, credential)) { /* drain */ } })())
+      .rejects.toMatchObject({ code: 'WEB_CAPABILITY_FAILED' });
+    expect(f.runs).not.toContain('/tmp/run-claude.sh');
+    expect(host.revoke).toHaveBeenCalled();
+    expect(f.sandbox.kill).toHaveBeenCalledOnce();
+  });
   it('stages a passive v2 source without npm network profile', async () => {
     const f = fixture('{"type":"result","subtype":"success","is_error":false,"result":"done"}', passive);
     const events = [];

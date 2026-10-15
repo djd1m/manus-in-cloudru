@@ -1,0 +1,344 @@
+{
+  "codeSha": "4af6bef3a49d463b189ee828b5c4e9da00c60aab",
+  "startedAt": "2026-10-14T23:56:06.524Z",
+  "scope": "Claude live personal, enabled-relay cancellation, one search plus one URL fetch and cited download",
+  "orchestration": "Mac isolated QA",
+  "execution": "Cloud.ru E2B",
+  "fmAdmissions": 3,
+  "providerBudget": {
+    "search": 1,
+    "fetchUrls": 1
+  },
+  "checks": [
+    {
+      "name": "fm_key_field_cleared",
+      "passed": true
+    },
+    {
+      "name": "provider_budget_initially_zero",
+      "passed": true
+    },
+    {
+      "name": "personal_admitted",
+      "passed": true
+    },
+    {
+      "name": "personal_complete_exact_nonce",
+      "passed": true
+    },
+    {
+      "name": "personal_no_web_binding",
+      "passed": true
+    },
+    {
+      "name": "personal_zero_provider_receipts",
+      "passed": true
+    },
+    {
+      "name": "personal_cleanup404",
+      "passed": true
+    },
+    {
+      "name": "claude_ready_web_available",
+      "passed": true
+    },
+    {
+      "name": "codex_web_unavailable",
+      "passed": true
+    },
+    {
+      "name": "cancel_admitted",
+      "passed": true
+    },
+    {
+      "name": "cancel_active_native_window",
+      "passed": true
+    },
+    {
+      "name": "cancel_binding_enabled",
+      "passed": true
+    },
+    {
+      "name": "cancel_before_provider_dispatch",
+      "passed": true
+    },
+    {
+      "name": "cancel_interrupted",
+      "passed": true
+    },
+    {
+      "name": "cancel_cleanup404",
+      "passed": true
+    },
+    {
+      "name": "cancel_zero_provider_receipts",
+      "passed": true
+    },
+    {
+      "name": "positive_admitted",
+      "passed": true
+    },
+    {
+      "name": "positive_completed",
+      "passed": true
+    },
+    {
+      "name": "positive_binding_same_account",
+      "passed": true
+    },
+    {
+      "name": "exact_provider_reservations",
+      "passed": true
+    },
+    {
+      "name": "native_managed_search_fetch_correlated",
+      "passed": true
+    },
+    {
+      "name": "no_native_web_fallback",
+      "passed": true
+    },
+    {
+      "name": "fetched_page_has_documentation_fact",
+      "passed": true
+    },
+    {
+      "name": "actual_cited_download",
+      "passed": true
+    },
+    {
+      "name": "positive_cleanup404",
+      "passed": true
+    },
+    {
+      "name": "budget_exhaustion_truthful",
+      "passed": true
+    }
+  ],
+  "resources": [
+    {
+      "label": "personal",
+      "taskId": "42c0c153-7879-4d4f-8a22-91b5770444e3",
+      "sandboxId": "i4qx1mnyb2csjy9h8huux",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    },
+    {
+      "label": "cancel",
+      "taskId": "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+      "sandboxId": "ie3pqdmlver3e5wmha5w9",
+      "status": "interrupted",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    },
+    {
+      "label": "positive",
+      "taskId": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+      "sandboxId": "icvvhjbjukkl7mefdufis",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "rawPromptsOrStreamsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "phase": "register-and-save-fm",
+      "at": "2026-10-14T23:56:06.524Z"
+    },
+    {
+      "phase": "personal-check",
+      "at": "2026-10-14T23:56:07.759Z"
+    },
+    {
+      "phase": "enabled-relay-cancellation",
+      "at": "2026-10-14T23:56:23.273Z"
+    },
+    {
+      "phase": "positive-search-fetch",
+      "at": "2026-10-14T23:56:35.608Z"
+    },
+    {
+      "phase": "owned-cleanup",
+      "at": "2026-10-14T23:56:54.062Z"
+    }
+  ],
+  "qaUserId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+  "personal": {
+    "checkId": "66be6607-5a5e-487c-8369-a157f34e0478",
+    "taskId": "42c0c153-7879-4d4f-8a22-91b5770444e3",
+    "status": "completed",
+    "webBindingPresent": false,
+    "artifactBytes": 48
+  },
+  "cancel": {
+    "taskId": "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+    "webBinding": {
+      "version": 1,
+      "generation": "aa50307d-1c74-48e4-bc7c-9f6521c9c632",
+      "bundleDigest": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+      "configDigest": "c1dd07643d9f34ab6c47b06bcfb57d8f8dca038abd1c1f6593896d885d9a6405",
+      "policyRevision": "s5a-live-4af6-v1",
+      "providerAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    "normalRelayNode20PreflightPassed": true,
+    "preflightEvidence": "Native execution after managed relay startup; literal version output not persisted.",
+    "nativeToolNames": [
+      "Bash"
+    ],
+    "actualNativeCallObserved": true
+  },
+  "positive": {
+    "taskId": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+    "status": "completed",
+    "webBinding": {
+      "version": 1,
+      "generation": "07475f77-c129-4895-b89c-d0c34c002077",
+      "bundleDigest": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+      "configDigest": "c1dd07643d9f34ab6c47b06bcfb57d8f8dca038abd1c1f6593896d885d9a6405",
+      "policyRevision": "s5a-live-4af6-v1",
+      "providerAccountId": "s5a-qa-tinyfish-20261015"
+    }
+  },
+  "usage": {
+    "search": 1,
+    "fetch": 1,
+    "rows": [
+      {
+        "id": "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+        "taskId": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "generation": "07475f77-c129-4895-b89c-d0c34c002077",
+        "requestId": "6d13ad37-862d-49d3-9797-50b505e4ed26",
+        "tool": "search",
+        "searchUnits": 1,
+        "fetchUnits": 0,
+        "status": "completed",
+        "sourceUrls": [
+          "https://iana.org/",
+          "https://www.rfc-editor.org/info/rfc6761/",
+          "https://www.internetsociety.org/wp-content/uploads/2017/08/gen-IANAexplained-20140812-en.pdf",
+          "https://www.iana.org/help/caretaker-operations",
+          "https://www.iana.org/protocols/apply",
+          "https://news.ycombinator.com/item?id=29623646",
+          "https://www.icann.org/en/system/files/files/functions-basics-08apr14-en.pdf",
+          "https://www.iana.org/domains/root/db",
+          "https://www.scribd.com/document/873956284/Example-Domains",
+          "https://www.iana.org/about"
+        ],
+        "resultCount": 10
+      },
+      {
+        "id": "944ae60d-f711-4164-a57e-e78b07d8b85c",
+        "taskId": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "generation": "07475f77-c129-4895-b89c-d0c34c002077",
+        "requestId": "fcf581c1-9397-4479-87ae-c7d36cb69895",
+        "tool": "fetch_content",
+        "searchUnits": 0,
+        "fetchUnits": 1,
+        "status": "completed",
+        "sourceUrls": [
+          "https://www.iana.org/help/example-domains"
+        ],
+        "resultCount": 1
+      }
+    ]
+  },
+  "native": {
+    "eventTypes": [
+      "console_output",
+      "tool_call",
+      "tool_result",
+      "tool_call",
+      "tool_result",
+      "tool_call",
+      "tool_result",
+      "agent_message",
+      "artifacts_ready",
+      "task_complete"
+    ],
+    "webCalls": [
+      {
+        "id": "toolu_24b6dc42ddfb46b8a8a0975e",
+        "tool": "mcp__manus_web__search",
+        "matchedResult": true,
+        "isError": false,
+        "sources": [
+          "https://iana.org/",
+          "https://www.rfc-editor.org/info/rfc6761/",
+          "https://www.internetsociety.org/wp-content/uploads/2017/08/gen-IANAexplained-20140812-en.pdf",
+          "https://www.iana.org/help/caretaker-operations",
+          "https://www.iana.org/protocols/apply",
+          "https://news.ycombinator.com/item?id=29623646",
+          "https://www.icann.org/en/system/files/files/functions-basics-08apr14-en.pdf",
+          "https://www.iana.org/domains/root/db",
+          "https://www.scribd.com/document/873956284/Example-Domains",
+          "https://www.iana.org/about"
+        ]
+      },
+      {
+        "id": "toolu_c322d99aed0046ea840532b5",
+        "tool": "mcp__manus_web__fetch_content",
+        "matchedResult": true,
+        "isError": false,
+        "sources": [
+          "https://www.iana.org/help/example-domains"
+        ]
+      }
+    ],
+    "nativeWebFallbackObserved": false,
+    "normalRelayNode20PreflightPassed": true
+  },
+  "artifact": {
+    "bytes": 1268,
+    "sha256": "f8cbfa400f96ed25254a76fdfb1f6a6f2b14ddd6cf97dd3d81d7c016818c2645",
+    "citesReturnedFetchSource": true,
+    "containsReturnedExampleDomain": true,
+    "publicSourceUrls": [
+      "https://www.iana.org/help/example-domains"
+    ],
+    "savedEvidence": "docs/evidence/s5a-live-web-proof.md",
+    "providerAndFmSecretsAbsent": true,
+    "citesReturnedSearchSource": false
+  },
+  "poolExhaustedAvailability": {
+    "available": false,
+    "reason": "Лимит веб-доступа исчерпан"
+  },
+  "status": "PASS",
+  "finalCleanup": [
+    {
+      "sandboxId": "i4qx1mnyb2csjy9h8huux",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ie3pqdmlver3e5wmha5w9",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "icvvhjbjukkl7mefdufis",
+      "httpStatus": 404
+    }
+  ],
+  "allOwnedAbsent": true,
+  "qaRowsAndConsumedReceiptsRetained": true,
+  "ownedActiveTasks": 0,
+  "completedAt": "2026-10-14T23:56:55.155Z",
+  "postflight": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledTaskCleanup": 0,
+    "activePreparations": 0
+  },
+  "accountPolicy": {
+    "id": "s5a-qa-tinyfish-20261015",
+    "enabled": true,
+    "revision": "s5a-live-4af6-v1",
+    "searchCap": 1,
+    "fetchCap": 1
+  },
+  "acceptedSdkQualification": "Trusted operator-controlled E2B/local-pilot dependency exposure; no numeric8MiB RSS or hostile-endpoint memory guarantee.",
+  "realProviderInflightCancellationTested": false,
+  "noAutomaticRetries": true
+}

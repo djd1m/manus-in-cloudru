@@ -1,6 +1,7 @@
 import { HarnessRecipeSchema, RuntimeAssetSchema } from './harness-preparation-contracts.js';
 import { z } from 'zod';
 import { ExecutionSnapshotV5Schema } from './codex-execution-contracts.js';
+import { TaskWebBindingSchema } from './web-capability-contracts.js';
 
 export const ExecutionSnapshotV1Schema = z.object({
   schemaVersion: z.literal(1),
@@ -48,6 +49,9 @@ export const ExecutionSnapshotV4Schema = z.object({
     configurationGeneration: z.string().uuid() }),
   executionPlan: ExecutionPlanSchema.nullable(), asset: RuntimeAssetSchema,
   nonce: z.string().optional(),
+  web: TaskWebBindingSchema.optional(),
+}).superRefine((value, ctx) => {
+  if (value.purpose !== 'user' && value.web) ctx.addIssue({ code: 'custom', message: 'Validation cannot have web capability' });
 });
 export const ExecutionSnapshotSchema = z.union([ExecutionPlanSchema, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema]);
 export type ExecutionSnapshot = z.infer<typeof ExecutionSnapshotSchema>;

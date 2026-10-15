@@ -57,7 +57,36 @@ function formatEventMessage(event: TaskEvent): string {
     return (data.text as string) ?? '';
   }
 
+  if (type === 'tool_result' && typeof data.output === 'string') return data.output;
+
   return (data.message as string) ?? (data.content as string) ?? JSON.stringify(data);
+}
+
+function sourceLinks(event: TaskEvent): string[] {
+  if (event.type !== 'tool_result') return [];
+  const output = event.data.output;
+  const urls = new Set<string>();
+  const add = (candidate: unknown) => {
+    if (typeof candidate !== 'string' || new TextEncoder().encode(candidate).length > 2048) return;
+    try { const url = new URL(candidate); if (url.protocol === 'https:') urls.add(url.toString()); }
+    catch { /* Ignore malformed provider metadata. */ }
+  };
+  if (Array.isArray(event.data.sources)) event.data.sources.slice(0, 10).forEach(add);
+  const inspect = (value: unknown, depth = 0): void => {
+    if (depth > 3 || !value || typeof value !== 'object') return;
+    if (Array.isArray(value)) { value.slice(0, 10).forEach((item) => inspect(item, depth + 1)); return; }
+    const row = value as Record<string, unknown>;
+    for (const candidate of [row.url, row.final_url]) add(candidate);
+    if (typeof row.text === 'string' && row.text.startsWith('{')) {
+      try { inspect(JSON.parse(row.text), depth + 1); } catch { /* Ordinary tool text. */ }
+    }
+    if (row.results) inspect(row.results, depth + 1);
+    if (row.content) inspect(row.content, depth + 1);
+  };
+  if (typeof output === 'string') {
+    try { inspect(JSON.parse(output)); } catch { /* Ordinary or truncated tool output. */ }
+  }
+  return [...urls].slice(0, 10);
 }
 
 export function TaskEventItem({ event }: TaskEventItemProps) {
@@ -67,6 +96,7 @@ export function TaskEventItem({ event }: TaskEventItemProps) {
   const hasResult = isComplete && Boolean(event.data.result);
   const isMarkdown = MARKDOWN_EVENT_TYPES.has(event.type);
   const message = formatEventMessage(event);
+  const sources = sourceLinks(event);
 
   return (
     <div className={cn(
@@ -92,6 +122,8 @@ export function TaskEventItem({ event }: TaskEventItemProps) {
         ) : (
           <p className="mt-1 whitespace-pre-wrap break-words text-sm">{message}</p>
         )}
+        {sources.length > 0 && <div className="mt-2 space-y-1 text-xs"><span>Источники:</span>{sources.map((url) =>
+          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="block break-all underline">{url}</a>)}</div>}
       </div>
     </div>
   );

@@ -1,0 +1,158 @@
+{
+  "sourceHead": "0d22f9843f3781d37f180ad4e36e297bd2ba5757",
+  "files": 208,
+  "exports": 327,
+  "sourceFingerprint": "21815486f85255af54c55c184d884a46e69686010f5cef06a7b19226880a9320",
+  "decision": {
+    "outcome": "free",
+    "exit": 0,
+    "results": [
+      {
+        "kind": "module",
+        "name": "opencode-execution-contracts",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-runtime-adapter",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-event-parser",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-profile-guard",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-runtime-db.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-runtime-adapter.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-event-parser.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-profile-guard.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "execution-material.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "opencode-runtime.spec",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "playwright.opencode.config",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "ExecutionSnapshotV6Schema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "OPENCODE_ADAPTER_VERSION",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "OPENCODE_PARSER_VERSION",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "OPENCODE_OUTPUT_TOKEN_BUDGET",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "opencodeArgv",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "opencodeCommandEnv",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "observeOpenCodeExecutable",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "stageOpenCodeSelectedSkill",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "guardOpenCodeSkillRoots",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "validateOpenCodeProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "guardOpenCodeProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "newOpenCodeStreamState",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "parseOpenCodeStreamJson",
+        "verdict": "free",
+        "where": ""
+      }
+    ],
+    "reason": "all 24 name(s) are free"
+  },
+  "models": []
+}

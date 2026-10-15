@@ -9,7 +9,7 @@ import { withinDeadline } from './deadline.js';
 
 const handoffSchema = z.object({ exitCode: z.number().int(), step: z.number().int().min(0),
   log: z.string().max(262144), truncated: z.boolean(), cwd: z.string().optional(),
-  env: z.record(z.string()).optional() });
+  env: z.record(z.string()).optional(), reason: z.literal('unmanaged_mcp_config').optional() });
 export type PreparationHandoff = z.infer<typeof handoffSchema>;
 export function helperBytes() {
   const packaged = fileURLToPath(new URL('./assets/harness-prepare.py', import.meta.url));
@@ -29,7 +29,7 @@ export async function runSyntaxCheck(sandbox: E2BSandbox, recipe: HarnessRecipe,
 
 export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe, modelId: string, deadlineAt: number,
   onProgress?: (step: number, log: string) => Promise<void>, beforeDispatch?: () => void | Promise<void>,
-  atDispatch?: () => void, runtime: 'claude-code' | 'codex' = 'claude-code'): Promise<PreparationHandoff> {
+  atDispatch?: () => void, runtime: 'claude-code' | 'codex' = 'claude-code', managedWeb = false): Promise<PreparationHandoff> {
   if (!modelId || /[\x00-\x1f]/.test(modelId)) throw new Error('Invalid model identity');
   const contextLength = modelContextLength(modelId);
   if (contextLength === null) throw new Error('Model context metadata unavailable');
@@ -53,7 +53,7 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   let result;
   try {
     result = await withinDeadline(() => { atDispatch?.(); return sandbox.commands.run(
-      `python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json --runtime ${runtime}`,
+      `python3 /tmp/manus-harness-prepare.py /tmp/manus-recipe.json /tmp/manus-handoff.json --runtime ${runtime}${managedWeb ? ' --managed-web' : ''}`,
       { envs: { FM_MODEL: modelId, FM_CONTEXT_LENGTH: String(contextLength) }, timeoutMs: remaining }); }, deadlineAt);
   } finally { finished = true; if (timer) clearInterval(timer); await withinDeadline(progressWrites, deadlineAt).catch(() => {}); }
   const raw = await withinDeadline(() => sandbox.files.read('/tmp/manus-handoff.json'), deadlineAt);
@@ -71,10 +71,10 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
 
 /** Initialize and verify the managed native profile without executing a user recipe. */
 export async function initializeClaudeProfile(sandbox: E2BSandbox, modelId: string, deadlineAt: number,
-  beforeDispatch?: () => void, runtime: 'claude-code' | 'codex' = 'claude-code'): Promise<PreparationHandoff> {
+  beforeDispatch?: () => void, runtime: 'claude-code' | 'codex' = 'claude-code', managedWeb = false): Promise<PreparationHandoff> {
   const handoff = await runPreparation(sandbox, { schemaVersion: 1, steps: [], cwd: '/workspace',
     timeoutMs: Math.max(1000, Math.min(120_000, deadlineAt - Date.now())) }, modelId, deadlineAt,
-    undefined, beforeDispatch, beforeDispatch, runtime);
+    undefined, beforeDispatch, beforeDispatch, runtime, managedWeb);
   if (handoff.exitCode !== 0) throw new Error('Managed native profile initialization failed');
   return handoff;
 }

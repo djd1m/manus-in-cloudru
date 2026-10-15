@@ -12,6 +12,7 @@ import { HarnessConflict, lockHarnessOwner } from '../services/harness-library.j
 import { ownerRuntimeSetting, RuntimeUnavailable, runtimeIdentityMatches, settlePersonalCheck, startPersonalCheck } from '../services/runtime-admission.js';
 import type { RuntimeConfigs } from '../services/runtime-configs.js';
 import type { SupportedRuntimeId } from '../services/runtime-registry.js';
+import { getWebAvailability, type loadWebCapabilityPolicy } from '../services/web-policy.js';
 
 const runtimeId = z.object({ runtimeId: z.enum(['claude', 'codex']) });
 const checkId = z.object({ id: z.string().uuid() });
@@ -27,6 +28,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
   db: PrismaClient; fmSettings: FmSettingsService; taskRepository: TaskRepository;
   sandboxManager: SandboxManager; wsManager: WsManager; preparationConfig: PreparationConfig;
   runtimeConfigs?: RuntimeConfigs; templateReference: string; liveAvailable: boolean;
+  webPolicy?: ReturnType<typeof loadWebCapabilityPolicy>;
 }) {
   const configOf = (id: SupportedRuntimeId) => opts.runtimeConfigs?.[id] ?? (id === 'claude' ? opts.preparationConfig : { asset: null, maxMs: 900000, reason: 'Codex asset не настроен' });
   const referenceOf = (id: SupportedRuntimeId) => configOf(id).asset?.selector ?? opts.templateReference;
@@ -49,11 +51,12 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     if (setting.latestCheckId) await settlePersonalCheck(opts.db, userId, setting.latestCheckId);
     const check = setting.latestCheckId ? await owned(userId, setting.latestCheckId) : null;
     const fm = await opts.db.fmSettings.findUnique({ where: { userId }, select: { model: true, configurationGeneration: true } });
-    return dto(setting, check, Boolean(check && check.task.userId === userId && fm && modelContextLength(fm.model) !== null && check.settingsVersion === setting.settingsVersion
+    const state = dto(setting, check, Boolean(check && check.task.userId === userId && fm && modelContextLength(fm.model) !== null && check.settingsVersion === setting.settingsVersion
       && check.configurationGeneration === fm.configurationGeneration && check.modelId === fm.model
       && check.runtimeId === id && runtimeIdentityMatches(check.task.executionSnapshot, fm.model, referenceOf(id), configOf(id),
         { checkId: check.id, settingsVersion: check.settingsVersion, configurationGeneration: check.configurationGeneration }, id)),
       Boolean(fm), fm && modelContextLength(fm.model) === null ? 'Контекст выбранной модели неизвестен' : null, id);
+    return { ...state, web: await getWebAvailability(opts.db, id, opts.webPolicy) };
   };
   app.get('/runtime-settings', { preHandler: [app.authenticate] }, async (req) => ({ runtimes: [await status(req.user!.id), await status(req.user!.id, 'codex'),
     ...(['opencode', 'hermes'] as const).map((id) => ({ runtimeId: id, enabled: false, available: false, ready: false, reason: 'Ожидает следующего этапа' }))] }));

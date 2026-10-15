@@ -1,0 +1,13 @@
+# S5a isolated QA ready, provider disabled
+
+Exact candidate `4af6bef3a49d463b189ee828b5c4e9da00c60aab` is prepared on this Mac in `/tmp/cloudru-manus-s5a-final2-review`. [Final MCP browser gate](../../docs/evidence/s5a-final-4af6-browser-gate.json) passed the complete local real-protocol/fake-provider scenario including ownership and cancellation; this is not live Claude/provider acceptance. Unchanged baseline/helper browser lineage remains in prior exact-commit receipts.
+
+[Preparation receipt](../../docs/evidence/s5a-live-qa-preparation.json): isolated schema `s5a_liveqa_20261015` was absent before migration;10 migrations applied. QA API4228 PID66382 and web3228 PID66383 are running with health/login200 and real browser Email field visible. Users/tasks/personal checks/web receipts are all0. The separate test schema remains `s5a_final_tests_20261015`; no tests ran in live QA. Main Library S4b and old QA were not changed.
+
+Private0600 `.env.live-qa` contains independent session/encryption values and selected operator transport fields from authoritative Library `s4b-f297958.env`. Both observed runtime descriptors use actual helper1ee046… and honest operator revisions; the built guest-MCP bundle hash is recorded. No image digest, personal readiness or owner state was invented. Dedicated web build `.next-s5a-live` points to QA4228 API/WS.
+
+Web capability remains disabled: `WEB_ENABLED=0`, stable QA account `s5a-qa-tinyfish-20261015`, policy `s5a-live-4af6-v1`, caps1 search/1 fetched URL. The policy row exists disabled with zero receipts. No TinyFish key was copied, no FM credential source read, no sandbox/task/provider call made. Planned private key file `/tmp/manus-s5a-live-secrets/tinyfish.key` does not exist.
+
+After root's explicit preparation/budget decision, exact settings needed are `TINYFISH_API_KEY_FILE=/tmp/manus-s5a-live-secrets/tinyfish.key` and `WEB_ENABLED=1`, retaining the stable account/policy/caps and QA crypto. The approved source remains `~/.tinyfish/config.json` field `api_key`, resolved only in-process into one0700-parent/0600 host file. No CLI auth/provider discovery or guest copy. API must be restarted with the changed QA config; no readiness is seeded. Nothing was enabled by this preparation.
+
+With1/1 finite caps, an enabled-relay cancellation that spends zero provider units should precede the positive search+fetch task. After positive1+1 consumption the capability is legitimately exhausted, so an ensuing task would not prove enabled-relay cancellation. Root chooses the bounded ordering; do not raise/reset budgets or repeat provider calls to work around that fact. Preserve every admitted receipt after cleanup.

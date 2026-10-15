@@ -1,0 +1,145 @@
+{
+  "commit": "62b4e56dbacf7dd9f664171276ae4ab7c9a267ec",
+  "finalCommit": true,
+  "testSchema": "s5a_repair_tests_20261015",
+  "apiMaxWorkers": 2,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 6.7,
+      "log": "/tmp/manus-s5a-repair-gates/dependencies.log"
+    },
+    {
+      "gate": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 15.2,
+      "log": "/tmp/manus-s5a-repair-gates/test-api.log"
+    },
+    {
+      "gate": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 21.9,
+      "log": "/tmp/manus-s5a-repair-gates/test-db.log"
+    },
+    {
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 10.3,
+      "log": "/tmp/manus-s5a-repair-gates/test-sandbox.log"
+    },
+    {
+      "gate": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 11.1,
+      "log": "/tmp/manus-s5a-repair-gates/test-mcp.log"
+    },
+    {
+      "gate": "typecheck",
+      "exitCode": 2,
+      "durationSeconds": 11.5,
+      "log": "/tmp/manus-s5a-repair-gates/typecheck.log"
+    },
+    {
+      "gate": "build:api",
+      "exitCode": 2,
+      "durationSeconds": 2.5,
+      "log": "/tmp/manus-s5a-repair-gates/build-api.log"
+    },
+    {
+      "gate": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 2.2,
+      "log": "/tmp/manus-s5a-repair-gates/test-web.log"
+    },
+    {
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 15.8,
+      "log": "/tmp/manus-s5a-repair-gates/build-web.log"
+    },
+    {
+      "gate": "test:e2e:mcp",
+      "exitCode": 0,
+      "durationSeconds": 33.4,
+      "log": "/tmp/manus-s5a-repair-gates/test-e2e-mcp.log"
+    },
+    {
+      "gate": "test:e2e",
+      "exitCode": 77,
+      "durationSeconds": 0.1,
+      "log": "/tmp/manus-s5a-repair-gates/test-e2e.log"
+    },
+    {
+      "gate": "test:e2e:preparation",
+      "exitCode": 77,
+      "durationSeconds": 0.1,
+      "log": "/tmp/manus-s5a-repair-gates/test-e2e-preparation.log"
+    },
+    {
+      "gate": "test:e2e:personal:local",
+      "exitCode": 77,
+      "durationSeconds": 0.1,
+      "log": "/tmp/manus-s5a-repair-gates/test-e2e-personal-local.log"
+    },
+    {
+      "gate": "test:e2e:codex",
+      "exitCode": 77,
+      "durationSeconds": 0.1,
+      "log": "/tmp/manus-s5a-repair-gates/test-e2e-codex.log"
+    }
+  ],
+  "counts": {
+    "apiPassed": 287,
+    "apiDbSkipped": 58,
+    "canonicalDbPassed": 58,
+    "sandboxPassed": 211,
+    "webPassed": 26,
+    "mcpCommandPassed": 30,
+    "mcpBrowserPassed": 1
+  },
+  "deferredExit77IsNotTestFailure": true,
+  "deferredGates": [
+    "test:e2e",
+    "test:e2e:preparation",
+    "test:e2e:personal:local",
+    "test:e2e:codex"
+  ],
+  "failures": [
+    {
+      "gates": [
+        "typecheck",
+        "build:api"
+      ],
+      "file": "apps/api/src/__tests__/tinyfish-provider.test.ts:107",
+      "codes": [
+        "TS2339",
+        "TS7006"
+      ],
+      "detail": "result.errors lacks search/fetch union narrowing; row implicit any. No local fix."
+    }
+  ],
+  "canonicalDbIntegrationFixed": true,
+  "mcpBrowserReachedCancellation": true,
+  "previousFailedReceiptsPreserved": true,
+  "helperSourceSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "helperDistSha256": "1ee04643be11aa6c8e38e123e13e646e5d5f8a37430bfb8b8944fe16fce21586",
+  "lockAudit": {
+    "newOrChangedResolvedEntries": 75,
+    "newOrChangedNonPublic": [],
+    "cleanInstallPassed": true,
+    "existingPrivateFirstPartyDependenciesRetained": true
+  },
+  "nodeEngine": {
+    "hostNode": "v25.2.1",
+    "mcpSdk": "1.30.0 >=18",
+    "esbuild": "0.28.2 >=18",
+    "bundleTarget": "node20",
+    "guestStartupGuardMinimumMajor": 20,
+    "historicalImageNodePath": "/usr/local/bin/node",
+    "freshGuestVersionNotProbed": true
+  },
+  "workingTreeClean": true,
+  "snapshotOrLiveAcceptance": false
+}

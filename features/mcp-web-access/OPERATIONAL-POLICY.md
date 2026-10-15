@@ -35,3 +35,28 @@ Host URL validation blocks obvious unsafe input; fixed provider transport preven
 2. Settled by root: existing approved host secret mechanism and stable nonsecret account identity surviving key rotation; shared credential permitted; task20/30 and finite service pool100/100, deliberate upward changes without reset. Billing/no-overage remains unknown and is not a new-account approval gate. Never invent billing guarantees or add a user wizard.
 3. External fetch trust limitation is accepted; choose maintained MCP library/dependency packaging compatible with guest images. No new host HTTP gateway/bearer-token stack or provider hosted-MCP discovery.
 4. Implement and verify local fake-provider/body-reader/DB concurrency/real-MCP tests first. Then only necessary root-authorized all-runtime search+fetch→native result→cited artifact+cleanup live cases. Successful prerequisites need no repeated paid probes merely to fill this document.
+
+## 2026-10-15 measured SDK qualification for the existing pilot
+
+The real installed SDK diagnostic in `SDK-RETAINED-OUTPUT-EVIDENCE.md` supersedes
+the earlier implication that the 8MiB application traffic threshold also bounds
+SDK retained memory. SDK/Connect buffering happens before callbacks; measured
+fixture retention exceeded that threshold. The deployed host envd binary matches
+its pinned artifact, but its exact upstream revision did not resolve (301 then
+422), so no production small-chunk maximum was established. These are recorded
+limits, not a fabricated numeric memory proof.
+
+Root accepts this dependency exposure only for the existing operator-controlled
+localhost pilot and trusted E2B endpoint. Keep the 8MiB consumed-traffic guard,
+bounded frames, revocation/disconnect and late-handle cleanup. Do not claim a
+hard SDK memory/RSS limit or hostile-endpoint/tenant isolation from them. Revisit
+the dependency before expanding that trust or deployment scope; no SDK fork,
+new VM or host gateway is introduced for this pilot.
+
+The bounded real S5a QA uses one stable isolated account policy with caps of one
+search and one fetched URL, no reset/retry. Personal check has no web capability;
+enabled-relay cancellation precedes the positive search/fetch task so exhausted
+availability does not invalidate the cancellation scenario. Preserve all actual
+consumption and receipts across subsequent code changes. This QA allocation is
+explicitly separate from any later production allocation; neither is a provider
+billing/no-overage guarantee.

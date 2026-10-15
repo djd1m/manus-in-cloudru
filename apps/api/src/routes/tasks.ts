@@ -5,14 +5,14 @@ import type { TaskRepository } from '../services/task-repository.js';
 import type { WsManager } from '../services/ws-manager.js';
 import type { RateLimiter } from '../middleware/rate-limiter.js';
 import type { SandboxManager } from '@manusru/sandbox';
-import type { FmRuntimeCredential } from '@manusru/sandbox';
+import type { FmRuntimeCredential, WebRelayHost } from '@manusru/sandbox';
 import { FmCredentialUnavailableError } from '../services/fm-settings.js';
 import { executeTask } from '../services/execute-task.js';
 import { HarnessConflict } from '../services/harness-library.js';
 import { RuntimeUnavailable } from '../services/runtime-admission.js';
 import type { PrismaClient } from '@manusru/db';
 import { invalidateCurrentCredentialCheck } from '../services/runtime-admission.js';
-import type { ExecutionSnapshot, ExecutionSelection } from '@manusru/shared';
+import type { ExecutionSnapshot, ExecutionSelection, TaskWebBinding } from '@manusru/shared';
 
 export interface TaskRouteDeps {
   db: PrismaClient;
@@ -27,6 +27,7 @@ export interface TaskRouteDeps {
   sandboxMode?: 'live' | 'demo';
   templateReference: string;
   taskTimeoutMs?: number;
+  createWebHost?: (taskId: string, ownerId: string, binding: TaskWebBinding) => WebRelayHost;
 }
 
 export async function taskRoutes(
@@ -138,6 +139,7 @@ export async function taskRoutes(
         fm,
         snapshot,
         snapshot.schemaVersion === 4 || snapshot.schemaVersion === 5 ? () => invalidateCurrentCredentialCheck(opts.db, userId, snapshot.authorization, snapshot.runtimeId) : undefined,
+        snapshot.schemaVersion === 4 && snapshot.web ? opts.createWebHost?.(task.id, userId, snapshot.web) : undefined,
       ).catch((error) => {
         app.log.error({ taskId: task.id, err: error }, 'Unhandled error in executeTask');
       });

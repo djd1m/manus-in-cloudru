@@ -61,7 +61,33 @@ def check_native_settings(root, cwd, workspace):
             raise ValueError('Active Claude settings override managed provider')
 
 
-def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py', workspace=Path('/workspace'), runtime='claude-code'):
+def has_unmanaged_mcp_config(root, cwd, workspace):
+    """Detect native MCP registrations that strict managed config would ignore."""
+    paths = [Path.home() / '.claude.json', root / '.claude.json',
+             root / 'settings.json', root / 'settings.local.json']
+    for directory in [workspace, *cwd.parents, cwd]:
+        if directory == workspace or workspace in directory.parents:
+            paths.extend((directory / '.mcp.json', directory / '.claude' / 'settings.json',
+                          directory / '.claude' / 'settings.local.json'))
+    def has_servers(value):
+        if not isinstance(value, dict):
+            return False
+        if isinstance(value.get('mcpServers'), dict) and bool(value['mcpServers']):
+            return True
+        projects = value.get('projects')
+        return isinstance(projects, dict) and any(has_servers(project) for project in projects.values())
+    for path in set(paths):
+        if not path.exists() and not path.is_symlink():
+            continue
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 1024 * 1024:
+            raise ValueError('Active MCP configuration is unsafe')
+        if has_servers(json.loads(path.read_text())):
+            return True
+    return False
+
+
+def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py', workspace=Path('/workspace'), runtime='claude-code', managed_web=False):
     import importlib.util
     if os.environ.get('FM_API_KEY'):
         raise ValueError('Preparation must be keyless')
@@ -149,17 +175,20 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
                 raise ValueError('Final working directory outside workspace')
             if runtime == 'claude-code':
                 check_native_settings(profile, resolved, workspace)
-            raw = (diagnostic_dir / 'env').read_bytes()
-            variables = {}
-            for item in raw.split(b'\x00'):
-                if b'=' in item:
-                    name, value = item.split(b'=', 1)
-                    key = name.decode('utf-8', 'replace')
-                    if re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', key) and not PROTECTED.match(key):
-                        variables[key] = value.decode('utf-8', 'replace')
-            if len(json.dumps(variables).encode()) > 65536:
-                raise ValueError('Exported environment too large')
-            result.update(cwd=str(resolved), env=variables)
+            if managed_web and has_unmanaged_mcp_config(profile, resolved, workspace):
+                result.update(exitCode=78, reason='unmanaged_mcp_config')
+            else:
+                raw = (diagnostic_dir / 'env').read_bytes()
+                variables = {}
+                for item in raw.split(b'\x00'):
+                    if b'=' in item:
+                        name, value = item.split(b'=', 1)
+                        key = name.decode('utf-8', 'replace')
+                        if re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', key) and not PROTECTED.match(key):
+                            variables[key] = value.decode('utf-8', 'replace')
+                if len(json.dumps(variables).encode()) > 65536:
+                    raise ValueError('Exported environment too large')
+                result.update(cwd=str(resolved), env=variables)
         serialized = json.dumps(result, ensure_ascii=False)
         if len(serialized.encode('utf-8')) > 180000:
             original_log = result['log']
@@ -176,7 +205,7 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
             serialized = json.dumps(result, ensure_ascii=False)
         result_path.write_text(serialized)
         result_path.chmod(0o600)
-        return proc.returncode
+        return result['exitCode']
     finally:
         diagnostics.cleanup()
 
@@ -186,10 +215,11 @@ if __name__ == '__main__':
     parser.add_argument('recipe')
     parser.add_argument('result')
     parser.add_argument('--runtime', choices=['claude-code', 'codex'], default='claude-code')
+    parser.add_argument('--managed-web', action='store_true')
     args = parser.parse_args()
     try:
         recipe = json.loads(Path(args.recipe).read_text())
-        sys.exit(prepare(recipe, Path(args.result), runtime=args.runtime))
+        sys.exit(prepare(recipe, Path(args.result), runtime=args.runtime, managed_web=args.managed_web))
     except (OSError, ValueError, TimeoutError, subprocess.SubprocessError):
         print('Managed preparation failed', file=sys.stderr)
         sys.exit(1)

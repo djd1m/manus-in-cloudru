@@ -2,7 +2,8 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import type { Prisma, PrismaClient } from '@manusru/db';
 import { CLAUDE_ADAPTER_VERSION, CLAUDE_PARSER_VERSION, ExecutionSnapshotV4Schema, ExecutionSnapshotV5Schema,
   MODEL_METADATA_VERSION, RuntimeAssetSchema, executionMaterialOf, modelContextLength, type ExecutionSnapshot } from '@manusru/shared';
-import { helperDigest } from '@manusru/sandbox';
+import { helperDigest, webMcpAssetDigest, webMcpConfigDigest } from '@manusru/sandbox';
+import { loadWebCapabilityPolicy } from './web-policy.js';
 import { createSelectedTaskInTransaction, registryVersion, type SelectedTaskInput } from './harness-selection.js';
 import { ensureBase, HarnessConflict, lockHarnessOwner } from './harness-library.js';
 import type { PreparationConfig } from './harness-preparation-config.js';
@@ -64,7 +65,8 @@ export async function requirePersonalReady(tx: Prisma.TransactionClient, userId:
 }
 
 export async function authorizeRuntimeLaunch(db: PrismaClient, fmSettings: FmSettingsService,
-  input: SelectedTaskInput, configs: PreparationConfig | RuntimeConfigs) {
+  input: SelectedTaskInput, configs: PreparationConfig | RuntimeConfigs,
+  webPolicy = loadWebCapabilityPolicy()) {
   return db.$transaction(async (tx) => {
     await lockHarnessOwner(tx, input.userId);
     const preference = await ensureBase(tx, input.userId);
@@ -87,9 +89,21 @@ export async function authorizeRuntimeLaunch(db: PrismaClient, fmSettings: FmSet
       asset: config.asset,
       authorization: { checkId: check.id, settingsVersion: setting.settingsVersion,
         configurationGeneration: fm.configurationGeneration } };
+    let webAvailable = false;
+    if (runtimeId === 'claude' && webPolicy.enabled && webPolicy.accountId) {
+      const account = await tx.webProviderAccountPolicy.findUnique({ where: { id: webPolicy.accountId } });
+      if (account?.enabled && account.revision === webPolicy.revision) {
+        const spent = await tx.webRequestReceipt.aggregate({ where: { accountId: webPolicy.accountId },
+          _sum: { searchUnits: true, fetchUnits: true } });
+        webAvailable = (spent._sum.searchUnits ?? 0) < account.searchCap && (spent._sum.fetchUnits ?? 0) < account.fetchCap;
+      }
+    }
     const snapshot: ExecutionSnapshot = runtimeId === 'codex'
       ? { ...common, schemaVersion: 5, runtimeId, adapterVersion: 's4b-codex-shell-v2', parserVersion: 's4b-codex-json', material }
-      : { ...common, schemaVersion: 4, runtimeId, adapterVersion: CLAUDE_ADAPTER_VERSION, parserVersion: CLAUDE_PARSER_VERSION, executionPlan: plan! };
+      : { ...common, schemaVersion: 4, runtimeId, adapterVersion: CLAUDE_ADAPTER_VERSION, parserVersion: CLAUDE_PARSER_VERSION, executionPlan: plan!,
+        ...(webAvailable ? { web: { version: 1 as const,
+          providerAccountId: webPolicy.accountId!, policyRevision: webPolicy.revision,
+          bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest(), generation: randomUUID() } } : {}) };
     await tx.task.update({ where: { id: task.id }, data: { executionSnapshot: snapshot as Prisma.InputJsonValue } });
     return { task, snapshot, credential: { apiKey, model: fm.model } };
   });

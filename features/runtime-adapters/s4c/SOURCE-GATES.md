@@ -1,0 +1,13 @@
+# S4c planning gates and resolved source questions
+
+Planning source: main working tree HEAD `0d22f9843f3781d37f180ad4e36e297bd2ba5757`, integrated product reference4af6bef3a49d463b189ee828b5c4e9da00c60aab. Root's S5a docsrecord/accepted published-head binding and separate independent plan GO are pending; no dispatch.
+
+K1 native CLI: exit2 NOT ESTABLISHED (installed scanner assumes another monorepo layout), raw output evidence/k1-native-cli.txt. Actual-source fallback uses installed harness-core exportedNamesIn/decideNameCheck over208 current source files/327 exports, including untracked source and scripts: all24 planned module/export/test-config names FREE, exit0. No new tables or CLI commands. Source fingerprint `21815486f85255af54c55c184d884a46e69686010f5cef06a7b19226880a9320`; complete per-file hashes in evidence/k1-source-census.json. Not represented as native CLI PASS. Alias/re-export and new coder names remain build/renewed-census obligations.
+
+K2 installed feature-adr check-plan-completeness --tier=XL --require-requirements: exit0 PASS,56targets/44present,11 requirement IDs, inherited ADR002, zero warnings/skips/failures. Evidence/k2-plan.txt and gate-exits.json contain exact commands/outputs/status. Gate helper is planning evidence, not product source. Existing S5a/source/hash files were not modified by this work.
+
+Resolved: output32000 is root-accepted service generation budget, grounded in native ProviderTransform default and actual request forwarding; context196608 stays shared catalogue. Fixed @ai-sdk/openai-compatible is bundled; generic Npm.add path not used for this fixed provider. Config plugin install is independent, with cache/writability conditions; no automatic egress/image remedy. Actual pinned Effect NodeChildProcessSpawner path forwards native shell/cwd/env to Node spawn; no unverified copying of Codex flags.
+
+Remaining precise qualification: actual cold config-directory cache/bootstrap on the operator image is not newly observed. AUTOPILOT.md offers one bounded keyless deny-egress config-resolution check only if root needs it, not a model/provider probe and not implied authorization. Native app/source-root/permission/handoff/cancel behavior still requires implementation fixtures and authorized final live acceptance. Shared helper byte changes will require root asset identity refresh/rechecks, not a false no-change promise.
+
+Scope is new OpenCode runtime with current shared lifecycle. S5a Claude web preserved; OpenCode web deferred S5b. No independent architecture/service/gateway/security framework; parent ADR002 reused. Final published source binding and independent review, plus directly pinned jsonc-parser3.3.1 public dependency verification at implementation gate, precede any acceptance claim.

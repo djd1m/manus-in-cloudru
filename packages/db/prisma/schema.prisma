@@ -121,6 +121,38 @@ model Task {
   @@map("tasks")
 }
 
+model WebProviderAccountPolicy {
+  id String @id @db.VarChar(128)
+  enabled Boolean @default(false)
+  revision String @db.VarChar(128)
+  searchCap Int @default(100) @map("search_cap")
+  fetchCap Int @default(100) @map("fetch_cap")
+  createdAt DateTime @default(now()) @map("created_at")
+  receipts WebRequestReceipt[]
+  @@map("web_provider_account_policies")
+}
+
+model WebRequestReceipt {
+  id String @id @default(uuid()) @db.Uuid
+  taskId String @map("task_id") @db.Uuid
+  accountId String @map("account_id") @db.VarChar(128)
+  generation String @db.Uuid
+  requestId String @map("request_id") @db.VarChar(128)
+  tool String @db.VarChar(32)
+  argumentDigest String @map("argument_digest") @db.Char(64)
+  searchUnits Int @default(0) @map("search_units")
+  fetchUnits Int @default(0) @map("fetch_units")
+  status String @default("reserved") @db.VarChar(32)
+  outcome Json?
+  createdAt DateTime @default(now()) @map("created_at")
+  settledAt DateTime? @map("settled_at")
+  account WebProviderAccountPolicy @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  @@unique([taskId, generation, requestId])
+  @@index([accountId])
+  @@index([taskId])
+  @@map("web_request_receipts")
+}
+
 model TaskEvent {
   id        String           @id @default(uuid()) @db.Uuid
   taskId    String           @map("task_id") @db.Uuid

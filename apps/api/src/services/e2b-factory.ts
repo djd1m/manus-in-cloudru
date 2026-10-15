@@ -51,6 +51,11 @@ export function makePrivateSandboxFactory(
           read: (path) => sandbox.files.read(path),
         },
         commands: {
+          startBackground: async (cmd, options) => {
+            const handle = await sandbox.commands.run(cmd, { ...options, stdin: true, background: true });
+            return { pid: handle.pid, sendStdin: (data: string) => handle.sendStdin(data),
+              wait: () => handle.wait(), kill: () => handle.kill(), disconnect: () => handle.disconnect() };
+          },
           run: async (cmd, options) => {
             try {
               const result = await sandbox.commands.run(cmd, options);

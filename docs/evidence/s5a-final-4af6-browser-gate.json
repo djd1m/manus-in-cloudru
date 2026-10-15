@@ -1,0 +1,9 @@
+{
+  "commit": "4af6bef3a49d463b189ee828b5c4e9da00c60aab",
+  "command": "npm run test:e2e:mcp",
+  "exitCode": 0,
+  "durationSeconds": 26,
+  "testSchema": "s5a_final_tests_20261015",
+  "log": "/tmp/manus-s5a-final2-gates/test-e2e-mcp.log",
+  "realProviderCalls": 0
+}

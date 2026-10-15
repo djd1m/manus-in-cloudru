@@ -32,6 +32,8 @@
     "start:web": "node --env-file=.env scripts/run-workspace.mjs @manusru/web start",
     "test:api": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && npm run test -w @manusru/api",
     "test:sandbox": "npm run build:shared && npm run test -w @manusru/sandbox",
+    "test:mcp": "npm run build:shared && npm run build:sandbox && npm run test -w @manusru/sandbox -- src/__tests__/web-mcp-server.test.ts src/__tests__/mcp-relay.test.ts && npm run test -w @manusru/api -- src/__tests__/tinyfish-provider.test.ts",
+    "test:e2e:mcp": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && S5A_MCP_E2E=1 playwright test --config=playwright.mcp.config.ts e2e/mcp-web.spec.ts",
     "test:web": "npm run test -w @manusru/web",
     "test:db": "node --env-file=.env scripts/test-db.mjs",
     "test:e2e": "npm run db:generate && npm run build:db && npm run build:shared && npm run build:sandbox && playwright test",
@@ -49,8 +51,10 @@
   "devDependencies": {
     "@dzhechkov/p-replicator": "^1.13.5",
     "@dzhechkov/skills-feature-adr": "^1.5.19",
+    "@modelcontextprotocol/sdk": "1.30.0",
     "@playwright/test": "^1.56.1",
     "@types/yazl": "^3.3.1",
+    "esbuild": "0.28.2",
     "yazl": "^3.3.1"
   }
 }

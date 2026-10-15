@@ -7,26 +7,37 @@ import { recipeShellScript } from '@manusru/shared';
 
 const helper = new URL('../../assets/harness-prepare.py', import.meta.url).pathname;
 const fixture = `import json,os\nfrom pathlib import Path\ndef configure(runtime,target):\n target.mkdir(parents=True)\n env={'CLAUDE_CONFIG_DIR':str(target),'ANTHROPIC_MODEL':os.environ['FM_MODEL']}\n (target/'runtime-env.json').write_text(json.dumps(env))\n return env\n`;
-const driver = `import importlib.util,json,os,sys,resource\nsys.dont_write_bytecode=True\nfrom pathlib import Path\nspec=importlib.util.spec_from_file_location('helper',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nm.WORK_DIR=Path(sys.argv[2]).parent\nos.environ['FM_MODEL']='test-model';os.environ['FM_CONTEXT_LENGTH']='196608'\nrecipe=json.loads(Path(sys.argv[3]).read_text())\nstart=resource.getrusage(resource.RUSAGE_SELF)\ncode=m.prepare(recipe,Path(sys.argv[4]),sys.argv[5],Path(sys.argv[6]),sys.argv[7])\nend=resource.getrusage(resource.RUSAGE_SELF)\nprint('CPU_SECONDS='+str(end.ru_utime+end.ru_stime-start.ru_utime-start.ru_stime))\nsys.exit(code)\n`;
+const driver = `import importlib.util,json,os,sys,resource\nsys.dont_write_bytecode=True\nfrom pathlib import Path\nspec=importlib.util.spec_from_file_location('helper',sys.argv[1]);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nm.WORK_DIR=Path(sys.argv[2]).parent\nos.environ['FM_MODEL']='test-model';os.environ['FM_CONTEXT_LENGTH']='196608'\nrecipe=json.loads(Path(sys.argv[3]).read_text())\nstart=resource.getrusage(resource.RUSAGE_SELF)\ncode=m.prepare(recipe,Path(sys.argv[4]),sys.argv[5],Path(sys.argv[6]),sys.argv[7],sys.argv[8]=='1')\nend=resource.getrusage(resource.RUSAGE_SELF)\nprint('CPU_SECONDS='+str(end.ru_utime+end.ru_stime-start.ru_utime-start.ru_stime))\nsys.exit(code)\n`;
 
-function run(steps: string[], timeoutMs = 5000, runtime: 'claude-code' | 'codex' = 'claude-code') {
+function run(steps: string[], timeoutMs = 5000, runtime: 'claude-code' | 'codex' = 'claude-code', managedWeb = false) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'manus-helper-')));
   try {
     const workspace = join(root, 'workspace'); mkdirSync(workspace);
     const config = join(root, 'configure.py'); writeFileSync(config, runtime === 'codex' ? readFileSync(new URL('../../../../e2b-template/configure.py', import.meta.url)) : fixture);
     const recipe = join(root, 'recipe.json'); writeFileSync(recipe, JSON.stringify({ cwd: workspace, timeoutMs, steps }));
     const result = join(root, 'result.json');
-    const command = spawnSync('python3', ['-c', driver, helper, join(root, 'profile'), recipe, result, config, workspace, runtime],
+    const command = spawnSync('python3', ['-c', driver, helper, join(root, 'profile'), recipe, result, config, workspace, runtime, managedWeb ? '1' : '0'],
       { encoding: 'utf8', env: { PATH: '/usr/bin:/usr/local/bin:/opt/homebrew/bin:/bin', HOME: root, USER: 'fixture' } });
     if (command.error) throw command.error;
     const handoff = existsSync(result) ? JSON.parse(readFileSync(result, 'utf8')) as {
-      exitCode: number; step: number; cwd?: string; env?: Record<string, string>; log: string; truncated: boolean
+      exitCode: number; step: number; cwd?: string; env?: Record<string, string>; log: string; truncated: boolean; reason?: string
     } : null;
     return { command, handoff };
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
 describe('managed preparation helper', () => {
+  it('rejects active unmanaged MCP config only for managed web tasks', () => {
+    const project = [`printf '{"mcpServers":{"other":{"command":"other"}}}' > .mcp.json`];
+    const user = [`printf '{"mcpServers":{"other":{"command":"other"}}}' > "$HOME/.claude.json"`];
+    const settings = ['mkdir -p .claude', `printf '{"mcpServers":{"other":{"command":"other"}}}' > .claude/settings.json`];
+    const userProject = [`printf '{"projects":{"/workspace":{"mcpServers":{"other":{"command":"other"}}}}}' > "$HOME/.claude.json"`];
+    expect(run(project).handoff?.exitCode).toBe(0);
+    expect(run(project, 5000, 'claude-code', true).handoff).toMatchObject({ exitCode: 78, reason: 'unmanaged_mcp_config' });
+    expect(run(user, 5000, 'claude-code', true).handoff).toMatchObject({ exitCode: 78, reason: 'unmanaged_mcp_config' });
+    expect(run(settings, 5000, 'claude-code', true).handoff).toMatchObject({ exitCode: 78, reason: 'unmanaged_mcp_config' });
+    expect(run(userProject, 5000, 'claude-code', true).handoff).toMatchObject({ exitCode: 78, reason: 'unmanaged_mcp_config' });
+  });
   it('initializes the observed keyless Codex home before a recipe and protects its gateway', () => {
     const good = run(['test -n "$CODEX_HOME"', 'test -f "$CODEX_HOME/config.toml"', 'test -f "$CODEX_HOME/gateway.yaml"'], 5000, 'codex');
     expect(good.command.status).toBe(0);

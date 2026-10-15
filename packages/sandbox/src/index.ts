@@ -1,4 +1,6 @@
 export { SandboxManager } from './sandbox-manager.js';
+export { webMcpAssetBytes, webMcpAssetDigest, webMcpConfigDigest, startTaskMcpRelay } from './mcp-relay.js';
+export type { WebRelayHost } from './mcp-relay.js';
 export type { E2BSandbox, E2BSandboxFactory } from './sandbox-manager.js';
 export type { FmRuntimeCredential } from './sandbox-manager.js';
 export { parseClaudeStreamJson } from './claude-event-parser.js';

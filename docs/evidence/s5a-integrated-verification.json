@@ -1,0 +1,42 @@
+{
+  "recordedAt": "2026-10-15T00:43:05.356490+00:00",
+  "productReference": "4af6bef3a49d463b189ee828b5c4e9da00c60aab",
+  "productFiles": 47,
+  "allProductFilesExact": true,
+  "additionalReviewedToolCommit": "fb3eaaf6819f38ad66620972d6315dad1dd62aac",
+  "docsRecordExitCode": 0,
+  "docsCheckExitCode": 0,
+  "features": 12,
+  "acceptanceIds": 64,
+  "uniqueVerificationCommands": [
+    "test:api",
+    "test:db",
+    "test:sandbox",
+    "typecheck",
+    "test:web",
+    "test:e2e",
+    "build:web",
+    "build:api",
+    "test:e2e:preparation",
+    "test:e2e:personal:local",
+    "test:e2e:codex",
+    "test:mcp",
+    "test:e2e:mcp"
+  ],
+  "noRepeatedCommand": true,
+  "passingLog": "/tmp/manus-s5a-main-docs-record.log",
+  "retainedFailedLogs": [
+    "/tmp/manus-s5a-main-docs-record-attempt1.log",
+    "/tmp/manus-s5a-main-docs-record-attempt2.log"
+  ],
+  "environment": "Isolated s5a_main_verify_20261015; migrated10; connection_limit2; APIworkers2; TLSverified; webdisabled/syntheticoperatorcredentials; unchangedtimeouts/assertions",
+  "liveEvidence": "docs/evidence/s5a-live-acceptance.json",
+  "scope": "Claude-only managed TinyFish MCP, scoped source/local/live PASS; main activation separately pending",
+  "limits": [
+    "Trusted operator localhost pilot only; 8MiB consumedtraffic is not hard SDK memory/RSS guarantee",
+    "One successful search+oneURLfetch and cancellation beforeprovider; in-flight abort/error/concurrency proof local",
+    "Real artifact cites FETCH URL; no claim exact search-result URL citation",
+    "QA spent1/1 retained without reset; main allocation separate and no billing guarantee",
+    "OpenCode/Hermes and web for other runtimes remain outstanding"
+  ]
+}

@@ -12,3 +12,6 @@
 Current contracts: [manual](specs/runtime-harness-manual/spec.md), [source imports](specs/harness-source-import/spec.md), [preparation](specs/harness-preparation/spec.md), [personal Claude](specs/personal-runtime/spec.md). S3 evidence/failed-attempt lineage: [ledger](../../../docs/evidence/runtime-harness-s3-validation.md). Earlier remote-local partial checks were superseded by root accepted final source/testing; their original receipts remain preserved, not restated as current blockers. B/C renderers remain future.
 
 Codex current-source scope: [AC-052–058](specs/codex-runtime/spec.md), [ledger](../../../docs/evidence/runtime-codex-validation.md). Current main is accepted S4b Library releasef297958 per [CUTOVER_PASS](../../../features/operations/s4b-release-staging/CUTOVER-RECEIPT.json); the earlier S4a cutover is historical.
+
+- [x] S5a Claude-only source4af6bef reviewed and scoped live accepted: personal no-web, relay cancellation, native search/fetch1/1,1268-byte fetch-cited download, all3sandbox404.
+- [ ] S5a integrated-source verification/docs baseline and separate main activation; current main remains S4bf297958 without web. Remaining runtimes web remain future.

@@ -1,0 +1,49 @@
+{
+  "opencodeCommit": "53d1eabb61e21162157817bf677da0a4ad3332e3",
+  "effectCatalogVersion": "4.0.0-beta.83",
+  "providerOutputBudget": 32000,
+  "budgetMeaning": "Explicit root-approved service generation cap, not provider maximum",
+  "paidCalls": 0,
+  "files": [
+    {
+      "path": "/tmp/s4c-extra-transform.ts",
+      "sha256": "ddfea009d85f61172d056216addeeabd920cd368d4d27b2f652629f7e3bcb0d2"
+    },
+    {
+      "path": "/tmp/s4c-extra-npm.ts",
+      "sha256": "f8b7a8e65606a2738cc1a5074860585b92a549643e9ea0a8101c346d1c390193"
+    },
+    {
+      "path": "/tmp/s4c-extra-config.ts",
+      "sha256": "b99bcbd98df6da79e59cda482363f759cea9d4b9792c6c8e83b6a8d686138d30"
+    },
+    {
+      "path": "/tmp/s4c-extra-llm.ts",
+      "sha256": "5f1dcfb734853e39760e4dd05470f0c7d8752fc5dcc64e118c065149602e402d"
+    },
+    {
+      "path": "/tmp/s4c-extra-managed.ts",
+      "sha256": "680c1f5371c223cecf6d902561b8bbc91bdd68c05350fe17b441d2a5901e2843"
+    },
+    {
+      "path": "/tmp/s4c-resolve-global.ts",
+      "sha256": "37c9aae045e01cd246cd4d8c489e84ea4849b6297d3a6f9ff9b1bca57f85c013"
+    },
+    {
+      "path": "/tmp/s4c-resolve-request.ts",
+      "sha256": "90077551a9a46e11a37f44279c584832918d722c0ba0407ff8cad8d3437dd0de"
+    },
+    {
+      "path": "/tmp/s4c-effect-node-spawner.ts",
+      "sha256": "25826a95acc1912e0a33f0932439c2be317be6e8259eb5976b64861983c53fe8"
+    },
+    {
+      "path": "/tmp/s4c-effect-shared-spawner.ts",
+      "sha256": "c73b85bda42b6a47a3f9f73e989ce1c493878b484740236c3ca098e8a725c750"
+    },
+    {
+      "path": "/tmp/s4c-resolve-package.json",
+      "sha256": "564e182ea9f962fe4ac148b2c93f6679b38cecd62d81abf6b51f5a2a88e03262"
+    }
+  ]
+}

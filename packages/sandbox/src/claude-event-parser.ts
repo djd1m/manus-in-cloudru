@@ -79,6 +79,7 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
           events.push(makeEvent('tool_result', {
             toolUseId: block.tool_use_id ?? null,
             output: boundedOutput(output),
+            sources: sourceUrls(output),
             isError: block.is_error === true,
           }, timestamp));
         }
@@ -89,7 +90,8 @@ export function parseClaudeStreamJson(rawLine: string): SandboxEvent[] {
     case 'tool_result':
     case 'tool_output': {
       const output = parsed['output'] ?? parsed['content'] ?? '';
-      events.push(makeEvent('tool_result', { toolUseId: parsed['tool_use_id'] ?? null, output: boundedOutput(output) }, timestamp));
+      events.push(makeEvent('tool_result', { toolUseId: parsed['tool_use_id'] ?? null,
+        output: boundedOutput(output), sources: sourceUrls(output) }, timestamp));
       break;
     }
 
@@ -144,4 +146,29 @@ function boundedOutput(value: unknown): string {
     return typeof block === 'string' ? block : JSON.stringify(block);
   }).join('\n'), 10_000);
   return truncate(typeof value === 'string' ? value : JSON.stringify(value) ?? '', 10_000);
+}
+
+function sourceUrls(value: unknown): string[] {
+  const urls = new Set<string>();
+  const inspect = (candidate: unknown, depth: number): void => {
+    if (depth > 6 || urls.size >= 10) return;
+    if (typeof candidate === 'string') {
+      if (candidate.length > 300_000 || !candidate.trimStart().startsWith('{')) return;
+      try { inspect(JSON.parse(candidate), depth + 1); } catch { /* Ordinary tool text. */ }
+      return;
+    }
+    if (Array.isArray(candidate)) { candidate.slice(0, 10).forEach((item) => inspect(item, depth + 1)); return; }
+    if (!candidate || typeof candidate !== 'object') return;
+    const row = candidate as Record<string, unknown>;
+    for (const source of [row.url, row.final_url]) {
+      if (typeof source !== 'string' || Buffer.byteLength(source, 'utf8') > 2048) continue;
+      try { const url = new URL(source); if (url.protocol === 'https:') urls.add(url.toString()); }
+      catch { /* Ignore malformed source metadata. */ }
+    }
+    if (row.results) inspect(row.results, depth + 1);
+    if (row.content) inspect(row.content, depth + 1);
+    if (row.text) inspect(row.text, depth + 1);
+  };
+  inspect(value, 0);
+  return [...urls].slice(0, 10);
 }

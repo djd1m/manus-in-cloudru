@@ -1,0 +1,101 @@
+{
+  "sdkVersion": "2.46.1",
+  "scope": "Local controlled Connect transport only; no network/E2B/provider",
+  "commandHandleRuntimeExported": false,
+  "constructorSeam": "Real SDK Commands constructor obtained from unconnected Sandbox.commands.constructor; internal/unsupported constructor seam, not product API recommendation. Returned CommandHandle is actual SDK class.",
+  "privateFieldsReadOrMutated": false,
+  "networkCalls": 0,
+  "scenarios": [
+    {
+      "name": "abort-aware-normal-handle",
+      "configuredApplicationCap": 8388608,
+      "fixtureChunkBytes": 1048576,
+      "fixtureMaxChunks": 12,
+      "artificialHandleDelayMs": 0,
+      "fixtureIgnoresAbort": false,
+      "publicRetainedStdoutBytes": 9437184,
+      "publicRetainedStderrBytes": 0,
+      "callbackBytes": 9437184,
+      "callbacks": 9,
+      "earlyCallbacks": 0,
+      "eventsYielded": 9,
+      "abortObserved": true,
+      "killCalls": 1,
+      "afterDisconnectCallbacks": 0,
+      "callbacksStableAfterDisconnect": true,
+      "iteratorReturnedBeforeFixtureClose": true,
+      "fixtureIteratorClosed": true,
+      "waitErrorClass": "SandboxError",
+      "retainedOvershootBytes": 1048576
+    },
+    {
+      "name": "one-post-disconnect-inflight-event",
+      "configuredApplicationCap": 8388608,
+      "fixtureChunkBytes": 1048576,
+      "fixtureMaxChunks": 12,
+      "artificialHandleDelayMs": 0,
+      "fixtureIgnoresAbort": true,
+      "publicRetainedStdoutBytes": 10485760,
+      "publicRetainedStderrBytes": 0,
+      "callbackBytes": 9437184,
+      "callbacks": 9,
+      "earlyCallbacks": 0,
+      "eventsYielded": 10,
+      "abortObserved": true,
+      "killCalls": 1,
+      "afterDisconnectCallbacks": 0,
+      "callbacksStableAfterDisconnect": true,
+      "iteratorReturnedBeforeFixtureClose": false,
+      "fixtureIteratorClosed": true,
+      "waitErrorClass": "SandboxError",
+      "retainedOvershootBytes": 2097152
+    },
+    {
+      "name": "late-application-handle",
+      "configuredApplicationCap": 8388608,
+      "fixtureChunkBytes": 3145728,
+      "fixtureMaxChunks": 4,
+      "artificialHandleDelayMs": 35,
+      "fixtureIgnoresAbort": false,
+      "publicRetainedStdoutBytes": 12582912,
+      "publicRetainedStderrBytes": 0,
+      "callbackBytes": 12582912,
+      "callbacks": 4,
+      "earlyCallbacks": 4,
+      "eventsYielded": 4,
+      "abortObserved": true,
+      "killCalls": 1,
+      "afterDisconnectCallbacks": 0,
+      "callbacksStableAfterDisconnect": true,
+      "iteratorReturnedBeforeFixtureClose": true,
+      "fixtureIteratorClosed": true,
+      "waitErrorClass": "none",
+      "retainedOvershootBytes": 4194304
+    }
+  ],
+  "transportSourceObservation": {
+    "connectWebEnvelopeLimit": 4294967295,
+    "allocationAtDeclaredHeader": true,
+    "smallReadLimitExposedByE2B": false
+  },
+  "productionMaxChunkEstablished": false,
+  "sourceFiles": [
+    {
+      "path": "/tmp/cloudru-manus-s5a-repair-review/node_modules/e2b/dist/index.js",
+      "sha256": "98c6496482446078959f4bc781ccccf31bcba8dd8ba38c75b827d709f0837bcb"
+    },
+    {
+      "path": "/tmp/cloudru-manus-s5a-repair-review/node_modules/@connectrpc/connect-web/dist/cjs/connect-transport.js",
+      "sha256": "5aab1ec741093c48fcbe409e1b9adc9c8beaa64adb84444bf49f9fe957085043"
+    },
+    {
+      "path": "/tmp/cloudru-manus-s5a-repair-review/node_modules/@connectrpc/connect/dist/cjs/protocol/envelope.js",
+      "sha256": "52551b5f816605307aa89991d2d467994a3528c39512efda3fcb06fda03276b4"
+    }
+  ],
+  "connectWebVersion": "2.2.0",
+  "connectVersion": "2.2.0",
+  "script": "/tmp/manus-e2b-retained-output-local.mjs",
+  "productionTransportLimitEstablished": false,
+  "productionRelayAcceptance": false
+}

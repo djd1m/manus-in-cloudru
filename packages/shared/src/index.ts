@@ -6,3 +6,4 @@ export * from './harness-source-contracts.js';
 
 export * from './harness-preparation-contracts.js';
 export * from './model-metadata.js';
+export * from './web-capability-contracts.js';

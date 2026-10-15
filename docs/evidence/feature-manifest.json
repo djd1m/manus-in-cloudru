@@ -908,7 +908,112 @@
         "build:api",
         "build:web"
       ],
-      "mode": "S4b source74f3f153 accepted/published f297958 after integrated gates/docs baseline; scoped QA personal48bytes and selected bare-wrapper51bytes/cancellation cleanup404; strict exactly-one-call supplement FAIL(9); native workdir/env arguments not persisted; all-skills semantic consumption unproved; main accepted S4b Library releasef297958 CUTOVER_PASS; no seeded readiness or provider calls during cutover; S5 not integrated/available"
+      "mode": "S4b source74f3f153 accepted/published f297958 after integrated gates/docs baseline; scoped QA personal48bytes and selected bare-wrapper51bytes/cancellation cleanup404; strict exactly-one-call supplement FAIL(9); native workdir/env arguments not persisted; all-skills semantic consumption unproved; main accepted S4b Library releasef297958 CUTOVER_PASS; no seeded readiness or provider calls during cutover; S5 unavailable on running main; separate source/QA acceptance recorded"
+    },
+    {
+      "id": "claude-web-access",
+      "acceptance": {
+        "AC-059": [
+          "apps/api/src/__tests__/web-capability-db.test.ts",
+          "packages/sandbox/src/__tests__/v4-plan-runner.test.ts",
+          "e2e/mcp-web.spec.ts"
+        ],
+        "AC-060": [
+          "apps/api/src/__tests__/tinyfish-provider.test.ts",
+          "packages/sandbox/src/__tests__/web-mcp-server.test.ts"
+        ],
+        "AC-061": [
+          "apps/api/src/__tests__/web-budget-db.test.ts",
+          "apps/api/src/__tests__/web-capability-db.test.ts",
+          "apps/api/src/__tests__/web-capability-races-db.test.ts"
+        ],
+        "AC-062": [
+          "apps/api/src/__tests__/web-capability-races-db.test.ts",
+          "apps/api/src/__tests__/web-capability-db.test.ts"
+        ],
+        "AC-063": [
+          "apps/api/src/__tests__/tinyfish-provider.test.ts",
+          "packages/sandbox/src/__tests__/mcp-relay.test.ts",
+          "packages/sandbox/src/__tests__/web-mcp-server.test.ts",
+          "packages/sandbox/src/__tests__/v4-plan-runner.test.ts"
+        ],
+        "AC-064": [
+          "packages/sandbox/src/__tests__/claude-event-parser.test.ts",
+          "apps/web/src/components/task-event-item.test.tsx",
+          "e2e/mcp-web.spec.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/claude-web-access/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/tasks.md",
+        "docs/evidence/claude-web-access-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "DEVELOPMENT_GUIDE.md",
+        "features/mcp-web-access/OPERATIONAL-POLICY.md",
+        "features/mcp-web-access/FINAL-SOURCE-REVIEW.md",
+        "features/mcp-web-access/LIVE-ACCEPTANCE-4AF6.md",
+        "features/mcp-web-access/SDK-RETAINED-OUTPUT-EVIDENCE.md",
+        "features/mcp-web-access/DEPLOYED-STREAM-BOUND-READONLY.md",
+        "docs/evidence/s5a-final-4af6-nonbrowser-gates.json",
+        "docs/evidence/s5a-final-4af6-browser-gate.json",
+        "docs/evidence/s5a-live-acceptance.json",
+        "docs/evidence/s5a-live-web-proof.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/assets/harness-prepare.py",
+        "scripts/copy-sandbox-asset.mjs",
+        "packages/shared/src/model-metadata.ts",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "playwright.personal.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".env.example",
+        "playwright.codex.config.ts",
+        "packages/sandbox/src/__tests__/fixtures/codex-s4b-derived.json",
+        "packages/sandbox/assets/web-mcp-server.ts",
+        "scripts/build-web-mcp-asset.mjs",
+        "playwright.mcp.config.ts"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:mcp",
+        "test:web",
+        "test:e2e",
+        "test:e2e:mcp",
+        "test:e2e:preparation",
+        "test:e2e:personal:local",
+        "test:e2e:codex",
+        "typecheck",
+        "build:api",
+        "build:web"
+      ],
+      "mode": "S5a Claude-only source4af6bef independently reviewed/local gates and scoped live PASS; integrated source pending fresh gates; personal48nonce no web, enabled-relay cancel zero provider, native search/fetch1/1 and1268-byte artifact citing returned fetch URL, all3sandbox404/postflight0; search description not exact search-result citation; trusted localhost/E2B pilot only,8MiB traffic guard not SDK RSS/small-chunk guarantee; provider DNS/billing limits; running main S4bf297958 no web pending separate cutover"
     }
   ]
 }

@@ -16,6 +16,7 @@ import { codexArgv, CODEX_ADAPTER_VERSION, CODEX_PARSER_VERSION, stageCodexSelec
 import { newCodexStreamState, parseCodexStreamJson } from './codex-event-parser.js';
 import { guardCodexProfile } from './codex-profile-guard.js';
 import { executionMaterialOf } from '@manusru/shared';
+import { startTaskMcpRelay, webMcpAssetDigest, webMcpConfigDigest, type WebRelayHost } from './mcp-relay.js';
 
 async function boundedKill(sandbox: E2BSandbox) {
   await withinDeadline(() => sandbox.kill(), Date.now() + 10000);
@@ -24,7 +25,7 @@ async function boundedKill(sandbox: E2BSandbox) {
 type FailurePhase = 'asset-control' | 'lifecycle-pending' | 'sandbox-create' | 'lifecycle-known'
   | 'guest-asset-observation' | 'executable-before' | 'workspace-preflight' | 'source-staging'
   | 'profile/preparation' | 'executable-after' | 'managed-probe-write' | 'native-skill-staging'
-  | 'instructions/prompt-write' | 'profile-guard' | 'runner-write' | 'runner-chmod'
+  | 'instructions/prompt-write' | 'profile-guard' | 'mcp-relay' | 'runner-write' | 'runner-chmod'
   | 'native-dispatch/wait' | 'artifact-collect' | 'artifact-persist';
 
 const failureReasons: Readonly<Record<string, string>> = {
@@ -76,6 +77,7 @@ export interface E2BSandbox {
   getInfo?(): Promise<{ templateId: string }>;
   files: { write(path: string, content: string | Buffer): Promise<void>; read(path: string): Promise<string> };
   commands: {
+    startBackground?(cmd: string, opts: { onStdout(data: string): void; onStderr(data: string): void; timeoutMs: number; envs?: Record<string, string> }): Promise<SandboxBackgroundHandle>;
     run(cmd: string, opts?: {
       onStdout?: (data: string) => void;
       onStderr?: (data: string) => void;
@@ -85,6 +87,7 @@ export interface E2BSandbox {
   };
   kill(): Promise<void>;
 }
+export interface SandboxBackgroundHandle { pid: number; sendStdin(data: string): Promise<void>; wait(): Promise<unknown>; kill(): Promise<boolean>; disconnect(): Promise<void> }
 
 export interface E2BSandboxFactory {
   create(templateId: string, opts: { envs: Record<string, string>; timeoutMs: number; networkProfile?: 'npm-bootstrap-v1' }): Promise<E2BSandbox>;
@@ -97,6 +100,7 @@ export class SandboxManager {
   private readonly active = new Map<string, E2BSandbox>();
   private readonly cancelled = new Set<string>();
   private readonly interruptKills = new Map<string, Promise<void>>();
+  private readonly relays = new Map<string, { stop(): Promise<void> }>();
   private readonly collector: ArtifactCollector;
 
   constructor(
@@ -115,6 +119,7 @@ export class SandboxManager {
 
   async interrupt(taskId: string): Promise<void> {
     this.cancelled.add(taskId);
+    await this.relays.get(taskId)?.stop();
     const sandbox = this.active.get(taskId);
     if (sandbox) {
       const kill = boundedKill(sandbox);
@@ -124,7 +129,7 @@ export class SandboxManager {
   }
 
   async *createAndExecute(
-    task: TaskInput,
+    task: TaskInput & { webHost?: WebRelayHost },
     fm: FmRuntimeCredential,
     persistArtifacts: (artifacts: Artifact[]) => Promise<void> = async () => {},
     lifecycle?: { pending(): Promise<void>; notCreated?(): Promise<void>; known(id: string): Promise<void>; unknown(): Promise<void>; cleanup(state: 'confirmed' | 'failed'): Promise<void>; preparation?(state: 'running' | 'succeeded' | 'failed'): Promise<void> },
@@ -132,6 +137,10 @@ export class SandboxManager {
     if (!fm?.apiKey || !fm.model) throw new SandboxError('FM credentials are missing', 'SANDBOX_CREATE_FAILED', task.taskId);
     const fmEnv = claudeCommandEnv(fm);
     const codex = task.executionSnapshot?.schemaVersion === 5;
+    const web = task.executionSnapshot?.schemaVersion === 4 ? task.executionSnapshot.web : undefined;
+    if (web && (!task.webHost || web.bundleDigest !== webMcpAssetDigest() || web.configDigest !== webMcpConfigDigest() ||
+      (task.executionSnapshot?.schemaVersion === 4 && task.executionSnapshot.purpose !== 'user')))
+      throw new SandboxError('Web capability binding unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
     if (task.executionSnapshot?.schemaVersion === 4 && (
       task.executionSnapshot.modelId !== fm.model ||
       task.executionSnapshot.contextLength !== Number(fmEnv.FM_CONTEXT_LENGTH) ||
@@ -149,6 +158,7 @@ export class SandboxManager {
       (task.executionSnapshot!.purpose === 'runtime_validation' && (!task.executionSnapshot!.nonce || task.executionSnapshot!.material))))
       throw new SandboxError('Codex authorization snapshot changed', 'SANDBOX_CREATE_FAILED', task.taskId);
     let sandbox: E2BSandbox | undefined;
+    let relay: { configPath: string; stop(): Promise<void>; failed(): boolean } | undefined;
     let knownId: string | undefined;
     let identityPersisted = false;
     const recordKnown = async (created: E2BSandbox) => {
@@ -162,6 +172,7 @@ export class SandboxManager {
     const remaining = () => { const ms = deadlineAt - Date.now(); if (ms <= 0) throw new SandboxError('Task deadline elapsed', 'SANDBOX_TIMEOUT', task.taskId); return ms; };
     const beforeDispatch = () => {
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
+      if (relay?.failed()) throw new SandboxError('Managed web relay disconnected', 'WEB_CAPABILITY_FAILED', task.taskId);
     };
     const plan = executionPlanOf(task.executionSnapshot);
     const material = executionMaterialOf(task.executionSnapshot);
@@ -340,10 +351,12 @@ export class SandboxManager {
       const handoff = material?.recipe
         ? await runPreparation(sandbox, material.recipe, fm.model,
           Math.min(deadlineAt, Date.now() + material.recipe.timeoutMs, Date.now() + (material.preparationMaxMs ?? 0)),
-          undefined, beforeDispatch, beforeDispatch, codex ? 'codex' : 'claude-code')
+          undefined, beforeDispatch, beforeDispatch, codex ? 'codex' : 'claude-code', Boolean(web))
         : task.executionSnapshot?.schemaVersion === 4 || codex
-          ? await initializeClaudeProfile(sandbox, fm.model, deadlineAt, beforeDispatch, codex ? 'codex' : 'claude-code')
+          ? await initializeClaudeProfile(sandbox, fm.model, deadlineAt, beforeDispatch, codex ? 'codex' : 'claude-code', Boolean(web))
           : undefined;
+      if (handoff?.reason === 'unmanaged_mcp_config')
+        throw new SandboxError('Unmanaged MCP configuration conflicts with managed web', 'WEB_CAPABILITY_FAILED', task.taskId);
       if (handoff && handoff.exitCode !== 0) throw new SandboxError('Preparation failed', 'STREAM_ERROR', task.taskId);
       if (trustedCodex) {
         phase = 'executable-after';
@@ -361,7 +374,8 @@ export class SandboxManager {
         phase = 'native-skill-staging';
         if (codex) await stageCodexSelectedSkill(sandbox, task.harnessSource, cwd, deadlineAt);
         phase = 'instructions/prompt-write';
-        await withinDeadline(() => sandbox!.files.write(codex ? `${cwd}/AGENTS.md` : '/workspace/CLAUDE.md', generateClaudeMd(task, this.config.taskTimeoutMs, fm.model)), deadlineAt);
+        await withinDeadline(() => sandbox!.files.write(codex ? `${cwd}/AGENTS.md` : '/workspace/CLAUDE.md',
+          generateClaudeMd(task, this.config.taskTimeoutMs, fm.model) + (web ? '\nWhen using manus_web search or fetch_content, cite the returned source URLs in your answer and any report saved to /artifacts/. Do not use native WebSearch or WebFetch.\n' : '')), deadlineAt);
       }
       phase = 'instructions/prompt-write';
       let prompt = task.text;
@@ -371,9 +385,17 @@ export class SandboxManager {
       remaining();
       phase = 'profile-guard';
       if (codex) await guardCodexProfile(sandbox, handoff?.cwd ?? '/workspace', fm.model, Number(fmEnv.FM_CONTEXT_LENGTH), deadlineAt);
+      if (web) {
+        beforeDispatch();
+        phase = 'mcp-relay';
+        try { relay = await startTaskMcpRelay(sandbox, task.webHost!, deadlineAt); }
+        catch { throw new SandboxError('Managed web capability unavailable', 'WEB_CAPABILITY_FAILED', task.taskId); }
+        this.relays.set(task.taskId, relay);
+        beforeDispatch();
+      }
       const runner = codex ? '/tmp/run-codex.sh' : '/tmp/run-claude.sh';
       phase = 'runner-write';
-      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : claudeArgv(handoff)), deadlineAt);
+      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : claudeArgv(handoff, Boolean(web))), deadlineAt);
       phase = 'runner-chmod';
       const chmod = await withinDeadline(() => sandbox!.commands.run(`chmod 700 ${runner}`, { timeoutMs: remaining() }), deadlineAt);
       if (chmod.exitCode !== 0) throw new SandboxError('Could not start agent', 'STREAM_ERROR', task.taskId);
@@ -394,12 +416,18 @@ export class SandboxManager {
       }
       let cliResult;
       try { cliResult = await cliPromise; }
-      catch (error) { translatedDiagnostic = failureDiagnostic(error); throw new SandboxError('Agent process failed', 'AGENT_EXIT_FAILED', task.taskId); }
+      catch (error) {
+        const known = asSandboxError(error);
+        if (known) throw known;
+        translatedDiagnostic = failureDiagnostic(error);
+        throw new SandboxError('Agent process failed', 'AGENT_EXIT_FAILED', task.taskId);
+      }
       if (codexStreamOverflow) throw new SandboxError('Codex native stream record exceeded limit', 'STREAM_ERROR', task.taskId);
       if (stdoutPending) consumeLine(stdoutPending, 'stdout');
       if (stderrPending) consumeLine(stderrPending, 'stderr');
       while (eventQueue.length) yield eventQueue.shift()!;
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
+      if (relay?.failed()) throw new SandboxError('Managed web relay disconnected', 'WEB_CAPABILITY_FAILED', task.taskId);
       if (cliResult.exitCode !== 0) throw new SandboxError('Agent process exited unsuccessfully', 'AGENT_EXIT_FAILED', task.taskId);
       if (agentError) throw new SandboxError('Agent reported an error', 'AGENT_REPORTED_ERROR', task.taskId);
       if (codex && codexState.terminal !== 'completed') throw new SandboxError('Codex finished without verified terminal event', 'STREAM_ERROR', task.taskId);
@@ -427,6 +455,9 @@ export class SandboxManager {
         ...(translatedDiagnostic ?? failureDiagnostic(error)) }, 'Sandbox execution failed');
       throw publicError ?? new SandboxError('Sandbox execution failed', 'STREAM_ERROR', task.taskId);
     } finally {
+      task.webHost?.revoke();
+      await relay?.stop();
+      this.relays.delete(task.taskId);
       this.active.delete(task.taskId);
       this.cancelled.delete(task.taskId);
       if (sandbox) {
