@@ -1,0 +1,36 @@
+{
+  "status": "STAGED_NOT_STARTED",
+  "commit": "62d9a9d91d989034816d57c057a50f31b4693cbf",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "reviewDir": "/tmp/cloudru-manus-s4d-path-review",
+  "envFile": "/tmp/manus-s4d-qa62-stage/qa-62d9a9d9.env",
+  "webDist": ".next-s4d-path-live",
+  "oldQaServicesTouched": false,
+  "mainTouched": false,
+  "modelOrE2bCalls": 0,
+  "dbWrites": 0,
+  "builds": [
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4d-qa62-stage/build-api.log"
+    },
+    {
+      "name": "build:web",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4d-qa62-stage/build-web.log"
+    }
+  ],
+  "identityInputs": {
+    "helperUnchanged": true,
+    "allFourAssetBytesUnchanged": true,
+    "hermesAdapterVersionUnchanged": true,
+    "hermesParserVersionUnchanged": true
+  },
+  "oldQaEnvironmentByteUnchanged": true,
+  "syntheticTestEnvPreserved": true,
+  "sourceClean": true,
+  "buildManifestFile": "/tmp/manus-s4d-qa62-stage/build-manifest.json",
+  "buildManifestSha256": "35de6abdaddb97b71dc39cccfbf2789bdfe97be687830d1c5e4cec0f0fcb1a17",
+  "actualReadinessAfterNewLaunch": "REQUIRED_NOT_YET_OBSERVED"
+}
