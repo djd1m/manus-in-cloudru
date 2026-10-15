@@ -1,0 +1,28 @@
+{
+  "scope": "One separately accounted keyless resource diagnostic; app2/preparation2 unchanged",
+  "commit": "2ceedf059cab09156962e959cee8807183fa74ac",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+  "sandboxTtlMs": 90000,
+  "absoluteDeadlineMs": 180000,
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "createAttempted": true,
+  "createOutcome": "known",
+  "modelCalls": 0,
+  "fmKeyReadOrInjected": false,
+  "startedAt": "2026-10-15T16:54:06.778Z",
+  "sandboxId": "ixyh5erx3ei1sgl4qqhrq",
+  "status": "FAILED",
+  "errorClass": "CommandExitError",
+  "safeReason": "bounded operational failure",
+  "cleanupStatus": 404,
+  "cleanupConfirmed": true,
+  "unresolvedCreateOutcome": false,
+  "finishedAt": "2026-10-15T16:54:07.182Z"
+}

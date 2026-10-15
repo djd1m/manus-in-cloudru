@@ -1,0 +1,225 @@
+{
+  "previousSeparateDiagnostics": 1,
+  "maxSeparateDiagnosticResources": 2,
+  "separateResourceAttemptOrdinal": 2,
+  "sdkEntry": "/private/tmp/cloudru-manus-s4d-final-review/node_modules/e2b/dist/index.js",
+  "phases": [
+    {
+      "name": "create-one-owned-sandbox",
+      "at": "2026-10-15T18:16:34.437Z"
+    },
+    {
+      "name": "workspace-preflight",
+      "at": "2026-10-15T18:16:34.654Z"
+    },
+    {
+      "name": "managed-profile-initialize",
+      "at": "2026-10-15T18:16:34.841Z"
+    },
+    {
+      "name": "write-native-case",
+      "at": "2026-10-15T18:16:35.115Z"
+    },
+    {
+      "name": "write-controller",
+      "at": "2026-10-15T18:16:35.136Z"
+    },
+    {
+      "name": "execute-keyless-guest-controller",
+      "at": "2026-10-15T18:16:35.156Z"
+    },
+    {
+      "name": "cleanup-sdk-kill",
+      "at": "2026-10-15T18:16:39.206Z"
+    },
+    {
+      "name": "cleanup-control-delete",
+      "at": "2026-10-15T18:16:39.280Z"
+    },
+    {
+      "name": "cleanup-control-get",
+      "at": "2026-10-15T18:16:39.300Z"
+    }
+  ],
+  "commands": [
+    {
+      "phase": "workspace-preflight",
+      "commandLabel": "workspace-link-check",
+      "exitCode": 0
+    },
+    {
+      "phase": "workspace-preflight",
+      "commandLabel": "workspace-writability-check",
+      "exitCode": 1
+    },
+    {
+      "phase": "workspace-preflight",
+      "commandLabel": "workspace-owned-directory-preflight",
+      "exitCode": 0
+    },
+    {
+      "phase": "workspace-preflight",
+      "commandLabel": "workspace-link-check",
+      "exitCode": 0
+    },
+    {
+      "phase": "workspace-preflight",
+      "commandLabel": "workspace-writability-check",
+      "exitCode": 0
+    },
+    {
+      "phase": "managed-profile-initialize",
+      "commandLabel": "managed-profile-helper",
+      "exitCode": 0
+    },
+    {
+      "phase": "execute-keyless-guest-controller",
+      "commandLabel": "guest-controller",
+      "exitCode": 0
+    }
+  ],
+  "scope": "One separately accounted keyless resource diagnostic; app2/preparation2 unchanged",
+  "commit": "2ceedf059cab09156962e959cee8807183fa74ac",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+  "sandboxTtlMs": 90000,
+  "absoluteDeadlineMs": 180000,
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "createAttempted": true,
+  "createOutcome": "known",
+  "modelCalls": 0,
+  "fmKeyReadOrInjected": false,
+  "startedAt": "2026-10-15T18:16:34.435Z",
+  "phase": "cleanup-control-get",
+  "sandboxId": "iczxry0dgateb8cnl5e26",
+  "guestControllerExit": 0,
+  "observation": {
+    "credentialNamesAbsent": true,
+    "scope": "Native LocalEnvironment imported directly, not Hermes CLI/model/run-agent dispatch",
+    "baseline": {
+      "processExit": 0,
+      "boundedStop": null,
+      "stderrBytes": 250,
+      "case": "baseline",
+      "parentPathContainsProbe": true,
+      "parentCwdMatches": true,
+      "parentOrdinaryMatches": true,
+      "constructorEnvArgumentUsed": false,
+      "modules": [
+        {
+          "path": "/opt/hermes/tools/environments/local.py",
+          "sha256": "d96c53a2755e0afc6566e790ae9489a825c4d790c51bfcc258c78aafc2a47a26"
+        },
+        {
+          "path": "/opt/hermes/tools/environments/base.py",
+          "sha256": "2ac965c3f0baa3beb5ca591bb3fc2523037991e811c7abcc5bd941de63d19d4a"
+        },
+        {
+          "path": "/opt/hermes/tools/environments/base_session_env.py",
+          "sha256": "219bf07900aa8a62d8f985352b2c23f86c92b5efe551ea1b96504f178f020428"
+        }
+      ],
+      "constructorSignature": "(cwd: str = '', timeout: int = 60, env: dict = None)",
+      "executeSignature": "(self, command: str, cwd: str = '', *, timeout: int | None = None, stdin_data: str | None = None, rewrite_compound_background: bool = True, bounded_capture: bool = False, yield_handler: Callable[[tools.environments.base_output.ProcessHandle, str], dict] | None = None) -> dict",
+      "sourceSeams": {
+        "loginSnapshot": true,
+        "initFilesPrepended": true,
+        "supportedInitResolver": true
+      },
+      "resolvedInitFiles": [
+        "/home/user/.profile",
+        "/home/user/.bashrc"
+      ],
+      "lookup": {
+        "returncode": 1,
+        "probeOk": false,
+        "lookupMatches": false,
+        "outputBytes": 0
+      },
+      "bare": [
+        {
+          "returncode": 127,
+          "probeOk": false,
+          "lookupMatches": false,
+          "outputBytes": 63
+        }
+      ],
+      "parentPathStillContainsProbe": true,
+      "status": "OBSERVED",
+      "nativeCleanupCalled": true
+    },
+    "candidateRun": true,
+    "candidate": {
+      "processExit": 0,
+      "boundedStop": null,
+      "stderrBytes": 250,
+      "case": "candidate",
+      "parentPathContainsProbe": true,
+      "parentCwdMatches": true,
+      "parentOrdinaryMatches": true,
+      "constructorEnvArgumentUsed": false,
+      "modules": [
+        {
+          "path": "/opt/hermes/tools/environments/local.py",
+          "sha256": "d96c53a2755e0afc6566e790ae9489a825c4d790c51bfcc258c78aafc2a47a26"
+        },
+        {
+          "path": "/opt/hermes/tools/environments/base.py",
+          "sha256": "2ac965c3f0baa3beb5ca591bb3fc2523037991e811c7abcc5bd941de63d19d4a"
+        },
+        {
+          "path": "/opt/hermes/tools/environments/base_session_env.py",
+          "sha256": "219bf07900aa8a62d8f985352b2c23f86c92b5efe551ea1b96504f178f020428"
+        }
+      ],
+      "constructorSignature": "(cwd: str = '', timeout: int = 60, env: dict = None)",
+      "executeSignature": "(self, command: str, cwd: str = '', *, timeout: int | None = None, stdin_data: str | None = None, rewrite_compound_background: bool = True, bounded_capture: bool = False, yield_handler: Callable[[tools.environments.base_output.ProcessHandle, str], dict] | None = None) -> dict",
+      "sourceSeams": {
+        "loginSnapshot": true,
+        "initFilesPrepended": true,
+        "supportedInitResolver": true
+      },
+      "resolvedInitFiles": [
+        "/home/user/.profile",
+        "/home/user/.bashrc",
+        "/tmp/hermes-path-restore.sh"
+      ],
+      "lookup": {
+        "returncode": 0,
+        "probeOk": false,
+        "lookupMatches": true,
+        "outputBytes": 59
+      },
+      "bare": [
+        {
+          "returncode": 0,
+          "probeOk": true,
+          "lookupMatches": false,
+          "outputBytes": 9
+        },
+        {
+          "returncode": 0,
+          "probeOk": true,
+          "lookupMatches": false,
+          "outputBytes": 9
+        }
+      ],
+      "parentPathStillContainsProbe": true,
+      "status": "OBSERVED",
+      "nativeCleanupCalled": true
+    },
+    "candidateInitPreservesBaselineAndAppendsPathOnly": true,
+    "ordinaryVariableRestoredByCandidate": false
+  },
+  "status": "DIAGNOSTIC_OBSERVED",
+  "cleanupStatus": 404,
+  "cleanupConfirmed": true,
+  "unresolvedCreateOutcome": false,
+  "finishedAt": "2026-10-15T18:16:39.320Z"
+}

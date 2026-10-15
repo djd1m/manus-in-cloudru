@@ -1,0 +1,21 @@
+# Hermes keyless PATH diagnostic — scoped operational GO
+
+## Attempt2 narrow SDK-entry correction review
+
+Scoped GO for root's separately authorized second diagnostic resource. Reviewed host `/tmp/manus-s4d-keyless-path-attempt2.mjs`, SHA256 `d6374ce6a5f052fe5abbb9c5ed77f93e24aac189449eaf5375f03d75559ece6c`, its binding/package and the offline causal SDK identity report. All bound hashes match; guest scripts are unchanged and authorization remains false at review. The original failed diagnostic receipt confirms direct404 cleanup and remains retained.
+
+The host now resolves bare `e2b` through `createRequire` at the API package, matching the actual compiled factory's SDK entry and therefore its `CommandExitError` class. The offline report demonstrates the prior mixed-entry exception escaping the factory and the same-entry exception normalizing to exit1. This addresses a diagnostic harness defect, not evidence of a product factory or Hermes PATH defect. Safe phase/command-label/exit-code instrumentation does not log command bodies, environment or credentials. Unique attempt2 receipt and separate resource cap2 are explicit; application/preparation counters remain2/2. Same retained create promise and bounded owned cleanup are preserved. No new concrete blocker found; no tests, scripts, credentials or provider calls executed by reviewer.
+
+Reviewed the entire host runner, controller and native-case scripts and their binding/package. Final host SHA256 is `94ea2fd755b0ef5813cb2a89197a6bb78f29dd984136f2ef9550cbec2583fc0a`; controller SHA256 `dc9c0cde3a16f491817972fe47231f8de2da6598340d7f795c7b40e28941bac7`; native-case SHA256 `a75f51a95b4efb9d044dbda7a2d5d57a10ca87f8d8a9a07f221ab0c2566116e5`. Package and binding file hashes match. Authorization remains false at review; root separately decides execution.
+
+No remaining concrete blocker in the narrow diagnostic scope. Exactly one create attempt is recorded in a separate resource receipt, with deny-all egress, 90-second sandbox TTL and 180-second host budget. The app/preparation admission totals remain2/2; this script does not call their APIs or a model. FM/provider keys are neither loaded nor injected; guest controller and child assert their absence.
+
+Baseline and candidate run in separate Python processes with fresh profiles and the actual installed `LocalEnvironment(cwd, timeout)`, without an env constructor override or monkeypatch. Parent prepared PATH/cwd/ordinary sentinel are observed. The native lookup and bare tiny executable are tested; candidate runs the bare executable twice to cover snapshot reuse. Candidate preserves the actual resolved ordinary initialization sequence and appends a file exporting only the prepared PATH. QA_ORDINARY is not restored by that file and must survive natively.
+
+Installed module paths/hashes/signatures and relevant supported initialization seams are recorded. A different full module hash is not a new provenance veto or source-parity claim. An absent/incompatible seam yields an explicit unsupported result; it does not trigger source patching or another sandbox. Neither case calls HermesCLI, AIAgent, run-agent, npm or provider discovery.
+
+The one identified host lifecycle issue is corrected: the same creation promise remains observed after the initial wait, late owned handles are recorded and sent to one bounded cleanup promise, and finally reserves time for known-SID kill/DELETE/direct404. No second create is issued. Unknown outcomes and cleanup failure remain honest blockers. Only the diagnostic's known owned SID is touched.
+
+A successful observation is evidence for diagnosing the native PATH boundary and evaluating the supported hook, not acceptance of the existing failed selected task and not authorization to implement the conditional repair. Preserve run1/supplement1 failures and the remaining one application admission. Product implementation, if the root adopts the conditional brief after reading actual results, stays with Autopilot Sol.
+
+Reviewer performed source/metadata inspection and wrote this document only. No diagnostic/test/script execution, credentials/private-env reads, network/provider calls or sandbox creation occurred during this operational review. The earlier pinned-source downloads are documented separately; they are not guest execution or guest provenance proof.
