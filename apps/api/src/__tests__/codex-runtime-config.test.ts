@@ -20,7 +20,8 @@ describe('fixed runtime configuration', () => {
       expect(getRuntimeDescriptor('codex').nativeId).toBe('codex');
       expect(getRuntimeDescriptor('codex').adapterVersion).toBe('s4b-codex-shell-v2');
       expect(getRuntimeDescriptor('opencode').nativeId).toBe('opencode');
-      expect(() => getRuntimeDescriptor('hermes' as never)).toThrow();
+      expect(getRuntimeDescriptor('hermes').nativeId).toBe('hermes');
+      expect(configs.hermes.asset).toBeNull();
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
   it('parses the two bounded assets independently', () => {
@@ -32,6 +33,19 @@ describe('fixed runtime configuration', () => {
       const configs = loadRuntimeConfigs({ HARNESS_RUNTIME_ASSET_FILE: claude, HARNESS_CODEX_RUNTIME_ASSET_FILE: codex });
       expect(configs.claude.asset?.selector).toContain('claude:');
       expect(configs.codex.asset?.selector).toContain('codex:');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+  it('keeps Hermes unavailable without its own operator asset and accepts the observed literal when configured', () => {
+    const dir = mkdtempSync(join(tmpdir(), 's4d-config-'));
+    try {
+      const hermes = join(dir, 'hermes.json');
+      writeFileSync(hermes, JSON.stringify({ ...asset('hermes:build-00000000-0000-4000-8000-000000000001'),
+        cliVersion: 'Hermes Agent vunknown (2026.9.24)' }));
+      const configs = loadRuntimeConfigs({ HARNESS_HERMES_RUNTIME_ASSET_FILE: hermes });
+      expect(configs.hermes.asset?.cliVersion).toBe('Hermes Agent vunknown (2026.9.24)');
+      expect(configs.claude.asset).toBeNull();
+      expect(configs.codex.asset).toBeNull();
+      expect(configs.opencode.asset).toBeNull();
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 });

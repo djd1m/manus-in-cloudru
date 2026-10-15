@@ -14,7 +14,7 @@ import type { RuntimeConfigs } from '../services/runtime-configs.js';
 import type { SupportedRuntimeId } from '../services/runtime-registry.js';
 import { getWebAvailability, type loadWebCapabilityPolicy } from '../services/web-policy.js';
 
-const runtimeId = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode']) });
+const runtimeId = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode', 'hermes']) });
 const checkId = z.object({ id: z.string().uuid() });
 
 export function personalRuntimeAssetAvailability(liveAvailable: boolean, config: PreparationConfig, templateReference: string,
@@ -60,7 +60,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     return { ...state, web: await getWebAvailability(opts.db, id, opts.webPolicy) };
   };
   app.get('/runtime-settings', { preHandler: [app.authenticate] }, async (req) => ({ runtimes: [await status(req.user!.id), await status(req.user!.id, 'codex'),
-    await status(req.user!.id, 'opencode'), { runtimeId: 'hermes', enabled: false, available: false, ready: false, reason: 'Ожидает следующего этапа' }] }));
+    await status(req.user!.id, 'opencode'), await status(req.user!.id, 'hermes')] }));
   app.patch('/runtime-settings/:runtimeId', { preHandler: [app.authenticate] }, async (req, reply) => {
     const params = runtimeId.safeParse(req.params);
     const body = z.object({ enabled: z.boolean(), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
@@ -81,7 +81,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
     }
   });
   app.post('/runtime-validations', { preHandler: [app.authenticate] }, async (req, reply) => {
-    const body = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode']), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
+    const body = z.object({ runtimeId: z.enum(['claude', 'codex', 'opencode', 'hermes']), expectedSettingsVersion: z.number().int().positive() }).strict().safeParse(req.body);
     if (!body.success) return reply.status(400).send({ error: 'VALIDATION_ERROR' });
     if (!availability(body.data.runtimeId).available) return reply.status(409).send({ error: 'RUNTIME_UNAVAILABLE', message: availability(body.data.runtimeId).reason });
     try {

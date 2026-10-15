@@ -12,20 +12,20 @@ describe('S1 task selection HTTP validation', () => {
     { runtimeId: 'claude' },
     { harnessRevisionId: revisionId },
     { runtimeId: null, harnessRevisionId: null },
-    { runtimeId: 'hermes', harnessRevisionId: revisionId },
+    { runtimeId: 'unsupported', harnessRevisionId: revisionId },
   ])('rejects incomplete or unavailable runtime selection %j before repository access', async (selection) => {
     const cookie = createAuthHeaders(ctx.lucia, userId);
     const res = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie }, payload: { text: 'Тест', ...selection } });
     expect(res.statusCode).toBe(400);
     expect(ctx.taskRepo.createWithSelection).not.toHaveBeenCalled();
   });
-  it('accepts a complete OpenCode selection and passes its identity to task admission', async () => {
+  it.each(['opencode', 'hermes'])('accepts a complete %s selection and passes its identity to task admission', async (runtimeId) => {
     const cookie = createAuthHeaders(ctx.lucia, userId);
     const res = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie },
-      payload: { text: 'Тест', runtimeId: 'opencode', harnessRevisionId: revisionId } });
+      payload: { text: 'Тест', runtimeId, harnessRevisionId: revisionId } });
     expect(res.statusCode).toBe(201);
     expect(ctx.taskRepo.createWithSelection).toHaveBeenCalledWith(expect.objectContaining({
-      selection: expect.objectContaining({ runtimeId: 'opencode', harnessRevisionId: revisionId }),
+      selection: expect.objectContaining({ runtimeId, harnessRevisionId: revisionId }),
     }));
   });
 });

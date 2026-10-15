@@ -31,4 +31,17 @@ describe('observed asset identity', () => {
       }) }, files: { write: vi.fn(), read: vi.fn() }, kill: vi.fn() };
     await expect(observeGuest(opencode, sandbox as never, nativeControl, undefined, 'opencode')).resolves.toBeUndefined();
   });
+  it('uses the full observed Hermes version line, including unknown provenance', async () => {
+    const hermes = { ...asset, expectedTemplateId: 'hermes-template',
+      selector: 'hermes-template:build-00000000-0000-4000-8000-000000000000',
+      cliVersion: 'Hermes Agent vunknown (2026.9.24)' };
+    const nativeControl = { getTags: vi.fn(async () => [{ tag: 'build-' + hermes.expectedBuildId, buildId: hermes.expectedBuildId }]),
+      getBuildStatus: vi.fn(async () => ({ templateID: hermes.expectedTemplateId, buildID: hermes.expectedBuildId, status: 'ready' })) };
+    const guest = (line: string) => ({ getInfo: vi.fn(async () => ({ templateId: hermes.expectedTemplateId })),
+      commands: { run: vi.fn(async (command: string) => { expect(command).toContain('hermes --version');
+        return { stdout: `${hermes.launcherSha256}  /opt/e2b-agent/run-agent.py\n${hermes.configuratorSha256}  /opt/e2b-agent/configure.py\n${line}\n`, stderr: '', exitCode: 0 }; }) },
+      files: { write: vi.fn(), read: vi.fn() }, kill: vi.fn() });
+    await expect(observeGuest(hermes, guest(hermes.cliVersion) as never, nativeControl, undefined, 'hermes')).resolves.toBeUndefined();
+    await expect(observeGuest(hermes, guest('vunknown') as never, nativeControl, undefined, 'hermes')).rejects.toThrow('changed');
+  });
 });

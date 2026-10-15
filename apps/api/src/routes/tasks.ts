@@ -138,7 +138,7 @@ export async function taskRoutes(
         app.log,
         fm,
         snapshot,
-        snapshot.schemaVersion === 4 || snapshot.schemaVersion === 5 || snapshot.schemaVersion === 6 ? () => invalidateCurrentCredentialCheck(opts.db, userId, snapshot.authorization, snapshot.runtimeId) : undefined,
+        snapshot.schemaVersion === 4 || snapshot.schemaVersion === 5 || snapshot.schemaVersion === 6 || snapshot.schemaVersion === 7 ? () => invalidateCurrentCredentialCheck(opts.db, userId, snapshot.authorization, snapshot.runtimeId) : undefined,
         snapshot.schemaVersion === 4 && snapshot.web ? opts.createWebHost?.(task.id, userId, snapshot.web) : undefined,
       ).catch((error) => {
         app.log.error({ taskId: task.id, err: error }, 'Unhandled error in executeTask');

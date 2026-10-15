@@ -796,7 +796,7 @@
         "build:api",
         "build:web"
       ],
-      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; historical Library S4a release44470392 cutover/controlled respawn verified; current main S4b f297958 CUTOVER_PASS separately recorded; reboot readiness not claimed; OpenCode/Hermes/MCP/B-C future"
+      "mode": "S4a Claude personal runtime source85776d2 integrated0fce092 accepted; final local gates incl explicit personal LOCAL and S3 prep; live attempt2 exact48nonce/22task bytes and 24-check supplement cleanup404/QA0; main activated after verified backup/migration; historical Library S4a release44470392 cutover/controlled respawn verified; historical main S4b f297958 CUTOVER_PASS separately recorded; at S4d source integration observed main S4c18612ef, subsequent deployment by latest operations receipt; reboot readiness not claimed; OpenCode/Hermes and Claude MCP separately scoped accepted; S5b/B-C future"
     },
     {
       "id": "codex-runtime",
@@ -1141,7 +1141,138 @@
         "build:web",
         "test:e2e:opencode"
       ],
-      "mode": "S4c OpenCode ebd3986 integrated; exact local gates/scoped live accepted integrated verification only via generated feature-hashes/docs:check; personal48/keyless3step/exact51byte source-reference OR evidence/cancel native marker+404; original attempt6 driverFAIL retained; no native skill-tool/discovery/all-skills or inherited-cwd-only claim; zero web receipts; observed integration baseline2026-10-15 main S5a54c314; subsequent activation requires ops receipt"
+      "mode": "S4c OpenCode ebd3986 integrated; exact local gates/scoped live accepted integrated verification only via generated feature-hashes/docs:check; personal48/keyless3step/exact51byte source-reference OR evidence/cancel native marker+404; original attempt6 driverFAIL retained; no native skill-tool/discovery/all-skills or inherited-cwd-only claim; zero web receipts; historical initial integration baseline S5a54c314; at S4d source integration observed main acceptedS4c18612ef per ops receipt; subsequent deployment follows latest applicable ops receipt"
+    },
+    {
+      "id": "hermes-runtime",
+      "acceptance": {
+        "AC-073": [
+          "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+          "apps/api/src/__tests__/codex-runtime-config.test.ts",
+          "apps/api/src/__tests__/e2b-asset-observer.test.ts",
+          "e2e/hermes-runtime.spec.ts"
+        ],
+        "AC-074": [
+          "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+          "apps/api/src/__tests__/runtime-settings-db.test.ts",
+          "apps/web/src/components/runtime-settings-a.test.tsx",
+          "e2e/hermes-runtime.spec.ts"
+        ],
+        "AC-075": [
+          "packages/sandbox/src/__tests__/hermes-contracts.test.ts",
+          "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+          "apps/api/src/__tests__/codex-runtime-db.test.ts",
+          "apps/api/src/__tests__/personal-runtime-boundary.test.ts"
+        ],
+        "AC-076": [
+          "packages/sandbox/src/__tests__/hermes-profile-guard.test.ts",
+          "packages/sandbox/src/__tests__/harness-prepare-runner.test.ts",
+          "packages/sandbox/src/__tests__/hermes-manager.test.ts",
+          "apps/api/src/__tests__/hermes-preparation-env.test.ts"
+        ],
+        "AC-077": [
+          "packages/sandbox/src/__tests__/hermes-runtime-adapter.test.ts",
+          "packages/sandbox/src/__tests__/hermes-profile-guard.test.ts",
+          "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+          "e2e/hermes-runtime.spec.ts"
+        ],
+        "AC-078": [
+          "packages/sandbox/src/__tests__/hermes-event-parser.test.ts",
+          "packages/sandbox/src/__tests__/hermes-manager.test.ts",
+          "apps/web/src/components/task-event-item.test.tsx"
+        ],
+        "AC-079": [
+          "e2e/hermes-runtime.spec.ts",
+          "apps/web/src/components/personal-runtime-panel.test.tsx",
+          "apps/web/src/components/task-create-dialog-personal.test.tsx",
+          "packages/sandbox/src/__tests__/hermes-manager.test.ts"
+        ],
+        "AC-080": [
+          "packages/sandbox/src/__tests__/hermes-contracts.test.ts",
+          "packages/sandbox/src/__tests__/hermes-manager.test.ts",
+          "packages/sandbox/src/__tests__/hermes-profile-guard.test.ts",
+          "e2e/mcp-web.spec.ts",
+          "e2e/opencode-runtime.spec.ts"
+        ]
+      },
+      "docs": [
+        "openspec/changes/runtime-harness-a/specs/hermes-runtime/spec.md",
+        "openspec/changes/cloudru-manus-web/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/acceptance-map.md",
+        "openspec/changes/runtime-harness-a/tasks.md",
+        "docs/evidence/hermes-runtime-validation.md",
+        "docs/evidence/feature-manifest.json",
+        "docs/Specification.md",
+        "docs/delivery-status.md",
+        "features/runtime-adapters/s4d/01_requirements.md",
+        "features/runtime-adapters/s4d/05_architecture.md",
+        "features/runtime-adapters/s4d/AUTOPILOT.md",
+        "DEVELOPMENT_GUIDE.md",
+        "features/runtime-adapters/s4d/PATH-REPAIR-FINAL-API-REVIEW.md",
+        "features/runtime-adapters/s4d/PATH-REPAIR-FINAL-RUNNER-REVIEW.md",
+        "features/runtime-adapters/s4d/FINAL-PATH-LOCAL-VALIDATION.json",
+        "docs/evidence/s4d-live-run1.json",
+        "docs/evidence/s4d-live-supplement1.json",
+        "docs/evidence/s4d-live-supplement1.post-readback.json",
+        "docs/evidence/s4d-live-supplement2.json",
+        "docs/evidence/s4d-live-supplement2.post-readback.json",
+        "features/runtime-adapters/s4d/FINAL-NATIVE-ACCEPTANCE-REVIEW.md"
+      ],
+      "sourceDirs": [
+        "apps/api/src",
+        "apps/web/src",
+        "packages/db/prisma",
+        "packages/shared/src",
+        "packages/sandbox/src",
+        "e2e"
+      ],
+      "sourceFiles": [
+        "packages/sandbox/assets/harness-prepare.py",
+        "scripts/copy-sandbox-asset.mjs",
+        "packages/shared/src/model-metadata.ts",
+        "apps/api/package.json",
+        "apps/api/vitest.config.ts",
+        "apps/web/package.json",
+        "apps/web/next.config.mjs",
+        "apps/web/vitest.config.ts",
+        "packages/db/package.json",
+        "packages/shared/package.json",
+        "packages/sandbox/package.json",
+        "packages/sandbox/vitest.config.ts",
+        "scripts/test-db.mjs",
+        "scripts/docs-drift.mjs",
+        "scripts/run-workspace.mjs",
+        "playwright.config.ts",
+        "playwright.personal.config.ts",
+        "package.json",
+        "package-lock.json",
+        ".env.example",
+        "playwright.codex.config.ts",
+        "packages/sandbox/src/__tests__/fixtures/codex-s4b-derived.json",
+        "packages/sandbox/assets/web-mcp-server.ts",
+        "scripts/build-web-mcp-asset.mjs",
+        "playwright.mcp.config.ts",
+        "playwright.opencode.config.ts",
+        "playwright.hermes.config.ts"
+      ],
+      "verify": [
+        "test:api",
+        "test:db",
+        "test:sandbox",
+        "test:mcp",
+        "test:web",
+        "test:e2e",
+        "test:e2e:mcp",
+        "test:e2e:preparation",
+        "test:e2e:personal:local",
+        "test:e2e:codex",
+        "typecheck",
+        "build:api",
+        "build:web",
+        "test:e2e:opencode",
+        "test:e2e:hermes"
+      ],
+      "mode": "S4d Hermes exact62d9a9d91d989034816d57c057a50f31b4693cbf sourceGO/all20localPASS/scoped native supplement2 PASS; reused run1 personal48 current under unchanged identity, no fresh62 personal claim; barePATH/no command repair/source-reference OR/exact51/native-marker cancel/all3SID404; no ID pairing/native discovery/inherited-cwd/all-skills/full-image-attestation claim; cumulative4app3prep+2keylessdiagnostics; priorFAILretained; native-default output/context196608; at-source-integration observed mainS4c18612ef; actual deployment follows latest operations receipt; webClaudeonly; integrated/activation evidence separate"
     }
   ]
 }

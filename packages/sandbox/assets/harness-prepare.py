@@ -16,6 +16,7 @@ import tempfile
 
 PROTECTED = re.compile(r'^(FM_|FM_GATEWAY_|ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)')
 OPENCODE_PROTECTED = re.compile(r'^(OPENCODE_|XDG_(CONFIG|DATA|CACHE|STATE)_HOME$)')
+HERMES_PROTECTED = re.compile(r'^(HERMES_|E2B_SKILLS_DIR$)')
 WORK_DIR = Path('/tmp')
 IDENTITY = lambda env, runtime: {'runtime': runtime, 'model': env.get('FM_MODEL'),
     'base': env.get('FM_BASE_URL', 'https://foundation-models.api.cloud.ru/v1'),
@@ -99,12 +100,19 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
         raise ValueError('Configurator missing')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    if runtime not in ('claude-code', 'codex', 'opencode'):
+    if runtime not in ('claude-code', 'codex', 'opencode', 'hermes'):
         raise ValueError('Unsupported managed runtime')
     profile = Path.home() / '.local/share/e2b-agent' / runtime
     if profile.exists():
         raise ValueError('Profile already exists')
     managed_env = module.configure(runtime, profile)
+    if runtime == 'hermes':
+        config_path = profile / 'config.yaml'
+        config = json.loads(config_path.read_text())
+        if int(os.environ.get('FM_CONTEXT_LENGTH', '0')) != 196608:
+            raise ValueError('Hermes model context unavailable')
+        config['agent'] = {'disabled_toolsets': ['web', 'search']}
+        config_path.write_text(json.dumps(config, indent=2) + '\n')
     if runtime == 'opencode':
         config_path = profile / 'opencode.json'
         config = json.loads(config_path.read_text())
@@ -205,7 +213,10 @@ def prepare(recipe, result_path, configurator_path='/opt/e2b-agent/configure.py'
                         if runtime == 'opencode' and OPENCODE_PROTECTED.match(key):
                             if key not in managed_env or value.decode('utf-8', 'replace') != managed_env[key]:
                                 raise ValueError('Protected OpenCode environment changed')
-                        if re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', key) and not PROTECTED.match(key) and not (runtime == 'opencode' and OPENCODE_PROTECTED.match(key)):
+                        if runtime == 'hermes' and HERMES_PROTECTED.match(key):
+                            if key not in managed_env or value.decode('utf-8', 'replace') != managed_env[key]:
+                                raise ValueError('Protected Hermes environment changed')
+                        if re.match(r'^[A-Za-z_][A-Za-z0-9_]*$', key) and not PROTECTED.match(key) and not (runtime == 'opencode' and OPENCODE_PROTECTED.match(key)) and not (runtime == 'hermes' and HERMES_PROTECTED.match(key)):
                             variables[key] = value.decode('utf-8', 'replace')
                 if len(json.dumps(variables).encode()) > 65536:
                     raise ValueError('Exported environment too large')
@@ -235,7 +246,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('recipe')
     parser.add_argument('result')
-    parser.add_argument('--runtime', choices=['claude-code', 'codex', 'opencode'], default='claude-code')
+    parser.add_argument('--runtime', choices=['claude-code', 'codex', 'opencode', 'hermes'], default='claude-code')
     parser.add_argument('--managed-web', action='store_true')
     args = parser.parse_args()
     try:

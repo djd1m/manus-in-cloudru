@@ -3,7 +3,7 @@ import type { HarnessExecutionMaterial } from './codex-execution-contracts.js';
 
 export function executionMaterialOf(snapshot: ExecutionSnapshot | undefined): HarnessExecutionMaterial | null {
   if (!snapshot) return null;
-  if (snapshot.schemaVersion === 5 || snapshot.schemaVersion === 6) return snapshot.material;
+  if (snapshot.schemaVersion === 5 || snapshot.schemaVersion === 6 || snapshot.schemaVersion === 7) return snapshot.material;
   const plan = snapshot.schemaVersion === 4 ? snapshot.executionPlan : snapshot;
   if (!plan) return null;
   const sourceBinding = plan.schemaVersion === 3 ? plan.sourceBinding : plan.schemaVersion === 2 ? {

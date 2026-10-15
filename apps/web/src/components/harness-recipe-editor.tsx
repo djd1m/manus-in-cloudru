@@ -11,21 +11,21 @@ const unresolved = (job: HarnessValidation) => !['succeeded', 'failed', 'cancell
 
 export function HarnessRecipeEditor({ harnessId, revisionId, name, recipe, runtimeId = 'claude', validationId, configured, unavailableReason, isDefault, onChanged }: {
   harnessId: string; revisionId: string; name: string; recipe: HarnessRecipe | null;
-  runtimeId?: 'claude' | 'codex' | 'opencode'; validationId?: string | null; configured: boolean; unavailableReason?: string | null; isDefault: boolean; onChanged(): Promise<void>;
+  runtimeId?: 'claude' | 'codex' | 'opencode' | 'hermes'; validationId?: string | null; configured: boolean; unavailableReason?: string | null; isDefault: boolean; onChanged(): Promise<void>;
 }) {
   const [draft, setDraft] = useState<HarnessRecipe>(recipe ?? { schemaVersion: 1, steps: [''], cwd: '/workspace', timeoutMs: 300000 });
   const [dirty, setDirty] = useState(false);
   const [baseRevisionId, setBaseRevisionId] = useState(revisionId);
   const [baseName, setBaseName] = useState(name);
   const notified = useRef(new Set<string>());
-  const [jobs, setJobs] = useState<Partial<Record<'claude' | 'codex' | 'opencode', HarnessValidation | null>>>({});
-  const targets = useRef<Partial<Record<'claude' | 'codex' | 'opencode', string>>>({});
-  const seen = useRef<Record<'claude' | 'codex' | 'opencode', Set<string>>>({ claude: new Set(), codex: new Set(), opencode: new Set() });
+  const [jobs, setJobs] = useState<Partial<Record<'claude' | 'codex' | 'opencode' | 'hermes', HarnessValidation | null>>>({});
+  const targets = useRef<Partial<Record<'claude' | 'codex' | 'opencode' | 'hermes', string>>>({});
+  const seen = useRef<Record<'claude' | 'codex' | 'opencode' | 'hermes', Set<string>>>({ claude: new Set(), codex: new Set(), opencode: new Set(), hermes: new Set() });
   const oldRecipeJobs = useRef(new Set<string>());
   const target = validationId && !seen.current[runtimeId].has(validationId) ? validationId : targets.current[runtimeId];
   const currentJob = jobs[runtimeId]?.id === target ? jobs[runtimeId] : null;
   const job = currentJob && (!oldRecipeJobs.current.has(currentJob.id) || unresolved(currentJob)) ? currentJob : null;
-  const acceptJob = (runtime: 'claude' | 'codex' | 'opencode', id: string, next: HarnessValidation) => {
+  const acceptJob = (runtime: 'claude' | 'codex' | 'opencode' | 'hermes', id: string, next: HarnessValidation) => {
     if (targets.current[runtime] === id && next.id === id) setJobs((previous) => ({ ...previous, [runtime]: next }));
   };
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export function HarnessRecipeEditor({ harnessId, revisionId, name, recipe, runti
     finally { setBusy(false); }
   }
   const active = job && !['succeeded', 'failed', 'cancelled', 'timed_out'].includes(job.status);
-  return <details className="w-full rounded-md border p-3 text-sm"><summary className="cursor-pointer font-medium">Дополнительно · команды запуска · {runtimeId === 'codex' ? 'Codex' : runtimeId === 'opencode' ? 'OpenCode' : 'Claude'}</summary>
+  return <details className="w-full rounded-md border p-3 text-sm"><summary className="cursor-pointer font-medium">Дополнительно · команды запуска · {runtimeId === 'codex' ? 'Codex' : runtimeId === 'opencode' ? 'OpenCode' : runtimeId === 'hermes' ? 'Hermes' : 'Claude'}</summary>
     <div className="mt-3 space-y-3">
       {draft.steps.map((step, index) => <div key={index}><label className="block" htmlFor={`${harnessId}-step-${index}`}>Команда {index + 1}</label>
         <textarea id={`${harnessId}-step-${index}`} className="w-full rounded-md border p-2 font-mono text-xs" rows={3} maxLength={16384} value={step} onChange={(e) => { setDirty(true); setDraft({ ...draft, steps: draft.steps.map((item, at) => at === index ? e.target.value : item) }); }} />

@@ -1,0 +1,57 @@
+{
+  "status": "FAILED",
+  "schema": "s4d_integrated_20261016",
+  "commands": [
+    "test:api",
+    "test:db",
+    "test:sandbox",
+    "typecheck",
+    "test:web",
+    "test:e2e",
+    "build:web",
+    "build:api",
+    "test:e2e:preparation",
+    "test:e2e:personal:local",
+    "test:e2e:codex",
+    "test:mcp",
+    "test:e2e:mcp",
+    "test:e2e:opencode",
+    "test:e2e:hermes"
+  ],
+  "distinctCommands": 15,
+  "features": 14,
+  "acceptanceScenariosExpected": 80,
+  "log": "/tmp/manus-s4d-integrated-docs-record.log",
+  "rootEnvRestored": true,
+  "generatedRestored": true,
+  "results": [
+    {
+      "script": "db:generate",
+      "exitCode": 0,
+      "seconds": 1.41
+    },
+    {
+      "script": "build:db",
+      "exitCode": 0,
+      "seconds": 1.729
+    },
+    {
+      "script": "build:shared",
+      "exitCode": 0,
+      "seconds": 1.249
+    },
+    {
+      "script": "build:sandbox",
+      "exitCode": 0,
+      "seconds": 2.37
+    },
+    {
+      "script": "docs:record",
+      "exitCode": 1,
+      "seconds": 83.344
+    }
+  ],
+  "rootEnvTemporarilySynthetic": true,
+  "errorClass": "Error",
+  "safeReason": "VerificationCommandFailed"
+}

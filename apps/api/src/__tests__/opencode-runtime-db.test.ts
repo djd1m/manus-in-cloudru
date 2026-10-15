@@ -15,7 +15,7 @@ const fm = new FmSettingsService(db, '44'.repeat(32));
 const opencodeAsset = { ...testRuntimeAsset, expectedTemplateId: 'opencode-template',
   selector: 'opencode-template:build-00000000-0000-4000-8000-000000000000', cliVersion: '1.18.35' };
 const opencodeConfig = { asset: opencodeAsset, maxMs: 120000, reason: null };
-const configs = { claude: testRuntimeConfig, codex: { asset: null, maxMs: 120000, reason: 'Codex asset не настроен' }, opencode: opencodeConfig };
+const configs = { hermes: { asset: null, maxMs: 120000, reason: 'Hermes asset не настроен' }, claude: testRuntimeConfig, codex: { asset: null, maxMs: 120000, reason: 'Codex asset не настроен' }, opencode: opencodeConfig };
 const library = new HarnessLibrary(db, testRuntimeAsset.selector, true, testRuntimeConfig, configs);
 const users: string[] = [];
 

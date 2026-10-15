@@ -32,6 +32,7 @@ export class HarnessLibrary {
 
   codexAvailable() { return Boolean(this.runtimeConfigs?.codex.asset); }
   opencodeAvailable() { return Boolean(this.runtimeConfigs?.opencode.asset); }
+  hermesAvailable() { return Boolean(this.runtimeConfigs?.hermes.asset); }
 
   async list(userId: string) {
     return this.db.$transaction(async (tx) => {
@@ -50,7 +51,7 @@ export class HarnessLibrary {
         const revision = h.revisions.find((r) => r.id === h.currentRevisionId);
         const recipe = revision && currentRecipe(revision.recipe);
         if (!this.preparationRuntimeAvailable || !revision || !recipe || !model || metadataReason) return [];
-        return (['claude', 'codex', 'opencode'] as const).flatMap((id) => {
+        return (['claude', 'codex', 'opencode', 'hermes'] as const).flatMap((id) => {
           const selected = id === 'claude' ? config : this.runtimeConfigs?.[id];
           return selected?.asset && selected.asset.helperSha256 === helperDigest() && (id !== 'claude' || !this.templateReference || selected.asset.selector === this.templateReference)
             ? [preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: revision.source?.contentDigest ?? null,
@@ -80,6 +81,10 @@ export class HarnessLibrary {
           const opencodeFingerprint = this.preparationRuntimeAvailable && recipe && opencodeAsset && model && !metadataReason && opencodeAsset.helperSha256 === helperDigest()
             ? preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: currentRevision.source?.contentDigest ?? null,
               entries: currentRevision.selectedSourceEntries as string[], asset: opencodeAsset, modelId: model.model, runtimeId: 'opencode' }) : null;
+          const hermesAsset = this.runtimeConfigs?.hermes.asset;
+          const hermesFingerprint = this.preparationRuntimeAvailable && recipe && hermesAsset && model && !metadataReason && hermesAsset.helperSha256 === helperDigest()
+            ? preparationFingerprint({ harnessId: h.id, recipe, sourceDigest: currentRevision.source?.contentDigest ?? null,
+              entries: currentRevision.selectedSourceEntries as string[], asset: hermesAsset, modelId: model.model, runtimeId: 'hermes' }) : null;
           const forRuntime = (runtimeId: SupportedRuntimeId, activeFingerprint: string | null) => active.find((v) => {
             const expected = v.expectedConfig as { runtimeId?: unknown } | null;
             return (expected?.runtimeId ?? 'claude') === runtimeId && v.revision.harnessId === h.id
@@ -92,7 +97,9 @@ export class HarnessLibrary {
           const recent = forRuntime('claude', fingerprint);
           const codexValidation = forRuntime('codex', codexFingerprint);
           const opencodeValidation = forRuntime('opencode', opencodeFingerprint);
-          return { ...h, currentRevision, opencodePreparation: { fingerprint: opencodeFingerprint, eligible: opencodeFingerprint ? eligibleFingerprints.has(opencodeFingerprint) : false,
+          const hermesValidation = forRuntime('hermes', hermesFingerprint);
+          return { ...h, currentRevision, hermesPreparation: { fingerprint: hermesFingerprint, eligible: hermesFingerprint ? eligibleFingerprints.has(hermesFingerprint) : false,
+            validation: hermesValidation ? { id: hermesValidation.id, status: hermesValidation.status, cleanupState: hermesValidation.cleanupState } : null }, opencodePreparation: { fingerprint: opencodeFingerprint, eligible: opencodeFingerprint ? eligibleFingerprints.has(opencodeFingerprint) : false,
             validation: opencodeValidation ? { id: opencodeValidation.id, status: opencodeValidation.status, cleanupState: opencodeValidation.cleanupState } : null }, codexPreparation: { fingerprint: codexFingerprint, eligible: codexFingerprint ? eligibleFingerprints.has(codexFingerprint) : false,
             validation: codexValidation ? { id: codexValidation.id, status: codexValidation.status, cleanupState: codexValidation.cleanupState } : null }, preparation: { fingerprint, eligible: checked,
             validation: recent ? { id: recent.id, status: recent.status, cleanupState: recent.cleanupState } : null } };

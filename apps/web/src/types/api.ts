@@ -66,6 +66,7 @@ export interface LegacyExecutionSnapshot {
 export type ExecutionSnapshot = LegacyExecutionSnapshot | { schemaVersion: 4; runtimeId: 'claude'; modelId: string;
   executionPlan: LegacyExecutionSnapshot | null } | { schemaVersion: 5; runtimeId: 'codex'; modelId: string;
   material: { harnessId: string; harnessName: string; harnessRevisionId: string; instructions: string; recipe: HarnessRecipe | null } | null } | { schemaVersion: 6; runtimeId: 'opencode'; modelId: string;
+  material: { harnessId: string; harnessName: string; harnessRevisionId: string; instructions: string; recipe: HarnessRecipe | null } | null } | { schemaVersion: 7; runtimeId: 'hermes'; modelId: string;
   material: { harnessId: string; harnessName: string; harnessRevisionId: string; instructions: string; recipe: HarnessRecipe | null } | null };
 
 export interface PersonalRuntimeState {
@@ -80,18 +81,18 @@ export interface HarnessRecipe { schemaVersion: 1; steps: string[]; cwd: string;
 export interface HarnessValidation { id: string; kind: 'syntax' | 'preparation'; status: string; cleanupState: string; currentStep: number; exitCode: number | null; log: string[]; logTruncated: boolean }
 export interface HarnessList {
   preparationConfigured?: boolean; preparationReason?: string | null;
-  preference: { runtimeId: 'claude' | 'codex' | 'opencode'; harnessId: string; version: number };
-  harnesses: Array<{ id: string; name: string; currentRevisionId: string; preparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; codexPreparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; opencodePreparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; currentRevision: { id: string; instructions: string; recipe?: HarnessRecipe | null; sourceId?: string | null; selectedSourceEntries?: string[]; source?: null | { sourceKind: string; sourceRef: string; resolvedCommit: string | null; contentDigest: string; manifest: { eligibility: 'passive' | 'preparation_required'; reason: string | null } } } }>;
+  preference: { runtimeId: 'claude' | 'codex' | 'opencode' | 'hermes'; harnessId: string; version: number };
+  harnesses: Array<{ id: string; name: string; currentRevisionId: string; preparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; codexPreparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; opencodePreparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; hermesPreparation?: { fingerprint: string | null; eligible: boolean; validation: { id: string; status: string; cleanupState: string } | null }; currentRevision: { id: string; instructions: string; recipe?: HarnessRecipe | null; sourceId?: string | null; selectedSourceEntries?: string[]; source?: null | { sourceKind: string; sourceRef: string; resolvedCommit: string | null; contentDigest: string; manifest: { eligibility: 'passive' | 'preparation_required'; reason: string | null } } } }>;
 }
 
-export function harnessEligibleForRuntime(harness: HarnessList['harnesses'][number], runtimeId: 'claude' | 'codex' | 'opencode'): boolean {
-  if (harness.currentRevision.recipe) return Boolean(runtimeId === 'claude' ? harness.preparation?.eligible : runtimeId === 'codex' ? harness.codexPreparation?.eligible : harness.opencodePreparation?.eligible);
+export function harnessEligibleForRuntime(harness: HarnessList['harnesses'][number], runtimeId: 'claude' | 'codex' | 'opencode' | 'hermes'): boolean {
+  if (harness.currentRevision.recipe) return Boolean(runtimeId === 'claude' ? harness.preparation?.eligible : runtimeId === 'codex' ? harness.codexPreparation?.eligible : runtimeId === 'hermes' ? harness.hermesPreparation?.eligible : harness.opencodePreparation?.eligible);
   return harness.currentRevision.source?.manifest.eligibility !== 'preparation_required';
 }
 
 export interface RuntimeList { runtimes: Array<{ id: string; label: string; status: 'available' | 'demo' | 'unavailable' | 'pending'; reason?: string }> }
 
-export interface ExecutionSelection { runtimeId: 'claude' | 'codex' | 'opencode'; harnessRevisionId: string; preferenceVersion: number }
+export interface ExecutionSelection { runtimeId: 'claude' | 'codex' | 'opencode' | 'hermes'; harnessRevisionId: string; preferenceVersion: number }
 
 // Sandbox event from task detail or WebSocket
 export interface TaskEvent {

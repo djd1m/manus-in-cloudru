@@ -33,6 +33,7 @@ async function main() {
   for await (const chunk of writer.outputStream) archiveParts.push(chunk as Buffer);
   const archive = Buffer.concat(archiveParts);
   const pending = new Set<() => void>();
+  let failNextHermesCheck = false;
   const s3Asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'fixture-template',
     expectedBuildId: '00000000-0000-4000-8000-000000000000', selector: 'fixture-template:build-00000000-0000-4000-8000-000000000000',
     operatorAssetRevision: 'fixture-v1', cliVersion: '2.1.296', profileSchemaVersion: 1 as const,
@@ -41,7 +42,9 @@ async function main() {
     selector: 'fixture-codex:build-00000000-0000-4000-8000-000000000000', cliVersion: '0.162.1' };
   const opencodeAsset = { ...s3Asset, expectedTemplateId: 'fixture-opencode',
     selector: 'fixture-opencode:build-00000000-0000-4000-8000-000000000000', cliVersion: '1.18.35' };
-  const s3Stats = { creates: 0, kills: 0, preparationRuns: 0, agentRuns: 0, codexAgentRuns: 0, opencodeAgentRuns: 0, claudeAgentRuns: 0, codexSkillStages: 0, opencodeSkillStages: 0 };
+  const hermesAsset = { ...s3Asset, expectedTemplateId: 'fixture-hermes',
+    selector: 'fixture-hermes:build-00000000-0000-4000-8000-000000000000', cliVersion: 'Hermes Agent vunknown (2026.9.24)' };
+  const s3Stats = { creates: 0, kills: 0, preparationRuns: 0, agentRuns: 0, codexAgentRuns: 0, opencodeAgentRuns: 0, hermesAgentRuns: 0, claudeAgentRuns: 0, codexSkillStages: 0, opencodeSkillStages: 0, hermesSkillStages: 0 };
   const scanOpenCodeSkills = (command: string, written: Map<string, string>) => {
     const args = / '(\[[^\n]*\])' '([^']+)'$/.exec(command);
     if (!args) throw new Error('OpenCode skill scan arguments missing');
@@ -67,11 +70,12 @@ async function main() {
   const s3Factory: E2BSandboxFactory = { async create(selector, opts) {
     if (Object.keys(opts.envs).length) throw new Error('S3 fixture must create keylessly');
     s3Stats.creates++;
-    const nativeAsset = selector === codexAsset.selector ? codexAsset : selector === opencodeAsset.selector ? opencodeAsset : s3Asset;
+    const nativeAsset = selector === codexAsset.selector ? codexAsset : selector === opencodeAsset.selector ? opencodeAsset : selector === hermesAsset.selector ? hermesAsset : s3Asset;
     const sandbox = await demoSandboxFactory.create('fixture', opts);
     let killed = false;
     let heldCodex: (() => void) | null = null;
     let heldOpenCode: (() => void) | null = null;
+    let heldHermes: (() => void) | null = null;
     let heldWeb: (() => void) | null = null;
     const background: ChildProcessWithoutNullStreams[] = [];
     const written = new Map<string, string>();
@@ -79,6 +83,7 @@ async function main() {
       written.set(path, Buffer.isBuffer(content) ? content.toString('utf8') : content);
       if (nativeAsset === codexAsset && path.includes('/.agents/skills/') && path.endsWith('/SKILL.md')) s3Stats.codexSkillStages++;
       if (nativeAsset === opencodeAsset && path.includes('/.opencode/skills/') && path.endsWith('/SKILL.md')) s3Stats.opencodeSkillStages++;
+      if (nativeAsset === hermesAsset && path.includes('/hermes/skills/') && path.endsWith('/SKILL.md')) s3Stats.hermesSkillStages++;
       await sandbox.files.write(path, content);
     }, read: sandbox.files.read };
     return { ...sandbox, sandboxId: `fixture-s3-${s3Stats.creates}`,
@@ -100,13 +105,19 @@ async function main() {
         if (process.env.S5A_MCP_E2E === '1' && command === '/usr/local/bin/node --version')
           return { exitCode: 0, stdout: process.version, stderr: '' };
         if (command.includes('sha256sum /opt/e2b-agent/run-agent.py')) return { exitCode: 0, stderr: '',
-          stdout: `${nativeAsset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${nativeAsset.configuratorSha256}  /opt/e2b-agent/configure.py\n${nativeAsset === codexAsset ? `codex-cli ${nativeAsset.cliVersion}` : nativeAsset === opencodeAsset ? nativeAsset.cliVersion : `${nativeAsset.cliVersion} (Claude Code)`}\n` };
+          stdout: `${nativeAsset.launcherSha256}  /opt/e2b-agent/run-agent.py\n${nativeAsset.configuratorSha256}  /opt/e2b-agent/configure.py\n${nativeAsset === codexAsset ? `codex-cli ${nativeAsset.cliVersion}` : nativeAsset === opencodeAsset || nativeAsset === hermesAsset ? nativeAsset.cliVersion : `${nativeAsset.cliVersion} (Claude Code)`}\n` };
         if (nativeAsset === codexAsset && command.includes('/usr/bin/python3 -c ') && command.includes('shutil.which("codex")'))
           return { exitCode: 0, stderr: '', stdout: JSON.stringify({ path: command.includes('PATH=/workspace/bin:')
             ? '/workspace/bin/codex' : '/usr/local/bin/codex', sha256: 'c'.repeat(64) }) };
         if (nativeAsset === codexAsset && command.includes('S4B_SKILL_SCAN')) return { exitCode: 0, stderr: '', stdout: '{"activeRoot":null,"entryCount":0}' };
         if (nativeAsset === opencodeAsset && command.includes('shutil.which("opencode")'))
           return { exitCode: 0, stderr: '', stdout: JSON.stringify({ path: '/usr/local/bin/opencode', sha256: 'd'.repeat(64) }) };
+        if (nativeAsset === hermesAsset && command.includes('shutil.which("hermes")'))
+          return { exitCode: 0, stderr: '', stdout: JSON.stringify({ path: '/usr/local/bin/hermes', sha256: 'e'.repeat(64) }) };
+        if (nativeAsset === hermesAsset && command.includes('markers=[]'))
+          return { exitCode: 0, stderr: '', stdout: JSON.stringify({ count: 0, markers: [] }) };
+        if (nativeAsset === hermesAsset && command.includes('chr(10).join'))
+          return { exitCode: 0, stderr: '', stdout: '' };
         if (nativeAsset === opencodeAsset && command.includes('S4C_SKILL_SCAN'))
           return scanOpenCodeSkills(command, written);
         if (nativeAsset === opencodeAsset && command.includes('import base64,json,os,stat,sys'))
@@ -118,6 +129,11 @@ async function main() {
           s3Stats.preparationRuns++;
           if (options?.envs?.FM_API_KEY) throw new Error('Preparation received FM key');
           const recipe = JSON.parse(await files.read('/tmp/manus-recipe.json')) as { steps: string[] };
+          if (nativeAsset === hermesAsset && recipe.steps.some((step) => step.includes('S4D_PREP_FAIL'))) {
+            await files.write('/tmp/manus-handoff.json', JSON.stringify({ exitCode: 17, step: 0,
+              log: 'synthetic Hermes preparation failure', truncated: false, cwd: '/workspace', env: {} }));
+            return { exitCode: 17, stdout: '', stderr: 'synthetic Hermes preparation failure' };
+          }
           await files.write('/tmp/manus-handoff.json', JSON.stringify({ exitCode: 0, step: recipe.steps.length,
             log: 'fixture prepared', truncated: false, cwd: '/workspace', env: { TEST_VALUE: 'fixture',
               ...(recipe.steps.some((step) => step.includes('PATH=/workspace/bin:')) ? { PATH: '/workspace/bin:/usr/local/bin:/usr/bin' } : {}) } }));
@@ -144,6 +160,17 @@ async function main() {
               base: 'https://foundation-models.api.cloud.ru/v1', context: '196608' }));
             await files.write(`${home}/runtime-env.json`, JSON.stringify({ OPENCODE_CONFIG: `${home}/opencode.json`,
               OPENCODE_DISABLE_EXTERNAL_SKILLS: '1', OPENCODE_DISABLE_DEFAULT_PLUGINS: '1', OPENCODE_DISABLE_MODELS_FETCH: '1' }));
+          }
+          if (nativeAsset === hermesAsset) {
+            const home = '/home/user/.local/share/e2b-agent/hermes';
+            const model = options?.envs?.FM_MODEL ?? 'MiniMaxAI/MiniMax-M2.5';
+            await files.write(`${home}/config.yaml`, JSON.stringify({ providers: { cloudru_fm: {
+              api: 'https://foundation-models.api.cloud.ru/v1', key_env: 'FM_API_KEY', transport: 'chat_completions',
+              context_length: 196608, discover_models: false } }, model: { provider: 'custom:cloudru_fm', default: model },
+              terminal: { backend: 'local' }, agent: { disabled_toolsets: ['web', 'search'] } }));
+            await files.write(`${home}/profile.json`, JSON.stringify({ runtime: 'hermes', model,
+              base: 'https://foundation-models.api.cloud.ru/v1', context: '196608' }));
+            await files.write(`${home}/runtime-env.json`, JSON.stringify({ HERMES_HOME: home }));
           }
           return { exitCode: 0, stdout: '', stderr: '' };
         }
@@ -207,6 +234,42 @@ async function main() {
           } else if (prompt.includes('S4C_RECIPE')) await files.write('/artifacts/opencode-recipe.txt', 's4c-opencode-recipe-ok');
           else await files.write('/artifacts/opencode-manual.txt', 's4c-opencode-manual-ok');
           options.onStdout?.('{"type":"tool_use","part":{"type":"tool","tool":"bash","callID":"call-1","state":{"status":"completed","input":{"command":"fixture"},"output":"ok","metadata":{"exit":0}}}}\n{"type":"step_finish","part":{"type":"step-finish","reason":"tool-calls"}}\n{"type":"text","part":{"type":"text","text":"done"}}\n{"type":"step_finish","part":{"type":"step-finish","reason":"stop"}}\n');
+          return { exitCode: 0, stdout: '', stderr: '' };
+        }
+        if (command === '/tmp/run-hermes.sh') {
+          s3Stats.agentRuns++;
+          s3Stats.hermesAgentRuns++;
+          if (!options?.envs?.FM_API_KEY || options.envs.FM_CONTEXT_LENGTH !== '196608') throw new Error('Hermes credential phase mismatch');
+          const runner = written.get('/tmp/run-hermes.sh') ?? '';
+          if (!runner.includes('chat -q "$(cat /tmp/prompt.txt)" --oneshot --format stream-json --toolsets terminal,file,skills')
+            || !runner.includes('HERMES_EPHEMERAL_SYSTEM_PROMPT=') || runner.includes('max_tokens')) throw new Error('Hermes native argv missing');
+          const prompt = await files.read('/tmp/prompt.txt');
+          if (prompt === 'Use your terminal tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.' && failNextHermesCheck) {
+            failNextHermesCheck = false;
+            options.onStdout?.('{"type":"result","exit_code":1,"error":"synthetic check failure"}\n');
+            return { exitCode: 1, stdout: '', stderr: 'synthetic check failure' };
+          }
+          if (prompt.includes('S4D_HOLD')) {
+            await new Promise<void>((resolve) => { heldHermes = resolve; pending.add(resolve); });
+            if (heldHermes) pending.delete(heldHermes);
+            heldHermes = null;
+            if (killed) return { exitCode: 137, stdout: '', stderr: 'interrupted' };
+          }
+          if (prompt.includes('S4D_FAIL')) {
+            options.onStdout?.('{"type":"result","exit_code":1,"error":"synthetic failure"}\n');
+            return { exitCode: 1, stdout: '', stderr: 'synthetic failure' };
+          }
+          if (prompt === 'Use your terminal tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.') {
+            const probe = written.get('/tmp/manus-personal-runtime-probe.sh')?.match(/^#!\/bin\/bash\nset -euo pipefail\nprintf '%s' '([a-f0-9]{48})' > \/artifacts\/runtime-check\.txt\n$/);
+            if (!probe || written.has('/artifacts/runtime-check.txt')) throw new Error('Hermes probe preseeded');
+            await files.write('/artifacts/runtime-check.txt', probe[1]!);
+          } else if (prompt.includes('S4D_SOURCE')) {
+            if (![...written.entries()].some(([path, content]) => path.includes('/hermes/skills/') && path.endsWith('/SKILL.md') && content.includes('S4D_SELECTED')))
+              throw new Error('Hermes selected skill missing');
+            await files.write('/artifacts/hermes-source.txt', 's4d-hermes-source-ok');
+          } else if (prompt.includes('S4D_RECIPE')) await files.write('/artifacts/hermes-recipe.txt', 's4d-hermes-recipe-ok');
+          else await files.write('/artifacts/hermes-manual.txt', 's4d-hermes-manual-ok');
+          options.onStdout?.('{"type":"tool_use","name":"terminal","input":{"command":"fixture"}}\n{"type":"tool_result","name":"terminal","output":"{\\"output\\":\\"ok\\",\\"exit_code\\":0,\\"error\\":null}","is_error":false}\n{"type":"text","text":"done"}\n{"type":"result","exit_code":0,"text":"done"}\n');
           return { exitCode: 0, stdout: '', stderr: '' };
         }
         if (command === '/tmp/run-claude.sh') {
@@ -286,6 +349,7 @@ async function main() {
         if (heldWeb) { pending.delete(heldWeb); heldWeb(); heldWeb = null; }
         if (heldCodex) { pending.delete(heldCodex); heldCodex(); heldCodex = null; }
         if (heldOpenCode) { pending.delete(heldOpenCode); heldOpenCode(); heldOpenCode = null; }
+        if (heldHermes) { pending.delete(heldHermes); heldHermes(); heldHermes = null; }
         s3Stats.kills++; await sandbox.kill(); } };
   }, async killById() { s3Stats.kills++; } };
   const s3 = process.env.S3_E2E === '1';
@@ -302,6 +366,7 @@ async function main() {
     testPreparation: { config: { asset: s3Asset, maxMs: 900000, reason: null },
       codexConfig: { asset: codexAsset, maxMs: 900000, reason: null },
       opencodeConfig: { asset: opencodeAsset, maxMs: 900000, reason: null },
+      hermesConfig: { asset: hermesAsset, maxMs: 900000, reason: null },
       assetControl: { getTags: async () => [{ tag: `build-${s3Asset.expectedBuildId}`, buildId: s3Asset.expectedBuildId }],
         getBuildStatus: async (id, buildId) => ({ templateID: id, buildID: buildId, status: 'ready' }) } },
     publicGitTransportFactory: (hosts) => new ExternalSourceFetch(hosts, {
@@ -315,6 +380,7 @@ async function main() {
     },
   }) });
   app.get('/__e2e/s3-stats', async () => s3Stats);
+  app.post('/__e2e/fail-next-hermes-check', async () => { failNextHermesCheck = true; return { armed: true }; });
   app.get('/__e2e/pending', async () => ({ count: pending.size }));
   app.post('/__e2e/release', async () => {
     for (const resolve of pending) resolve();

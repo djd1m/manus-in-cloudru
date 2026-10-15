@@ -38,7 +38,7 @@ import { reconcileWebRequests } from './services/web-budget.js';
 export async function createApp(options: { sandboxFactory?: E2BSandboxFactory; mode?: 'live' | 'demo';
   publicGitTransportFactory?: (hosts: Set<string>) => ExternalSourceFetch;
   testWebTransport?: typeof fetch;
-  testPreparation?: { assetControl: AssetControl; config: PreparationConfig; codexConfig?: PreparationConfig; opencodeConfig?: PreparationConfig } } = {}) {
+  testPreparation?: { assetControl: AssetControl; config: PreparationConfig; codexConfig?: PreparationConfig; opencodeConfig?: PreparationConfig; hermesConfig?: PreparationConfig } } = {}) {
 if (options.testPreparation && config.NODE_ENV !== 'test') throw new Error('Test preparation injection requires NODE_ENV=test');
 if (options.testWebTransport && config.NODE_ENV !== 'test') throw new Error('Test web transport requires NODE_ENV=test');
 const mode = options.mode ?? config.SANDBOX_MODE;
@@ -85,6 +85,7 @@ const preparationConfig = options.testPreparation?.config ?? runtimeConfigs.clau
 runtimeConfigs.claude = preparationConfig;
 if (options.testPreparation?.codexConfig) runtimeConfigs.codex = options.testPreparation.codexConfig;
 if (options.testPreparation?.opencodeConfig) runtimeConfigs.opencode = options.testPreparation.opencodeConfig;
+if (options.testPreparation?.hermesConfig) runtimeConfigs.hermes = options.testPreparation.hermesConfig;
 const taskRepository = new TaskRepository(prisma);
 const webPolicy = loadWebCapabilityPolicy();
 await syncWebPolicy(prisma, webPolicy);
@@ -124,14 +125,15 @@ const sandboxManager = new SandboxManager(
   app.log as never,
   { pre: async (asset, deadlineAt) => {
       const identity = (value: typeof asset) => JSON.stringify(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
-      if (!assetControl || [runtimeConfigs.claude.asset, runtimeConfigs.codex.asset, runtimeConfigs.opencode.asset]
+      if (!assetControl || [runtimeConfigs.claude.asset, runtimeConfigs.codex.asset, runtimeConfigs.opencode.asset, runtimeConfigs.hermes.asset]
         .filter((candidate) => candidate && identity(asset) === identity(candidate)).length !== 1) throw new Error('Runtime asset changed');
       await observeAssetControl(asset, assetControl, deadlineAt);
     },
     guest: async (asset, sandbox, deadlineAt) => { if (!assetControl) throw new Error('Runtime asset control unavailable');
       const identity = (value: typeof asset) => JSON.stringify(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)));
       await observeGuest(asset, sandbox, assetControl, deadlineAt,
-        runtimeConfigs.opencode.asset && identity(asset) === identity(runtimeConfigs.opencode.asset) ? 'opencode'
+        runtimeConfigs.hermes.asset && identity(asset) === identity(runtimeConfigs.hermes.asset) ? 'hermes'
+        : runtimeConfigs.opencode.asset && identity(asset) === identity(runtimeConfigs.opencode.asset) ? 'opencode'
           : runtimeConfigs.codex.asset && identity(asset) === identity(runtimeConfigs.codex.asset) ? 'codex' : 'claude'); } },
 );
 

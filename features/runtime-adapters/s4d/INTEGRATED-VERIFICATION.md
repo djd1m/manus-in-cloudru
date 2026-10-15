@@ -1,0 +1,7 @@
+# Hermes integrated verification
+
+Exact accepted product62d9a9d9 was integrated byte-for-byte across53 files. Canonical OpenSpec/manifests cover14 features/80 acceptance IDs;15 distinct verification commands completed through docs:record, followed by docs:check PASS. [Actual receipt](../../../docs/evidence/s4d-integrated-verification.json) also confirms blind restoration of the original root environment and four generated files. New feature hashes were written by the verifier only after all commands passed.
+
+[Attempt1](../../../docs/evidence/s4d-integrated-record-attempt1.json) remains FAILED: two unchanged OpenCode filesystem tests exceeded their existing5-second timeout while261 sandbox tests passed. The same file then passed all5 tests in1847ms in a single-worker diagnostic. Attempt2 reduced sandbox parallelism to1, retaining API2/DBpool2 and the same tests/assertions/timeouts; all263 sandbox tests and the complete15-command matrix passed. Host/concurrency causation is not proven. No product/test-source change, automatic retry, timeout increase or manual passing hash was used. Earlier prerequisite builds were reused only after byte equality and helper verification.
+
+Actual scoped native acceptance is separate: [review](FINAL-NATIVE-ACCEPTANCE-REVIEW.md) and [supplement2](../../../docs/evidence/s4d-live-supplement2.json). Main activation is established only by a subsequent operations receipt; this integrated source/test result is not a cutover claim.

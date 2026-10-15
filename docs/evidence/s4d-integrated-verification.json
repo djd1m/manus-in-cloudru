@@ -1,0 +1,56 @@
+{
+  "status": "PASS",
+  "schema": "s4d_integrated_20261016",
+  "commands": [
+    "test:api",
+    "test:db",
+    "test:sandbox",
+    "typecheck",
+    "test:web",
+    "test:e2e",
+    "build:web",
+    "build:api",
+    "test:e2e:preparation",
+    "test:e2e:personal:local",
+    "test:e2e:codex",
+    "test:mcp",
+    "test:e2e:mcp",
+    "test:e2e:opencode",
+    "test:e2e:hermes"
+  ],
+  "distinctCommands": 15,
+  "features": 14,
+  "acceptanceScenariosExpected": 80,
+  "log": "/tmp/manus-s4d-integrated-docs-record-attempt2.log",
+  "rootEnvRestored": true,
+  "generatedRestored": true,
+  "results": [
+    {
+      "script": "docs:record",
+      "exitCode": 0,
+      "seconds": 417.79
+    },
+    {
+      "script": "docs:check",
+      "exitCode": 0,
+      "seconds": 1.281
+    }
+  ],
+  "prerequisiteReuse": {
+    "priorFourBuildsPassed": true,
+    "acceptedProductFiles": 53,
+    "helperSourceDistMatches": true
+  },
+  "resourceAdjustment": {
+    "sandboxMaxWorkers": 1,
+    "apiMaxWorkers": 2,
+    "dbPool": 2,
+    "assertionsOrTimeoutsChanged": false,
+    "automaticRetries": false,
+    "rootSingleFileProbe": "5PASS at1847ms",
+    "cause": "Host/concurrency cause not proven; bounded operational resource reduction only"
+  },
+  "rootEnvTemporarilySynthetic": true,
+  "recordPassed": true,
+  "checkPassed": true
+}

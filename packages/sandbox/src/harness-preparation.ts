@@ -29,7 +29,7 @@ export async function runSyntaxCheck(sandbox: E2BSandbox, recipe: HarnessRecipe,
 
 export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe, modelId: string, deadlineAt: number,
   onProgress?: (step: number, log: string) => Promise<void>, beforeDispatch?: () => void | Promise<void>,
-  atDispatch?: () => void, runtime: 'claude-code' | 'codex' | 'opencode' = 'claude-code', managedWeb = false): Promise<PreparationHandoff> {
+  atDispatch?: () => void, runtime: 'claude-code' | 'codex' | 'opencode' | 'hermes' = 'claude-code', managedWeb = false): Promise<PreparationHandoff> {
   if (!modelId || /[\x00-\x1f]/.test(modelId)) throw new Error('Invalid model identity');
   const contextLength = modelContextLength(modelId);
   if (contextLength === null) throw new Error('Model context metadata unavailable');
@@ -66,13 +66,14 @@ export async function runPreparation(sandbox: E2BSandbox, recipe: HarnessRecipe,
   if (Object.entries(handoff.env).some(([key, value]) => !/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)
       || /^(FM_|ANTHROPIC_|CLAUDE_|CODEX_|OPENAI_|E2B_|LD_|DYLD_|BASH_ENV$|ENV$|HOME$|PYTHON(PATH|HOME|STARTUP|INSPECT)$|NODE_(OPTIONS|PATH|TLS_REJECT_UNAUTHORIZED|EXTRA_CA_CERTS|REDIRECT_WARNINGS|V8_COVERAGE|REPL_HISTORY|DEBUG)$)/.test(key)
       || (runtime === 'opencode' && /^(OPENCODE_|XDG_(CONFIG|DATA|CACHE|STATE)_HOME$)/.test(key))
+      || (runtime === 'hermes' && /^(HERMES_|E2B_SKILLS_DIR$)/.test(key))
       || Buffer.byteLength(value) > 16384)) throw new Error('Protected preparation environment');
   return handoff;
 }
 
 /** Initialize and verify the managed native profile without executing a user recipe. */
 export async function initializeClaudeProfile(sandbox: E2BSandbox, modelId: string, deadlineAt: number,
-  beforeDispatch?: () => void, runtime: 'claude-code' | 'codex' | 'opencode' = 'claude-code', managedWeb = false): Promise<PreparationHandoff> {
+  beforeDispatch?: () => void, runtime: 'claude-code' | 'codex' | 'opencode' | 'hermes' = 'claude-code', managedWeb = false): Promise<PreparationHandoff> {
   const handoff = await runPreparation(sandbox, { schemaVersion: 1, steps: [], cwd: '/workspace',
     timeoutMs: Math.max(1000, Math.min(120_000, deadlineAt - Date.now())) }, modelId, deadlineAt,
     undefined, beforeDispatch, beforeDispatch, runtime, managedWeb);
