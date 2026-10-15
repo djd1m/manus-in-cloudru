@@ -1,6 +1,6 @@
 # ADR-002 inherited — Hermes native adaptation
 
-PROVISIONAL application of [parent ADR-002](../../03_adr/002-share-lifecycle-and-adapt-native-events.md), not a new architecture decision. The existing one-task/one-sandbox lifecycle and authority remain; only native profile/command/discovery/parser differ. Alternatives copied managers and generic exit0 parsers remain rejected for the parent's reasons. Hermes no-ID events and unknown release provenance are preserved honestly.
+Source-bound application of [parent ADR-002](../../03_adr/002-share-lifecycle-and-adapt-native-events.md), not a new architecture decision. The existing one-task/one-sandbox lifecycle and authority remain; only native profile/command/discovery/parser differ. Alternatives copied managers and generic exit0 parsers remain rejected for the parent's reasons. Hermes no-ID events and unknown release provenance are preserved honestly.
 
 Accepted cost: maintenance of a bounded supported native config subset and explicit observation/source uncertainty. Revisit only on a demonstrated process requirement the existing lifecycle cannot represent. No gateway/image change or generic security platform follows from an unknown version label.
 
@@ -11,4 +11,4 @@ Accepted cost: maintenance of a bounded supported native config subset and expli
 3. apps/api/src/__tests__/hermes-runtime-db.test.ts checks owner/generation/default/history and unresolved cleanup.
 4. e2e/hermes-runtime.spec.ts exercises actual API-backed happy and negative user flows. Root separate authorized native receipt establishes real behavior.
 
-No confirmation test or gate has run from this draft.
+Confirmation tests are implementation targets, not executed evidence. Planning gate results are recorded separately in SOURCE-GATES.md.

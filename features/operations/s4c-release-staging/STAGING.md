@@ -1,0 +1,9 @@
+# S4c immutable release staging
+
+Published source `18612efbf064f2aff49850bd4048fc72d1c77390`, tree `aadb9976c9868c5272c35bac94896848fdf72b59`, was exported to `/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390`. Exact-lock install, Prisma generation and DB/shared/sandbox/API/web builds passed. All 1186 tracked blobs were verified before and after build; source/dist helper matched `e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615`. Web output is `.next-s4c-publish` for main 4210/3210 origins.
+
+Three operator-observed descriptors were staged for Claude 2.1.296, Codex 0.162.1 and OpenCode 1.18.35, revisions `main-18612efb-{claude,codex,opencode}`. Existing template/build/launcher/configurator facts were retained; imageDigest remains null, with no new image attestation. Full facts and paths are in [STAGING-RECEIPT.json](STAGING-RECEIPT.json). Only runtime asset paths and the explicit existing FM/DNS policy changed in the versioned config; other authoritative fields compared equal. No provider key reimport or user key read occurred.
+
+Compiled ordinary factory options were observed as 37.44.197.215/32 plus 8.8.8.8/32, deny-all/publicfalse. All three descriptors loaded. The MCP bundle remained identical to accepted S5 (`cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e`). The 43 symlinks audit found no forbidden Documents/temp/dangling release links. Candidate plists were staged while installed jobs and old config remained unchanged.
+
+This historical staging receipt deliberately retains `mainActivated:false` and `STAGED_NOT_ACTIVATED`; actual activation is documented separately in [CUTOVER.md](CUTOVER.md). Staging made no DB connection/migration or provider call. Script hashes and byte-equal receipt-copy hashes are recorded in [OPS-SCRIPTS.json](OPS-SCRIPTS.json).

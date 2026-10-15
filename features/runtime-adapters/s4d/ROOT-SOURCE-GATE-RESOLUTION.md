@@ -1,0 +1,9 @@
+# Root: bounded source-gate applicability resolution
+
+2026-10-15. Accepted source basis: published `18612efbf064f2aff49850bd4048fc72d1c77390`. Root reviewed the actual gate receipts and independent Astra rebind review. This is a narrow applicability exception, not a machine K2 PASS.
+
+- Native K1 exit2 remains NOT ESTABLISHED. The retained installed-core actual-source census is the applicable replacement for this application layout: all219 source hashes independently match,24 planned names are free. Any coder-added name must be checked separately.
+- Raw K2 exit1 remains FAIL. Its sole C3 rejection is the literal existing Next.js target `apps/web/src/app/(dashboard)/tasks/[id]/page.tsx`. Root independently verified that exact path in the accepted Git object using `git cat-file -e`; the reviewer verified that the installed classifier rejects its legitimate route syntax. The actual file remains in the plan. All other reported completeness checks passed, with11 requirements,58 targets and no warnings/skips.
+- The installed skill's nonzero prohibition is explicitly acknowledged. Root accepts the equivalent exact-path validation for this one demonstrably inapplicable classifier, under the owner's existing instruction to choose appropriate solutions autonomously. This does not waive a missing target, uncovered requirement or any other C* failure. Do not describe the raw script as passing or silently patch its evidence.
+
+The implementation plan is substantively ready. Autopilot MCP authentication still prevents dispatch; no coding task or local coder fallback has been started. After reconnection, use the separately reviewed brief and Sol coder, retain independent Astra review, and bind the actual admitted repository seed explicitly. S4c operational activation is established by its separate receipt, not by these planning gates.

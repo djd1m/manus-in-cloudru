@@ -1,0 +1,305 @@
+{
+  "acceptedCommit": "18612efbf064f2aff49850bd4048fc72d1c77390",
+  "startedAt": "2026-10-15T12:25:51.278Z",
+  "scope": "Code/config-only owned main switch",
+  "pgStopped": false,
+  "migrationApplied": false,
+  "backupCreated": false,
+  "restoreTested": false,
+  "automaticDbRestore": false,
+  "providerCalls": 0,
+  "ownerLogin": false,
+  "readinessSeeded": false,
+  "phases": [
+    {
+      "name": "preflight",
+      "at": "2026-10-15T12:25:51.280Z"
+    },
+    {
+      "name": "stop-web",
+      "at": "2026-10-15T12:25:52.609Z"
+    },
+    {
+      "name": "stop-api",
+      "at": "2026-10-15T12:25:52.961Z"
+    },
+    {
+      "name": "start-new-api",
+      "at": "2026-10-15T12:25:53.342Z"
+    },
+    {
+      "name": "start-new-web",
+      "at": "2026-10-15T12:25:54.795Z"
+    },
+    {
+      "name": "anonymous-browser-smoke",
+      "at": "2026-10-15T12:25:55.620Z"
+    },
+    {
+      "name": "stable-second-readback",
+      "at": "2026-10-15T12:25:57.291Z"
+    },
+    {
+      "name": "complete",
+      "at": "2026-10-15T12:26:17.610Z"
+    }
+  ],
+  "legacyException": "Only exact terminal failed lifecycle-v1/noSID/not_started task ef04c6d1-7442-457f-8b67-1bad28ed0e81; row never mutated",
+  "jobsBefore": {
+    "api": {
+      "pid": 66600,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/54c314153aad95b701f4da16190f285ffebb88cc",
+      "port": 4210,
+      "configVerified": true,
+      "loopbackListenerVerified": true
+    },
+    "web": {
+      "pid": 66624,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/54c314153aad95b701f4da16190f285ffebb88cc",
+      "port": 3210,
+      "configVerified": true,
+      "loopbackListenerVerified": true
+    }
+  },
+  "countsBefore": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparation": 0,
+    "unsettledTaskCleanup": 0
+  },
+  "protectedConfigFieldsEqual": true,
+  "migrationsBefore": [
+    {
+      "migration_name": "20260218000000_init"
+    },
+    {
+      "migration_name": "20260218100000_add_sessions"
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event"
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts"
+    },
+    {
+      "migration_name": "202610120001_runtime_harness"
+    },
+    {
+      "migration_name": "202610120002_harness_sources"
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode"
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation"
+    },
+    {
+      "migration_name": "202610130001_personal_runtime"
+    },
+    {
+      "migration_name": "202610150001_web_capability"
+    }
+  ],
+  "mainTableRowCountsBefore": {
+    "public._prisma_migrations": 10,
+    "public.fm_settings": 1,
+    "public.harness_import_previews": 0,
+    "public.harness_revisions": 1,
+    "public.harness_sources": 0,
+    "public.harness_validations": 0,
+    "public.harnesses": 1,
+    "public.personal_runtime_validations": 0,
+    "public.runtime_preferences": 1,
+    "public.sessions": 2,
+    "public.shared_results": 0,
+    "public.stored_artifacts": 0,
+    "public.task_events": 16,
+    "public.tasks": 1,
+    "public.user_runtime_settings": 1,
+    "public.users": 1,
+    "public.web_provider_account_policies": 1,
+    "public.web_request_receipts": 0
+  },
+  "qaLedgerTableCount": 22,
+  "mcpBundle": {
+    "oldSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+    "newSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+    "equal": true
+  },
+  "compiledRuntimeAssets": {
+    "claude": {
+      "configured": true,
+      "cfgPathMatches": true,
+      "rawDescriptorMatches": true,
+      "compiledDescriptorMatches": true,
+      "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+      "operatorAssetRevision": "main-18612efb-claude"
+    },
+    "codex": {
+      "configured": true,
+      "cfgPathMatches": true,
+      "rawDescriptorMatches": true,
+      "compiledDescriptorMatches": true,
+      "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+      "operatorAssetRevision": "main-18612efb-codex"
+    },
+    "opencode": {
+      "configured": true,
+      "cfgPathMatches": true,
+      "rawDescriptorMatches": true,
+      "compiledDescriptorMatches": true,
+      "helperSha256": "e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615",
+      "operatorAssetRevision": "main-18612efb-opencode"
+    }
+  },
+  "afterWebDrain": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparation": 0,
+    "unsettledTaskCleanup": 0
+  },
+  "newApi": {
+    "pid": 84798,
+    "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390",
+    "port": 4210,
+    "configVerified": true,
+    "loopbackListenerVerified": true
+  },
+  "protectedAfterApi": {
+    "public._prisma_migrations": true,
+    "public.fm_settings": true,
+    "public.harness_import_previews": true,
+    "public.harness_revisions": true,
+    "public.harness_sources": true,
+    "public.harness_validations": true,
+    "public.harnesses": true,
+    "public.personal_runtime_validations": true,
+    "public.runtime_preferences": true,
+    "public.sessions": true,
+    "public.shared_results": true,
+    "public.stored_artifacts": true,
+    "public.task_events": true,
+    "public.tasks": true,
+    "public.user_runtime_settings": true,
+    "public.users": true,
+    "public.web_provider_account_policies": true,
+    "public.web_request_receipts": true
+  },
+  "newWeb": {
+    "pid": 84843,
+    "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390",
+    "port": 3210,
+    "configVerified": true,
+    "loopbackListenerVerified": true
+  },
+  "browser": {
+    "authenticated": false,
+    "emailVisible": true,
+    "passwordVisible": true
+  },
+  "jobsSecond": {
+    "api": {
+      "pid": 84798,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390",
+      "port": 4210,
+      "configVerified": true,
+      "loopbackListenerVerified": true
+    },
+    "web": {
+      "pid": 84843,
+      "cwd": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390",
+      "port": 3210,
+      "configVerified": true,
+      "loopbackListenerVerified": true
+    }
+  },
+  "protectedWholeDataEquality": {
+    "public._prisma_migrations": true,
+    "public.fm_settings": true,
+    "public.harness_import_previews": true,
+    "public.harness_revisions": true,
+    "public.harness_sources": true,
+    "public.harness_validations": true,
+    "public.harnesses": true,
+    "public.personal_runtime_validations": true,
+    "public.runtime_preferences": true,
+    "public.sessions": true,
+    "public.shared_results": true,
+    "public.stored_artifacts": true,
+    "public.task_events": true,
+    "public.tasks": true,
+    "public.user_runtime_settings": true,
+    "public.users": true,
+    "public.web_provider_account_policies": true,
+    "public.web_request_receipts": true
+  },
+  "protectedWholeDataUnchanged": true,
+  "qaLedgerEquality": {
+    "s4c_final_tests_20261015.web_provider_account_policies": true,
+    "s4c_final_tests_20261015.web_request_receipts": true,
+    "s4c_initial_tests_20261015.web_provider_account_policies": true,
+    "s4c_initial_tests_20261015.web_request_receipts": true,
+    "s4c_liveqa_20261015.web_provider_account_policies": true,
+    "s4c_liveqa_20261015.web_request_receipts": true,
+    "s4c_main_verify_20261015.web_provider_account_policies": true,
+    "s4c_main_verify_20261015.web_request_receipts": true,
+    "s4c_repair_tests_20261015.web_provider_account_policies": true,
+    "s4c_repair_tests_20261015.web_request_receipts": true,
+    "s4c_workspace_tests_20261015.web_provider_account_policies": true,
+    "s4c_workspace_tests_20261015.web_request_receipts": true,
+    "s5a_final_tests_20261015.web_provider_account_policies": true,
+    "s5a_final_tests_20261015.web_request_receipts": true,
+    "s5a_liveqa_20261015.web_provider_account_policies": true,
+    "s5a_liveqa_20261015.web_request_receipts": true,
+    "s5a_main_verify_20261015.web_provider_account_policies": true,
+    "s5a_main_verify_20261015.web_request_receipts": true,
+    "s5a_repair_tests_20261015.web_provider_account_policies": true,
+    "s5a_repair_tests_20261015.web_request_receipts": true,
+    "s5a_tests_20261015.web_provider_account_policies": true,
+    "s5a_tests_20261015.web_request_receipts": true
+  },
+  "qaLedgersUnchanged": true,
+  "migrationsAfter": [
+    {
+      "migration_name": "20260218000000_init"
+    },
+    {
+      "migration_name": "20260218100000_add_sessions"
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event"
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts"
+    },
+    {
+      "migration_name": "202610120001_runtime_harness"
+    },
+    {
+      "migration_name": "202610120002_harness_sources"
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode"
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation"
+    },
+    {
+      "migration_name": "202610130001_personal_runtime"
+    },
+    {
+      "migration_name": "202610150001_web_capability"
+    }
+  ],
+  "migrationsUnchanged": true,
+  "countsAfter": {
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparation": 0,
+    "unsettledTaskCleanup": 0
+  },
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4c-18612efb.env",
+  "readinessScope": "Observed asset/helper identity changes invalidate old readiness naturally; no readiness/default/enabled row written by operator.",
+  "status": "ACTIVATED_VERIFIED",
+  "finishedAt": "2026-10-15T12:26:17.611Z"
+}

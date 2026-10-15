@@ -1,0 +1,158 @@
+{
+  "sourceHead": "9f014c747919d62acf37e3cd4fc3843f7dcfe50b",
+  "files": 219,
+  "exports": 345,
+  "sourceFingerprint": "4052f1e4149374d2b469da0b280db1146984f2f141c0360f6a2e1dc30db75f93",
+  "decision": {
+    "outcome": "free",
+    "exit": 0,
+    "results": [
+      {
+        "kind": "module",
+        "name": "hermes-execution-contracts",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-runtime-adapter",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-event-parser",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-profile-guard",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-runtime-db.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-runtime-identity.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-runtime-adapter.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-event-parser.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-profile-guard.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "execution-material.test",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "hermes-runtime.spec",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "module",
+        "name": "playwright.hermes.config",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "ExecutionSnapshotV7Schema",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HERMES_ADAPTER_VERSION",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "HERMES_PARSER_VERSION",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "hermesArgv",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "hermesCommandEnv",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "observeHermesExecutable",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "stageHermesSelectedSkill",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "inspectHermesInstructions",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "validateHermesProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "guardHermesProfile",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "newHermesStreamState",
+        "verdict": "free",
+        "where": ""
+      },
+      {
+        "kind": "export",
+        "name": "parseHermesStreamJson",
+        "verdict": "free",
+        "where": ""
+      }
+    ],
+    "reason": "all 24 name(s) are free"
+  },
+  "models": []
+}

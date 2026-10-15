@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-10-15T12:29:20.915412+00:00",
+  "scope": "Local operational script hashes recorded after activation; receipts copied byte-for-byte from Library",
+  "scripts": [
+    {
+      "path": "/tmp/manus-s4c-stage-library.mjs",
+      "sha256": "c67b60920dd4d437f9b77dfb0b645dbd3f26d4fdb01ea37dfd7aa90ae40e0cfd"
+    },
+    {
+      "path": "/tmp/manus-s4c-stage-plists.py",
+      "sha256": "59bb337de1504e6cf78ea405c87f4a277ae103f752fdfa2647070a0f4cfffc72"
+    },
+    {
+      "path": "/tmp/manus-s4c-code-cutover.mjs",
+      "sha256": "19207ac6972c3b412590394280f696bebeed6311ab2a9806f31987d770c0cd05"
+    }
+  ],
+  "receiptCopies": [
+    {
+      "name": "STAGING-RECEIPT.json",
+      "byteEqualToLibrary": true,
+      "sha256": "541bc070862e9f68a1b057c6516f30f814e36b91a03e080bddc4a93d671ed4b1"
+    },
+    {
+      "name": "CUTOVER-RECEIPT.json",
+      "byteEqualToLibrary": true,
+      "sha256": "c4ccf23c6184b548fc12eefdc2af62a879a0375dc70b3e4f9409f1f5efcf78b7"
+    }
+  ]
+}

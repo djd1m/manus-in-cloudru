@@ -1,0 +1,26 @@
+{
+  "recordedAt": "2026-10-15T12:29:20.915412+00:00",
+  "verificationObservedAt": "2026-10-15T12:26:17.611Z",
+  "status": "ACTIVATED_VERIFIED",
+  "commit": "18612efbf064f2aff49850bd4048fc72d1c77390",
+  "tree": "aadb9976c9868c5272c35bac94896848fdf72b59",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390",
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4c-18612efb.env",
+  "webDist": ".next-s4c-publish",
+  "jobs": {
+    "api": {
+      "label": "ru.cloudmanus.api",
+      "pid": 84798,
+      "port": 4210,
+      "url": "http://127.0.0.1:4210"
+    },
+    "web": {
+      "label": "ru.cloudmanus.web",
+      "pid": 84843,
+      "port": 3210,
+      "url": "http://127.0.0.1:3210"
+    }
+  },
+  "evidence": "features/operations/s4c-release-staging/CUTOVER-RECEIPT.json",
+  "metadataOnly": true
+}

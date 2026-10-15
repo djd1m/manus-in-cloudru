@@ -1,0 +1,1 @@
+dz name-check: NOT ESTABLISHED — the workspace could not be scanned, so no name was checked — this is not a clean bill

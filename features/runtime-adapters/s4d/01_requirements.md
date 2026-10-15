@@ -1,6 +1,6 @@
-# S4d Hermes requirements — PROVISIONAL DRAFT
+# S4d Hermes requirements — SOURCE-BOUND
 
-Baseline for planning only: OpenCode candidate35328e445bac0c913ac36ed040499a82ce0b27c3. Final plan must rebind accepted published S4c after its live/fixture gates. No coding, K1/K2, dispatch, new provider call or current Hermes acceptance is asserted.
+Accepted published S4c base `18612efbf064f2aff49850bd4048fc72d1c77390`, tree `aadb9976c9868c5272c35bac94896848fdf72b59`, identical to local `9f014c747919d62acf37e3cd4fc3843f7dcfe50b`. Product lineage ebd3986; all14 integrated checks and docs:check13features/72AC passed. Main activation is separately evidenced and not inferred here. This plan authorizes no coding/provider/VM operation. Root choice: native-default output, no new explicit cap. Independent rebind review remains separate.
 
 - FR-1: Add Hermes as the fourth actual fixed runtime using existing enabled/current personal-check/default/override state. New rows disabled/unchecked, operator missing disables only Hermes, explicit invalid choice never falls back. Default-only edits preserve check identity and other runtime defaults.
 - FR-2: Use the existing internal Task personal probe, staged secretless script, current captured owner/FM generation and one durable sandbox cleanup/deadline. Native terminal executes the script; exact48-byte artifact plus genuine final result/CLI0/cleanup required. No ready-row seed or host artifact preseed.

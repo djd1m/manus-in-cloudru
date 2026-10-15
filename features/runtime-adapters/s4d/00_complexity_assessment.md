@@ -1,6 +1,6 @@
-# S4d draft routing — PROVISIONAL
+# S4d routing — SOURCE-BOUND
 
-Planning only against OpenCode candidate35328e445bac0c913ac36ed040499a82ce0b27c3, not accepted/publication-bound S4c. Tier provisionally XL: one new native adapter crosses current shared contracts, authority, runner/helper/parser, UI and >30 source/test paths. Existing parent ADR-002 applies; no new system architecture. K1 NOT RUN, K2 NOT RUN, no dispatch or acceptance.
+Accepted published S4c base `18612efbf064f2aff49850bd4048fc72d1c77390`, tree `aadb9976c9868c5272c35bac94896848fdf72b59`, identical to local `9f014c747919d62acf37e3cd4fc3843f7dcfe50b`. Product lineage ebd3986; all14 integrated checks and docs:check13features/72AC passed. Main activation is separately evidenced and not inferred here. Tier XL: one native vertical across shared contracts/API/runner/helper/parser/UI. Existing parent ADR-002, no new architecture. K1/K2 results are recorded in SOURCE-GATES.md; no implementation or dispatch.
 
 | ID | Acid scenario |
 | --- | --- |

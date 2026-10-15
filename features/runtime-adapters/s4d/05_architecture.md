@@ -1,6 +1,6 @@
-# S4d Hermes architecture — PROVISIONAL
+# S4d Hermes architecture — SOURCE-BOUND
 
-Planning source35328e445bac0c913ac36ed040499a82ce0b27c3, not accepted S4c. Reuse parent ADR-002 and existing S5a host accounting/relay exclusion; do not add a fourth manager. Current SandboxManager is509lines: focused native helpers/parsers stay separate so new branches do not grow it past the project hard limit.
+Accepted published S4c base `18612efbf064f2aff49850bd4048fc72d1c77390`, tree `aadb9976c9868c5272c35bac94896848fdf72b59`, identical to local `9f014c747919d62acf37e3cd4fc3843f7dcfe50b`. Product lineage ebd3986; all14 integrated checks and docs:check13features/72AC passed. Main activation is separately evidenced and not inferred here. Reuse parent ADR-002 and S5a accounting/relay exclusion; no fourth manager. Actual SandboxManager is509lines; keep native helpers separate and review final size/responsibilities under code-impl.
 
 ## Authority and observed identity
 
@@ -24,10 +24,12 @@ Managed agent.disabled_toolsets=[web,search] removes web_search/web_extract afte
 
 ## Output budget decision for independent draft review
 
-Unlike OpenCode's required model.limit.output schema, current Hermes managed config/CLI does not require an explicit output cap; AIAgent.max_tokens defaultsNone. **Smallest draft choice: retain native default output behavior with no output-cap claim**, while binding context196608 and existing fixed task deadline. Do not add a guessed field solely for symmetry with OpenCode. If root decides an explicit service generation budget is necessary before final planning, source establishes providers.cloudru_fm.extra_body.max_tokens=32000 as a candidate wire-level cap through primary custom-provider request_overrides; validate a local kwargs fixture, bind the choice into current profile/snapshot authority and preserve it in guards. That value would be service policy, not provider maximum, and would NOT set agent.max_tokens/compressor reserve. No optional production knob or second implementation path is requested: settle this one decision before final K1/K2/coder dispatch.
+Root final choice: retain native default output behavior with no explicit cap and no output-cap/provider-maximum claim. Hermes profile/CLI does not require OpenCode limit.output. Bind known context196608 and existing fixed deadline; do not add extra_body.max_tokens, a guessed CLI flag, a32000 alternative, optional knob or compressor-reserve claim. Research of possible override routes remains historical, not an implementation branch.
 
 ## Parser and lifecycle
 
 Native emitter gives system/init, text, tool_use/result and terminal result.exit_code/text/error. tool_call_id is optional in source and absent in captured receipts: use it when supplied; otherwise output toolUseId:null/unpaired with native tool name and own display metadata, never name-based concurrent matching. Decode tool output JSON only within bounds; malformed/truncated tool JSON remains truthful text/error information, not invented native structure. is_error or decoded nonzero exit is tool failure; recovered errors may precede final success. Require result.exit_code0 with no terminal error and process0; missing/unknown/error/nonzero terminal never succeeds just because an artifact exists.
 
 Reuse fixed deadline, cancellation at dispatch, known-ID persistence, late-create cleanup, reconciliation, internal-purpose isolation, exact artifacts and WebRelay exclusion. Hermes v7 must not fall through Claude/OpenCode branches. S3/Claude/Codex/OpenCode/S5a source/history/default/web semantics remain tested. No implementation or live result is asserted by this architecture draft.
+
+Accepted reuse delta: `generateClaudeMd(task, timeout, model, workingDirectory)` defaults /workspace and the actual manager passes validated handoff cwd. Hermes prompt composition must reuse that cwd and preserve immutable source-relative sibling reference semantics; do not reintroduce hardcoded workspace instructions or relocate source. Preserve existing OpenCode known /workspace/** and /artifacts/** permissions plus bounded tool state.error/top-level native diagnostics. Baseline shared helper SHA256 is e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615. Any new helper bytes require later root refresh of all affected observed assets/readiness, never a fabricated unchanged digest.

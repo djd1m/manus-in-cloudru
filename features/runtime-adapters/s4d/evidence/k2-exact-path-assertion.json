@@ -1,0 +1,11 @@
+{
+  "kind": "root-authorized K2 C3 applicability assertion, not raw K2 PASS",
+  "path": "apps/web/src/app/(dashboard)/tasks/[id]/page.tsx",
+  "isRegularFile": true,
+  "tracked": true,
+  "exactPlannedTarget": true,
+  "sha256": "09f776f112e1a45bc425bba48c53a22e2b78bb53c93df30610dc9ab7fa602f2a",
+  "publishedBase": "18612efbf064f2aff49850bd4048fc72d1c77390",
+  "scope": "Existing Next.js route groups/dynamic segment syntax is legitimate; target kept verbatim; no gate or path mutation",
+  "independentResolution": "Pending separate Astra reviewer"
+}

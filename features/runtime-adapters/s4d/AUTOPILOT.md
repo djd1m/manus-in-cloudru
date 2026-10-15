@@ -1,6 +1,6 @@
-# Hermes S4d handoff — PROVISIONAL / NOT DISPATCHABLE
+# Hermes S4d handoff — SOURCE-BOUND / NO DISPATCH
 
-Prepared on this Mac against OpenCode candidate35328e445bac0c913ac36ed040499a82ce0b27c3. Product work is still in S4c acceptance/test-fix flow. Root must rebind this draft to accepted published OpenCode, settle the small output-policy choice below, run actual-source K1/K2 and obtain separate independent review before Autopilot Sol coding. No gates or source acceptance are claimed by this draft. Existing parent ADR-002 applies; no new architecture.
+Accepted published S4c base `18612efbf064f2aff49850bd4048fc72d1c77390`, tree `aadb9976c9868c5272c35bac94896848fdf72b59`, identical to local `9f014c747919d62acf37e3cd4fc3843f7dcfe50b`. Product lineage ebd3986; all14 integrated checks and docs:check13features/72AC passed. Main activation is separately evidenced and not inferred here. Planner rebind only. Root final output choice is native defaults/no new cap. K1/K2 receipts and fresh independent review precede any later Autopilot Sol dispatch. Current MCP authentication is blocked: DO NOT DISPATCH and do not substitute a local coder.
 
 ## Deliverable and exclusions
 
@@ -30,7 +30,7 @@ Parser: system/init, text, tool_use/tool_result, result.exit_code. Optional nati
 
 ## Output policy for independent draft review
 
-Chosen minimal draft behavior is **no new explicit output cap**, as current native CLI supports no established general --max-tokens flag and the Hermes profile schema does not require a limit.output field. Preserve native defaults and make no capacity assertion. Unlike the settled OpenCode32000 schema requirement, this is not necessary for merely introducing Hermes. If root decides a32000 service budget is needed, the documented primary custom-provider extra_body.max_tokens→request_overrides→chat-completions kwargs route is available; add only that guarded policy, bind its identity and test actual local kwargs construction. It does not set agent.max_tokens or compressor reserve and is not a provider maximum. Settle one behavior before final dispatch; do not implement a new user knob, both speculative paths or an SDK fork.
+Root final decision: **native default output behavior; no new explicit output cap**. Keep context196608 and existing deadline. Do not implement32000, extra_body.max_tokens, a user knob, an invented max-tokens CLI flag or an output/compressor capacity claim. Earlier source notes about a possible wire override are research history, not scope.
 
 ## Required evidence from the start
 
@@ -48,4 +48,6 @@ Only if needed before final S4d binding, root may authorize one fresh known Herm
 
 ## Later gates and delivery
 
-After accepted published S4c, refresh source/targets/names; independently review this draft; run installed K1/K2 with truthful receipts and only then dispatch Sol. Returned exact code undergoes separate Astra review and root typecheck/build/API/realDB/sandbox/web/default plus S3/Claude/Codex/OpenCode/S5a-MCP/Hermes browser gates. Only then root's bounded actual Hermes personal→selected native/source/recipe/reference→download→native cancel/404 establishes scope. Update tested global OpenSpec/map/hash/status only after acceptance, preserve failed receipts. This draft performs none of those operations and leaves S5b all-runtime web pending.
+Accepted published S4c is now bound above. Review the actual K1/K2 receipts and obtain fresh independent rebind GO; dispatch remains root-owned and blocked while Autopilot MCP authentication is unavailable, with no local coding fallback. Returned exact code undergoes separate Astra review and root typecheck/build/API/realDB/sandbox/web/default plus S3/Claude/Codex/OpenCode/S5a-MCP/Hermes browser gates. Only then root's bounded actual Hermes personal→selected native/source/recipe/reference→download→native cancel/404 establishes scope. Update tested global OpenSpec/map/hash/status only after acceptance, preserve failed receipts. This planning rebind performs no implementation or native operations and leaves S5b all-runtime web pending.
+
+Accepted reuse delta: `generateClaudeMd(task, timeout, model, workingDirectory)` defaults /workspace and the actual manager passes validated handoff cwd. Hermes prompt composition must reuse that cwd and preserve immutable source-relative sibling reference semantics; do not reintroduce hardcoded workspace instructions or relocate source. Preserve existing OpenCode known /workspace/** and /artifacts/** permissions plus bounded tool state.error/top-level native diagnostics. Baseline shared helper SHA256 is e2f8407add11ca7b77c37346f1e2cc63c969a44e588f77a6d097177f6a9ba615. Any new helper bytes require later root refresh of all affected observed assets/readiness, never a fabricated unchanged digest.
