@@ -1,0 +1,73 @@
+{
+  "schema": "s4c-live-qa/1",
+  "codeSha": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "operatorAssetRevision": "s4c-qa-1590806-opencode",
+  "contractStatus": "Root authorized fresh full application QA after direct FM and native first-tool success; previous two failed app admissions retained; max3 new app admissions plus1 keyless preparation",
+  "nativeModelRequestCount": "Not observed at HTTP boundary",
+  "startedAt": "2026-10-15T06:24:49.993Z",
+  "scope": "OpenCode personal probe, selected reference/multi-skill recipe task and cancellation",
+  "checks": [
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_personal-check-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [],
+  "fmTaskAdmissions": 1,
+  "preparationAdmissions": 0,
+  "previousFailedAppAdmissions": 2,
+  "previousDirectAuthenticatedDiagnostics": 1,
+  "previousCredentialedNativeDiagnostics": 1,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "browser-registration",
+      "at": "2026-10-15T06:24:49.994Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-15T06:24:50.952Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-15T06:24:51.240Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-15T06:24:51.362Z"
+    }
+  ],
+  "qaUserId": "8699b756-c3fc-4b10-a304-9cffdd4e6832",
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "personal-check-settle",
+  "failedCheck": "personal_probe_completed48",
+  "qaDataPreserved": true,
+  "finalCleanup": [
+    {
+      "sandboxId": "iic5dti47a045btfktr81",
+      "httpStatus": 404
+    }
+  ],
+  "reconciledOwnedTaskAdmissions": 1,
+  "admissionAcknowledgementGap": false,
+  "unresolvedOwnedIds": [],
+  "lateUnconfirmedSandboxIds": [],
+  "unresolvedOwnedCount": 0,
+  "allOwnedAbsent": true,
+  "completedAt": "2026-10-15T06:24:59.091Z"
+}

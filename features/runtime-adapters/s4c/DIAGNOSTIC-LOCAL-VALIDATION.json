@@ -1,0 +1,62 @@
+{
+  "commit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "scope": "Diagnostic parser/test delta only; no live calls",
+  "schema": "s4c_final_tests_20261015",
+  "connectionLimit": 2,
+  "workers": 2,
+  "gates": [
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 15.8,
+      "log": "/tmp/manus-s4c-diagnostic-gates/typecheck.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 3,
+      "log": "/tmp/manus-s4c-diagnostic-gates/build-api.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 16,
+      "log": "/tmp/manus-s4c-diagnostic-gates/test-sandbox.log",
+      "unitSummaries": [
+        "Tests  230 passed (230)"
+      ],
+      "browserSummaries": null
+    },
+    {
+      "name": "test:e2e:opencode",
+      "exitCode": 0,
+      "durationSeconds": 33.1,
+      "log": "/tmp/manus-s4c-diagnostic-gates/test-e2e-opencode.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  2 passed (26.1s)\n"
+      ]
+    }
+  ],
+  "trackedClean": true,
+  "status": "PASS",
+  "personalOnlyBinding": {
+    "path": "/tmp/manus-s4c-personal-attempt2-binding.json",
+    "commit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+    "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+    "diagnosticFields": [
+      "nativeErrorName",
+      "statusCode",
+      "isRetryable"
+    ],
+    "servicesStopped": true,
+    "driverHardStop": true,
+    "reviewedFinalContracts": false,
+    "apiPid": null,
+    "webPid": null
+  }
+}

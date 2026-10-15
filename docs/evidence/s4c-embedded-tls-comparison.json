@@ -1,0 +1,76 @@
+{
+  "commit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+  "scope": "One embedded Bun strict TLS comparison, two unauthenticated HEAD maximum, no model calls",
+  "network": {
+    "allowOut": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "fmOrTinyfishCredentialRead": false,
+  "sourceSeam": "features/runtime-adapters/s4c/EMBEDDED-BUN-TLS-SEAM.md",
+  "startedAt": "2026-10-15T02:39:55.966Z",
+  "phase": "embedded-runtime-tls",
+  "sandboxId": "ir8eywxr81xq971ho1ld7",
+  "diagnosticExitCode": 0,
+  "observation": {
+    "credentialNamesAbsent": true,
+    "tlsVerification": "NODE_TLS_REJECT_UNAUTHORIZED=1",
+    "sharedFlags": [
+      "--no-install",
+      "--use-system-ca"
+    ],
+    "cleanEnvironment": true,
+    "isolatedEmptyHomeAndCwd": true,
+    "requests": [
+      {
+        "existingBundleAsExtraCa": false,
+        "exitCode": 0,
+        "stderrBytes": 0,
+        "stdoutBytes": 44,
+        "result": {
+          "kind": "http",
+          "status": 404,
+          "elapsedMs": 64
+        }
+      },
+      {
+        "existingBundleAsExtraCa": true,
+        "exitCode": 0,
+        "stderrBytes": 0,
+        "stdoutBytes": 44,
+        "result": {
+          "kind": "http",
+          "status": 404,
+          "elapsedMs": 53
+        }
+      }
+    ],
+    "embeddedVersion": "1.3.14",
+    "versionExitCode": 0,
+    "binarySha256": "77b2cfe4b97df6f15c3673b22100b9f79c711f25ecb9bf513bb82526b15d24fa",
+    "metadata": {
+      "runtime": "1.3.14",
+      "execPath": "/opt/agent/node_modules/opencode-ai/bin/opencode.exe"
+    },
+    "resolvedIps": [
+      "37.44.197.215"
+    ],
+    "existingCa": {
+      "path": "/etc/ssl/certs/ca-certificates.crt",
+      "sha256": "714d457d580922dbf1d0be8bd35ba236a842b50b0072ae791582a19adef772a5",
+      "bytes": 224449
+    },
+    "status": "COMPARISON_COMPLETED"
+  },
+  "status": "COMPARISON_COMPLETED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T02:39:58.053Z"
+}

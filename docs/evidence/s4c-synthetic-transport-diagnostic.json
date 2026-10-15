@@ -1,0 +1,59 @@
+{
+  "commit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+  "scope": "One native process with explicitly invalid synthetic credential; no real key/model admission; internal request count unknown",
+  "network": {
+    "allowOut": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "fmOrTinyfishCredentialRead": false,
+  "startedAt": "2026-10-15T02:52:09.462Z",
+  "phase": "synthetic-native-transport",
+  "sandboxId": "iogogiyra2w6o985new8i",
+  "profileInitialized": true,
+  "diagnosticExitCode": 0,
+  "observation": {
+    "realCredentialNamesAbsentBeforeSyntheticInjection": true,
+    "syntheticInvalidCredentialOnly": true,
+    "managedEnvironmentLoaded": true,
+    "ordinaryHome": true,
+    "cwd": "/workspace",
+    "nativeInternalRequestCount": "unknown",
+    "observedLogUrls": [
+      {
+        "origin": "https://foundation-models.api.cloud.ru",
+        "path": "/v1/chat/completions"
+      }
+    ],
+    "nativeErrors": [
+      {
+        "name": "APIError",
+        "statusCode": 400,
+        "isRetryable": false,
+        "safeMessage": "Bad Request: invalid api key secret"
+      }
+    ],
+    "unexpectedSuccessfulCompletion": false,
+    "exitCode": 1,
+    "boundedStop": null,
+    "stdoutBytes": 789,
+    "stderrBytes": 5882,
+    "safeCategories": {
+      "certificate": false,
+      "unauthorized": false,
+      "network": false
+    },
+    "status": "SYNTHETIC_DIAGNOSTIC_COMPLETE"
+  },
+  "status": "SYNTHETIC_DIAGNOSTIC_COMPLETE",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T02:52:14.873Z"
+}

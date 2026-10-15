@@ -1,0 +1,68 @@
+{
+  "commit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+  "scope": "One keyless actual native models metadata startup; no completion/run/session prompt",
+  "network": {
+    "allowOut": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "fmOrTinyfishCredentialRead": false,
+  "startedAt": "2026-10-15T02:48:36.277Z",
+  "phase": "native-metadata-bootstrap",
+  "sandboxId": "ivn3hnpz6ucf5sb2d0av7",
+  "profileInitialized": true,
+  "diagnosticExitCode": 0,
+  "observation": {
+    "credentialNamesAbsent": true,
+    "managedEnvironmentLoaded": true,
+    "ordinaryHome": true,
+    "cwd": "/workspace",
+    "ci": "1",
+    "term": "dumb",
+    "providerConfiguredBaseOrigin": "https://foundation-models.api.cloud.ru",
+    "models": [
+      {
+        "id": "MiniMaxAI/MiniMax-M2.5",
+        "providerID": "cloudru_fm",
+        "apiNpm": "@ai-sdk/openai-compatible",
+        "apiUrlPresent": false,
+        "context": 196608,
+        "output": 32000
+      }
+    ],
+    "observedLogUrls": [],
+    "exitCode": 0,
+    "boundedStop": null,
+    "stdoutBytes": 923,
+    "stderrBytes": 1336,
+    "listedModelIds": [
+      "MiniMaxAI/MiniMax-M2.5"
+    ],
+    "errorNames": [],
+    "errorCategories": {
+      "certificate": false,
+      "network": false,
+      "dependency": true,
+      "config": false
+    },
+    "safeErrorDetail": null,
+    "status": "NATIVE_METADATA_COMPLETED"
+  },
+  "status": "NATIVE_METADATA_COMPLETED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T02:48:40.432Z",
+  "sourceSeam": "/tmp/s4c-native-models.ts: models handler Provider.list; no refresh flag or completion",
+  "interpretationLimits": [
+    "dependency category is a regex mention over metadata/log output, not proof of package installation",
+    "no URLs observed in bounded native logs does not prove absence of network requests",
+    "metadata success does not execute provider SDK completion or identify original failing TLS endpoint"
+  ]
+}

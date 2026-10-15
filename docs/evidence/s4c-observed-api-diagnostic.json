@@ -1,0 +1,70 @@
+{
+  "startedAt": "2026-10-15T06:31:45.207Z",
+  "sourceCommit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "scope": "Read-only QA factory observation; actual native command/options/results unchanged",
+  "creations": [
+    {
+      "sandboxId": "idz7nkrz36mewlqoo6l4t",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "envKeys": [],
+      "timeoutMs": 119827,
+      "networkProfile": null,
+      "allowedOut": [
+        "8.8.8.8/32"
+      ]
+    }
+  ],
+  "dispatches": [
+    {
+      "sandboxId": "idz7nkrz36mewlqoo6l4t",
+      "envKeys": [
+        "FM_API_KEY",
+        "FM_MODEL",
+        "FM_CONTEXT_LENGTH"
+      ],
+      "credentialEqualsApprovedSource": true,
+      "model": "MiniMaxAI/MiniMax-M2.5",
+      "context": "196608",
+      "runnerSha256": "8b467cc385c8531fccd3747552a835ec19a8bb078e35331124dec0062bd0b6d3",
+      "handoff": {
+        "cwd": "/workspace",
+        "envKeys": [
+          "SHELL",
+          "PWD",
+          "LOGNAME",
+          "USER",
+          "SHLVL",
+          "LC_CTYPE",
+          "PATH",
+          "OLDPWD",
+          "_"
+        ]
+      },
+      "profile": {
+        "model": "cloudru_fm/MiniMaxAI/MiniMax-M2.5",
+        "baseURL": "https://foundation-models.api.cloud.ru/v1",
+        "limit": {
+          "context": 196608,
+          "output": 32000
+        }
+      },
+      "exitCode": 1,
+      "stdoutBytes": 180,
+      "stderrBytes": 0,
+      "nativeErrors": [
+        {
+          "name": "UnknownError",
+          "message": "unknown certificate verification error",
+          "statusCode": null,
+          "dataFields": [
+            "message"
+          ]
+        }
+      ],
+      "nativeLogs": {
+        "urls": [],
+        "errorServices": []
+      }
+    }
+  ]
+}

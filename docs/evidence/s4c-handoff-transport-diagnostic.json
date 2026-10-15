@@ -1,0 +1,127 @@
+{
+  "startedAt": "2026-10-15T06:20:43.421Z",
+  "sourceCommit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "scope": "One sandbox: baseline and restored-env strict unauthenticated HEAD; then actual generated launcher with invalid synthetic credential only",
+  "realFmCredentialRead": false,
+  "hostRetries": 0,
+  "sandboxId": "i2n60qj303z2lyaqblwa5",
+  "handoff": {
+    "cwd": "/workspace",
+    "envKeys": [
+      "LC_CTYPE",
+      "LOGNAME",
+      "OLDPWD",
+      "PATH",
+      "PWD",
+      "SHELL",
+      "SHLVL",
+      "USER",
+      "_"
+    ]
+  },
+  "baseline": {
+    "exitCode": 0,
+    "observation": {
+      "strictTls": true,
+      "env": [
+        {
+          "name": "NODE_EXTRA_CA_CERTS",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "NODE_TLS_REJECT_UNAUTHORIZED",
+          "present": true,
+          "value": "1"
+        },
+        {
+          "name": "SSL_CERT_FILE",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "SSL_CERT_DIR",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "OPENSSL_CONF",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "BUN_OPTIONS",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "NODE_OPTIONS",
+          "present": false,
+          "value": null
+        }
+      ],
+      "httpStatus": 404
+    }
+  },
+  "restored": {
+    "exitCode": 0,
+    "observation": {
+      "strictTls": true,
+      "env": [
+        {
+          "name": "NODE_EXTRA_CA_CERTS",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "NODE_TLS_REJECT_UNAUTHORIZED",
+          "present": true,
+          "value": "1"
+        },
+        {
+          "name": "SSL_CERT_FILE",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "SSL_CERT_DIR",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "OPENSSL_CONF",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "BUN_OPTIONS",
+          "present": false,
+          "value": null
+        },
+        {
+          "name": "NODE_OPTIONS",
+          "present": false,
+          "value": null
+        }
+      ],
+      "httpStatus": 404
+    }
+  },
+  "native": {
+    "exitCode": 1,
+    "stdoutBytes": 789,
+    "stderrBytes": 0,
+    "errors": [
+      {
+        "name": "APIError",
+        "statusCode": 400,
+        "message": "Bad Request: invalid api key secret"
+      }
+    ]
+  },
+  "status": "DIAGNOSTIC_COMPLETE",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T06:20:49.261Z"
+}

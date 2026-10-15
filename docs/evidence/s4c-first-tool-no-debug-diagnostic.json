@@ -1,0 +1,41 @@
+{
+  "startedAt": "2026-10-15T06:26:29.160Z",
+  "sourceCommit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "scope": "One credentialed native first-tool diagnostic with actual generated launcher without extra debug flags; no app acceptance inferred",
+  "appAdmissionsBefore": 3,
+  "directAuthenticatedDiagnosticRequestsBefore": 1,
+  "priorCredentialedNativeDiagnosticProcesses": 1,
+  "nativeProcessesBudget": 1,
+  "hostRetries": 0,
+  "rawPromptsOrLogsRetained": false,
+  "sandboxId": "ingm4g6pqkfm7saypak1p",
+  "commandExitCode": 0,
+  "observation": {
+    "nativeErrors": [],
+    "observedLogUrls": [],
+    "toolEvents": [
+      {
+        "tool": "bash",
+        "status": "completed",
+        "exit": 0
+      }
+    ],
+    "safeLogCategories": [],
+    "rawLogsRetained": false,
+    "exitCode": 0,
+    "boundedStop": null,
+    "stdoutBytes": 2193,
+    "stderrBytes": 0,
+    "finishReasons": [
+      "tool-calls",
+      "stop"
+    ],
+    "artifactBytes": 48,
+    "exactNonce": true
+  },
+  "status": "NATIVE_PROBE_COMPLETED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T06:26:36.058Z"
+}

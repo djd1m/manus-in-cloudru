@@ -1,0 +1,54 @@
+{
+  "commit": "06f8cc57a1c909cc5b5ca8466cacb07572975a73",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+  "scope": "One keyless exact managed-profile debug config; no model call",
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "fmOrTinyfishCredentialRead": false,
+  "startedAt": "2026-10-15T02:12:51.872Z",
+  "phase": "native-debug-config",
+  "sandboxId": "i0bwez5uuekr1m8eaujhs",
+  "profileInitialized": true,
+  "diagnosticExitCode": 0,
+  "observation": {
+    "credentialNamesAbsent": true,
+    "managedEnvironmentLoaded": true,
+    "profile": {
+      "shell": "/bin/bash",
+      "permissionKeys": [
+        "bash",
+        "edit",
+        "external_directory",
+        "read",
+        "webfetch",
+        "websearch"
+      ],
+      "limit": {
+        "context": 196608,
+        "output": 32000
+      }
+    },
+    "exitCode": 0,
+    "boundedStop": null,
+    "stdoutBytes": 849,
+    "stderrBytes": 0,
+    "errorNames": [],
+    "safeIssueLines": [],
+    "unknownConfigKeys": [],
+    "resolvedModel": "cloudru_fm/MiniMaxAI/MiniMax-M2.5",
+    "resolvedLimit": {
+      "context": 196608,
+      "output": 32000
+    }
+  },
+  "status": "DEBUG_CONFIG_ACCEPTED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T02:12:54.936Z"
+}

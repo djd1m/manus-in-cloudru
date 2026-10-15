@@ -1,0 +1,215 @@
+{
+  "schema": "s4c-live-qa/1",
+  "codeSha": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "operatorAssetRevision": "s4c-qa-1590806-opencode",
+  "contractStatus": "Fresh normal application QA after explicit approved FM+DNS egress restoration; prior4 failed app admissions retained; max3 new admissions and1 keyless preparation",
+  "nativeModelRequestCount": "Not observed at HTTP boundary",
+  "startedAt": "2026-10-15T06:34:19.401Z",
+  "scope": "OpenCode personal probe, selected reference/multi-skill recipe task and cancellation",
+  "checks": [
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_personal-check-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_native_authority",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_personal",
+      "status": "PASS"
+    },
+    {
+      "name": "opencode_personally_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "manual_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "default_mutation_success",
+      "status": "PASS"
+    },
+    {
+      "name": "chosen_opencode_default",
+      "status": "PASS"
+    },
+    {
+      "name": "default_does_not_stale_check",
+      "status": "PASS"
+    },
+    {
+      "name": "global_default_preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_owned_source_binding",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_recipe-validation-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_check_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "validation_exact_revision",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_preparation_pass",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_preparation",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_selected-task-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "selected_task_completed",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "personal",
+      "id": "8be8d572-8b2a-4cd6-8654-c82fe8fa3d5c",
+      "sandboxId": "i5v5hhen6lmfw5080glva",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    },
+    {
+      "kind": "preparation",
+      "id": "a6338bd2-c275-4b0a-b171-a35325f38272",
+      "sandboxId": "iwwho7ric9i7qk5czui9e",
+      "status": "succeeded",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "fmTaskAdmissions": 2,
+  "preparationAdmissions": 1,
+  "previousFailedAppAdmissions": 4,
+  "previousDirectAuthenticatedDiagnostics": 1,
+  "previousCredentialedNativeDiagnostics": 2,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "browser-registration",
+      "at": "2026-10-15T06:34:19.402Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-15T06:34:20.300Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-15T06:34:20.537Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-15T06:34:20.686Z"
+    },
+    {
+      "name": "manual-default-preservation",
+      "at": "2026-10-15T06:34:31.027Z"
+    },
+    {
+      "name": "source-import",
+      "at": "2026-10-15T06:34:31.275Z"
+    },
+    {
+      "name": "recipe-editor",
+      "at": "2026-10-15T06:34:31.494Z"
+    },
+    {
+      "name": "recipe-validation-admit",
+      "at": "2026-10-15T06:34:31.660Z"
+    },
+    {
+      "name": "recipe-validation-settle",
+      "at": "2026-10-15T06:34:31.742Z"
+    },
+    {
+      "name": "selected-task-admit",
+      "at": "2026-10-15T06:34:40.281Z"
+    },
+    {
+      "name": "selected-task-settle",
+      "at": "2026-10-15T06:34:40.465Z"
+    }
+  ],
+  "qaUserId": "bff5be86-aea0-4960-a9aa-fdeb64116951",
+  "defaultBeforeTask": {
+    "userId": "bff5be86-aea0-4960-a9aa-fdeb64116951",
+    "runtimeId": "claude",
+    "harnessId": "f5ac0991-9bb6-4564-b9ed-e41b4cee49ff",
+    "version": 2
+  },
+  "openCodeDefaultBeforeTask": "5a26c4fc-df2c-429b-a7c2-2ea83f9da8e7",
+  "harnessId": "1cf1184b-cdb4-42af-aede-33e0e4a96806",
+  "validatedRevisionId": "ae56ea88-2301-49a1-8583-25f2bdc3c1cd",
+  "preparation": {
+    "id": "a6338bd2-c275-4b0a-b171-a35325f38272",
+    "fingerprint": "065a261dbfc8a4c07c8bf4f1bc4b0dda25ef9f71f2a1179968167bf9c5c3baae",
+    "status": "succeeded",
+    "currentStep": 3,
+    "exitCode": 0,
+    "keylessAssertionsObserved": true
+  },
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "selected-task-settle",
+  "failedCheck": "selected_task_completed",
+  "qaDataPreserved": true,
+  "finalCleanup": [
+    {
+      "sandboxId": "i5v5hhen6lmfw5080glva",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "iwwho7ric9i7qk5czui9e",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ip9na9bwopdde80mj8sng",
+      "httpStatus": 404
+    }
+  ],
+  "reconciledOwnedTaskAdmissions": 2,
+  "admissionAcknowledgementGap": false,
+  "unresolvedOwnedIds": [],
+  "lateUnconfirmedSandboxIds": [],
+  "unresolvedOwnedCount": 0,
+  "allOwnedAbsent": true,
+  "completedAt": "2026-10-15T06:34:55.906Z"
+}

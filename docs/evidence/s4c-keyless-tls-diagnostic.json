@@ -1,0 +1,99 @@
+{
+  "commit": "71bca753c9d3ab0be15220441770d7d1d2324c07",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+  "scope": "One keyless strict TLS handshake, approved FM/DNS only; no model or HTTP calls",
+  "network": {
+    "allowOut": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "fmOrTinyfishCredentialRead": false,
+  "startedAt": "2026-10-15T02:31:40.132Z",
+  "phase": "strict-tls",
+  "sandboxId": "iiayfkc972ftmwkst3lmb",
+  "diagnosticExitCode": 0,
+  "observation": {
+    "guestClockUtc": "2026-10-15T02:31:41.098433+00:00",
+    "clientComparisonLimit": "OpenSSL system-trust handshake, not native OpenCode embedded fetch seam",
+    "credentialNamesAbsent": true,
+    "environmentPresence": {
+      "NODE_EXTRA_CA_CERTS": false,
+      "NODE_TLS_REJECT_UNAUTHORIZED": false,
+      "SSL_CERT_FILE": false,
+      "SSL_CERT_DIR": false,
+      "REQUESTS_CA_BUNDLE": false,
+      "CURL_CA_BUNDLE": false,
+      "HTTP_PROXY": false,
+      "HTTPS_PROXY": false,
+      "ALL_PROXY": false,
+      "http_proxy": false,
+      "https_proxy": false,
+      "all_proxy": false
+    },
+    "tlsVerificationExplicitlyDisabled": false,
+    "executables": {
+      "opencode": {
+        "path": "/opt/agent/node_modules/opencode-ai/bin/opencode.exe",
+        "sha256": "77b2cfe4b97df6f15c3673b22100b9f79c711f25ecb9bf513bb82526b15d24fa",
+        "version": "1.18.35"
+      },
+      "openssl": {
+        "path": "/usr/bin/openssl",
+        "sha256": "66521161cfad981e189bbc746560e0cc71a141b3765b3fe3658704d877c6ad7d",
+        "version": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)"
+      },
+      "node": {
+        "path": "/usr/local/bin/node",
+        "sha256": "7fde7b8afa198da66257f42ee2001d874c7355631e6d1579a5fb5ef1f246df4c",
+        "version": "v24.21.0"
+      }
+    },
+    "caFiles": {
+      "/etc/ssl/certs/ca-certificates.crt": {
+        "exists": true,
+        "bytes": 224449,
+        "sha256": "714d457d580922dbf1d0be8bd35ba236a842b50b0072ae791582a19adef772a5"
+      },
+      "/etc/ssl/cert.pem": {
+        "exists": false
+      }
+    },
+    "resolvedIps": [
+      "37.44.197.215"
+    ],
+    "approvedIpv4": "37.44.197.215",
+    "selectedCaFile": "/etc/ssl/certs/ca-certificates.crt",
+    "handshake": {
+      "exitCode": 0,
+      "boundedStop": null,
+      "verifyReturnCodes": [
+        [
+          "0",
+          "ok"
+        ]
+      ],
+      "verifyErrors": [],
+      "verificationOk": true,
+      "stdoutBytes": 6563,
+      "stderrBytes": 303
+    },
+    "peerCertificate": {
+      "subject": "C = RU, ST = Moscow, L = Moscow, O = CLOUD TECHNOLOGIES LLC, CN = *.api.cloud.ru",
+      "issuer": "C = BE, O = GlobalSign nv-sa, CN = GlobalSign RSA OV SSL CA 2018",
+      "notBefore": "Nov 27 17:11:04 2025 GMT",
+      "notAfter": "Dec 29 17:11:03 2026 GMT",
+      "sha256 Fingerprint": "E7:BB:39:6A:72:D8:54:06:2C:03:2A:D1:66:25:E5:8B:B8:BF:A8:0D:D8:28:EC:93:E7:67:2F:8F:ED:BC:84:91"
+    },
+    "status": "STRICT_TLS_VERIFIED"
+  },
+  "status": "STRICT_TLS_VERIFIED",
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "completedAt": "2026-10-15T02:31:44.500Z"
+}
