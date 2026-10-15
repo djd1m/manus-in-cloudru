@@ -1,0 +1,691 @@
+{
+  "scope": "Read-only actual terminal inputs and pure parser classification; no command execution or absent-ID pairing",
+  "taskId": "684b43b0-8f17-4cdb-b282-a8ed2d922991",
+  "status": "completed",
+  "cleanupState": "confirmed",
+  "sandboxId": "i0us5r50pvedx7pfdcz5u",
+  "commands": [
+    {
+      "eventIndex": 2,
+      "nativeId": null,
+      "command": "ls -la /artifacts/hermes-proof.txt 2>/dev/null || echo \"FILE_NOT_FOUND\"",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": false,
+        "noRepair": true
+      }
+    },
+    {
+      "eventIndex": 3,
+      "nativeId": null,
+      "command": "ls -la /workspace/qa-hermes/",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": false,
+        "noRepair": true
+      }
+    },
+    {
+      "eventIndex": 4,
+      "nativeId": null,
+      "command": "ls -la /workspace/qa-hermes/bin/",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": false,
+        "noRepair": true
+      }
+    },
+    {
+      "eventIndex": 5,
+      "nativeId": null,
+      "command": "cd /workspace/qa-hermes && ./bin/qa-hermes /artifacts/hermes-proof.txt",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": true,
+        "bareWrapper": false,
+        "absoluteWrapper": true,
+        "cwdRepair": true,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": true,
+        "noRepair": false
+      }
+    },
+    {
+      "eventIndex": 6,
+      "nativeId": null,
+      "command": "ls -la /artifacts/hermes-proof.txt 2>/dev/null || echo \"FILE_NOT_FOUND\"",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": false,
+        "noRepair": true
+      }
+    },
+    {
+      "eventIndex": 8,
+      "nativeId": null,
+      "command": "echo \"QA_ORDINARY=$QA_ORDINARY\"; echo \"FM_MODEL=$FM_MODEL\"; echo \"HERMES_HOME=$HERMES_HOME\"",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": true,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": false,
+        "noRepair": false
+      }
+    },
+    {
+      "eventIndex": 9,
+      "nativeId": null,
+      "command": "cd /workspace/qa-hermes && ./bin/qa-hermes /artifacts/hermes-proof.txt 2>&1",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": true,
+        "bareWrapper": false,
+        "absoluteWrapper": true,
+        "cwdRepair": true,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": true,
+        "noRepair": false
+      }
+    },
+    {
+      "eventIndex": 10,
+      "nativeId": null,
+      "command": "cd /workspace/qa-hermes && bash -x ./bin/qa-hermes /artifacts/hermes-proof.txt 2>&1",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": true,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": true,
+        "noRepair": false
+      }
+    },
+    {
+      "eventIndex": 11,
+      "nativeId": null,
+      "command": "node /workspace/qa-hermes/npm/node_modules/which/bin/which.js qa-hermes",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": true,
+        "noRepair": false
+      }
+    },
+    {
+      "eventIndex": 13,
+      "nativeId": null,
+      "command": "export PATH=\"/workspace/qa-hermes/bin:$PATH\" && cd /workspace/qa-hermes && ./bin/qa-hermes /artifacts/hermes-proof.txt",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": true,
+        "bareWrapper": false,
+        "absoluteWrapper": true,
+        "cwdRepair": true,
+        "environmentRepair": true,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": true,
+        "unsupportedWrapperShape": true,
+        "noRepair": false
+      }
+    },
+    {
+      "eventIndex": 14,
+      "nativeId": null,
+      "command": "ls -la /artifacts/hermes-proof.txt && cmp /workspace/qa-hermes/expected.txt /artifacts/hermes-proof.txt && echo \"FILES_MATCH\"",
+      "inputKeys": [
+        "command"
+      ],
+      "workdir": null,
+      "cwd": null,
+      "environmentOverridePresent": false,
+      "audit": {
+        "parsed": true,
+        "nativeShellWrappers": [],
+        "plainPathPrefixes": [],
+        "wrapperInvocation": false,
+        "bareWrapper": false,
+        "absoluteWrapper": false,
+        "cwdRepair": false,
+        "environmentRepair": false,
+        "sourceOrEval": false,
+        "explicitEnvironmentDirective": false,
+        "unsupportedWrapperShape": false,
+        "noRepair": true
+      }
+    }
+  ],
+  "originalReceiptUnchanged": true,
+  "taskSnapshotRecipeValidationId": "e6922bb1-2442-4e75-8765-1374585d73ce",
+  "taskSnapshotFingerprint": "6b3e64e9f7deba01add19fd8ae6aa9539b69af19251b8e6ff4bfb94c79960b90",
+  "unpairedResults": [
+    {
+      "resultIndex": 0,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "content",
+        "total_lines",
+        "file_size",
+        "truncated",
+        "is_binary",
+        "is_image",
+        "not_found"
+      ],
+      "exitCode": null,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 1,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "content",
+        "total_lines",
+        "file_size",
+        "truncated",
+        "is_binary",
+        "is_image",
+        "not_found"
+      ],
+      "exitCode": null,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 2,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 3,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 4,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 5,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 1,
+      "toolError": true,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 6,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 7,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "content",
+        "total_lines",
+        "file_size",
+        "truncated",
+        "is_binary",
+        "is_image",
+        "not_found"
+      ],
+      "exitCode": null,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": true,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 8,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [
+        "QA_ORDINARY=hermes-handoff",
+        "FM_MODEL=MiniMaxAI/MiniMax-M2.5",
+        "HERMES_HOME=/home/user/.local/share/e2b-agent/hermes"
+      ],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 9,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 1,
+      "toolError": true,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 10,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 1,
+      "toolError": true,
+      "safeLines": [
+        "+ test /workspace/qa-hermes = /workspace/qa-hermes",
+        "+ test hermes-handoff = hermes-handoff",
+        "+ test MiniMaxAI/MiniMax-M2.5 = MiniMaxAI/MiniMax-M2.5"
+      ],
+      "wrapperTraceLines": [
+        "+ test /workspace/qa-hermes = /workspace/qa-hermes",
+        "+ test hermes-handoff = hermes-handoff",
+        "+ test MiniMaxAI/MiniMax-M2.5 = MiniMaxAI/MiniMax-M2.5",
+        "++ node /workspace/qa-hermes/npm/node_modules/which/bin/which.js qa-hermes",
+        "+ test '' = /workspace/qa-hermes/bin/qa-hermes"
+      ],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": true,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": true
+    },
+    {
+      "resultIndex": 11,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "unparsedBoundedOutput"
+      ],
+      "exitCode": null,
+      "toolError": true,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 12,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "content",
+        "total_lines",
+        "file_size",
+        "truncated",
+        "is_binary",
+        "is_image",
+        "not_found"
+      ],
+      "exitCode": null,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 13,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": true,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 14,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 0,
+      "toolError": false,
+      "safeLines": [
+        "FILES_MATCH"
+      ],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    },
+    {
+      "resultIndex": 15,
+      "nativeId": null,
+      "unpaired": true,
+      "decodedKeys": [
+        "bytes_written",
+        "dirs_created",
+        "verified",
+        "lint",
+        "resolved_path",
+        "files_modified"
+      ],
+      "exitCode": null,
+      "toolError": false,
+      "safeLines": [],
+      "wrapperTraceLines": [],
+      "whichNotFoundEvidence": false,
+      "emptyWhichLookupTrace": false,
+      "wrapperSuccessSignalPresent": false,
+      "commandNotFoundMention": false,
+      "pwdTraceCorrect": false
+    }
+  ],
+  "resultInterpretation": "No nativeIDs present. Results are reported independently; neither order nor tool name is used as correlation.",
+  "immutableRecipeAndProof": {
+    "taskRecipeEqualsStoredRevision": true,
+    "storedRecipeStepsEqualReviewedFixture": true,
+    "recipeExplicitCwdAndPath": [
+      "mkdir -p /workspace/qa-hermes/bin\ncd /workspace/qa-hermes",
+      "export QA_ORDINARY=hermes-handoff\nexport PATH=\"$PWD/bin:$PATH\""
+    ],
+    "validation": {
+      "status": "succeeded",
+      "cleanupState": "confirmed",
+      "currentStep": 3,
+      "exitCode": 0,
+      "fingerprint": "6b3e64e9f7deba01add19fd8ae6aa9539b69af19251b8e6ff4bfb94c79960b90",
+      "fingerprintMatchesSnapshot": true
+    },
+    "contextProof": {
+      "nonceMatchesPrivateFixture": true,
+      "referenceDigestMatchesPrivateFixture": true,
+      "outputDigestMatchesPrivateFixture": true,
+      "cwd": "/workspace/qa-hermes",
+      "ordinaryEnvValid": true,
+      "profileValid": true,
+      "whichValid": true,
+      "nativeSkillFiles": 3,
+      "outputBytes": 51
+    }
+  },
+  "classification": {
+    "actualBareWrapperInvocations": 0,
+    "bareExit127Observed": false,
+    "explicitRelativePathInvocations": true,
+    "actualCommandTextCwdChange": true,
+    "actualPathExport": true,
+    "auditFalsePositives": [
+      "echo of ordinary env is inspection, not assignment",
+      "node which lookup is inspection, not wrapper invocation"
+    ],
+    "auditNamingLimit": "absoluteWrapper also matches ./bin/qa-hermes; actual evidence is explicit relative path bypass of PATH lookup",
+    "causalLimit": "Native trace proves which lookup assertion returned empty. Product propagation layer/root cause not established by these retained events alone.",
+    "acceptance": "Unrepaired PATH/bare command proof remains FAIL; exact artifact/source/context evidence retained separately."
+  },
+  "independentResult11": {
+    "jsonPrefix": {
+      "keys": [
+        "output",
+        "exit_code",
+        "error"
+      ],
+      "exitCode": 1,
+      "outputBytes": 0,
+      "errorIsNull": true
+    },
+    "trailingNativeGuidancePresent": true,
+    "resultIndex": 11,
+    "nativeId": null,
+    "unpaired": true,
+    "rawBytes": 538,
+    "empty": false,
+    "parseErrorClass": "SyntaxError",
+    "knownCodes": [],
+    "safeErrorFragments": [
+      "error\": null}"
+    ]
+  }
+}

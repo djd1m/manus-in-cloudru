@@ -1,0 +1,130 @@
+{
+  "status": "FROZEN_FOR_REVIEW_NOT_EXECUTED",
+  "preparedAt": "2026-10-15T16:25:40.500327+00:00",
+  "commit": "2ceedf059cab09156962e959cee8807183fa74ac",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "driver": "/tmp/manus-s4d-supplement1-draft.cjs",
+  "privateBinding": "/tmp/manus-s4d-supplement1-binding.json",
+  "receiptFile": "/Users/dpzhechkov/Documents/cloudru-manus/docs/evidence/s4d-live-supplement1.json",
+  "hardStop": true,
+  "driverGo": false,
+  "launchEvidenceReviewed": false,
+  "sameQaOwner": true,
+  "currentReady": true,
+  "currentCheckMatches": true,
+  "ownedUnexpiredSessionAvailable": true,
+  "sessionTokenPersisted": false,
+  "fmKeyRead": false,
+  "originalRun1FailPreserved": true,
+  "baseline": {
+    "appAdmissions": 1,
+    "preparations": 1,
+    "oldSandbox404Retained": true
+  },
+  "allowedSupplement": {
+    "newFmAdmissions": 2,
+    "newPreparationAdmissions": 1,
+    "cumulativeFmLimit": 3,
+    "cumulativePreparationLimit": 2,
+    "noRegistrationOrPersonalCheck": true,
+    "noKeySaveOrSourceReimport": true
+  },
+  "minimalRecipeChanges": [
+    "remove PyYAML imports in both embedded Python blocks",
+    "load JSON-encoded config.yaml with stdlib json.loads",
+    "verify fixed fixture skill names by exact name lines using stdlib",
+    "replace only proof nonce; same source/reference bytes/pinned npm/context assertions"
+  ],
+  "offlineFixtureProof": {
+    "scope": "Actual embedded Python bodies only, mapped to own canonical temp tree; no shell/npm/guest/network execution",
+    "actualBodiesCompiled": [
+      "PY_SETUP",
+      "PY_PROOF"
+    ],
+    "cases": [
+      {
+        "body": "PY_SETUP",
+        "exitCode": 0,
+        "expectedExitZero": true,
+        "stdoutBytes": 28,
+        "stderrBytes": 0,
+        "assertionError": false
+      },
+      {
+        "body": "PY_PROOF",
+        "exitCode": 0,
+        "expectedExitZero": true,
+        "stdoutBytes": 117,
+        "stderrBytes": 0,
+        "assertionError": false
+      },
+      {
+        "body": "PY_SETUP",
+        "exitCode": 1,
+        "expectedExitZero": false,
+        "stdoutBytes": 0,
+        "stderrBytes": 479,
+        "assertionError": true
+      },
+      {
+        "body": "PY_PROOF",
+        "exitCode": 1,
+        "expectedExitZero": false,
+        "stdoutBytes": 0,
+        "stderrBytes": 142,
+        "assertionError": true
+      }
+    ],
+    "status": "PASS",
+    "referenceBytes": 51,
+    "profileJsonAssertionsExecuted": true,
+    "fixedSkillNameAssertionsExecuted": true,
+    "contextProofPositiveMatched": true,
+    "pyYamlImported": false,
+    "shellPathWhichChecksExecuted": false,
+    "npmInstallExecuted": false,
+    "bodiesSha256": {
+      "PY_SETUP": "e013cfcb8e2c72df7b475fdba9831dbce7424b2a94efb3a31404f16e582c6cb8",
+      "PY_PROOF": "3d9ce61fe88aacbb9c4d993c7ad976acb814e90ed125173ac66e086944ba238c"
+    },
+    "ownedTempRemoved": true
+  },
+  "scripts": [
+    {
+      "path": "/tmp/manus-s4d-supplement1-draft.cjs",
+      "sha256": "839cf9be5e50f087c4802bceb1b5ea3076d0a49bab6c81a8e6c769b2b8968d96"
+    },
+    {
+      "path": "/tmp/manus-s4d-supplement1-guard.cjs",
+      "sha256": "9cb676915b86838f6bb3f070f7e1cd3c9f3537aa63690c41a15102a73c4a830e"
+    },
+    {
+      "path": "/tmp/manus-s4d-supplement1-fixture-check.py",
+      "sha256": "68038eb3299a1390219f1cd2688130a4472a354825361db0751d89d5144bfe1b"
+    },
+    {
+      "path": "/tmp/manus-s4d-launch-verify.cjs",
+      "sha256": "dbb90193d20d7936cd5d1bfdeacc84cb63c345036ba16a12f7abf73359ea2407"
+    },
+    {
+      "path": "/tmp/manus-s4d-noid-audit.cjs",
+      "sha256": "8e4e269843444ca9c8fbca9e65bb54a4963abb8291c402db4d91826f5b841ef5"
+    },
+    {
+      "path": "/tmp/manus-s4d-command-audit.py",
+      "sha256": "acbfff1afea906be6747a25cda94e3eaf562717da5c1630283dee20e10893a08"
+    },
+    {
+      "path": "/tmp/manus-s4d-supplement1/corrected-recipe.json",
+      "sha256": "a90c8de58534bc7538307dcbea1f569e6e863cde9f3122955f0aeb18ce058f08"
+    }
+  ],
+  "resourceCalls": {
+    "newSandbox": 0,
+    "newTask": 0,
+    "newPreparation": 0,
+    "model": 0
+  },
+  "readOnlyPreparationAccess": "Owned DB source/session + authenticated /me and runtime-settings; session in memory, no FM credential read",
+  "remaining": "Final Astra/root review then separate execution GO and fresh launch/baseline guards"
+}

@@ -1,0 +1,31 @@
+{
+  "taskId": "684b43b0-8f17-4cdb-b282-a8ed2d922991",
+  "revisionId": "11195a9c-d80a-404e-9791-a569ed758d3d",
+  "checks": {
+    "schema7": true,
+    "runtimeHermes": true,
+    "modelM25": true,
+    "context196608": true,
+    "purpose": true,
+    "noWeb": true,
+    "nativeDefaultOutput": true,
+    "fullBoundAsset": true,
+    "currentReadinessCheck": true,
+    "preparationValidationId": true,
+    "preparationFingerprint": true,
+    "preparationRevision": true,
+    "currentOwnerReadiness": true,
+    "ownedRevision": true,
+    "exactRevision": true,
+    "exactSource": true,
+    "exactEntries": true,
+    "zeroWebReceipts": true,
+    "noNativeWebOrMcp": true,
+    "globalDefaultUnchanged": true,
+    "hermesDefaultUnchanged": true,
+    "completed": true,
+    "cleanupConfirmed": true
+  },
+  "status": "PASS",
+  "originalDriverStatusRetained": true
+}
