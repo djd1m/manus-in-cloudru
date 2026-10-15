@@ -1,0 +1,64 @@
+{
+  "recordedAt": "2026-10-15T22:31:15.399216+00:00",
+  "scope": "Operational script hashes and unchanged copies of actual publication, QA stop, staging, review and cutover evidence",
+  "scripts": [
+    {
+      "path": "/tmp/manus-s4d-stage-library.mjs",
+      "sha256": "998f8d0ed51b2f8300dd5d75f408d05d0fdb2b29183fccdefcef7cd44fe08ad7"
+    },
+    {
+      "path": "/tmp/manus-s4d-stage-plists.py",
+      "sha256": "59bb337de1504e6cf78ea405c87f4a277ae103f752fdfa2647070a0f4cfffc72"
+    },
+    {
+      "path": "/tmp/manus-s4d-code-cutover.mjs",
+      "sha256": "d9672fa863c9664d03e6aa3a6655a78472b241a934dcc3568f6d3e50330e4185"
+    }
+  ],
+  "receiptCopies": [
+    {
+      "name": "STAGING-RECEIPT.json",
+      "byteEqualToSource": true,
+      "sha256": "ea686e21a6f8a820714f904e11364be5f8fb74619c4d279c0fb9aa5fb7412330"
+    },
+    {
+      "name": "CUTOVER-RECEIPT.json",
+      "byteEqualToSource": true,
+      "sha256": "e4c792a35cdc43bad967d31567f11a2fd9c5355246538b5ee6f2b3725ae04570"
+    },
+    {
+      "name": "PUBLICATION.json",
+      "byteEqualToSource": true,
+      "sha256": "8d8d0eccf1ef7cb7a3234661ac59c1cda806b880cf4e16cc1da807a5cc3b1aac"
+    },
+    {
+      "name": "QA62-STOP-ATTEMPT1.json",
+      "byteEqualToSource": true,
+      "sha256": "43620a177c570ef28f22586bc153bb5b2227552ac7cf0dc0306661f3e209af59"
+    },
+    {
+      "name": "QA62-STOP-RECEIPT.json",
+      "byteEqualToSource": true,
+      "sha256": "4ef5dc3cf9986f640e7a2eb1a67fed2616c3d608878885e0547f67f7173215b9"
+    },
+    {
+      "name": "FINAL-CUTOVER-REVIEW.md",
+      "byteEqualToSource": true,
+      "sha256": "ac43c29d117b6009e6e31646ff098c94c141754ddc40a41e663998a15d3aacc8"
+    },
+    {
+      "name": "RUNBOOK.md",
+      "byteEqualToSource": true,
+      "sha256": "ba38e1d367513253a49c08550b76ca0e87e9386f9692a6340b69e26114e65d52"
+    },
+    {
+      "name": "OPS-PACKAGE.json",
+      "byteEqualToSource": true,
+      "sha256": "50c91ff28b3a97b39cc1bd654931721bd74d9a027323f7ae38d0d87b5a4ec677"
+    }
+  ],
+  "candidatePlists": {
+    "api": "2cf8f6240a8d35e8fae677ba6317815c383db6f46a8de657212dd2ad53da4d85",
+    "web": "8f064eef1db21b4fad22c5be776d9251ac9934b737ba6a5a709f6f0a97edd74e"
+  }
+}

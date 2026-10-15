@@ -1,0 +1,86 @@
+{
+  "status": "QA62_STOPPED_VERIFIED",
+  "startedAt": "2026-10-15T22:21:56.428Z",
+  "sourceCommit": "62d9a9d91d989034816d57c057a50f31b4693cbf",
+  "schema": "s4d_liveqa_20261015",
+  "ownedQaPids": {
+    "api": 44156,
+    "web": 44175
+  },
+  "mainPids": {
+    "api": 84798,
+    "web": 84843
+  },
+  "pgPid": 66555,
+  "qaRowsPreserved": true,
+  "dbWrites": false,
+  "mainStopped": false,
+  "pgStopped": false,
+  "priorStoppedBeforeSignal": "/tmp/manus-s4d-qa62-stop.json",
+  "publicSchemaExpectedMinimum": 16,
+  "signals": [
+    {
+      "process": "qa-web",
+      "pid": 44175,
+      "signal": "SIGTERM",
+      "at": "2026-10-15T22:21:57.580Z"
+    },
+    {
+      "process": "qa-api",
+      "pid": 44156,
+      "signal": "SIGTERM",
+      "at": "2026-10-15T22:21:58.164Z"
+    }
+  ],
+  "launchVerified": {
+    "sourceMatches": true,
+    "buildManifestMatches": true,
+    "versionedEnvMatches": true,
+    "ownedPidsArgvAndStartMatch": true,
+    "minimalChildEnvironment": true
+  },
+  "mainHealthBefore": {
+    "api": 200,
+    "web": 200
+  },
+  "qaTableCounts": {
+    "public": 16,
+    "s4dLive": 18
+  },
+  "countsBefore": {
+    "tasks": 4,
+    "preparations": 3,
+    "personalChecks": 1,
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparation": 0,
+    "unsettledTaskCleanup": 0
+  },
+  "webStopped": true,
+  "countsAfterWeb": {
+    "tasks": 4,
+    "preparations": 3,
+    "personalChecks": 1,
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparation": 0,
+    "unsettledTaskCleanup": 0
+  },
+  "apiStopped": true,
+  "qaTablesPreserved": true,
+  "countsAfter": {
+    "tasks": 4,
+    "preparations": 3,
+    "personalChecks": 1,
+    "activeTasks": 0,
+    "pendingChecks": 0,
+    "unsettledPreparation": 0,
+    "unsettledTaskCleanup": 0
+  },
+  "mainHealthAfter": {
+    "api": 200,
+    "web": 200
+  },
+  "qaPortsAbsent": true,
+  "finishedAt": "2026-10-15T22:21:59.120Z"
+}

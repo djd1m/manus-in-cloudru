@@ -1,0 +1,38 @@
+{
+  "status": "QA62_STOP_FAILED",
+  "startedAt": "2026-10-15T22:21:19.129Z",
+  "sourceCommit": "62d9a9d91d989034816d57c057a50f31b4693cbf",
+  "schema": "s4d_liveqa_20261015",
+  "ownedQaPids": {
+    "api": 44156,
+    "web": 44175
+  },
+  "mainPids": {
+    "api": 84798,
+    "web": 84843
+  },
+  "pgPid": 66555,
+  "qaRowsPreserved": false,
+  "dbWrites": false,
+  "mainStopped": false,
+  "pgStopped": false,
+  "signals": [],
+  "launchVerified": {
+    "sourceMatches": true,
+    "buildManifestMatches": true,
+    "versionedEnvMatches": true,
+    "ownedPidsArgvAndStartMatch": true,
+    "minimalChildEnvironment": true
+  },
+  "mainHealthBefore": {
+    "api": 200,
+    "web": 200
+  },
+  "qaTableCounts": {
+    "public": 16,
+    "s4dLive": 18
+  },
+  "errorClass": "Error",
+  "safeReason": "QaProtectedTableSetIncomplete",
+  "finishedAt": "2026-10-15T22:21:20.268Z"
+}

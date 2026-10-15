@@ -1,26 +1,27 @@
 {
-  "recordedAt": "2026-10-15T12:29:20.915412+00:00",
-  "verificationObservedAt": "2026-10-15T12:26:17.611Z",
+  "recordedAt": "2026-10-15T22:31:15.399216+00:00",
+  "verificationObservedAt": "2026-10-15T22:28:21.956Z",
   "status": "ACTIVATED_VERIFIED",
-  "commit": "18612efbf064f2aff49850bd4048fc72d1c77390",
-  "tree": "aadb9976c9868c5272c35bac94896848fdf72b59",
-  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/18612efbf064f2aff49850bd4048fc72d1c77390",
-  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4c-18612efb.env",
-  "webDist": ".next-s4c-publish",
+  "commit": "5d838156ba617a7041f145603415e554a9a3250b",
+  "tree": "d36d4583e7c4a7913ac136ec5fdbf0c8cc6ea141",
+  "productOrigin": "62d9a9d91d989034816d57c057a50f31b4693cbf",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b",
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156.env",
+  "webDist": ".next-s4d-publish",
   "jobs": {
     "api": {
       "label": "ru.cloudmanus.api",
-      "pid": 84798,
+      "pid": 7347,
       "port": 4210,
       "url": "http://127.0.0.1:4210"
     },
     "web": {
       "label": "ru.cloudmanus.web",
-      "pid": 84843,
+      "pid": 7409,
       "port": 3210,
       "url": "http://127.0.0.1:3210"
     }
   },
-  "evidence": "features/operations/s4c-release-staging/CUTOVER-RECEIPT.json",
+  "evidence": "features/operations/s4d-release-staging/CUTOVER-RECEIPT.json",
   "metadataOnly": true
 }

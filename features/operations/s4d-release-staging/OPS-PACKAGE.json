@@ -1,0 +1,83 @@
+{
+  "status": "ACTIVATED_VERIFIED",
+  "preparedAt": "2026-10-15T21:54:38.376351+00:00",
+  "acceptedProductCommit": "62d9a9d91d989034816d57c057a50f31b4693cbf",
+  "publishedIntegrationCommit": "5d838156ba617a7041f145603415e554a9a3250b",
+  "currentRelease": "18612efbf064f2aff49850bd4048fc72d1c77390",
+  "currentConfig": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156.env",
+  "newHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "runtimes": [
+    "claude",
+    "codex",
+    "opencode",
+    "hermes"
+  ],
+  "hermesObservedCli": "Hermes Agent vunknown (2026.9.24)",
+  "newImageDigestInvented": false,
+  "stageGoRequired": "S4D_LIBRARY_STAGE_GO=1 plus actual S4D_PUBLISHED_SHA matching origin/master",
+  "cutoverGoRequired": "S4D_MAIN_CUTOVER_GO=1 plus actual S4D_PUBLISHED_SHA and reviewed staging receipt SHA256",
+  "migrationOrPgStop": false,
+  "dbRestore": false,
+  "providerCallsOrOwnerLogin": false,
+  "readinessSeed": false,
+  "dataProtection": "In-memory exact whole-table comparison: main manusru/public >=18; QA manusru_e2e/public >=16, s4d_liveqa_20261015 >=18, and all cross-schema web provider account policies/request receipts >=28 observed. Only table names/counts/equality booleans persisted. No ciphertext/key value/hash printed.",
+  "legacyException": "Only exact terminal failed lifecycle-v1/noSID/not_started ef04c6d1-7442-457f-8b67-1bad28ed0e81, never mutated",
+  "rollback": "Code/config only before web exposure and only if whole data/ledger remain equal and no work. No automatic rollback/DB restore after new writes.",
+  "allExistingPolicyAndCryptoPreserved": true,
+  "assetIdentityEffect": "Refresh all4 operator revisions/current helper; existing personal readiness may stale naturally, never bypass orseed.",
+  "scripts": {
+    "/tmp/manus-s4d-stage-library.mjs": "998f8d0ed51b2f8300dd5d75f408d05d0fdb2b29183fccdefcef7cd44fe08ad7",
+    "/tmp/manus-s4d-stage-plists.py": "59bb337de1504e6cf78ea405c87f4a277ae103f752fdfa2647070a0f4cfffc72",
+    "/tmp/manus-s4d-code-cutover.mjs": "d9672fa863c9664d03e6aa3a6655a78472b241a934dcc3568f6d3e50330e4185"
+  },
+  "checks": "node --check for both JS scripts and Python AST parse; no release/stage/cutover execution",
+  "executed": true,
+  "qaDataProtection": "Union of all QA/public tables, all actual S4d live QA tables, and dynamically discovered two web-ledger tables across every QA schema. Fresh observed 16 public, 18 S4d, 28 schema-qualified ledger tables; full union is compared after drain, after API start, at final readback and before any pretraffic rollback.",
+  "processIdentity": "Fresh LaunchAgent PID, process start time, cwd, config reference, exact old/candidate plist identity, loopback listener; same new PID/start at 20-second readback.",
+  "publishedMasterBoundAtStageAndCutover": true,
+  "runbook": "/tmp/manus-s4d-main-release-runbook.md",
+  "runbookSha256": "ba38e1d367513253a49c08550b76ca0e87e9386f9692a6340b69e26114e65d52",
+  "reviewHistory": {
+    "previousPackage": "/tmp/manus-s4d-main-release-package.review1.json",
+    "previousPackageSha256": "e3a086546d634ed46fa56dd073b2975cb13d7a2cefb4de877dfc36e232758253",
+    "previousCutoverScript": "/tmp/manus-s4d-code-cutover.review1.mjs",
+    "previousCutoverScriptSha256": "783a4ff2f1842d263721eef5256eb9f6168f34eccf5d47a489c833a5e547b01a",
+    "correctedGap": "Previous QA snapshot covered manusru_e2e/public only; actual S4d native QA rows are in manusru_e2e/s4d_liveqa_20261015."
+  },
+  "qaStopReceipt": "/tmp/manus-s4d-qa62-stop-attempt2.json",
+  "qaStopCorrection": "First no-signal stop attempt retained: prior QA/public >=22 assumption confused public tables with cross-schema ledgers. QA stopped with actual public16 + S4d18 whole-table equality and quiet work; broader cross-schema ledger union remains protected by cutover.",
+  "publishedIntegrationTree": "d36d4583e7c4a7913ac136ec5fdbf0c8cc6ea141",
+  "stageReceipt": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/STAGING-RECEIPT.json",
+  "stageReceiptSha256": "ea686e21a6f8a820714f904e11364be5f8fb74619c4d279c0fb9aa5fb7412330",
+  "stagedRelease": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b",
+  "stageStatus": "STAGED_NOT_ACTIVATED",
+  "crossSchemaLedgerInventory": {
+    "tableCount": 28,
+    "tableNamesRecordedInCutoverReceipt": true,
+    "s5aLiveIncluded": true,
+    "source": "Read-only dynamic enumeration of manusru_e2e on 2026-10-16"
+  },
+  "cutoverReceipt": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/CUTOVER-RECEIPT.json",
+  "cutoverReceiptSha256": "e4c792a35cdc43bad967d31567f11a2fd9c5355246538b5ee6f2b3725ae04570",
+  "cutoverFinishedAt": "2026-10-15T22:28:21.956Z",
+  "activeMainPids": {
+    "api": 7347,
+    "web": 7409
+  },
+  "mainStatus": "ACTIVATED_VERIFIED",
+  "actualProtectedCounts": {
+    "mainPublic": 18,
+    "qaPublic": 16,
+    "qaS4dLive": 18,
+    "qaCrossSchemaLedgers": 28,
+    "qaUnionTables": 60
+  },
+  "actualDataEqualities": {
+    "main": true,
+    "qaUnion": true,
+    "migrations": true,
+    "quiet": true
+  },
+  "independentReview": "/tmp/manus-s4d-final-cutover-review.md",
+  "independentReviewDisposition": "SCOPED_GO_NO_BLOCKING_FINDINGS"
+}

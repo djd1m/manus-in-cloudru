@@ -1,0 +1,9 @@
+# S4d immutable release staging
+
+The accepted Hermes product source is `62d9a9d91d989034816d57c057a50f31b4693cbf`. The integrated source was published as `5d838156ba617a7041f145603415e554a9a3250b`, tree `d36d4583e7c4a7913ac136ec5fdbf0c8cc6ea141`, on both remote branches. [PUBLICATION.json](PUBLICATION.json) records that publication before activation.
+
+The published object was exported to `/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b`. Exact-lock install, Prisma generation and DB/shared/sandbox/API/web builds all passed. All 1275 tracked blobs were verified before and after build. The source and built helper both match SHA-256 `08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe`; the MCP bundle remained unchanged. Web output is `.next-s4d-publish` for the existing main ports 4210/3210.
+
+Four compiled runtime descriptors passed validation. They retain the observed template/build selectors and a null image digest. Hermes CLI provenance remains the literal `Hermes Agent vunknown (2026.9.24)`; staging did not establish a full image attestation. Ordinary sandbox network options remained allowOut `37.44.197.215/32` and `8.8.8.8/32`, denyOut `0.0.0.0/0`, public traffic false. Protected config fields, the previous config, and installed jobs compared unchanged during staging. The new config and assets were created privately with mode 0600. No DB connection, migration, provider call, key import or user key read was made by staging.
+
+[STAGING-RECEIPT.json](STAGING-RECEIPT.json) is copied byte-for-byte from Library and intentionally says `STAGED_NOT_ACTIVATED`; activation is proved separately by [CUTOVER-RECEIPT.json](CUTOVER-RECEIPT.json). The independently reviewed stage and candidate-plist bindings are recorded in [FINAL-CUTOVER-REVIEW.md](FINAL-CUTOVER-REVIEW.md), and script/receipt hashes in [OPS-SCRIPTS.json](OPS-SCRIPTS.json).

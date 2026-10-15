@@ -1,0 +1,14 @@
+{
+  "localIntegrationCommit": "a1fd599134ed1d94da6c9bac0ef8e7cfe503fb59",
+  "publishedCommit": "5d838156ba617a7041f145603415e554a9a3250b",
+  "tree": "d36d4583e7c4a7913ac136ec5fdbf0c8cc6ea141",
+  "productOrigin": "62d9a9d91d989034816d57c057a50f31b4693cbf",
+  "expectedRemoteBefore": "2ac8523d48094f322b828c26a79c3ac95a12ff19",
+  "status": "PUBLISHED_VERIFIED",
+  "atomicBranches": [
+    "master",
+    "manus/runtime-harness-a-base"
+  ],
+  "remoteReadbackMatches": true,
+  "mainActivationClaimed": false
+}

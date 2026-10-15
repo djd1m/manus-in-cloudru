@@ -1,0 +1,147 @@
+{
+  "publishedCommit": "5d838156ba617a7041f145603415e554a9a3250b",
+  "publishedTree": "d36d4583e7c4a7913ac136ec5fdbf0c8cc6ea141",
+  "releasePath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b",
+  "configFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156.env",
+  "opsPath": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156",
+  "webDist": ".next-s4d-publish",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "stageOnly": true,
+  "mainActivated": false,
+  "dbConnected": false,
+  "migrationApplied": false,
+  "providerCalls": 0,
+  "fmUserKeyRead": false,
+  "providerKeyImported": false,
+  "builds": [
+    {
+      "command": "npm ci --include=dev --ignore-scripts --no-audit --no-fund",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/ci---include=dev---ignore-scripts---no-audit---no-fund.log"
+    },
+    {
+      "command": "npm run db:generate",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/run-db-generate.log"
+    },
+    {
+      "command": "npm run build:db",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/run-build-db.log"
+    },
+    {
+      "command": "npm run build:shared",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/run-build-shared.log"
+    },
+    {
+      "command": "npm run build:sandbox",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/run-build-sandbox.log"
+    },
+    {
+      "command": "npm run build:api",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/run-build-api.log"
+    },
+    {
+      "command": "npm run build:web",
+      "exitCode": 0,
+      "log": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/staging-ops/s4d-5d838156/run-build-web.log"
+    }
+  ],
+  "assets": [
+    {
+      "runtime": "claude",
+      "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156-claude.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "main-5d838156-claude",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    },
+    {
+      "runtime": "codex",
+      "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156-codex.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "main-5d838156-codex",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    },
+    {
+      "runtime": "opencode",
+      "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156-opencode.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "dh2mglhusjqfaestfibe",
+      "expectedBuildId": "b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "operatorAssetRevision": "main-5d838156-opencode",
+      "cliVersion": "1.18.35",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    },
+    {
+      "runtime": "hermes",
+      "path": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156-hermes.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "1waf6l4nk5uafh51opiy",
+      "expectedBuildId": "87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "operatorAssetRevision": "main-5d838156-hermes",
+      "cliVersion": "Hermes Agent vunknown (2026.9.24)",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    }
+  ],
+  "exportedBlobsVerified": 1275,
+  "protectedConfigFieldsEqual": true,
+  "finalTrackedBlobsVerified": 1275,
+  "distHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "guestMcpBundleSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+  "oldAcceptedMcpBundleSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+  "mcpBundleUnchanged": true,
+  "compiledAssetsValid": {
+    "claude": true,
+    "codex": true,
+    "opencode": true,
+    "hermes": true
+  },
+  "effectiveOrdinaryFactoryNetwork": {
+    "allowOut": [
+      "37.44.197.215/32",
+      "8.8.8.8/32"
+    ],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "symlinksAudited": 43,
+  "candidatePlistSha256": {
+    "api": "2cf8f6240a8d35e8fae677ba6317815c383db6f46a8de657212dd2ad53da4d85",
+    "web": "8f064eef1db21b4fad22c5be776d9251ac9934b737ba6a5a709f6f0a97edd74e"
+  },
+  "installedJobsUnchanged": true,
+  "oldConfigUnchanged": true,
+  "assetProvenance": "Existing operator-observed image/build facts; no fresh image/control attestation or invented image digest",
+  "status": "STAGED_NOT_ACTIVATED"
+}
