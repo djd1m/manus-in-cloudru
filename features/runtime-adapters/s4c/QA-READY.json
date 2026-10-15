@@ -1,0 +1,40 @@
+{
+  "commit": "06f8cc57a1c909cc5b5ca8466cacb07572975a73",
+  "productBuildCommit": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+  "productSourceUnchanged": true,
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "apiPid": 61158,
+  "webPid": 61159,
+  "envFile": "/tmp/cloudru-manus-s4c-final-review/.env.live-qa",
+  "schema": "s4c_liveqa_20261015",
+  "emptyBefore": {
+    "users": 0,
+    "tasks": 0,
+    "checks": 0,
+    "preparations": 0,
+    "webReceipts": 0
+  },
+  "servicesOnly": true,
+  "driverStillBlocked": true,
+  "providerCalls": 0,
+  "api": {
+    "port": 4230,
+    "pid": 61158,
+    "httpStatus": 200,
+    "cwdVerified": true,
+    "environmentFromBoundFile": true
+  },
+  "web": {
+    "port": 3230,
+    "pid": 61159,
+    "httpStatus": 200,
+    "cwdVerified": true,
+    "environmentFromBoundFile": true
+  },
+  "loginPage": {
+    "emailVisible": true,
+    "passwordVisible": true,
+    "authenticated": false
+  },
+  "status": "READY_NO_LIVE_RUN"
+}

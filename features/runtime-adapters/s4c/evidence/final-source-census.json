@@ -1,0 +1,97 @@
+{
+  "head": "06f8cc57a1c909cc5b5ca8466cacb07572975a73",
+  "base": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "files": 219,
+  "sourceFingerprint": "411b9bf2bd28d8fe11d5b3cbb028d57d315d1a00261aea1e81b3ad065d5132ed",
+  "newDefinitions": [
+    {
+      "name": "shellQuote",
+      "path": "packages/sandbox/src/harness-source-staging.ts"
+    },
+    {
+      "name": "OpenCodeStreamState",
+      "path": "packages/sandbox/src/opencode-event-parser.ts"
+    },
+    {
+      "name": "newOpenCodeStreamState",
+      "path": "packages/sandbox/src/opencode-event-parser.ts"
+    },
+    {
+      "name": "parseOpenCodeStreamJson",
+      "path": "packages/sandbox/src/opencode-event-parser.ts"
+    },
+    {
+      "name": "openCodeInstructionCheckCommand",
+      "path": "packages/sandbox/src/opencode-instructions.ts"
+    },
+    {
+      "name": "inspectOpenCodeInstructions",
+      "path": "packages/sandbox/src/opencode-instructions.ts"
+    },
+    {
+      "name": "validateOpenCodeProfile",
+      "path": "packages/sandbox/src/opencode-profile-guard.ts"
+    },
+    {
+      "name": "guardOpenCodeProfile",
+      "path": "packages/sandbox/src/opencode-profile-guard.ts"
+    },
+    {
+      "name": "opencodeCommandEnv",
+      "path": "packages/sandbox/src/opencode-runtime-adapter.ts"
+    },
+    {
+      "name": "observeOpenCodeExecutable",
+      "path": "packages/sandbox/src/opencode-runtime-adapter.ts"
+    },
+    {
+      "name": "opencodeArgv",
+      "path": "packages/sandbox/src/opencode-runtime-adapter.ts"
+    },
+    {
+      "name": "scanOpenCodeSkillRoots",
+      "path": "packages/sandbox/src/opencode-runtime-adapter.ts"
+    },
+    {
+      "name": "guardOpenCodeSkillRoots",
+      "path": "packages/sandbox/src/opencode-runtime-adapter.ts"
+    },
+    {
+      "name": "stageOpenCodeSelectedSkill",
+      "path": "packages/sandbox/src/opencode-runtime-adapter.ts"
+    },
+    {
+      "name": "OPENCODE_ADAPTER_VERSION",
+      "path": "packages/shared/src/opencode-execution-contracts.ts"
+    },
+    {
+      "name": "OPENCODE_PARSER_VERSION",
+      "path": "packages/shared/src/opencode-execution-contracts.ts"
+    },
+    {
+      "name": "OPENCODE_OUTPUT_TOKEN_BUDGET",
+      "path": "packages/shared/src/opencode-execution-contracts.ts"
+    },
+    {
+      "name": "ExecutionSnapshotV6Schema",
+      "path": "packages/shared/src/opencode-execution-contracts.ts"
+    }
+  ],
+  "newModules": [
+    "apps/api/src/__tests__/opencode-runtime-db.test.ts",
+    "apps/api/src/__tests__/opencode-runtime-identity.test.ts",
+    "e2e/opencode-runtime.spec.ts",
+    "packages/sandbox/src/__tests__/opencode-event-parser.test.ts",
+    "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts",
+    "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts",
+    "packages/sandbox/src/opencode-event-parser.ts",
+    "packages/sandbox/src/opencode-instructions.ts",
+    "packages/sandbox/src/opencode-profile-guard.ts",
+    "packages/sandbox/src/opencode-runtime-adapter.ts",
+    "packages/shared/src/opencode-execution-contracts.ts"
+  ],
+  "collisions": [],
+  "moduleCollisions": [],
+  "method": "Installed harness-core exportedNamesIn plus TypeScript AST direct-declaration classification on actual tracked source; aliases/reexports additionally checked by successful TypeScript builds. Not native dz K1 PASS; native layout limitation remains.",
+  "status": "PASS"
+}

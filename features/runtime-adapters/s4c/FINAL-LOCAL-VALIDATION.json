@@ -1,0 +1,151 @@
+{
+  "snapshotIdPrefix": "25befa62",
+  "baseCommit": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "finalCommit": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+  "testSchema": "s4c_final_tests_20261015",
+  "connectionLimit": 2,
+  "apiAndSandboxMaxWorkers": 2,
+  "independentDependencies": true,
+  "realProviderOrE2bCalls": 0,
+  "gates": [
+    {
+      "command": "npm ci --include=dev --ignore-scripts --no-audit --no-fund",
+      "gate": "dependencies",
+      "exitCode": 0,
+      "durationSeconds": 10.3,
+      "log": "/tmp/manus-s4c-final-gates/dependencies.log"
+    },
+    {
+      "command": "npm run db:generate",
+      "gate": "db:generate",
+      "exitCode": 0,
+      "durationSeconds": 3.5,
+      "log": "/tmp/manus-s4c-final-gates/db-generate.log"
+    },
+    {
+      "command": "npm run build:db",
+      "gate": "build:db",
+      "exitCode": 0,
+      "durationSeconds": 1.9,
+      "log": "/tmp/manus-s4c-final-gates/build-db.log"
+    },
+    {
+      "command": "npm run build:shared",
+      "gate": "build:shared",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "log": "/tmp/manus-s4c-final-gates/build-shared.log"
+    },
+    {
+      "command": "npm run build:sandbox",
+      "gate": "build:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 2.1,
+      "log": "/tmp/manus-s4c-final-gates/build-sandbox.log"
+    },
+    {
+      "command": "npm run db:migrate",
+      "gate": "db:migrate",
+      "exitCode": 0,
+      "durationSeconds": 1.3,
+      "log": "/tmp/manus-s4c-final-gates/db-migrate.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "gate": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 14.8,
+      "log": "/tmp/manus-s4c-final-gates/typecheck.log"
+    },
+    {
+      "command": "npm run build:api",
+      "gate": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "log": "/tmp/manus-s4c-final-gates/build-api.log"
+    },
+    {
+      "command": "npm run test:sandbox",
+      "gate": "test:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 18.8,
+      "log": "/tmp/manus-s4c-final-gates/test-sandbox.log",
+      "testSummaries": [
+        "228 passed (228)"
+      ]
+    },
+    {
+      "command": "npm run build:web",
+      "gate": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 13,
+      "log": "/tmp/manus-s4c-final-gates/build-web.log"
+    },
+    {
+      "command": "npm run test:e2e:opencode",
+      "gate": "test:e2e:opencode",
+      "exitCode": 1,
+      "durationSeconds": 41.9,
+      "log": "/tmp/manus-s4c-final-gates/test-e2e-opencode.log",
+      "browserSummary": [
+        "1 failed",
+        "1 passed (35.2s)"
+      ],
+      "artifactsDirectory": "/tmp/manus-s4c-final-gates/test-e2e-opencode-artifacts"
+    },
+    {
+      "command": "npm run test:e2e:mcp",
+      "gate": "test:e2e:mcp",
+      "exitCode": 0,
+      "durationSeconds": 24.8,
+      "log": "/tmp/manus-s4c-final-gates/test-e2e-mcp.log",
+      "browserSummary": [
+        "1 passed (17.7s)"
+      ],
+      "artifactsDirectory": "/tmp/manus-s4c-final-gates/test-e2e-mcp-artifacts"
+    }
+  ],
+  "status": "FAILED_STALE_READINESS_BROWSER_CASE",
+  "sourceVerification": {
+    "head": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+    "trackedDiffAgainstHeadEmpty": true,
+    "knownGeneratedOutputsRestored": true
+  },
+  "lineage": {
+    "receipt": "features/runtime-adapters/s4c/REPAIR-LOCAL-VALIDATION.json",
+    "snapshot": "3438143a",
+    "publishedEquivalentPrefix": "9f3a0795",
+    "unchangedGateEvidence": {
+      "apiPassed": 292,
+      "realDbPassed": 62,
+      "webPassed": 29,
+      "mcpUnitPassed": 31,
+      "defaultBrowserPassed": 19,
+      "defaultBrowserSkipped": 6,
+      "preparationBrowserPassed": 1,
+      "personalLocalBrowserPassed": 1,
+      "codexBrowserPassed": 1
+    },
+    "actualChangedFiles": [
+      "e2e/fixture-server.ts",
+      "e2e/opencode-runtime.spec.ts",
+      "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts",
+      "packages/sandbox/src/opencode-runtime-adapter.ts"
+    ],
+    "qualification": "Prior results are historical lineage, not rerun on final head. Changed adapter covered by full sandbox and positive OpenCode flow; shared fixture by OpenCode and MCP browser. Integrated docsrecord remains separate."
+  },
+  "failure": {
+    "location": "e2e/opencode-runtime.spec.ts:194",
+    "expected": "launch disabled after external FM settings change and page.bringToFront",
+    "actual": "launch remains enabled after 12000ms",
+    "positiveOpenCodeFlowPassed": true,
+    "traceRetained": true,
+    "traceObservation": {
+      "settingsPutMonotonicMs": 23084.544,
+      "bringToFrontMonotonicMs": 23119.793,
+      "taskPageRuntimeSettingsRequestsAfterBringToFront": 0
+    },
+    "sourceObservation": "task-create-dialog.tsx:86-88 listens to document visibilitychange only; no window focus refresh",
+    "limit": "Trace does not establish that visibilitychange fired. No retry or product fix; do not infer API admission failure from stale client state."
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "s4c-live-qa/1",
+  "codeSha": "06f8cc57a1c909cc5b5ca8466cacb07572975a73",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "operatorAssetRevision": "s4c-qa-1590806-opencode",
+  "contractStatus": "Reviewed06f source; actual owned listeners and environment bound; no live authorization executed",
+  "nativeModelRequestCount": "Not observed at HTTP boundary",
+  "startedAt": "2026-10-15T02:08:19.385Z",
+  "scope": "OpenCode personal probe, selected reference/multi-skill recipe task and cancellation",
+  "checks": [
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_personal-check-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [],
+  "fmTaskAdmissions": 1,
+  "preparationAdmissions": 0,
+  "rawPromptsStored": false,
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "browser-registration",
+      "at": "2026-10-15T02:08:19.386Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-15T02:08:20.349Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-15T02:08:20.590Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-15T02:08:20.716Z"
+    }
+  ],
+  "qaUserId": "804df796-a731-4409-823c-2e48aae4e671",
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "personal-check-settle",
+  "failedCheck": "personal_probe_completed48",
+  "qaDataPreserved": true,
+  "finalCleanup": [
+    {
+      "sandboxId": "iusfk9ovotdcmdhmbdmxu",
+      "httpStatus": 404
+    }
+  ],
+  "reconciledOwnedTaskAdmissions": 1,
+  "admissionAcknowledgementGap": false,
+  "unresolvedOwnedIds": [],
+  "lateUnconfirmedSandboxIds": [],
+  "unresolvedOwnedCount": 0,
+  "allOwnedAbsent": true,
+  "completedAt": "2026-10-15T02:08:28.440Z",
+  "failureReadback": [
+    {
+      "taskId": "a0152f45-ff32-46b4-99b7-ff53af7e9a39",
+      "status": "failed",
+      "cleanupState": "confirmed",
+      "sandboxId": "iusfk9ovotdcmdhmbdmxu",
+      "snapshotSchema": 6,
+      "runtimeId": "opencode",
+      "artifactSizes": [],
+      "eventTypes": [
+        "error",
+        "error"
+      ],
+      "safeErrors": [
+        {
+          "keys": [
+            "code",
+            "partId",
+            "message",
+            "messageId",
+            "sessionId"
+          ],
+          "code": "AGENT_ERROR"
+        },
+        {
+          "keys": [
+            "code",
+            "message"
+          ],
+          "code": "AGENT_EXIT_FAILED"
+        }
+      ]
+    }
+  ],
+  "nativeErrorClassification": [
+    {
+      "code": "AGENT_ERROR",
+      "messageBytes": 14,
+      "matchedCategories": [],
+      "knownErrorNames": []
+    },
+    {
+      "code": "AGENT_EXIT_FAILED",
+      "messageBytes": 46,
+      "matchedCategories": [],
+      "knownErrorNames": []
+    }
+  ],
+  "safeApiDiagnostics": [
+    {
+      "runtime": "opencode",
+      "phase": "native-dispatch/wait",
+      "code": "AGENT_EXIT_FAILED",
+      "exceptionClass": "sandbox-error",
+      "reason": "other",
+      "causeCode": "unknown"
+    }
+  ],
+  "contractStatusScope": "contractStatus is pre-run binding text; subsequent root LIVE GO authorized this bounded run"
+}

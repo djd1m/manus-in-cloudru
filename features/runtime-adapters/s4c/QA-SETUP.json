@@ -1,0 +1,134 @@
+{
+  "sourceCommit": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+  "finalCommitBinding": false,
+  "scope": "QA configuration/schema/build preparation only; no services or provider calls",
+  "schema": "s4c_liveqa_20261015",
+  "ports": {
+    "api": 4230,
+    "web": 3230,
+    "freeBefore": true,
+    "freeAfter": true
+  },
+  "envFile": "/tmp/cloudru-manus-s4c-final-review/.env.live-qa",
+  "envMode": "0600",
+  "webEnabled": false,
+  "tinyfishCredentialIncluded": false,
+  "fmCredentialRead": false,
+  "servicesStarted": false,
+  "sourceHelperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "distHelperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "assets": [
+    {
+      "runtime": "claude",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "s4c-qa-1590806-claude",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+      "imageDigest": null,
+      "path": "/tmp/manus-s4c-qa-setup/assets/claude.json"
+    },
+    {
+      "runtime": "codex",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "s4c-qa-1590806-codex",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+      "imageDigest": null,
+      "path": "/tmp/manus-s4c-qa-setup/assets/codex.json"
+    },
+    {
+      "runtime": "opencode",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "dh2mglhusjqfaestfibe",
+      "expectedBuildId": "b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "operatorAssetRevision": "s4c-qa-1590806-opencode",
+      "cliVersion": "1.18.35",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+      "imageDigest": null,
+      "path": "/tmp/manus-s4c-qa-setup/assets/opencode.json"
+    }
+  ],
+  "assetProvenance": "Historical observed inventory 2026-10-12; no current E2B control call or immutable attestation",
+  "gates": [
+    {
+      "name": "db:migrate",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-qa-setup/db-migrate.log"
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-qa-setup/build-api.log"
+    },
+    {
+      "name": "build:web",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4c-qa-setup/build-web.log"
+    }
+  ],
+  "migrations": [
+    {
+      "migration_name": "20260218000000_init"
+    },
+    {
+      "migration_name": "20260218100000_add_sessions"
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event"
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts"
+    },
+    {
+      "migration_name": "202610120001_runtime_harness"
+    },
+    {
+      "migration_name": "202610120002_harness_sources"
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode"
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation"
+    },
+    {
+      "migration_name": "202610130001_personal_runtime"
+    },
+    {
+      "migration_name": "202610150001_web_capability"
+    }
+  ],
+  "emptyQa": {
+    "users": 0,
+    "tasks": 0,
+    "personalChecks": 0,
+    "preparation": 0,
+    "webReceipts": 0
+  },
+  "status": "STAGED_NOT_STARTED",
+  "compiledAssetConfigValid": {
+    "claude": true,
+    "codex": true,
+    "opencode": true
+  },
+  "preparationNotes": [
+    "Initial staging script stopped before env/schema creation because inventory names Claude as claude-code; mapping corrected.",
+    "No current E2B control lookup; inventory evidence is historical observed-build only."
+  ]
+}

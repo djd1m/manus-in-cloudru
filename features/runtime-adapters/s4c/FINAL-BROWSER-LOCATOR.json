@@ -1,0 +1,22 @@
+{
+  "commit": "06f8cc57a1c909cc5b5ca8466cacb07572975a73",
+  "parent": "35328e445bac0c913ac36ed040499a82ce0b27c3",
+  "delta": "Only alert-filter and exact-text locator changes; product/build lineage unchanged",
+  "command": "npm run test:e2e:opencode",
+  "testSchema": "s4c_final_tests_20261015",
+  "connectionLimit": 2,
+  "exitCode": 0,
+  "durationSeconds": 32.9,
+  "summary": [
+    "\n  2 passed (25.8s)\n"
+  ],
+  "log": "/tmp/manus-s4c-final-browser-locator.log",
+  "artifacts": "/tmp/manus-s4c-final-browser-locator-artifacts",
+  "trackedSourceClean": true,
+  "liveQaTouched": false,
+  "services4230Started": false,
+  "providerCalls": 0,
+  "preparedBindingFile": "/tmp/manus-s4c-live-binding.json",
+  "bindingState": "SOURCE_BOUND_SERVICES_NOT_STARTED",
+  "driverDraftStopRetained": true
+}

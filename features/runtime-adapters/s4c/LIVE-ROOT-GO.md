@@ -1,0 +1,9 @@
+# Bounded S4c native QA authorization
+
+Root authorized execution after delivered06f8cc57a1c909cc5b5ca8466cacb07572975a73, independent source/fixture review, recorded local gate lineage and both final OpenCode browser cases passing. Actual-source census found18 newly exported direct declarations without collisions; native dz K1 layout limitation remains separately NOT ESTABLISHED.
+
+Use the reviewed operational driver and private binding `/tmp/manus-s4c-live-binding.json`: QA schema`s4c_liveqa_20261015`, API4230/PID61158, web3230/PID61159, unchanged product builds from1590806 and actual source/dist helpera7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d. Main54c314 and S5 ledgers are outside mutation scope. Operator asset revision names retain their setup provenance; no fabricated immutable-image digest.
+
+Budget: at most3 FM task admissions (personal48nonce, selected skill/reference/recipe artifact, cancellation) plus1 keyless preparation validation, sequential. Model MiniMaxAI/MiniMax-M2.5; context196608/output32000 service policy. No TinyFish, native web, additional model, new VM/image/egress or automatic retries. Read approved dedicated FM key in-process only, after bound service/listener checks. No raw keys/prompts/provider streams in receipts.
+
+Driver design corrections were independently re-reviewed: listener-to-PID binding, cleanup always fails on uncertainty, actual native-written cancellation marker, visible argument-repair refusal, awaited exact default mutation and clean committed source checks. Root permits only removing the draft stop and reflecting actual binding status before execution, with TLS verification enabled. Stop dependent admissions at first meaningful failure; retain every attempt and verify owned resources absent. New attempts require a new bounded root decision, not silent budget reset. This document is authorization, not a live PASS.

@@ -1,0 +1,16 @@
+{
+  "taskId": "ba3049bb-b623-4d81-a8ba-d9ae89dd9ebc",
+  "turnId": "turn-6751b518-df59-4722-a757-cbd323450f52",
+  "status": "succeeded",
+  "outcome": "delivered",
+  "mergeRequest": "https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp/-/merge_requests/9",
+  "commit": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+  "base": "54c314153aad95b701f4da16190f285ffebb88cc",
+  "files": 55,
+  "fixtureOnlyDeltaFrom": "84e3d46dcf38b76008c7d8f9f2ed290a4a820b78",
+  "capturedSnapshot": "25befa62-20d2-5eba-8006-6c09aa49f72f",
+  "modelRouting": "gpt-6-sol",
+  "independentReview": "Astra scoped source/design GO; local execution and live gates remain separate",
+  "helperSha256": "a7b3a626126c889324b99865c9038896ccb337ab83bb2a07225b9f19cadb356d",
+  "limits": "Tool justification retains stage-local uncommitted prose; actual fetched Git commit above establishes published source. No S4c live acceptance or main activation claimed."
+}

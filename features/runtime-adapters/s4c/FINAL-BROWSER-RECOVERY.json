@@ -1,0 +1,34 @@
+{
+  "commit": "35328e445bac0c913ac36ed040499a82ce0b27c3",
+  "parent": "1590806d80f062677bb9a1bd7fd6330f5355acf9",
+  "delta": "Only OpenCode browser test, 19 added lines; product/build lineage unchanged",
+  "command": "npm run test:e2e:opencode",
+  "testSchema": "s4c_final_tests_20261015",
+  "connectionLimit": 2,
+  "exitCode": 1,
+  "durationSeconds": 29.6,
+  "summary": [
+    "\n  1 failed",
+    "  1 passed (22.2s)\n"
+  ],
+  "log": "/tmp/manus-s4c-final-browser-recovery.log",
+  "artifacts": "/tmp/manus-s4c-final-browser-recovery-artifacts",
+  "trackedSourceClean": true,
+  "liveQaTouched": false,
+  "services4230Started": false,
+  "providerCalls": 0,
+  "failure": {
+    "location": "e2e/opencode-runtime.spec.ts:203",
+    "class": "Playwright strict locator violation",
+    "locator": "getByRole(alert)",
+    "matchCount": 2,
+    "matches": [
+      "intended error paragraph containing expected Russian readiness text",
+      "Next.js route announcer div"
+    ],
+    "runtimeSettingsRefreshStatus": 200,
+    "expectedProductErrorActuallyPresent": true,
+    "classification": "test locator ambiguity; remainder of stale/recheck scenario not completed",
+    "noLocalFixOrRetry": true
+  }
+}
