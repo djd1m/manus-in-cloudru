@@ -1,0 +1,40 @@
+{
+  "validationId": "9fd624dd-bd10-4f49-a2c9-fd1ec8110ca6",
+  "revisionId": "43df66c4-f816-4966-8e38-26543bdea9a9",
+  "status": "failed",
+  "currentStep": 2,
+  "exitCode": 1,
+  "cleanupState": "confirmed",
+  "sandboxId": "ig2h7k5mec2j6qyp5htob",
+  "logBytes": 141,
+  "logTruncated": false,
+  "safeStack": [
+    "Traceback (most recent call last):",
+    "  File \"<stdin>\", line 1, in <module>",
+    "ModuleNotFoundError: No module named 'yaml'"
+  ],
+  "npmSuccessMention": true,
+  "npmErrorMention": false,
+  "keylessMarkerPresent": false,
+  "readOnly": true,
+  "rawLogRetained": false,
+  "storedRecipeStepCount": 3,
+  "storedThirdStepPythonFirstLine": "import os,json,pathlib,yaml",
+  "storedThirdStepUsesHermesVenv": true,
+  "wrapperAlsoImportsYaml": true,
+  "phase": "third_recipe_step_python_import",
+  "classification": "QA fixture requires PyYAML that is absent from invoked Hermes venv; no product-helper failure established",
+  "sourceEvidence": [
+    {
+      "path": "e2b-template/configure.py:51",
+      "fact": "managed config.yaml is written with json.dumps"
+    },
+    {
+      "path": "packages/sandbox/assets/harness-prepare.py:110",
+      "fact": "Hermes managed config is loaded with json.loads and rewritten with json.dumps"
+    }
+  ],
+  "scope": "Read-only retained own QA log/recipe diagnosis; no retry, key read, env/service/product change or new resources",
+  "originalFailurePreserved": true,
+  "partialAcceptance": "Personal exact48 native proof passed; full Hermes slice not accepted"
+}

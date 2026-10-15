@@ -1,0 +1,280 @@
+{
+  "schema": "s4d-live-qa/1",
+  "codeSha": "2ceedf059cab09156962e959cee8807183fa74ac",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "operatorAssetRevision": "s4d-qa-2ceedf05-hermes",
+  "contractStatus": "Source/local20gates and final OPS AstraGO accepted; root authorized run1 max3 total S4d FM admissions and1 keyless preparation; root executes after fresh guards",
+  "nativeModelRequestCount": "Not observed at HTTP boundary",
+  "startedAt": "2026-10-15T16:05:26.392Z",
+  "scope": "Hermes personal probe, selected reference/multi-skill recipe task and cancellation",
+  "checks": [
+    {
+      "name": "anonymous_login_before_key",
+      "status": "PASS"
+    },
+    {
+      "name": "fresh_owner_baseline",
+      "status": "PASS"
+    },
+    {
+      "name": "key_field_cleared",
+      "status": "PASS"
+    },
+    {
+      "name": "enable_acknowledged",
+      "status": "PASS"
+    },
+    {
+      "name": "enabled_authoritative",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_personal-check-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "cumulative_fm_budget_before_start",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_probe_completed48",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_full_snapshot_binding",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_native_authority",
+      "status": "PASS"
+    },
+    {
+      "name": "personal_native_probe_command",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup_personal",
+      "status": "PASS"
+    },
+    {
+      "name": "hermes_personally_ready",
+      "status": "PASS"
+    },
+    {
+      "name": "manual_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "default_mutation_success",
+      "status": "PASS"
+    },
+    {
+      "name": "chosen_hermes_default",
+      "status": "PASS"
+    },
+    {
+      "name": "default_does_not_stale_check",
+      "status": "PASS"
+    },
+    {
+      "name": "global_default_preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_saved",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_owned_source_binding",
+      "status": "PASS"
+    },
+    {
+      "name": "budget_before_recipe-validation-admit",
+      "status": "PASS"
+    },
+    {
+      "name": "cumulative_preparation_budget_before_start",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_check_admitted",
+      "status": "PASS"
+    },
+    {
+      "name": "validation_exact_revision",
+      "status": "PASS"
+    },
+    {
+      "name": "recipe_preparation_pass",
+      "status": "FAIL"
+    }
+  ],
+  "resources": [
+    {
+      "kind": "personal",
+      "id": "2317646a-0df3-4aba-99a5-c176f2ffe416",
+      "sandboxId": "ipa26dyppq29qbezgulbx",
+      "status": "completed",
+      "cleanupState": "confirmed",
+      "httpStatus": 404
+    }
+  ],
+  "fmTaskAdmissions": 1,
+  "preparationAdmissions": 1,
+  "priorRunAccounting": {
+    "s4dAppAdmissions": 0,
+    "s4dPreparationAdmissions": 0,
+    "source": "Fresh dedicated schema0 task/preparation rows, no prior S4d live attempts; other-slice receipts retained separately"
+  },
+  "rawPromptsStored": false,
+  "launchProof": {
+    "sourceMatches": true,
+    "buildManifestMatches": true,
+    "versionedEnvMatches": true,
+    "ownedPidsArgvAndStartMatch": true,
+    "minimalChildEnvironment": true
+  },
+  "phase": "owned-cleanup",
+  "phases": [
+    {
+      "name": "anonymous-pre-key-health",
+      "at": "2026-10-15T16:05:26.393Z"
+    },
+    {
+      "name": "effective-factory-readback",
+      "at": "2026-10-15T16:05:27.238Z"
+    },
+    {
+      "name": "approved-key-load",
+      "at": "2026-10-15T16:05:27.558Z"
+    },
+    {
+      "name": "browser-registration",
+      "at": "2026-10-15T16:05:27.562Z"
+    },
+    {
+      "name": "fm-settings-save",
+      "at": "2026-10-15T16:05:28.193Z"
+    },
+    {
+      "name": "personal-check-admit",
+      "at": "2026-10-15T16:05:28.484Z"
+    },
+    {
+      "name": "personal-check-settle",
+      "at": "2026-10-15T16:05:28.524Z"
+    },
+    {
+      "name": "manual-default-preservation",
+      "at": "2026-10-15T16:05:53.839Z"
+    },
+    {
+      "name": "source-import",
+      "at": "2026-10-15T16:05:54.045Z"
+    },
+    {
+      "name": "recipe-editor",
+      "at": "2026-10-15T16:05:54.274Z"
+    },
+    {
+      "name": "recipe-validation-admit",
+      "at": "2026-10-15T16:05:54.443Z"
+    },
+    {
+      "name": "recipe-validation-settle",
+      "at": "2026-10-15T16:05:54.517Z"
+    }
+  ],
+  "factoryPolicy": {
+    "ordinaryFactoryNetwork": {
+      "allowOut": [
+        "37.44.197.215/32",
+        "8.8.8.8/32"
+      ],
+      "denyOut": [
+        "0.0.0.0/0"
+      ],
+      "allowPublicTraffic": false
+    },
+    "realSdkCalled": false,
+    "mode": "live",
+    "port": 4232
+  },
+  "qaUserId": "83cba7e5-8497-4ffc-aede-e9c4c2c8650f",
+  "admissionBaseline": {
+    "taskRows": 0,
+    "preparationRows": 0
+  },
+  "personalSnapshotChecks": {
+    "schema7": true,
+    "runtimeHermes": true,
+    "modelM25": true,
+    "context196608": true,
+    "purpose": true,
+    "noWeb": true,
+    "nativeDefaultOutput": true,
+    "fullBoundAsset": true,
+    "currentReadinessCheck": true
+  },
+  "personalNativeEvidence": {
+    "probeCommandObserved": true,
+    "missingIdsNotPaired": true,
+    "exact48NonceMatched": true,
+    "terminalTaskCompleted": true
+  },
+  "currentCheckId": "a6adff69-29bf-4258-b722-08f2e2ed4644",
+  "defaultBeforeTask": {
+    "userId": "83cba7e5-8497-4ffc-aede-e9c4c2c8650f",
+    "runtimeId": "claude",
+    "harnessId": "237f1628-a75c-4601-9322-b1e53025ad97",
+    "version": 2
+  },
+  "hermesDefaultBeforeTask": "a4cd6c6b-1c64-4ade-994e-3534df54cca7",
+  "harnessId": "c6566935-cb49-4c9f-808f-e145f7bd48d7",
+  "validatedRevisionId": "43df66c4-f816-4966-8e38-26543bdea9a9",
+  "preparation": {
+    "id": "9fd624dd-bd10-4f49-a2c9-fd1ec8110ca6",
+    "fingerprint": "2333c898144edefc227ed8602c14b816487a0c1a2257385cfbb359898dd2c2f7",
+    "status": "failed",
+    "currentStep": 2,
+    "exitCode": 1,
+    "keylessAssertionsObserved": false
+  },
+  "status": "FAIL",
+  "errorClass": "Error",
+  "failurePhase": "recipe-validation-settle",
+  "originalFailure": {
+    "phase": "recipe-validation-settle",
+    "errorClass": "Error"
+  },
+  "failedCheck": "recipe_preparation_pass",
+  "cumulativeS4dAppAdmissions": 1,
+  "cumulativeS4dPreparationAdmissions": 1,
+  "qaDataPreserved": true,
+  "finalCleanup": [
+    {
+      "sandboxId": "ipa26dyppq29qbezgulbx",
+      "httpStatus": 404
+    },
+    {
+      "sandboxId": "ig2h7k5mec2j6qyp5htob",
+      "httpStatus": 404
+    }
+  ],
+  "reconciledOwnedTaskAdmissions": 1,
+  "reconciledOwnedPreparationAdmissions": 1,
+  "admissionAcknowledgementGap": false,
+  "preparationAcknowledgementGap": false,
+  "cumulativeS4dAppAdmissionsReconciled": 1,
+  "cumulativeS4dPreparationAdmissionsReconciled": 1,
+  "authoritativeAdmissionAccounting": "Fresh-owner baseline plus persisted owned rows, including lost acknowledgements",
+  "unresolvedOwnedIds": [],
+  "lateUnconfirmedSandboxIds": [],
+  "unresolvedOwnedCount": 0,
+  "allOwnedAbsent": true,
+  "completedAt": "2026-10-15T16:05:59.175Z"
+}

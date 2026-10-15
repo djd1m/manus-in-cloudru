@@ -1,0 +1,198 @@
+{
+  "commit": "2ceedf059cab09156962e959cee8807183fa74ac",
+  "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "schema": "s4d_liveqa_20261015",
+  "envFile": "/tmp/manus-s4d-live-qa/config/qa-2ceedf05.env",
+  "privateRoot": "/tmp/manus-s4d-live-qa",
+  "privateLaunchReceipt": "/tmp/manus-s4d-live-qa/launch-private.json",
+  "buildManifestFile": "/tmp/manus-s4d-live-qa/build-manifest.json",
+  "assets": [
+    {
+      "runtime": "claude",
+      "path": "/tmp/manus-s4d-live-qa/config/claude-asset.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "vl6tbwio7zfyeksnlm7o",
+      "expectedBuildId": "ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "selector": "vl6tbwio7zfyeksnlm7o:build-ac94a5e3-ba21-44c5-a8c5-3a7795a58eda",
+      "operatorAssetRevision": "s4d-qa-2ceedf05-claude",
+      "cliVersion": "2.1.296",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    },
+    {
+      "runtime": "codex",
+      "path": "/tmp/manus-s4d-live-qa/config/codex-asset.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "l5mrgp74c7ezpkwtd1g9",
+      "expectedBuildId": "b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "selector": "l5mrgp74c7ezpkwtd1g9:build-b9f3b122-fdce-435e-b6cf-b905ac30af23",
+      "operatorAssetRevision": "s4d-qa-2ceedf05-codex",
+      "cliVersion": "0.162.1",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    },
+    {
+      "runtime": "opencode",
+      "path": "/tmp/manus-s4d-live-qa/config/opencode-asset.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "dh2mglhusjqfaestfibe",
+      "expectedBuildId": "b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "selector": "dh2mglhusjqfaestfibe:build-b4af1996-a5ed-4efa-98a5-1989428d6433",
+      "operatorAssetRevision": "s4d-qa-2ceedf05-opencode",
+      "cliVersion": "1.18.35",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    },
+    {
+      "runtime": "hermes",
+      "path": "/tmp/manus-s4d-live-qa/config/hermes-asset.json",
+      "identityKind": "operator-observed-build-v1",
+      "expectedTemplateId": "1waf6l4nk5uafh51opiy",
+      "expectedBuildId": "87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "selector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+      "operatorAssetRevision": "s4d-qa-2ceedf05-hermes",
+      "cliVersion": "Hermes Agent vunknown (2026.9.24)",
+      "profileSchemaVersion": 1,
+      "launcherSha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+      "configuratorSha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+      "helperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+      "imageDigest": null
+    }
+  ],
+  "webEnabled": false,
+  "tinyfishFieldsCopied": false,
+  "fmSourceKeyRead": false,
+  "modelAdmissions": 0,
+  "sandboxCreates": 0,
+  "mode": "QA_ONLY",
+  "mainServicesUntouched": true,
+  "builds": [
+    {
+      "name": "db:migrate",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4d-live-qa/logs/db-migrate.log"
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4d-live-qa/logs/build-api.log"
+    },
+    {
+      "name": "build:web",
+      "exitCode": 0,
+      "log": "/tmp/manus-s4d-live-qa/logs/build-web.log"
+    }
+  ],
+  "sourceAndBuildBindingComplete": true,
+  "assetConfigsLoaded": {
+    "claude": true,
+    "codex": true,
+    "opencode": true,
+    "hermes": true
+  },
+  "emptyBefore": {
+    "users": 0,
+    "tasks": 0,
+    "personalChecks": 0,
+    "preparations": 0,
+    "webReceipts": 0
+  },
+  "migrationCount": 10,
+  "anonymousLogin": {
+    "emailVisible": true,
+    "passwordVisible": true,
+    "authenticated": false
+  },
+  "services": {
+    "api": {
+      "pid": 10118,
+      "port": 4232,
+      "cwdVerified": true,
+      "healthStatus": 200,
+      "envFileBoundAtSpawn": true,
+      "processStartIdentityBound": true,
+      "observedTitleReplacedArgv": false
+    },
+    "web": {
+      "pid": 10119,
+      "port": 3232,
+      "cwdVerified": true,
+      "healthStatus": 200,
+      "envFileBoundAtSpawn": true,
+      "processStartIdentityBound": true,
+      "observedTitleReplacedArgv": true
+    }
+  },
+  "parsedFactory": {
+    "ordinaryFactoryNetwork": {
+      "allowOut": [
+        "37.44.197.215/32",
+        "8.8.8.8/32"
+      ],
+      "denyOut": [
+        "0.0.0.0/0"
+      ],
+      "allowPublicTraffic": false
+    },
+    "realSdkCalled": false,
+    "mode": "live",
+    "port": 4232
+  },
+  "buildManifestSha256": "3ecb94abdd60681f82c869b2929152dc23e2ba1323ca14ce163872c204dce83e",
+  "buildFiles": 651,
+  "privateEnvMatch": true,
+  "syntheticTestEnvPreserved": true,
+  "dotenvIsLiveSymlink": true,
+  "status": "READY_NO_LIVE_ADMISSION",
+  "completedAt": "2026-10-15T15:53:06.846Z",
+  "operationalReviewPackage": "/tmp/manus-s4d-live-driver-review-package.json",
+  "launchGuardReadback": {
+    "sourceMatches": true,
+    "buildManifestMatches": true,
+    "versionedEnvMatches": true,
+    "ownedPidsArgvAndStartMatch": true,
+    "minimalChildEnvironment": true
+  },
+  "operationalScriptHashes": [
+    {
+      "path": "/tmp/manus-s4d-live-driver-draft.cjs",
+      "sha256": "e978478d0011b8d311a341a73e43604de378e5ba27bc0460f8801b4d6b199fae"
+    },
+    {
+      "path": "/tmp/manus-s4d-live-guard.cjs",
+      "sha256": "4b3deed185a73e212815cd9fe36d7b1e7f8644bb7c635e4441470a456403160e"
+    },
+    {
+      "path": "/tmp/manus-s4d-launch-verify.cjs",
+      "sha256": "dbb90193d20d7936cd5d1bfdeacc84cb63c345036ba16a12f7abf73359ea2407"
+    },
+    {
+      "path": "/tmp/manus-s4d-noid-audit.cjs",
+      "sha256": "8e4e269843444ca9c8fbca9e65bb54a4963abb8291c402db4d91826f5b841ef5"
+    },
+    {
+      "path": "/tmp/manus-s4d-command-audit.py",
+      "sha256": "23d8775498cb5940bd85d7e168f17599b5eee2b549c5f59a47a1f083feff84fa"
+    },
+    {
+      "path": "/tmp/manus-s4d-provision-build-start.mjs",
+      "sha256": "882a0d5f0ceb1e1bd2cb1f53a3c4d8004bfd2f3a730ab9ba6879b6483ce0e01a"
+    },
+    {
+      "path": "/tmp/manus-s4d-live-qa/factory-policy-readback.mjs",
+      "sha256": "2adc70860f0a18cd7cada4baa83da689f5a9ae2b3a83bd3dbdc05663efd4c53b"
+    }
+  ],
+  "driverHardStop": true,
+  "driverGo": false,
+  "noFmKeyReadOrAdmission": true
+}

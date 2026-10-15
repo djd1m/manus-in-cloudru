@@ -1,0 +1,252 @@
+{
+  "commit": "c04329298a3f8f7b403771017f8dac06b6f69f60",
+  "seed": "2ac8523d48094f322b828c26a79c3ac95a12ff19",
+  "scope": "Exact candidate local synthetic gates, not live acceptance",
+  "schema": "s4d_local_tests_20261015",
+  "connectionLimit": 2,
+  "apiSandboxWorkers": 2,
+  "dependencyLockUnchangedFromPreparedSeed": true,
+  "realProviderCalls": 0,
+  "gates": [
+    {
+      "name": "db:generate",
+      "exitCode": 0,
+      "durationSeconds": 1.372,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/db-generate.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:db",
+      "exitCode": 0,
+      "durationSeconds": 1.38,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/build-db.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:shared",
+      "exitCode": 0,
+      "durationSeconds": 1.272,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/build-shared.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:sandbox",
+      "exitCode": 0,
+      "durationSeconds": 2.091,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/build-sandbox.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "db:migrate",
+      "exitCode": 0,
+      "durationSeconds": 0.893,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/db-migrate.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "durationSeconds": 13.408,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/typecheck.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "build:api",
+      "exitCode": 0,
+      "durationSeconds": 2.962,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/build-api.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "test:api",
+      "exitCode": 0,
+      "durationSeconds": 16.227,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-api.log",
+      "unitSummaries": [
+        "Tests  295 passed | 67 skipped (362)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 295,
+      "failedTests": 0,
+      "skippedTests": 67
+    },
+    {
+      "name": "test:db",
+      "exitCode": 0,
+      "durationSeconds": 31.143,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-db.log",
+      "unitSummaries": [
+        "Tests  1 passed (1)",
+        "Tests  4 passed (4)",
+        "Tests  3 passed (3)",
+        "Tests  1 passed (1)",
+        "Tests  8 passed (8)",
+        "Tests  19 passed (19)",
+        "Tests  1 passed (1)",
+        "Tests  4 passed (4)",
+        "Tests  3 passed (3)",
+        "Tests  1 passed (1)",
+        "Tests  5 passed (5)",
+        "Tests  4 passed (4)",
+        "Tests  5 passed (5)",
+        "Tests  3 passed (3)",
+        "Tests  1 passed (1)",
+        "Tests  4 passed (4)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 67,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:sandbox",
+      "exitCode": 1,
+      "durationSeconds": 17.899,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-sandbox.log",
+      "unitSummaries": [
+        "Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af",
+        "Tests  1 failed | 254 passed (255)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 254,
+      "failedTests": 1,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:web",
+      "exitCode": 0,
+      "durationSeconds": 3.42,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-web.log",
+      "unitSummaries": [
+        "Tests  31 passed (31)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 31,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    {
+      "name": "test:mcp",
+      "exitCode": 0,
+      "durationSeconds": 11.779,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-mcp.log",
+      "unitSummaries": [
+        "Tests  15 passed (15)",
+        "Tests  16 passed (16)"
+      ],
+      "browserSummaries": null,
+      "passedTests": 31,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    {
+      "name": "build:web",
+      "exitCode": 0,
+      "durationSeconds": 7.623,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/build-web.log",
+      "unitSummaries": null,
+      "browserSummaries": null
+    },
+    {
+      "name": "test:e2e",
+      "exitCode": 0,
+      "durationSeconds": 68.759,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  10 skipped",
+        "  19 passed (1.0m)\n"
+      ]
+    },
+    {
+      "name": "test:e2e:preparation",
+      "exitCode": 0,
+      "durationSeconds": 26.995,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e-preparation.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  1 passed (20.1s)\n"
+      ]
+    },
+    {
+      "name": "test:e2e:personal:local",
+      "exitCode": 0,
+      "durationSeconds": 22.424,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e-personal-local.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  1 passed (15.4s)\n"
+      ]
+    },
+    {
+      "name": "test:e2e:codex",
+      "exitCode": 0,
+      "durationSeconds": 25.62,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e-codex.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  1 passed (18.6s)\n"
+      ]
+    },
+    {
+      "name": "test:e2e:opencode",
+      "exitCode": 0,
+      "durationSeconds": 32.75,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e-opencode.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  2 passed (25.8s)\n"
+      ]
+    },
+    {
+      "name": "test:e2e:mcp",
+      "exitCode": 0,
+      "durationSeconds": 23.861,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e-mcp.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  1 passed (17.2s)\n"
+      ]
+    },
+    {
+      "name": "test:e2e:hermes",
+      "exitCode": 0,
+      "durationSeconds": 48.381,
+      "log": "/tmp/manus-s4d-repair-gates-c0432929/test-e2e-hermes.log",
+      "unitSummaries": null,
+      "browserSummaries": [
+        "\n  3 passed (41.5s)\n"
+      ]
+    }
+  ],
+  "trackedSourceClean": true,
+  "syntheticEnvPreserved": true,
+  "sourceHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "distHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "helperSourceDistMatch": true,
+  "knownGeneratedOutputsRestored": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json",
+    "docs/evidence/workspace-desktop.png",
+    "docs/evidence/workspace-mobile.png"
+  ],
+  "status": "FAIL",
+  "parentCommit": "7c95a4b5b25609503d1ed11c577efec610fef975",
+  "failures": [
+    {
+      "gate": "test:sandbox",
+      "location": "packages/sandbox/src/__tests__/hermes-profile-guard.test.ts:92",
+      "observed": "new real mapped Python guard test rejects Unsafe Hermes native override layer",
+      "sourceGroundedClassification": "Fixture root is raw mkdtemp(tmpdir()) while guest guard os.path.realpath(cwd) resolves macOS /var to /private/var before comparing mapped raw prefix. Known canonical-temp fixture mismatch; no separate execution/retry performed for diagnosis.",
+      "previousSyntaxDefectChanged": "generated print now uses chr(10); source no longer embeds unterminated newline literal"
+    }
+  ],
+  "assetRefreshApplied": false
+}
