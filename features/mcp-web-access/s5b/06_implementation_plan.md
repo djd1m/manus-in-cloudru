@@ -1,0 +1,157 @@
+# S5b final SPARC-GOAP implementation plan
+
+2026-10-16; planner GPT-6 Astra, sole product/packaging coder corporate Autopilot GPT-6 Sol. Root reports actual ideation gate PASS at corrected revision `ddce0559346d449032470ff81933d23b0d95536231a70f8d9ff5a101bc715792`, all eight origin conditions verified. This plan claims no implemented feature/native acceptance. Root binds the exact published planning seed separately before dispatch.
+
+Inputs read: 00_complexity_assessment.md; 01_requirements.md (including separate operator/account-disabled V2 controls); 02_research.md; 03_adr/001-reuse-owned-loopback-relay.md; 03_adr/002-qualify-locked-hermes-client.md; all five qcsd review reports; 04_domain_model.md; 05_architecture.md; AGENTS.md; code-impl; feature-adr Step6/code-goal-planner; actual check-plan-completeness.mjs; /tmp/manus-s5b-hermes-packaging-facts.md.
+
+## Goal state and SPARC specification
+
+Current: accepted Claude managed web, three accepted offline native runtimes, Claude-only web eligibility/capture/host/reserve, existing maintained server/SDK relay/ledger. Hermes observed Python3.14.8 lacks mcp/httpx2; final template digest unknown; fresh root lock receipt confirms regular uv.lock exists but exceeds1MiB inspection cap, so lock contents/hash remain unknown. Test coverage percentage is unmeasured and no invented percentage is targeted.
+
+Goal: all three additional actual native clients expose exactly search/fetch_content through the existing owned relay, maintain authority/credentials/limits and optional-offline behavior, emit truthful results/errors/IDs, produce cited downloads and terminate with404. Code-local completion and root native acceptance are distinct milestones. No new requiresWeb contract/API/UI, VM, per-task installation, public gateway, billing, DB model or generic framework. Preserve Next.js/Fastify/Prisma and original Manus components.
+
+SPARC pseudocode: resolve selection/readiness → project availability → optional capture of current supported user binding → secretless preparation → create owned relay and narrow managed config → final effective guard → FM dispatch → native callback/fresh relay UUID → canonicalize → authoritative DB reserve → fixed provider dispatch → settle immutable receipt → revoke/cleanup. Never drop a stale bound capability to continue offline. Native JSON-RPC ID is not relay UUID.
+
+## Tasks
+
+### TASK-1 — Contracts and coherent admission (ADR-001, S5B-FR-1, S5B-FR-4, S5B-NFR-3; A1, A3)
+
+SPARC architecture/refinement; Autopilot; depends only on exact seed; estimate2–3h. Extend current V5/V6/V7 user snapshot schemas using existing strict TaskWebBindingSchema, retaining historical no-web decoding and non-user refusal. Reuse runtime-configs.ts observed assets/configuration; do not create a parallel runtime registry or edit frozen accepted configs to seed readiness. Extend existing web-policy/runtime-admission/tasks/web-budget and manager consumers coherently; runtime-specific digest stays in existing mcp-relay policy path. Avoid permissive runtime checks.
+
+Files: `packages/shared/src/{codex,opencode,hermes}-execution-contracts.ts`, existing `packages/shared/src/index.ts` only if export wiring required; `apps/api/src/services/{web-policy,runtime-admission,web-budget}.ts`, `apps/api/src/routes/tasks.ts`, existing manager extraction. Extend `apps/api/src/__tests__/web-capability-db.test.ts`, `web-budget-db.test.ts`, `hermes-runtime-db.test.ts`, `personal-runtime-availability.test.ts` and shared existing contract test fixtures.
+
+Tests: `preserves offline launch across unavailable web policies` covers V1–V13 for four runtimes×explicit/default, V2a operator disabled/account enabled and V2b inverse independently; zero web binding/relay/receipt/provider on optional unavailability. `rejects web authority for non-user runtime snapshots`; `enforces web authority across runtime snapshots`; `rejects stale Hermes asset web authority`. Valid positive controls must reach the affected seams. Success: availability/capture/launch agree, historical no-web never gains capability; current owner/purpose/generation/asset/config/account policy enforced. Risk: inconsistent new snapshot consumer grants authority; reviewer traces every consumer.
+
+### TASK-2 — Owned transport and native config integration (ADR-001, S5B-FR-2, S5B-FR-3, S5B-FR-8, S5B-NFR-1; A2)
+
+SPARC architecture/refinement; Autopilot; depends TASK-1 interfaces; estimate3–4h. Extend `packages/sandbox/src/mcp-relay.ts` result with actual owned HTTP URL while retaining Claude configPath/cleanup. Add focused `packages/sandbox/src/managed-web-profile.ts`, with sole new public export `applyManagedWebProfile`, for bounded native managed configuration serialization using existing parsers/guard helpers. This module receives runtime/owned endpoint/binding, never provider secret. Keep existing guards authoritative; no copied parser/protocol implementation or new stdio bridge.
+
+Modify `packages/sandbox/src/{codex,opencode,hermes}-profile-guard.ts`, `{codex,opencode,hermes}-runtime-adapter.ts`, `harness-preparation.ts` and bounded in-place calls in `sandbox-manager.ts`. Codex required live connection/exact enabled_tools/native search disabled; OpenCode remote/oauth false/exact generated permissions/native web denial; Hermes exact mcp-manus_web toolset/two includes/no resources/prompts. Run final effective-layer guard AFTER injection BEFORE FM-bearing native dispatch. Retain ordinary shell init/PATH/source/reference bytes; Hermes citation guidance reaches existing managed prompt. No new orchestration methods in large manager.
+
+Tests in existing `packages/sandbox/src/__tests__/sandbox-manager.test.ts`, `hermes-manager.test.ts`, each runtime profile-guard/runtime-adapter test and `harness-preparation.test.ts`: `rejects unmanaged MCP before native dispatch`, `rejects changed managed configuration before FM delivery`, `admits only the managed Hermes MCP toolset`, `preserves native source instructions and ordinary init with managed web`, `keeps provider credentials out of native web configuration`. Mutation inputs: each supported real layer, changed endpoint, widened allowlist, enabled native web; exact valid config positive control. Distinct FM/provider sentinels inspected in guest files/env/relay/events/artifacts. Success: no pre-FM escape or broad MCP/plugin permission; Claude unchanged.
+
+### TASK-3 — Lifecycle, protocol and durable accounting (ADR-001, S5B-FR-5, S5B-FR-6, S5B-NFR-2, S5B-NFR-4; A4, A5)
+
+SPARC refinement; Autopilot; depends TASK-1/2; estimate2–3h. Reuse existing server, host capability, URL normalizer and atomic transaction; modify only confirmed integration defects. No new ledger/retry wrapper. Preserve global4/task2, fixed20search/30URL task hardcaps,30s/task remainder, traffic limits and zero automatic host HTTP retries. Fake provider transport is permitted; fake reservation transaction is not atomicity evidence.
+
+Extend `packages/sandbox/src/__tests__/{web-mcp-server,mcp-relay,sandbox-manager}.test.ts`, `apps/api/src/__tests__/{web-budget-db,web-capability-db,web-capability-races-db,tinyfish-provider}.test.ts`. Tests: `shares caps across native runtimes and replay`; `shares last account unit across native runtimes`; `deduplicates relay UUID and refuses conflicts`; `retains charges across generation and restart`; `accounts native reexecution as fresh relay callbacks`; `rejects nonstandard port before web reservation`; `revokes native web on cancellation deadline and relay loss`.
+
+A4 oracle: mixed Codex/OpenCode/Hermes race on final search then URL unit gives exactly1 receipt/dispatch; per-runtime concurrent same UUID/same args1, changed args conflict0, fresh UUID after cap0; failed/unknown/reconciliation/generation/rotation/deletion preserve spend. Same native JSON-RPC ID may reexecute callback with fresh UUID and reserve twice if allowance remains. A5: cancel/deadline/lost relay/late SDK handle cause revoke/cleanup and no late success; sustained progress/oversized frames cannot extend absolute bounds. Server SDK tests never certify actual native replay/fallback.
+
+### TASK-4 — Minimal UI and API-backed regressions (ADR-001, S5B-FR-1, S5B-FR-2, S5B-FR-8, S5B-NFR-4)
+
+SPARC refinement; Autopilot; depends TASK-1 interfaces, integrated assertions after TASK-2/3; estimate1–2h. Change only existing Claude-only available wording in `apps/web/src/components/task-create-dialog.tsx` to neutral “доступен”. Preserve existing event/artifact renderer unless real new native envelopes require a bounded mapping correction in adapters. Missing IDs remain absent/unpaired; tool errors readable, never success text.
+
+Extend `apps/web/src/components/{task-create-dialog-personal,task-event-item}.test.tsx` and `e2e/mcp-web.spec.ts`: `reports web availability for the selected native runtime`; `renders native web errors and absent IDs honestly`; `keeps native web availability capture and launch consistent`. Execute requirements'6positive selection/default,3offline, missing/stale readiness, Hermes prerequisite, race/stale-bound UI cases with API-backed deterministic fixtures and authoritative waits; actual native downloads remain TASK-8. Preserve draft on refusal/reload, keyboard reachability, source links and downloads.
+
+No mandatory-web feature. Existing strict JSON import preview/confirm unknown field rejects; task/recipe/source parsers strip extras without semantics. Extend `apps/api/src/__tests__/{harness-http-db,harness-route-validation,harness-library,harness-source}.test.ts`: `preserves unsupported web metadata validation semantics` (appropriate cases in each file). No global strictness refactor or prompt scanning.
+
+### TASK-5 — Source-only reproducible Hermes packaging (ADR-002, S5B-FR-7, S5B-NFR-3; A6)
+
+SPARC architecture/refinement; Autopilot; independent of TASK-1/2; estimate1–2h once parent metadata is supplied. Author `scripts/runtime-images/Dockerfile.hermes-mcp` and `scripts/runtime-images/build-hermes-mcp-template.mjs`, adapted from actual historical pipeline facts rather than generic e2b Dockerfile. New helper is an explicit operator entrypoint, no new product API/export. Source-only work can proceed with fail-closed required build inputs; no guessed lock contents, registry digest or successful build.
+
+Pin minimal additive approach on current qualified lineage: original ready OCI digest exists but final accepted template is patched. If Docker FROM uses pre-patch OCI, the helper MUST reapply accepted exact launcher/configurator/helper/rg/runtime-marker/PATH patch; do not label pre-patch image final-qualified. If existing final template supports a reproducible additive layer, preserve its patches in place. Fresh root project metadata declares MCP extra members httpx2/mcp/starlette and Python>=3.11,<3.15; actual lock contents/hash remain unqualified. Parent lock/project metadata must match and include compatible MCP extra before locked `uv sync --locked --no-dev --extra mcp` with existing Python/no-download/corporate build secret semantics. No unlocked resolution, per-task pip, hidden overlay, source/version upgrade or new VM. Full rebuild is not automatic fallback: report inability and root revisits recipe before build.
+
+Add `scripts/runtime-images/hermes-mcp-packaging.test.mjs`: `refuses unqualified Hermes MCP packaging inputs` checks missing/mismatched lock metadata/immutable parent and patch contract refusal; `preserves qualified Hermes patch lineage in additive recipe` checks effective generated build inputs and required copied patch identities. These tests do not prove native package installation. `refuses unqualified Hermes web while preserving offline launch` in `apps/api/src/__tests__/hermes-runtime-db.test.ts` covers A6 with changed observed asset and current offline readiness. Success: reviewed reproducible source with explicit missing operational inputs, rollback untouched.
+
+### TASK-6 — Exact-source local gate (ADR-001, ADR-002, S5B-NFR-1, S5B-NFR-4)
+
+SPARC completion; Autopilot runs tests, independent Astra reviews returned SHA/tree; depends TASK-1–5 source; estimate2h plus fixes. Run existing `npm run test:api`, `test:sandbox`, `test:mcp`, `test:web`, `test:db`, `build`, `typecheck`, default `test:e2e`, explicit `test:e2e:preparation`, `test:e2e:personal:local`, `test:e2e:codex`, `test:e2e:opencode`, `test:e2e:hermes`, `test:e2e:mcp`, and new `node --test scripts/runtime-images/hermes-mcp-packaging.test.mjs`. Root package.json is canonical command source. No root .gitlab-ci.yml currently exists; inspect returned repo CI if supplied, do not invent CI parity. Required DB tests must execute with real PostgreSQL via scripts/test-db.mjs and RUN_DB_TESTS=1; skipped-required count fails completion. Missing local infrastructure is explicit incomplete validation, not pass.
+
+Reviewer uses code-critic on exact final source, checks all snapshot consumers and all amendment tests, causal failures/positive controls, no provider-secret leak and unchanged owner/encrypted-key protections. Run amendment/discrimination checks only after tests exist. Build/static recipe tests do not execute image build, model or provider. Success: reviewable source and honest complete local results; no claim native acceptance.
+
+### TASK-7 — Root-only Hermes operational prerequisite (ADR-002, S5B-FR-7, S5B-NFR-3; A6)
+
+SPARC completion; root/operator, independent evidence review; depends reviewed TASK-5 source; can run alongside TASK-1–4/6, but must finish before Hermes native acceptance. Read actual parent uv.lock with a justified finite size bound and hash/parse it. Fresh root docs/evidence/s5b-hermes-lock-prerequisite.json confirms the regular lock exists but exceeded1MiB cap (not parsed/hash unknown), parsed project extra declares httpx2/mcp/starlette and Python>=3.11,<3.15; launcher/configurator/four selected MCP hashes match, cleanup404, zero model/provider calls. Do not label the lock absent. Verify compatible locked extra under Python3.14.8; then admit one concretely bounded additive build/import/patch on existing VM with reviewed recipe, secrets retained in existing build mechanism. This plan itself provides no resource call or new operation allowance; root binds actual resource/deadline before operation.
+
+Preserve existing qualified final patch: template1waf6l4nk5uafh51opiy/build87bfee52-5e86-4300-ad57-00cdf45cdd36; original ready OCI digest822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0 is pre-patch only. Record new immutable OCI if used, final template/build, observed CLI/launcher/configurator/helper, package/import versions and rollback. No full-rootfs attestation; original final digest remains null. If lock/parent cannot qualify, stop this operational branch and report prerequisite; portable adapter coding continues. Any full rebuild alternative needs root's concrete decision, not an unlocked fallback.
+
+### TASK-8 — Bounded actual native acceptance and delivery (ADR-001, ADR-002, S5B-FR-1, S5B-FR-2, S5B-FR-6, S5B-FR-7, S5B-FR-8, S5B-NFR-3, S5B-NFR-4; A5, A6)
+
+SPARC completion; root operates, independent Astra accepts; depends TASK-6 and TASK-7 for Hermes. Read retained QA account s5a-qa-tinyfish-20261015 receipts and current readiness before admission; add at most3search/3URL allowance, no reset/refund/new identity. Six total new app tasks (cancel then positive each runtime), at most3 genuinely required personal checks, no implicit preparation admission. Per-task caps20/30 unchanged. Every failed/unknown/extra callback consumes ceiling; stop without replacement.
+
+Execute N1–N3 exactly as requirements: actual guest marker within120s then cancel while executing; positive actual initialize/list2tools, host validation error on https://example.org:444/ before reservation,1search/1valid fetch, cited browser-downloaded artifact. Observer600s/admission bounded by earlier captured task deadline; no restart. Actual event IDs only, absent counted unpaired; record terminal and direct404 each sandbox. Host error not invoked means missing native evidence, not permission for replacement paid task. Native retry/fallback not induced remains unproven; generic SDK tests do not substitute. Root records each receipt and no all-three completion until all succeed plus Claude regression.
+
+After tested behavior: root reconciles existing runtime-harness-a/claude/runtime OpenSpec scenarios, feature evidence and code; `npm run docs:check` on final source; record evidence only after tests, freeze source during docsrecord. Root alone publishes/activates. Canonical doc locations are existing paths discovered at delivery, not an Autopilot license to write accepted receipts.
+
+## Dependency order, parallel groups and checkpoints
+
+DAG: exact seed→TASK-1→TASK-2→TASK-3; TASK-1→TASK-4; seed→TASK-5→TASK-7; TASK-1/2/3/4/5→TASK-6; TASK-6/7→TASK-8. No cycle. Packaging source and portable implementation are independent; missing observed lock never blocks TASK-1–4.
+
+Group1: Autopilot sole coder TASK-1 and TASK-5, independently reviewable (no local coder/substitution). Group2: TASK-2 and TASK-4 UI work after interfaces; root may perform authorized TASK-7 separately. Group3: TASK-3 integration and TASK-6 whole-source review. Group4: TASK-8 root native operations/delivery. Parallel groups denote safe work ownership; no extra model/subagent/resource invocation is implicitly authorized.
+
+Checkpoints: C1 contracts/admission negative matrices pass; C2 generated native config/guards/source/PATH regressions pass; C3 real DB and local UI gates pass on exact SHA; C4 Hermes lock/build/import/observations genuinely qualify; C5 bounded all-native evidence plus docs reconciliation before publication. Scope is L integration; final explicit target inventory includes ancillary tests/packaging beyond initial rough28-file estimate, without adding another domain/service. Reassess if implementation introduces architectural scope rather than test coverage.
+
+## Risk assessment and requirement coverage
+
+| Risk / requirements | Task mitigation and observable stop condition |
+| --- | --- |
+| Authority/config drift; S5B-FR-1, S5B-FR-3, S5B-FR-4, S5B-NFR-1, S5B-NFR-3 | TASK-1/2 real consumer/guard tests; zero FM/provider on refusal; no current/historical conflation |
+| Protocol/error/source regressions; S5B-FR-2, S5B-FR-8 | TASK-2/4/8 actual native evidence, no synthetic pairing, selected bytes unchanged |
+| Spend/lifecycle race; S5B-FR-5, S5B-FR-6, S5B-NFR-2 | TASK-3/8 row lock/immutable receipts, late handle cleanup, absolute budgets, no refund |
+| Packaging unknown; S5B-FR-7 | TASK-5/7 observed actual lock/patch pre-native gate, offline unavailable projection, rollback retained |
+| Mock/skip mistaken as completion; S5B-NFR-4 | TASK-6 executed DB/local suite counts and independent exact-source review; TASK-8 actual native separate |
+
+## Amendments
+
+AM-1 (Q-S5B-1): Preserve ordinary offline availability and refuse stale bound capability, including independent operator/account-disabled controls. Confirmation: V1–V13 current snapshot/actual launch agrees → test `preserves offline launch across unavailable web policies` in `apps/api/src/__tests__/web-capability-db.test.ts` (fails if reverted).
+AM-2 (Q-S5B-2): Neutral existing task-create available copy. Confirmation: selected/default native runtime never falsely names Claude → test `reports web availability for the selected native runtime` in `apps/web/src/components/task-create-dialog-personal.test.tsx` (fails if reverted).
+AM-3 (C-RISK-1): Final effective per-native guard after injection before FM. Confirmation: real supported-layer endpoint/tool mutation refuses → test `rejects changed managed configuration before FM delivery` in `packages/sandbox/src/__tests__/sandbox-manager.test.ts` (fails if reverted).
+AM-4 (C-RISK-2): Bind client/asset prerequisite and retain bounded QA ledger. Confirmation: unqualified asset cannot grant web, offline remains → test `refuses unqualified Hermes web while preserving offline launch` in `apps/api/src/__tests__/hermes-runtime-db.test.ts` (fails if reverted); actual build/native/budget observations TASK-7/8 remain required.
+AM-5 (C-RISK-3): Separate native protocol ID from fresh relay UUID. Confirmation: same native ID callback reexecution receives fresh accounted UUIDs → test `accounts native reexecution as fresh relay callbacks` in `packages/sandbox/src/__tests__/web-mcp-server.test.ts` (fails if reverted).
+AM-6 (S5B-T-01): Finite native error/cancel/ID evidence and local failure split. Confirmation: controlled public nonstandard port errors before DB/provider → test `rejects nonstandard port before web reservation` in `apps/api/src/__tests__/web-capability-db.test.ts` (fails if reverted); native observation TASK-8 cannot be inferred from this test.
+AM-7 (S5B-T-02): Finite default/offline/readiness/history UI matrix; no new mandatory metadata. Confirmation: actual API-backed selection and visible reason agree → test `keeps native web availability capture and launch consistent` in `e2e/mcp-web.spec.ts` (fails if reverted).
+AM-8 (S5B-T-03): Executed real-DB mixed-runtime last-unit race/replay history. Confirmation: one last-unit receipt/dispatch across runtimes → test `shares last account unit across native runtimes` in `apps/api/src/__tests__/web-budget-db.test.ts` (fails if reverted).
+AM-9 (root scope clarification): Unknown metadata has no accepted mandatory-web semantics; preserve strict rejection versus actual stripping. Confirmation: extra field cannot become admission requirement → test `preserves unsupported web metadata validation semantics` in `apps/api/src/__tests__/harness-route-validation.test.ts` (fails if reverted).
+
+## Gate record and handoff
+
+K1 real source census found no new-name collision (installed dz scanner returned NOT-ESTABLISHED for this layout); K2 actual script exited0 PASS with a prefixed-requirement warning, independently supplemented by12/12 exact requirement task-heading coverage. Commands/counts/limits are recorded in NAME-CHECK.md; tests named above are planned, not implemented. AUTOPILOT-BRIEF.md is the bounded coding handoff. Exact seed/publication and actual operational budget remain root responsibilities.
+
+EXPECTED_CODE_TARGETS:
+- packages/shared/src/codex-execution-contracts.ts
+- packages/shared/src/opencode-execution-contracts.ts
+- packages/shared/src/hermes-execution-contracts.ts
+- packages/shared/src/index.ts
+- apps/api/src/services/web-policy.ts
+- apps/api/src/services/runtime-admission.ts
+- apps/api/src/services/web-budget.ts
+- apps/api/src/routes/tasks.ts
+- packages/sandbox/src/mcp-relay.ts
+- packages/sandbox/src/managed-web-profile.ts
+- packages/sandbox/src/sandbox-manager.ts
+- packages/sandbox/src/codex-profile-guard.ts
+- packages/sandbox/src/opencode-profile-guard.ts
+- packages/sandbox/src/hermes-profile-guard.ts
+- packages/sandbox/src/codex-runtime-adapter.ts
+- packages/sandbox/src/opencode-runtime-adapter.ts
+- packages/sandbox/src/hermes-runtime-adapter.ts
+- packages/sandbox/src/harness-preparation.ts
+- apps/web/src/components/task-create-dialog.tsx
+- scripts/runtime-images/Dockerfile.hermes-mcp
+- scripts/runtime-images/build-hermes-mcp-template.mjs
+- scripts/runtime-images/hermes-mcp-packaging.test.mjs
+- apps/api/src/__tests__/web-capability-db.test.ts
+- apps/api/src/__tests__/web-budget-db.test.ts
+- apps/api/src/__tests__/web-capability-races-db.test.ts
+- apps/api/src/__tests__/hermes-runtime-db.test.ts
+- apps/api/src/__tests__/personal-runtime-availability.test.ts
+- apps/api/src/__tests__/tinyfish-provider.test.ts
+- apps/api/src/__tests__/harness-http-db.test.ts
+- apps/api/src/__tests__/harness-route-validation.test.ts
+- apps/api/src/__tests__/harness-library.test.ts
+- apps/api/src/__tests__/harness-source.test.ts
+- packages/sandbox/src/__tests__/sandbox-manager.test.ts
+- packages/sandbox/src/__tests__/hermes-manager.test.ts
+- packages/sandbox/src/__tests__/codex-profile-guard.test.ts
+- packages/sandbox/src/__tests__/opencode-profile-guard.test.ts
+- packages/sandbox/src/__tests__/hermes-profile-guard.test.ts
+- packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts
+- packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts
+- packages/sandbox/src/__tests__/hermes-runtime-adapter.test.ts
+- packages/sandbox/src/__tests__/harness-preparation.test.ts
+- packages/sandbox/src/__tests__/web-mcp-server.test.ts
+- packages/sandbox/src/__tests__/mcp-relay.test.ts
+- apps/web/src/components/task-create-dialog-personal.test.tsx
+- apps/web/src/components/task-event-item.test.tsx
+- e2e/mcp-web.spec.ts

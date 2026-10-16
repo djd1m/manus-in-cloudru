@@ -1,0 +1,64 @@
+# S5b conditional security review
+
+Independent GPT-6 Astra planning review, 2026-10-16. **CONDITIONAL: two structural specification clarifications below.** This is advisory input to the originating core quality/risk/testability reviewers, not an added convergence-roster member. No host/reviewer receipt was edited and no Step-3.5 closure is asserted. S5b remains PLANNED; findings concern the design contract, not demonstrated new production vulnerabilities.
+
+## Scope and evidence
+
+Read `AGENTS.md`, ran project-scoped `dz recall`, and read `.agents/skills/feature-adr/modules/03.5-ideation-swarm.md`. Security flag is true: native authority, host credentials, ownership, quota and lifecycle boundaries change. Reviewed `01_requirements.md`, `02_research.md`, both direct `03_adr` documents and `00_complexity_assessment.md`; provisional Steps 4–6 are not acceptance inputs.
+
+Inspected current source: `packages/shared/src/web-capability-contracts.ts`; `apps/api/src/services/{web-policy,runtime-admission,web-budget,web-capability}.ts`; task route dispatch; `packages/sandbox/src/{mcp-relay,sandbox-manager,codex-profile-guard,opencode-profile-guard,hermes-profile-guard}.ts`; `packages/sandbox/assets/web-mcp-server.ts`. Baseline remains published `ea8ae4a6df2ab139930bd59d57f19ad24b6726a0`, accepted runtime release `5d838156`; this report does not verify deployment identity anew.
+
+Read `features/mcp-web-access/S5B-PINNED-PREREQUISITES.md`, cached Codex MCP type facts and Hermes registration/config facts. Read `docs/evidence/s5b-hermes-mcp-prerequisite.json`: actual interpreter Python 3.14.8 lacks `mcp` and `httpx2`; four observed MCP module hashes match cached source. Receipt records absent listed credentials, no model admissions and cleanup404. This is a missing-package observation, not operational client proof or full-image attestation. A compatible locked package set and native handshake remain prerequisites.
+
+No product code changes, tests, private environment/key reads, network requests, provider calls, FM probes or runtime operations were performed. Documentation assertions below specify future confirmations; none is claimed passed.
+
+## Trust boundary and accepted limits
+
+Authority remains user ownership/current personal readiness → captured runtime/purpose/config/generation/account binding → secretless preparation and exact active-config guard → native client → owned per-task loopback HTTP server → nonce-bound SDK relay → host reservation/provider. The ephemeral loopback URL must equal the actual owned relay URL during final guard; a stable configuration digest describes runtime-specific policy, not that ephemeral port. The endpoint remains stable for the task lifetime. A matching static digest alone does not validate an arbitrary loopback URL supplied by a recipe.
+
+Native generated names/allowlists must be checked as effective configuration: Codex connection readiness and exact enabled tools; OpenCode exact `manus_web_search` and `manus_web_fetch_content` permissions with OAuth disabled; Hermes exact dynamic `mcp-manus_web` toolset, search/fetch includes and resource/prompt utilities disabled. Existing shell/file tools are outside the two-MCP-tool count. Retain active overlay, source/profile, FM provider, shell/PATH and instruction protections.
+
+Trusted localhost/operator/E2B SDK deployment, consumed-traffic rather than RSS bounds, provider-side DNS/redirect limitations and inability to guarantee remote billing abort are accepted S5a constraints. No new gateway, cluster authentication, token issuer, SSRF platform, VM, database model or provider system is requested. The relay nonce binds its process channel; it is not a new native HTTP credential or a claim of isolation from arbitrary code already in the same task sandbox.
+
+## STRIDE assessment
+
+| Class | Actual new caller risk / user impact | Required mitigation already present in design or existing source | Confirmation to carry into implementation |
+| --- | --- | --- | --- |
+| Spoofing | A new runtime branch uses another owner/task generation or a validation snapshot to obtain paid web authority. | Preserve captured task owner and user purpose, current bound runtime/config/account policy, actual asset and current readiness; reject validation web at schema/admission/dispatch/reservation seams. Existing DB reservation checks owner, executing state, purpose, generation/binding and account revision. | For each V5/V6/V7 branch, wrong owner, purpose, generation, account, policy and config produce zero provider dispatch; checks/personal validation create no binding/relay/receipt. Historical no-web records still parse. |
+| Tampering | Recipe/profile/active overlay replaces managed URL, tool permission or provider after preparation, exposing credentialed native execution to unsupported authority. | Existing semantic parsers and active-layer checks, narrow owned generated entry, final guard after all controlled config writes and before FM credential dispatch. | Mutate each runtime's real active config layer and managed URL/allowlist; manager fails with zero FM-bearing native run and zero reservation. Positive exact managed entry passes; ordinary init/PATH/instruction bytes remain valid. |
+| Repudiation | Native replay is mistaken for the same durable reservation; spending and result correlation become misleading. | Durable task/generation/relay-UUID receipt and argument digest; immutable consumed units, unknown outcomes, no fabricated native IDs. **SEC-S5B-001** clarifies namespace. | Reuse relay UUID with same/different args, then replay native HTTP ID across reconnect; inspect actual receipt counts and provider calls, including unknown/restart. |
+| Information disclosure | A native configuration serializer accidentally receives or emits TinyFish key. | Provider instantiated on host; guest only gets loopback config and relay process nonce. Existing FM credential ownership/encryption remains intact. | Synthetic-secret negative tests scan generated TOML/JSONC/YAML, guest command env/files, events and artifacts for provider key; real native acceptance only after these pass. |
+| Denial of service | Native reconnect/fallback/progress extends work, duplicates paid attempts or survives cancellation. | Absolute host attempt/task deadline, no host automatic retry, existing global4/task2 limits, frame/traffic bounds, shared durable caps and no refunds. Revoke/stop suppresses relay replies and owns late handles. | Native session404, OpenCode fallback/progress, pending handle and delayed result fixtures exercise deadlines/revocation; cap races use PostgreSQL across runtimes. Cancellation cannot revive task/result; every created native acceptance sandbox has direct404. |
+| Elevation of privilege | Unqualified Hermes image or stale bound web task launches as if current authority exists; fallback silently changes task behavior. | Qualified locked asset/readiness plus fail-closed bound identity; preserve legitimate offline tasks. **SEC-S5B-002** requires explicit admission/launch dispositions. | Missing packages, changed image/readiness/config, valid offline and stale already-bound cases are distinct tests; native exact tool registration must follow locked qualification. |
+
+The design covers the substantive new security boundaries. No additional critical security architecture finding was identified within this scope. The two conditions prevent ambiguous contracts from weakening otherwise suitable safeguards.
+
+## Findings and confirmation
+
+### SEC-S5B-001 — distinguish native MCP IDs from durable relay request IDs
+
+Severity: **WARNING**. Classification: **structural**, because the clarification determines accounting/replay acceptance, even if implemented by documentation changes alone. Owner of this advisory finding: conditional security reviewer; core reviewers must independently assess its acceptance meaning under their own preserved role lineage.
+
+Scope: `features/mcp-web-access/s5b/01_requirements.md`, `features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md`, `features/mcp-web-access/s5b/00_complexity_assessment.md`; affected implementation dependencies `packages/sandbox/assets/web-mcp-server.ts`, `apps/api/src/services/web-budget.ts`, `packages/sandbox/src/__tests__/web-mcp-server.test.ts`, `apps/api/src/__tests__/web-budget-db.test.ts`.
+
+Evidence: ADR-001 says “Same request ID is deduplicated”; FR-5 and acid A4 use unqualified duplicate IDs. The actual server `ask()` generates `randomUUID()` for every tool callback, independent of the HTTP JSON-RPC ID. The ledger uniqueness is `(taskId, generation, requestId)` where requestId is this relay UUID. Thus even a native replay with the *same native ID* can create another admitted reservation, not merely a replay with a new native ID. This is consistent with the accepted no-universal-exactly-once policy but is not stated clearly enough for downstream tests.
+
+Required correction: explicitly name native operation/event IDs, native MCP JSON-RPC IDs and relay UUIDs; deduplication applies only to the captured task/generation/relay UUID. Native reexecution may allocate a fresh relay UUID and consume allowance whether its native ID is reused or changed. Do not add universal native deduplication or alter transport architecture to resolve wording.
+
+Confirmation: planned test `separates native MCP replay IDs from relay reservation IDs` proves two native tool invocations with the same JSON-RPC ID generate independently accounted relay requests; test `deduplicates relay UUID within captured task generation` proves one dispatch for duplicate relay UUID, argument conflict refusal and unchanged charges for failed/unknown outcomes. These are proposed test names, not existing/passed evidence. Independent planning closure requires corrected contract and explicitly non-conflated test cases; implementation QE later requires actual tests.
+
+### SEC-S5B-002 — define offline, required-web and stale-bound launch dispositions
+
+Severity: **WARNING**. Classification: **structural**. Owner of this advisory finding: conditional security reviewer; core reviewers assess independently.
+
+Scope: `features/mcp-web-access/s5b/01_requirements.md`, `features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md`, `features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md`; affected implementation dependencies `apps/api/src/services/{web-policy,runtime-admission}.ts`, `packages/sandbox/src/sandbox-manager.ts`, `apps/api/src/__tests__/web-capability-db.test.ts`.
+
+Evidence: FR-1 preserves historical reads; FR-7 preserves offline Hermes when MCP is absent; ADR-001 broadly requires current authority and stale refusal. The inputs do not define an explicit cross-runtime disposition matrix when managed web is unavailable at new admission versus when an already-bound task loses that authority before dispatch. Existing admission conditionally omits a web binding when account policy/quota is unavailable, whereas the existing manager refuses a present binding whose host/digest is invalid. Broadening these paths without a stated distinction can either disable valid offline work or silently strip web from a task already admitted with it.
+
+Required correction: state for all three runtimes that (1) valid newly admitted offline/no-web work remains usable when web is unavailable, subject to ordinary personal readiness; (2) a task explicitly requiring managed web receives an actionable refusal when unavailable, with the supported existing intent/selection seam named or the absence of such an API honestly stated; (3) an already-bound task with stale/changed owner, purpose, asset, account/policy, generation or configuration refuses launch without converting to offline; (4) historical readability is not launch authority. This requests no new UI or intent-inference mechanism.
+
+Confirmation: planned test `distinguishes offline admission required web and stale bound refusal` covers the matrix across Codex/OpenCode/Hermes using the actual supported admission representation; stale-bound cases make zero credentialed native dispatches and zero provider reservations. Existing no-web snapshot parsing and valid offline launches remain positive cases. Independent planning closure requires an unambiguous matrix and designated tests, not production claims.
+
+## Handoff and convergence
+
+The core quality/risk/testability roster receives this actual report. It should independently adopt, reject with evidence, or incorporate each finding without substituting a synthetic security receipt or erasing prior core conditions. Structural planning verification means corrected current design artifacts; it does not mean implemented or native-accepted. No extra owner permission question is required. Autopilot GPT-6 Sol remains the exclusive product/packaging coder, root owns bounded operational qualification, and independent Astra owns review.

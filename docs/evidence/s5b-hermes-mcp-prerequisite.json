@@ -1,0 +1,155 @@
+{
+  "scope": "S5b keyless Hermes MCP prerequisite only",
+  "release": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b",
+  "runtimeAssetSelector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+  "runtimeAssetRevision": "main-5d838156-hermes",
+  "sdkEntry": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b/node_modules/e2b/dist/index.js",
+  "reviewedScriptSha256": "d725ae6f69883f73fbfed86e81e3b499534725e88d6d7140caf18b39dc1a4d88",
+  "sandboxTtlMs": 90000,
+  "absoluteHostDeadlineMs": 180000,
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "resourceCaps": {
+    "newS5bKeylessSandbox": 1,
+    "appAdmissions": 0,
+    "preparationAdmissions": 0,
+    "providerKeys": 0,
+    "modelCalls": 0
+  },
+  "guestCommandCountMax": 1,
+  "createAttempted": true,
+  "createOutcome": "known",
+  "phases": [
+    {
+      "name": "create-one-owned-sandbox",
+      "at": "2026-10-15T22:46:27.419Z"
+    },
+    {
+      "name": "execute-one-bounded-metadata-command",
+      "at": "2026-10-15T22:46:27.794Z"
+    },
+    {
+      "name": "cleanup-sdk-kill",
+      "at": "2026-10-15T22:46:28.061Z"
+    },
+    {
+      "name": "cleanup-control-delete",
+      "at": "2026-10-15T22:46:28.078Z"
+    },
+    {
+      "name": "cleanup-control-get",
+      "at": "2026-10-15T22:46:28.098Z"
+    }
+  ],
+  "startedAt": "2026-10-15T22:46:27.418Z",
+  "phase": "cleanup-control-get",
+  "sandboxId": "ir0ynbu3pubfhobsrgapi",
+  "guestExitCode": 0,
+  "guestStdoutBytes": 1227,
+  "guestStderrBytes": 0,
+  "observation": {
+    "python": {
+      "major": 3,
+      "minor": 14,
+      "micro": 8
+    },
+    "mcpSpec": {
+      "found": false,
+      "origin": null
+    },
+    "distributions": {
+      "mcp": {
+        "present": false
+      },
+      "httpx": {
+        "present": true,
+        "version": "0.28.1"
+      },
+      "httpx2": {
+        "present": false
+      },
+      "starlette": {
+        "present": true,
+        "version": "1.3.1"
+      },
+      "anyio": {
+        "present": true,
+        "version": "4.14.2"
+      }
+    },
+    "credentialNamesAbsent": {
+      "FM_API_KEY": true,
+      "OPENAI_API_KEY": true,
+      "ANTHROPIC_API_KEY": true,
+      "HERMES_API_KEY": true,
+      "API_KEY": true,
+      "MANUS_WEB_TOKEN": true
+    },
+    "sourceFiles": [
+      {
+        "path": "/opt/hermes/tools/mcp_tool.py",
+        "class": "regular",
+        "bytes": 39081,
+        "sha256": "f773d6ce6ce03e29e2ecc4365842f54bf8f206ce8136bb27c4c194b2978bd35d"
+      },
+      {
+        "path": "/opt/hermes/tools/mcp_tool_config.py",
+        "class": "regular",
+        "bytes": 27685,
+        "sha256": "22e5b528f34d2d37f1488ab85420195423d9128a260c7b29982fa7d534c787f9"
+      },
+      {
+        "path": "/opt/hermes/tools/mcp_tool_registration.py",
+        "class": "regular",
+        "bytes": 34006,
+        "sha256": "b807a230a8fc565e698ebdf7a1424ba644a45c700741de9bd5055c719d23755a"
+      },
+      {
+        "path": "/opt/hermes/tools/mcp_tool_transport.py",
+        "class": "regular",
+        "bytes": 45925,
+        "sha256": "c384d222f26ed8e27fbf7055d02c0a5fe503fa49e7c9ce96f715bfb9f2c28265"
+      },
+      {
+        "path": "/opt/hermes/pyproject.toml",
+        "class": "regular",
+        "bytes": 47942,
+        "sha256": "cadde2f6a92574d292103f43abf66408b1d841cd9ea332ca7f3e3dfc5dcc87fd"
+      }
+    ],
+    "sourceComparison": [
+      {
+        "path": "/opt/hermes/tools/mcp_tool.py",
+        "cachedPublicSourceAvailable": true,
+        "matchesCachedPublicSource": true
+      },
+      {
+        "path": "/opt/hermes/tools/mcp_tool_config.py",
+        "cachedPublicSourceAvailable": true,
+        "matchesCachedPublicSource": true
+      },
+      {
+        "path": "/opt/hermes/tools/mcp_tool_registration.py",
+        "cachedPublicSourceAvailable": true,
+        "matchesCachedPublicSource": true
+      },
+      {
+        "path": "/opt/hermes/tools/mcp_tool_transport.py",
+        "cachedPublicSourceAvailable": true,
+        "matchesCachedPublicSource": true
+      }
+    ]
+  },
+  "status": "PREREQUISITES_OBSERVED",
+  "sdkKill": "completed",
+  "deleteStatus": 404,
+  "cleanupStatus": 404,
+  "cleanupConfirmed": true,
+  "unresolvedCreateOutcome": false,
+  "finishedAt": "2026-10-15T22:46:28.118Z"
+}

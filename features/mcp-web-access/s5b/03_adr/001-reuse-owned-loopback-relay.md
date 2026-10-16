@@ -1,0 +1,68 @@
+# ADR-001: Reuse the owned loopback relay for native managed web
+
+## Status
+
+proposed — reversible before implementation; revisit if a pinned native client cannot interoperate with the maintained HTTP server or deployment trust expands beyond the accepted localhost pilot.
+
+## Context
+
+Accepted S5a owns a guest HTTP MCP server, background SDK handle and host accounting/provider service. Its stdin/stdout is a nonce/request-envelope protocol, not native MCP stdio. Codex/OpenCode/Hermes already have native HTTP MCP support, but current product admission and guards intentionally permit web only for Claude. S5B-FR-1 through S5B-FR-6 and S5B-FR-8 require coherent capability authority across those seams.
+
+## Decision Drivers
+
+1. D1 high: retain one task lifecycle, host-only provider credentials and durable quota authority.
+2. D2 high: preserve native configuration restrictions while admitting exactly two managed tools.
+3. D3 medium: minimize new transport and operational dependencies.
+
+## Considered Options
+
+| Option | Strengths | Costs |
+| --- | --- | --- |
+| Native HTTP → existing loopback server/SDK relay | Reuses tested host lifecycle and maintained MCP protocol; no new ingress | Three native configuration formats and client reconnect semantics need qualification |
+| Add native stdio facade over existing relay | Native stdio available; avoids client HTTP fallback differences | Additional server/facade/session owner, packaging and teardown paths |
+| New host HTTP gateway | Familiar HTTP troubleshooting and direct SDK-independent requests | New ingress/trust/auth/revocation deployment; conflicts with accepted pilot boundaries |
+
+## Decision
+
+Use the existing `startTaskMcpRelay` HTTP server and return its actual loopback URL alongside existing Claude config material. Extend `webMcpConfigDigest` to identify supported runtime-specific managed policy without binding the ephemeral port. Extend `TaskWebBindingSchema` usage to current V5/V6/V7 user snapshots, preserving historical no-web reads and strict runtime/purpose authority. Each native guard must recognize only the generated owned entry and exact allowlist after secretless preparation, before FM key delivery. Do not point native stdio at relay stdin.
+
+Use Codex0.162.1 TOML `mcp_servers.manus_web` with connection readiness/required startup, exact enabled tools and native search disabled; OpenCode1.18.35 JSONC remote MCP with OAuth off and exact managed permissions; Hermes qualified pinned client's YAML root MCP server and exact `mcp-manus_web` toolset, keeping native web/search disabled. Preserve native events/errors and optional IDs honestly.
+
+## Rationale
+
+D1: shared host reservation and cleanup remains the authority; neither guest nor native retry may bypass it. D2: controlled serialization plus final semantic guards retains restricted profiles. D3: the stdio facade's compatibility benefit does not outweigh duplicate protocol ownership; gateway operability does not justify new infrastructure for this pilot.
+
+## Consequences
+
+Positive: one upstream provider adapter, durable ledger and cancellation owner across four runtimes.
+
+Accepted downsides: native reconnect/replay may reexecute a tools/call even with the SAME native JSON-RPC ID. Each server callback allocates a fresh relay UUID and may spend another admitted unit. Only identical task+generation+relay UUID is deduplicated; universal exactly-once upstream behavior is not promised. HTTP fallback/startup compatibility needs actual native tests. Existing SDK-memory and external-provider DNS/redirect limits remain accepted; no hard RSS or remote abort guarantee.
+
+Follow-up: ADR-002 separately controls the Hermes image prerequisite. After-action owner: root/operator and independent reviewer; review one month after acceptance or at trust expansion.
+
+## Confirmation
+
+Method: causal guard/manager tests, actual maintained MCP protocol tests, real PostgreSQL races and bounded native app/browser acceptance.
+Monitoring: existing task events/errors and durable receipt outcomes; review unavailable/cancel/unknown counts per runtime.
+Success metric: exactly two managed tools; zero guest provider keys; no reservation for validation, stale authority or duplicate relay UUID; all three added native flows produce cited downloads and direct cleanup404.
+Owner: Autopilot implements tests, independent Astra verifies source/local evidence, root operates native acceptance.
+Load-bearing property: only a current user task's owned runtime/config capability may reserve and dispatch; final native guard must prevent configuration escape before FM dispatch.
+Required automated checks (planned test titles): `rejects unmanaged MCP before native dispatch` in `packages/sandbox/src/__tests__/sandbox-manager.test.ts`; `enforces web authority across runtime snapshots` in `apps/api/src/__tests__/web-capability-db.test.ts`; `shares caps across native runtimes and replay` in `apps/api/src/__tests__/web-budget-db.test.ts`; protocol regression in `packages/sandbox/src/__tests__/web-mcp-server.test.ts`.
+
+## Shift-left analysis
+
+Risk HIGH: a permissive runtime branch can escape accounting. Mitigation: all actual snapshot/manager branches tested, not just schema helpers; real DB transaction preserved. Under load, reject above global4/task2; deadline or unavailable provider returns tool error without refund/retry. Native client failure revokes relay and task cleanup runs. Isolated maintained-server/fake-host tests are possible but cannot prove native interoperability.
+
+BDD: Given an owned Codex task with generated config, when a recipe replaces its MCP endpoint before final guard, then fail before FM dispatch and provider reservation. Given OpenCode session fallback or Codex replay, when a new relay UUID reaches host, then reserve under the same account caps. Given cancellation during a response, then suppress late delivery and preserve receipt cost.
+
+## Review amendments and finite confirmation
+
+Q-S5B-1/S5B-T-02: adopt `01_requirements.md` V1–V13 for all four runtimes and both explicit/default selection. Missing policy/account, revision mismatch and exhausted allowances omit capability only at ordinary optional admission; stale already-bound capability refuses dispatch. No-web historical snapshots never gain web. Missing/stale personal readiness remains a runtime refusal. Root excludes a new requiresWeb API/metadata/UI from S5b. Required-web harness contracts remain unsupported as a separate future feature; never infer them from free text. Requirements name actual strict import validators (unknown field rejects) versus task/recipe/source parsers (unknown field strips); preserve those semantics without claiming accepted mandatory metadata.
+
+C-RISK-1/S5B-T-03: adopt A1–A4d in requirements with actual admission/route/manager/reserve variants, directed transplant negatives and executed PostgreSQL receipt/spend/dispatch oracles. Each native effective layered guard runs after controlled endpoint/allowlist injection and before FM delivery. Reverting the guard must make a negative test fail; syntactic parser-only tests are insufficient.
+
+C-RISK-3: native JSON-RPC ID and relay UUID are different namespaces. Same native-ID protocol reexecution is tested separately from concurrent duplicate relay-UUID reservation; unknown/failed results never refund. Current server `ask()` creates UUID per callback, so native retries can spend again without violating durable dedup. No transport redesign is part of this decision.
+
+S5B-T-01/C-RISK-2: adopt N1–N3 and local/native evidence boundaries in requirements. A controlled invalid public HTTPS port exercises host error before reservation inside each positive task, followed by one search/one valid fetch. Observe initialization/list/call/result and truthful IDs, cited download, terminal state and cleanup404. Generic server/client tests do not certify native fallback/replay. Six app tasks, ≤3 required personal checks and ≤3 new search/3 URL units remain the ceiling, with retained baseline/history and no replacement attempts.
+
+Q-S5B-2: replace the existing task-create Claude-only available copy with neutral wording; assert actual selected/default availability and unavailable reason without adding UI controls.

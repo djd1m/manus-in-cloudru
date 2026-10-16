@@ -1,0 +1,158 @@
+{
+  "schema": "fa-review-convergence-1",
+  "phase": "ideation",
+  "nonce": "d7ab60ab-eab5-49f0-85df-f6848ffc2435",
+  "revision": "4cc18f3de62c9a12baedd59392b7b553acc34a93b89c8863283358a065ade9fb",
+  "author": null,
+  "reviews": [
+    {
+      "reviewer": "qcsd-quality",
+      "family": "codex",
+      "independent": true,
+      "verdict": "conditional",
+      "conditions": [
+        {
+          "id": "Q-S5B-1",
+          "owner": "qcsd-quality",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Explicitly preserve valid ordinary offline admission for Claude, Codex, OpenCode and qualified Hermes when web policy/account is missing, disabled, revision-mismatched or search/fetch allowance exhausted. Availability, snapshot and actual launch must agree; omit web binding/relay/reservation. Distinguish already-bound stale/revoked capability, which must refuse provider dispatch rather than silently downgrade. Acceptance matrix includes default-runtime inheritance and explicit selection.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md"
+          ],
+          "evidence": "FR-1 specifies enabled/current/qualified positive admission; FR-7 specifically preserves offline Hermes for missing MCP. General offline preservation has no explicit disabled/missing/mismatched/exhausted-policy matrix. Current authorizeRuntimeLaunch omits Claude web binding and continues ordinary admission for those states; broadened runtime eligibility could regress this behavior. See independent qcsd-quality-review.md Q-S5B-1."
+        },
+        {
+          "id": "Q-S5B-2",
+          "owner": "qcsd-quality",
+          "severity": "WARNING",
+          "classification": "wording",
+          "requirement": "Replace Claude-specific available-web copy in the existing task-create paragraph with runtime-neutral wording or the actual selected runtime name. Include planned component confirmation for available Codex/OpenCode/Hermes and inherited default-runtime cases, with unavailable reason remaining visible. Preserve existing controls and layout.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/05_architecture.md"
+          ],
+          "evidence": "Independently read task-create-dialog.tsx:144: personal.web.available renders доступен для обычной задачи Claude even though personal follows the selected/default runtime. S5b positive availability would therefore mislabel Codex/OpenCode/Hermes. This confirms A11Y-S5B-001 as content correctness, without claiming a proven WCAG violation."
+        }
+      ],
+      "verifications": [],
+      "newRisks": {
+        "assessment": "One additional bounded wording condition Q-S5B-2 independently adopted after conditional specialist review; no additional serious quality-plane risk identified.",
+        "evidence": "Read accessibility and security reports and actual task-create-dialog.tsx rendering/submission code. A11Y-S5B-001 is reproducible from the hardcoded available branch. SEC-S5B-002 offline/stale-bound distinction is already retained under Q-S5B-1; an explicit required-web request seam must be described honestly rather than inventing one. SEC-S5B-001 replay identity is assigned to the originating risk reviewer. All seven measured input hashes still match the initial host snapshot; no design input edits or closure.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": false,
+      "deltaVerification": null
+    },
+    {
+      "reviewer": "qcsd-risk",
+      "family": "codex",
+      "independent": true,
+      "verdict": "conditional",
+      "conditions": [
+        {
+          "id": "C-RISK-1",
+          "owner": "qcsd-risk",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Retain an explicit per-runtime effective layered-configuration refusal matrix after owned injection and before FM delivery, with consistent runtime/purpose authority across availability, admission, route host creation, manager and reserve. Define actual changed-config and stale authority inputs, expected zero provider dispatch and tests that fail if safeguards are removed. This ideation condition closes on the corrected measured design; production test execution is required later at QE.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+            "features/mcp-web-access/s5b/05_architecture.md"
+          ],
+          "evidence": "Preliminary risk report C-RISK-1/R1-R3; current ADR-001 states final guard and broad tests, but measured 05 architecture remains placeholders and does not establish the explicit all-native effective-config/refusal matrix."
+        },
+        {
+          "id": "C-RISK-2",
+          "owner": "qcsd-risk",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Make observed client/asset qualification and retained-budget baseline explicit ordered dependencies before native acceptance: record fresh Hermes package observation, actual existing packaging source and compatible locked revision if needed, native-client protocol proof distinct from generic SDK/import proof, natural readiness invalidation and preserved offline path, then retained-account capped admissions with failures/unknowns charged. Ideation closure requires corrected design and acceptance gates, not an already implemented web feature or completed native run.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md",
+            "features/mcp-web-access/s5b/05_architecture.md"
+          ],
+          "evidence": "Preliminary risk report C-RISK-2/R6-R10; docs/evidence/s5b-hermes-mcp-prerequisite.json now confirms observed MCP module/distribution and httpx2 absent on named build, Python3.14.8, four cached source matches and cleanup404 with no app/model/provider calls. This resolves absence hypothesis only. Current measured design still calls fresh observation open, architecture is placeholder, build source/native interoperability/retained QA baseline remain dependencies."
+        },
+        {
+          "id": "C-RISK-3",
+          "owner": "qcsd-risk",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Explicitly distinguish native operation/event IDs, native MCP JSON-RPC IDs and host-reserved relay UUIDs. Deduplication is only within captured task/generation/relay UUID; a native invocation replay using either the same or a new native ID can generate a fresh relay UUID and consume another admitted unit. Define separate planned protocol and DB confirmations for same-native-ID reexecution versus duplicate relay UUID, argument conflict and failed/unknown retained charges. Preserve existing bounded accounting and no-universal-exactly-once limitation; do not introduce native deduplication architecture.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md"
+          ],
+          "evidence": "Independently confirmed SEC-S5B-001 against packages/sandbox/assets/web-mcp-server.ts: ask() allocates randomUUID() per tool callback without native JSON-RPC ID; HTTP handler creates a server/transport per request. apps/api/src/services/web-budget.ts keys receipt uniqueness by taskId/generation/requestId, this relay UUID. Current FR-5 and ADR-001 same-request-ID language does not distinguish namespaces and may imply native replay deduplication that the source does not provide."
+        }
+      ],
+      "verifications": [],
+      "newRisks": {
+        "assessment": "One additional structural accounting-contract ambiguity independently confirmed from conditional security report; adopted as C-RISK-3. No other additional serious risks identified.",
+        "evidence": "SEC-S5B-001 verified against actual ask() randomUUID and host receipt namespace at unchanged seven-input snapshot. SEC-S5B-002 is covered by existing quality/testability offline/stale-bound conditions; accessibility wording finding belongs to quality scope. Prior C-RISK-1/C-RISK-2 retained exactly.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": false,
+      "deltaVerification": null
+    },
+    {
+      "reviewer": "qcsd-testability",
+      "family": "codex",
+      "independent": true,
+      "verdict": "conditional",
+      "conditions": [
+        {
+          "id": "S5B-T-01",
+          "owner": "qcsd-testability",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Define per-native success, controlled host-error, cancellation/relay-loss/deadline and honest ID/no-ID evidence matrix, actual native versus local protocol test boundaries, cancellation trigger/absolute deadline and allocation within existing admission/provider ceilings; no generic SDK/import substitute or unobserved retry/fallback proof.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+            "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md"
+          ],
+          "evidence": "FR-2/FR-6 and ADR confirmations require native behavior but do not map controlled native faults and ID evidence or allocate six admissions/3+3 units; details in qcsd-testability-review.md S5B-T-01."
+        },
+        {
+          "id": "S5B-T-02",
+          "owner": "qcsd-testability",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Define finite API/snapshot/launch/browser availability matrix for explicit/default runtime, account disabled/exhausted, missing/stale readiness, unqualified Hermes and historical no-web; distinguish optional offline from mandatory harness web with no silent downgrade and stale-state rejection, preserving compact UI and source/recipe instructions.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+            "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md"
+          ],
+          "evidence": "FR-1 says runtime/default agree and FR-7 preserves offline Hermes but no mandatory versus optional harness semantics or browser state oracle is defined; qcsd-testability-review.md S5B-T-02."
+        },
+        {
+          "id": "S5B-T-03",
+          "owner": "qcsd-testability",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Bind A1-A4 to actual runtime/purpose/config authority and executed real PostgreSQL tests with dispatch-count and receipt/spend oracles: mixed-runtime last-unit race, concurrent duplicate, changed-args conflict, new-ID cap, restart/generation and failed/unknown no-refund; name planned test locations and preserve Claude/owner/encryption regressions.",
+          "scope": [
+            "features/mcp-web-access/s5b/00_complexity_assessment.md",
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md"
+          ],
+          "evidence": "FR-5/NFR-4 and ADR name reuse without explicit expanded runtime matrix; inspected web-budget-db and web-capability-db fixtures are Claude-only and skip unless RUN_DB_TESTS=1; qcsd-testability-review.md S5B-T-03."
+        }
+      ],
+      "verifications": [],
+      "newRisks": {
+        "assessment": "No additional serious risks identified after complete measured-scope review beyond S5B-T-01 through S5B-T-03.",
+        "evidence": "All seven manifest digests verified; requirements, research, ADRs, provisional domain/architecture and supplemental Hermes receipt/current Claude DB fixtures reviewed; see features/mcp-web-access/s5b/qcsd-testability-review.md.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": false,
+      "deltaVerification": null
+    }
+  ]
+}

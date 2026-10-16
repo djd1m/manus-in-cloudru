@@ -1,0 +1,257 @@
+{
+  "schema": "fa-review-convergence-1",
+  "phase": "ideation",
+  "nonce": "72990df7-94da-4e2c-a0c7-b926ff4c32cb",
+  "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+  "author": {
+    "addressed": [
+      "Q-S5B-1",
+      "C-RISK-1",
+      "C-RISK-2",
+      "S5B-T-01",
+      "S5B-T-02",
+      "S5B-T-03",
+      "Q-S5B-2",
+      "C-RISK-3"
+    ],
+    "changedScope": [
+      "features/mcp-web-access/s5b/00_complexity_assessment.md",
+      "features/mcp-web-access/s5b/01_requirements.md",
+      "features/mcp-web-access/s5b/02_research.md",
+      "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+      "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md",
+      "features/mcp-web-access/s5b/04_domain_model.md",
+      "features/mcp-web-access/s5b/05_architecture.md"
+    ],
+    "classification": "structural",
+    "delta": "Completed finite V1–V13 availability, A1–A4d authority/accounting and N1–N3 native evidence matrices, domain/architecture; separated native JSON-RPC IDs from relay UUID; bound observed missing Hermes MCP packages and packaging/lock prerequisites; minimal neutral UI copy planned. No new mandatory-web metadata/API/UI.",
+    "evidence": "Author response and eight condition mappings: features/mcp-web-access/s5b/03.5_ideation_report.md; corrected measured requirements, research, ADRs, domain and architecture. Product/native tests remain future obligations.",
+    "newRisks": {
+      "assessment": "Author identifies no additional serious design risk; unsupported mandatory-web metadata must not be advertised as enforced. Existing package/native qualification and retained-budget uncertainties remain.",
+      "evidence": "Actual task/recipe/source parsers strip unknown fields while JSON import preview/confirm reject them; requirements accurately preserve both rather than promise universal refusal. Origin reviewers must independently assess changed scope and new risks.",
+      "conditions": []
+    }
+  },
+  "reviews": [
+    {
+      "reviewer": "qcsd-quality",
+      "family": "codex",
+      "independent": true,
+      "verdict": "conditional",
+      "conditions": [
+        {
+          "id": "Q-S5B-1",
+          "owner": "qcsd-quality",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Explicitly preserve valid ordinary offline admission for Claude, Codex, OpenCode and qualified Hermes when web policy/account is missing, disabled, revision-mismatched or search/fetch allowance exhausted. Availability, snapshot and actual launch must agree; omit web binding/relay/reservation. Distinguish already-bound stale/revoked capability, which must refuse provider dispatch rather than silently downgrade. Acceptance matrix includes default-runtime inheritance and explicit selection.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md"
+          ],
+          "evidence": "FR-1 specifies enabled/current/qualified positive admission; FR-7 specifically preserves offline Hermes for missing MCP. General offline preservation has no explicit disabled/missing/mismatched/exhausted-policy matrix. Current authorizeRuntimeLaunch omits Claude web binding and continues ordinary admission for those states; broadened runtime eligibility could regress this behavior. See independent qcsd-quality-review.md Q-S5B-1."
+        },
+        {
+          "id": "Q-S5B-2",
+          "owner": "qcsd-quality",
+          "severity": "WARNING",
+          "classification": "wording",
+          "requirement": "Replace Claude-specific available-web copy in the existing task-create paragraph with runtime-neutral wording or the actual selected runtime name. Include planned component confirmation for available Codex/OpenCode/Hermes and inherited default-runtime cases, with unavailable reason remaining visible. Preserve existing controls and layout.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/05_architecture.md"
+          ],
+          "evidence": "Independently read task-create-dialog.tsx:144: personal.web.available renders доступен для обычной задачи Claude even though personal follows the selected/default runtime. S5b positive availability would therefore mislabel Codex/OpenCode/Hermes. This confirms A11Y-S5B-001 as content correctness, without claiming a proven WCAG violation."
+        }
+      ],
+      "verifications": [
+        {
+          "id": "Q-S5B-1",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "V1-V13 now establish four-runtime explicit/default offline versus stale-bound distinction, zero relay/receipt/provider oracle and honest unsupported required-web semantics. Remaining original scope: V2 covers operator policy disabled only; current admission independently checks webPolicy.enabled and account.enabled, so operator-enabled/account-disabled state needs explicit finite coverage. No new condition or production defect asserted.",
+          "implementationVerified": false
+        },
+        {
+          "id": "Q-S5B-2",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "wording",
+          "evidence": "Requirements bounded browser/component section specifies neutral доступен text with all three/default cases and visible unavailable reason; ADR-001 Q-S5B-2 and completed architecture presentation preserve existing controls/layout. Independently confirmed current task-create paragraph remains hardcoded Claude, so this verifies corrected ideation design only, not implemented UI or tests.",
+          "implementationVerified": true
+        }
+      ],
+      "newRisks": {
+        "assessment": "No additional serious quality-plane risk identified; the remaining account-disabled case is within original Q-S5B-1.",
+        "evidence": "Native/package success remains future bounded evidence, not import or source attestation; source/recipe/PATH preservation, optional offline and stale-bound refusal remain explicit. No new mandatory-web API/UI or validator strictness expansion. Q-S5B-2 corrected design is verified; no implementation or executed-test claim.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": true,
+      "deltaVerification": {
+        "classification": "structural",
+        "evidence": "Verified all seven measured SHA-256 values and reviewed corrected inputs, author response and receipt delta. Inspected actual Zod task/selection/recipe/source stripping and strict import parsers: unsupported mandatory-web metadata creates no contract and requires no new feature. Completed architecture, identity/replay and bounded native evidence changes preserve accepted integration scope; Q-S5B-1 account-disabled matrix row remains incomplete.",
+        "implementationVerified": false
+      }
+    },
+    {
+      "reviewer": "qcsd-risk",
+      "family": "codex",
+      "independent": true,
+      "verdict": "clean",
+      "conditions": [
+        {
+          "id": "C-RISK-1",
+          "owner": "qcsd-risk",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Retain an explicit per-runtime effective layered-configuration refusal matrix after owned injection and before FM delivery, with consistent runtime/purpose authority across availability, admission, route host creation, manager and reserve. Define actual changed-config and stale authority inputs, expected zero provider dispatch and tests that fail if safeguards are removed. This ideation condition closes on the corrected measured design; production test execution is required later at QE.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+            "features/mcp-web-access/s5b/05_architecture.md"
+          ],
+          "evidence": "Preliminary risk report C-RISK-1/R1-R3; current ADR-001 states final guard and broad tests, but measured 05 architecture remains placeholders and does not establish the explicit all-native effective-config/refusal matrix."
+        },
+        {
+          "id": "C-RISK-2",
+          "owner": "qcsd-risk",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Make observed client/asset qualification and retained-budget baseline explicit ordered dependencies before native acceptance: record fresh Hermes package observation, actual existing packaging source and compatible locked revision if needed, native-client protocol proof distinct from generic SDK/import proof, natural readiness invalidation and preserved offline path, then retained-account capped admissions with failures/unknowns charged. Ideation closure requires corrected design and acceptance gates, not an already implemented web feature or completed native run.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md",
+            "features/mcp-web-access/s5b/05_architecture.md"
+          ],
+          "evidence": "Preliminary risk report C-RISK-2/R6-R10; docs/evidence/s5b-hermes-mcp-prerequisite.json now confirms observed MCP module/distribution and httpx2 absent on named build, Python3.14.8, four cached source matches and cleanup404 with no app/model/provider calls. This resolves absence hypothesis only. Current measured design still calls fresh observation open, architecture is placeholder, build source/native interoperability/retained QA baseline remain dependencies."
+        },
+        {
+          "id": "C-RISK-3",
+          "owner": "qcsd-risk",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Explicitly distinguish native operation/event IDs, native MCP JSON-RPC IDs and host-reserved relay UUIDs. Deduplication is only within captured task/generation/relay UUID; a native invocation replay using either the same or a new native ID can generate a fresh relay UUID and consume another admitted unit. Define separate planned protocol and DB confirmations for same-native-ID reexecution versus duplicate relay UUID, argument conflict and failed/unknown retained charges. Preserve existing bounded accounting and no-universal-exactly-once limitation; do not introduce native deduplication architecture.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md"
+          ],
+          "evidence": "Independently confirmed SEC-S5B-001 against packages/sandbox/assets/web-mcp-server.ts: ask() allocates randomUUID() per tool callback without native JSON-RPC ID; HTTP handler creates a server/transport per request. apps/api/src/services/web-budget.ts keys receipt uniqueness by taskId/generation/requestId, this relay UUID. Current FR-5 and ADR-001 same-request-ID language does not distinguish namespaces and may imply native replay deduplication that the source does not provide."
+        }
+      ],
+      "verifications": [
+        {
+          "id": "C-RISK-1",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "Independently verified corrected measured requirements A1-A3: all V4/V5/V6/V7 consumer seams, non-user refusal, real supported-layer URL/allowlist/native-search mutations, directed cross-runtime transplant negatives, zero provider/receipt oracles and zero prelaunch FM dispatch. ADR-001 requires causal tests failing on guard removal. Architecture sequence steps3-5 orders secretless preparation, owned injection, then effective guard before FM delivery, with per-runtime TOML/JSONC/YAML policy table. This verifies ideation design, not product tests.",
+          "implementationVerified": true
+        },
+        {
+          "id": "C-RISK-2",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "Verified requirements N1-N3 and retained s5a QA baseline-before-admission, six tasks/at most3 necessary checks/3 search+3 URL increments, failed/unknown/retry consumed units and no replacements; offline/stale-readiness matrix retained. ADR-002 identifies actual historical packaging source and parent/final-patch distinction, missing MCP observation, unobserved lock qualification before choosing/building locked recipe, and genuine readiness plus native handshake after build. Read fresh prerequisite receipt and packaging handoff; no generic SDK/import substitute or native acceptance claim. Corrected ordered design satisfies ideation condition; operational qualification remains later.",
+          "implementationVerified": true
+        },
+        {
+          "id": "C-RISK-3",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "Verified requirements A4b/A4c versus A4d and ID-namespace paragraph, ADR-001 consequences/amendment and domain identity distinction: duplicate captured task/generation/relay UUID dedups; same native JSON-RPC ID reexecution may allocate fresh UUID and spend another capped unit. Native event IDs remain optional. Separate planned server/real-DB confirmations cover allowance2 versus1, duplicate/conflict, failed/unknown retained charges; consistent with inspected ask() randomUUID and host receipt uniqueness. No native exactly-once or transport redesign introduced.",
+          "implementationVerified": true
+        }
+      ],
+      "newRisks": {
+        "assessment": "No additional serious risk identified after complete changed-design and affected-dependency review. Three original conditions verified at current ideation revision; operational package/native/budget prerequisites remain explicit acceptance gates.",
+        "evidence": "All manifest hashes matched; reviewed actual provider validation-before-reserve order supporting controlled port444 error, real native evidence boundaries and stop-on-missing-observation/no-extra-spend constraints. Missing mcp/httpx2 is observed, parent lock remains unobserved, source subset is not full image attestation. Existing localhost/SDK RSS/provider DNS/remote billing limitations remain accepted. No product/native success inferred.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": true,
+      "deltaVerification": {
+        "classification": "structural",
+        "evidence": "Read all seven measured inputs and independently matched SHA256, author delta/03.5 eight-row response, affected security/accessibility findings and actual source validation/host canonicalization seams. Completed architecture and finite V/A/N matrices preserve ownership, effective guards, bounded lifecycle/accounting and accepted limits. Author correctly distinguishes strict JSON import rejection from ordinary task/recipe/source stripping; unsupported mandatory-web API is explicitly excluded, no capability is inferred from discarded metadata. Structural verification is corrected ideation artifacts only, not implementation or executed tests.",
+        "implementationVerified": true
+      }
+    },
+    {
+      "reviewer": "qcsd-testability",
+      "family": "codex",
+      "independent": true,
+      "verdict": "clean",
+      "conditions": [
+        {
+          "id": "S5B-T-01",
+          "owner": "qcsd-testability",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Define per-native success, controlled host-error, cancellation/relay-loss/deadline and honest ID/no-ID evidence matrix, actual native versus local protocol test boundaries, cancellation trigger/absolute deadline and allocation within existing admission/provider ceilings; no generic SDK/import substitute or unobserved retry/fallback proof.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+            "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md"
+          ],
+          "evidence": "FR-2/FR-6 and ADR confirmations require native behavior but do not map controlled native faults and ID evidence or allocate six admissions/3+3 units; details in qcsd-testability-review.md S5B-T-01."
+        },
+        {
+          "id": "S5B-T-02",
+          "owner": "qcsd-testability",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Define finite API/snapshot/launch/browser availability matrix for explicit/default runtime, account disabled/exhausted, missing/stale readiness, unqualified Hermes and historical no-web; distinguish optional offline from mandatory harness web with no silent downgrade and stale-state rejection, preserving compact UI and source/recipe instructions.",
+          "scope": [
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+            "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md"
+          ],
+          "evidence": "FR-1 says runtime/default agree and FR-7 preserves offline Hermes but no mandatory versus optional harness semantics or browser state oracle is defined; qcsd-testability-review.md S5B-T-02."
+        },
+        {
+          "id": "S5B-T-03",
+          "owner": "qcsd-testability",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Bind A1-A4 to actual runtime/purpose/config authority and executed real PostgreSQL tests with dispatch-count and receipt/spend oracles: mixed-runtime last-unit race, concurrent duplicate, changed-args conflict, new-ID cap, restart/generation and failed/unknown no-refund; name planned test locations and preserve Claude/owner/encryption regressions.",
+          "scope": [
+            "features/mcp-web-access/s5b/00_complexity_assessment.md",
+            "features/mcp-web-access/s5b/01_requirements.md",
+            "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md"
+          ],
+          "evidence": "FR-5/NFR-4 and ADR name reuse without explicit expanded runtime matrix; inspected web-budget-db and web-capability-db fixtures are Claude-only and skip unless RUN_DB_TESTS=1; qcsd-testability-review.md S5B-T-03."
+        }
+      ],
+      "verifications": [
+        {
+          "id": "S5B-T-01",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "Independently reviewed requirements N1-N3, ADR001 amendments/ADR002 qualification and architecture on this measured revision. Each actual native executable must show initialize/list/call/result/controlled host error and honest ID evidence; N1 requires executing guest marker within120s then cancellation, N2 positive/error/artifact, absolute task deadline plus600s observer ceiling, direct404. Relay-loss/deadline/late-handle failures remain explicitly local manager/server tests, native retry/fallback not induced remains unproven. Inspected web-mcp-server tool schema accepts port444 string; tinyfish-provider canonicalWebInput rejects URL port; web-capability catches as invalid_arguments before reserveWebRequest. Six tasks and3+3 units retain baseline/failed/unknown history with no replacements. Missing native host-error/init evidence fails acceptance instead of inferred success. This verifies corrected design only; no native or implementation test executed.",
+          "implementationVerified": true
+        },
+        {
+          "id": "S5B-T-02",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "Independently reviewed requirements V1-V13, finite API-backed browser cases, parser matrix, ADR001/002 and domain/architecture. Explicit/default, policy exhaustion/disable, readiness and historical states have API/snapshot/launch oracles; optional admission omits web, stale bound authority refuses. Root explicitly excludes a new mandatory-web contract. Source inspected CreateTaskBodySchema/ExecutionSelectionSchema, HarnessRecipeSchema/HarnessSourceManifestSchema and harness-import strict JSON preview/confirm: no supported requiresWeb field, stripping versus rejection is accurately distinguished. Thus there is no supported mandatory harness launch to silently downgrade; author does not pretend prompt text or unknown fields enforce a requirement. This resolves original optional/mandatory ambiguity without adding product scope or changing preserved condition. Planned source-byte/default/UI checks retained; no execution claimed.",
+          "implementationVerified": true
+        },
+        {
+          "id": "S5B-T-03",
+          "revision": "2bf13893e7bd7c601e9296c24aa0d618c3e12bbfbe83b356b7940e7b632c5bb9",
+          "classification": "structural",
+          "evidence": "Independently reviewed requirements A1-A4d, ADR001 and architecture actual admission/route/manager/reserve obligations: all snapshot runtime/purpose variants, directed runtime transplants, protected-config mutations, mixed-runtime last search/URL-unit races, duplicate relay UUID/conflict/new-ID cap, generation/restart/key-rotation/deletion failed/unknown retained charges. Each denial has receipt/spend/provider-call oracle and prelaunch zero FM dispatch; positive controls and Claude/ownership/encryption regressions retained. Source inspected scripts/test-db.mjs sets RUN_DB_TESTS=1 and runs budget/capability suites against local PostgreSQL; design requires executed counts/no skips and permits only provider transport fakes. Source inspected ask randomUUID and receipt task/generation/requestId namespace, confirming separate native reexecution versus durable dedup tests. This verifies future test contract, not implemented/passing DB tests.",
+          "implementationVerified": true
+        }
+      ],
+      "newRisks": {
+        "assessment": "No new serious testability risk identified after complete changed-scope and affected-dependency review. Native/package qualification and retained-budget uncertainty remain explicit future acceptance gates.",
+        "evidence": "Reviewed seven measured inputs plus author response/current source. Unknown-field stripping is accurately limited and cannot confer mandatory-web semantics; native host-error can remain unobserved and then acceptance must stop. Local protocol evidence is explicitly not native retry/fallback proof. No tests, model/provider/VM calls or product changes performed.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": true,
+      "deltaVerification": {
+        "classification": "structural",
+        "evidence": "Independently verified all seven current manifest hashes, complete corrected measured documents, 03.5_ideation_report author response and receipt author changedScope/delta/newRisks. Classification is structural because finite authority, availability, native evidence and ledger acceptance are now defined. Source corroborates host-error ordering, parser stripping/strictness, optional availability and relay UUID accounting. Supplemental Hermes missing-dependency evidence remains prerequisite only. Root exclusion of new mandatory-web metadata resolves unsupported-contract ambiguity; no silent supported mandatory downgrade is authorized. All three original own condition objects preserved unchanged. Ideation verification means corrected design, not existing product implementation or native acceptance.",
+        "implementationVerified": true
+      }
+    }
+  ]
+}
