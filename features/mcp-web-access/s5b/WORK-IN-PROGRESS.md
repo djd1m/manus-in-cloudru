@@ -33,3 +33,12 @@ Next: receive exact Autopilot source; independent Astra reviews plus actual loca
 - Actual image build attempt1 failed before Docker build steps: BuildKit rejected554523-byte build_ca above512000-byte limit. HTTPS software HEAD200; no push/template import/native/model/provider call. Scoped VM/Mac secrets absent. IMAGE-BUILD-ATTEMPT1.json records the sanitized diagnosis; raw private log remains private.
 - Separate attempt2 ops package deduplicates public CA certificates in memory, retaining all203unique blocks and the199loaded-trust union;312556bytes. Both GO flags remain false pending independent Astra review. Attempt1 identity/receipt/context are preserved.
 - Corporate MCP OAuth expired and normal Codex MCP login succeeded; subsequent actual get_task/continue_task calls work. No credential values were exported. Main accepted release remains unchanged; no new TinyFish/FM calls.
+
+
+## Successful additive image/template and local gates follow-through
+
+- Attempt2 actual build/push succeeded11.7sec. Immutable OCI digest `127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb`; root bound combined52fa source and fresh nonce2889e8b9ebca. Scoped VM/Mac secrets confirmed absent. New image only; original retained.
+- Separate one-template import succeeded141.74sec, selector `fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9`, exact template/build identity ready. TEMPLATE-IMPORT-ATTEMPT2.json is operational proof only; main has not activated it, native-client metadata/keyless calls still pending.
+- Combined six local gates all exit0: types, API300, sandbox317, web36, canonical DB88/16file-runs, productionbuild. Default browser19PASS/11gatedskips; separate preparation1PASS and local personalClaude1PASS. Dedicated native-adapter fixture browser runs are still executing.
+- Plain QE evaluate exits1 unresolvedR5/RR4/API-T1/T2/T3/T4; original conditions/history retained. Autopilot turn4 accepted additional finite tests via actual open-window inputs196/197, including account/asset authority, asset stale admission, historical no-web API read, dispatched→unknown/restart/replay and specific readiness error plus unqualified Hermes UI. No test fixes were coded locally.
+- Root docs:check stillPASS for accepted baseline14features/80AC. Combined candidate docs:check correctlyFAILS on unaccepted source drift; docs:record has not been run to conceal it. Reconciliation/evidence update waits for actual feature acceptance.
