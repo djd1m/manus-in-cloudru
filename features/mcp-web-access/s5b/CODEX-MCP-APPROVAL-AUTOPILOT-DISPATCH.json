@@ -1,0 +1,22 @@
+{
+  "scope": "S5b product-code-only Codex managed MCP approval repair",
+  "repository": "devplatform/idp/cloudru-manus-mvp",
+  "autopilotTaskId": "49305679-ec69-4a2b-b7be-fd3d73711400",
+  "baseBranch": "manus/mcp-web-s5b-approval-seed",
+  "baseSha": "44980af0626efaf8d2f39c2f83379545bbbda332",
+  "coderModelRequested": "gpt-6-sol",
+  "externalPlannerReviewer": "gpt-6-astra",
+  "appliedMode": {
+    "planning": false,
+    "validation": false
+  },
+  "sandboxFlavor": "medium",
+  "initialStatus": "queued",
+  "productSourceMutationByRoot": false,
+  "paidProviderOrE2bRunByTaskAuthorized": false,
+  "separateCancelledAdmission": {
+    "taskId": "0999aad4-62d7-46e0-95d1-4f3917d60b74",
+    "reason": "context_id expanded writable scope beyond the one requested repository; cancelled while queued",
+    "mergeRequestCreated": false
+  }
+}
