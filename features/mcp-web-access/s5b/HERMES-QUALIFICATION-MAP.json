@@ -35,5 +35,25 @@
   },
   "rollbackSelector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
   "rollbackAssetFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156-hermes.json",
-  "scope": "Keyless selected-file/package/native-client qualification only; no main activation, personal/model task, full image attestation or production UI acceptance"
+  "scope": "Keyless selected-file/package/native-client qualification only; no main activation, personal/model task, full image attestation or production UI acceptance",
+  "supplementalProtocolAuditQualification": {
+    "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+    "serverAssetSha256": "91526c57c04a2c714e7298d874657874b96185f4339c7fda075115437f0969cc",
+    "auditSourceSha256": "c949717e7c90eae883f52e4bc7a1ce4907f55ba06c576ddd74bf7bc096411889",
+    "receipts": [
+      {
+        "version": 5,
+        "receipt": "/Users/dpzhechkov/Documents/cloudru-manus/docs/evidence/s5b-hermes-native-mcp-v5-prerequisite.json",
+        "sha256": "f88b4550cfe665f65aabb35941541ca59ccfc75f039aafa3f81cd62467674bba"
+      },
+      {
+        "version": 6,
+        "receipt": "/Users/dpzhechkov/Documents/cloudru-manus/docs/evidence/s5b-hermes-native-mcp-v6-prerequisite.json",
+        "sha256": "7cd0aff5897ed53138e293897e530276f5b6e88e68c591de46ba0cb41755cbaf"
+      }
+    ],
+    "successfulVersion": 6,
+    "scope": "Keyless Hermes native-client handshake and call path, original audit/artifact byte equality, canonical workspace preparation and cleanup404 only; not a personal/model task or full native UI acceptance",
+    "v5Failure": "Native audit/call path passed, artifact copy failed; separate v6 reused canonical workspace preflight. Original v5 failure receipt preserved."
+  }
 }

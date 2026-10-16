@@ -31,3 +31,8 @@ Child env uses a minimal ambient allowlist followed by prepared QA values; no ow
 Attempt counters are saved before all3 personal/6 task admissions, no admission retry exists, provider sums/receipt counts are checked between runs and failed/unknown spend is not refunded. Serial flow stops on first failure. However counters alone do not solve uncertain-admission ownership (finding5). Cancellation checks observed marker, executing state, real UI interrupt, terminal interrupted, GET404 and a2second no-late-completion observation; it does not directly verify capability revocation, which remains an evidence gap unless separately observed. Marker wait must also respect the earlier actual product deadline, not only120seconds.
 
 This is a complete focused static finding set, not execution acceptance. Root must keep paid calls disabled until source/UI gates and the corrected operational package are independently accepted. Any changed scripts require new hashes and focused re-review. Only this report was written.
+
+
+## Later evidence clarification — 2026-10-16
+
+The SDK POST timeout field alone did not prove that connect shortens a running sandbox. Official API semantics say TTL only extends; exact deployed API binary source was not available. No live shortening was observed. The completed keyless raw-GET/pinned-constructor probe instead proved marker/process observation with unchanged endAt and no connect API call; see N1-RAWGET-QUALIFICATION-REVIEW.md and docs/evidence/s5b-n1-rawget-qualification.json. This clarification preserves the original review history and does not promote the earlier SDK-only inference to a demonstrated platform defect.

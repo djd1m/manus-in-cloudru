@@ -6,5 +6,12 @@
     "mcp-protocol-audit.test.ts": []
   },
   "newExport": "createMcpProtocolAudit",
-  "exportHits": []
+  "exportHits": [],
+  "postCodeSupplement": {
+    "reason": "Two extra constant exports observed in Autopilot34c76, not pre-code checked; no retrospective success claim",
+    "names": [
+      "MCP_PROTOCOL_AUDIT_PREFIX",
+      "MCP_PROTOCOL_AUDIT_FILE"
+    ]
+  }
 }

@@ -1,0 +1,264 @@
+{
+  "scope": "One Hermes keyless native MCP client plus same-process maintained-server protocol audit; no FM, TinyFish or model calls",
+  "candidateRelease": "/tmp/cloudru-manus-s5b-combined-review",
+  "newSelector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "immutableImageDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "candidateRelaySha256": "a9d09e46aa1b9007486c3f5bb496da555d4431f2a9a5d646aa7d59c22c639d25",
+  "candidateServerAssetSha256": "91526c57c04a2c714e7298d874657874b96185f4339c7fda075115437f0969cc",
+  "sdkEntry": "/private/tmp/cloudru-manus-s5b-combined-review/node_modules/e2b/dist/index.js",
+  "reviewedScriptSha256": "f1aeaf71bcdaa35ea28d122b8d1ee4ec03d15bfcab5136ef578e98da488820cc",
+  "sandboxTtlMs": 90000,
+  "cooperativeHostBudgetMs": 180000,
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "resourceCaps": {
+    "newKeylessSandbox": 1,
+    "appAdmissions": 0,
+    "providerKeys": 0,
+    "modelCalls": 0,
+    "tinyfishCalls": 0
+  },
+  "phases": [
+    {
+      "name": "create-one-owned-sandbox",
+      "at": "2026-10-16T19:53:46.214Z"
+    },
+    {
+      "name": "observe-keyless-image-metadata",
+      "at": "2026-10-16T19:53:46.576Z"
+    },
+    {
+      "name": "start-maintained-relay",
+      "at": "2026-10-16T19:53:48.538Z"
+    },
+    {
+      "name": "write-native-diagnostic",
+      "at": "2026-10-16T19:53:49.330Z"
+    },
+    {
+      "name": "execute-native-registered-handlers",
+      "at": "2026-10-16T19:53:49.387Z"
+    },
+    {
+      "name": "discover-one-server-owned-private-audit",
+      "at": "2026-10-16T19:53:53.091Z"
+    },
+    {
+      "name": "read-actual-complete-audit-through-owned-handle",
+      "at": "2026-10-16T19:53:53.193Z"
+    },
+    {
+      "name": "copy-server-owned-audit-to-guest-artifact",
+      "at": "2026-10-16T19:53:53.205Z"
+    },
+    {
+      "name": "stop-maintained-relay",
+      "at": "2026-10-16T19:53:53.236Z"
+    },
+    {
+      "name": "cleanup-sdk-kill",
+      "at": "2026-10-16T19:53:53.258Z"
+    },
+    {
+      "name": "cleanup-control-delete",
+      "at": "2026-10-16T19:53:53.414Z"
+    },
+    {
+      "name": "cleanup-control-get",
+      "at": "2026-10-16T19:53:53.436Z"
+    }
+  ],
+  "createAttempted": true,
+  "createOutcome": "known",
+  "startedAt": "2026-10-16T19:53:46.212Z",
+  "relay": {
+    "searchFrames": 1,
+    "fetchFrames": 1,
+    "otherFrames": 0,
+    "revoked": true,
+    "endpointClass": "loopback-streamable-http"
+  },
+  "metadataCommandCountMax": 1,
+  "auditSourceSha256": "c949717e7c90eae883f52e4bc7a1ce4907f55ba06c576ddd74bf7bc096411889",
+  "phase": "cleanup-control-get",
+  "sandboxId": "iure82u9m7y47e7csz2u9",
+  "metadataExitCode": 0,
+  "metadataStdoutBytes": 1610,
+  "metadataStderrBytes": 0,
+  "metadata": {
+    "python": {
+      "major": 3,
+      "minor": 14,
+      "micro": 8
+    },
+    "credentialNamesAbsentBefore": {
+      "FM_API_KEY": true,
+      "OPENAI_API_KEY": true,
+      "ANTHROPIC_API_KEY": true,
+      "HERMES_API_KEY": true,
+      "API_KEY": true,
+      "MANUS_WEB_TOKEN": true,
+      "TINYFISH_API_KEY": true
+    },
+    "distributions": {
+      "mcp": {
+        "version": "2.0.0"
+      },
+      "httpx2": {
+        "version": "2.7.0"
+      },
+      "starlette": {
+        "version": "1.3.1"
+      }
+    },
+    "files": [
+      {
+        "path": "/opt/hermes/uv.lock",
+        "bytes": 1205416,
+        "class": "regular",
+        "sha256": "2bc4db483e9cba927cd7147f9ccbb09635f85bb3f1f36d6e9d51d06b65d1c67e"
+      },
+      {
+        "path": "/opt/hermes/pyproject.toml",
+        "bytes": 47942,
+        "class": "regular",
+        "sha256": "cadde2f6a92574d292103f43abf66408b1d841cd9ea332ca7f3e3dfc5dcc87fd"
+      },
+      {
+        "path": "/opt/e2b-agent/run-agent.py",
+        "bytes": 4552,
+        "class": "regular",
+        "sha256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb"
+      },
+      {
+        "path": "/opt/e2b-agent/configure.py",
+        "bytes": 4438,
+        "class": "regular",
+        "sha256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c"
+      },
+      {
+        "path": "/usr/local/bin/rg",
+        "bytes": 4566560,
+        "class": "regular",
+        "sha256": "a1c942be0be0c5637ac5a080dcad4b05e9fc9d61aef36b119bad86a4c68f2987"
+      }
+    ],
+    "which": {
+      "hermes": "/usr/local/bin/hermes",
+      "run-agent": "/usr/local/bin/run-agent",
+      "rg": "/usr/local/bin/rg"
+    },
+    "cliVersionOutput": "Hermes Agent vunknown (2026.9.24)\nInstall directory: /opt/hermes\nInstall method: unknown\nPython: 3.14.8\nOpenAI SDK: 2.24.0\n",
+    "cliVersionCanonicalFirstLine": "Hermes Agent vunknown (2026.9.24)",
+    "cliVersionExitCode": 0,
+    "runtimeMarker": "hermes",
+    "credentialNamesAbsentAfter": {
+      "FM_API_KEY": true,
+      "OPENAI_API_KEY": true,
+      "ANTHROPIC_API_KEY": true,
+      "HERMES_API_KEY": true,
+      "API_KEY": true,
+      "MANUS_WEB_TOKEN": true,
+      "TINYFISH_API_KEY": true
+    },
+    "selectedFileMatches": [
+      {
+        "path": "/opt/hermes/uv.lock",
+        "matchesAcceptedBytes": true
+      },
+      {
+        "path": "/opt/hermes/pyproject.toml",
+        "matchesAcceptedBytes": true
+      },
+      {
+        "path": "/opt/e2b-agent/run-agent.py",
+        "matchesAcceptedBytes": true
+      },
+      {
+        "path": "/opt/e2b-agent/configure.py",
+        "matchesAcceptedBytes": true
+      },
+      {
+        "path": "/usr/local/bin/rg",
+        "matchesAcceptedBytes": true
+      }
+    ]
+  },
+  "metadataMatchesAcceptedIdentity": true,
+  "guestExitCode": 0,
+  "guestStdoutBytes": 698,
+  "guestStderrBytes": 0,
+  "observation": {
+    "phase": "call_fetch_error",
+    "credentialNamesAbsentBefore": {
+      "FM_API_KEY": true,
+      "OPENAI_API_KEY": true,
+      "ANTHROPIC_API_KEY": true,
+      "HERMES_API_KEY": true,
+      "API_KEY": true,
+      "MANUS_WEB_TOKEN": true,
+      "TINYFISH_API_KEY": true
+    },
+    "registeredNames": [
+      "mcp__manus_web__fetch_content",
+      "mcp__manus_web__search"
+    ],
+    "searchResultShapeOk": true,
+    "fetchErrorSurfaced": true,
+    "status": "NATIVE_MCP_OBSERVED",
+    "nativeShutdownReturned": true,
+    "nativeServerBookkeepingAbsentAfter": true,
+    "nativeToolRegistrationAbsentAfter": true,
+    "nativeGracefulCloseProven": false,
+    "credentialNamesAbsentAfter": {
+      "FM_API_KEY": true,
+      "OPENAI_API_KEY": true,
+      "ANTHROPIC_API_KEY": true,
+      "HERMES_API_KEY": true,
+      "API_KEY": true,
+      "MANUS_WEB_TOKEN": true,
+      "TINYFISH_API_KEY": true
+    }
+  },
+  "nativeCallPathObserved": true,
+  "auditPathClass": "server-owned-private-guest-file",
+  "audit": {
+    "version": 1,
+    "scope": "first-completed-handshake",
+    "state": "complete",
+    "methods": [
+      "initialize",
+      "tools/list"
+    ],
+    "statuses": [
+      200,
+      200
+    ],
+    "requestIdsActuallyPresent": [
+      true,
+      true
+    ],
+    "initializeCapabilitiesToolsObject": true,
+    "bareListedNames": [
+      "fetch_content",
+      "search"
+    ],
+    "noNextCursor": true,
+    "sourceBytes": 989,
+    "sourceSha256": "e9bcfe84361ce3b2e1fde35e58a108b79eb38699e013623d6e8eedf32afbe03a"
+  },
+  "status": "FAILED",
+  "failurePhase": "copy-server-owned-audit-to-guest-artifact",
+  "errorClass": "CommandExitError",
+  "sdkKill": "completed",
+  "deleteStatus": 404,
+  "cleanupStatus": 404,
+  "cleanupConfirmed": true,
+  "unresolvedCreateOutcome": false,
+  "finishedAt": "2026-10-16T19:53:53.465Z"
+}

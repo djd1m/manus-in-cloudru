@@ -35,3 +35,8 @@ Invalid-before-charge presently means persisted error-event timestamp precedes b
 The cancellation deadline now respects min(admission+120s, observed product deadline), settle respects product/admission ceiling, cleanup retains worker on unresolved ownership/404. Current receipt correctly avoids claiming direct revocation or independently read marker. Source/UI/artifact assertions now check actual returned data and downloaded bytes instead of only prompt compliance. These improvements do not convert the remaining native evidence gaps into acceptance.
 
 Conclusion: conditions1/2/8 are addressed at their bounded source scope;3 remains blocked,4/5/6/7/9 have the limitations above. Keep startup/admission flags false for the combined package, preserve zero new personal/model/provider admissions, and rehash/review any subsequent script/audit changes. This report does not reopen the completed local source gate.
+
+
+## Later evidence clarification — 2026-10-16
+
+The SDK POST timeout field alone did not prove that connect shortens a running sandbox. Official API semantics say TTL only extends; exact deployed API binary source was not available. No live shortening was observed. The completed keyless raw-GET/pinned-constructor probe instead proved marker/process observation with unchanged endAt and no connect API call; see N1-RAWGET-QUALIFICATION-REVIEW.md and docs/evidence/s5b-n1-rawget-qualification.json. This clarification preserves the original review history and does not promote the earlier SDK-only inference to a demonstrated platform defect.

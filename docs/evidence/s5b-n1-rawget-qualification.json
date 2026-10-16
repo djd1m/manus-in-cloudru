@@ -1,0 +1,80 @@
+{
+  "scope": "One owned keyless N1 raw GET and pinned SDK constructor qualification",
+  "selector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "release": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/releases/5d838156ba617a7041f145603415e554a9a3250b",
+  "sdkSha256": "98c6496482446078959f4bc781ccccf31bcba8dd8ba38c75b827d709f0837bcb",
+  "assetSha256": "b7846bf65df8756f0e9d4f58197cd9c7b455a83c690e9744716bd447507d64af",
+  "runId": "6d52fd44-7273-48a3-bcf6-9fcdf7c7083e",
+  "sandboxId": "iyq6isjlfpjjxv0soo7hg",
+  "createAttempted": true,
+  "createOutcome": "known",
+  "modelCalls": 0,
+  "providerCalls": 0,
+  "extraSandboxes": 0,
+  "phases": [
+    {
+      "name": "create-one-owned-keyless-sandbox",
+      "at": "2026-10-16T19:35:30.390Z"
+    },
+    {
+      "name": "write-unique-marker-and-start-hold-with-owned-handle",
+      "at": "2026-10-16T19:35:30.678Z"
+    },
+    {
+      "name": "raw-control-get-before",
+      "at": "2026-10-16T19:35:30.838Z"
+    },
+    {
+      "name": "construct-pinned-sdk-handle-without-connect",
+      "at": "2026-10-16T19:35:30.859Z"
+    },
+    {
+      "name": "read-owned-marker-through-constructed-handle",
+      "at": "2026-10-16T19:35:30.861Z"
+    },
+    {
+      "name": "fixed-read-only-process-observation-through-constructed-handle",
+      "at": "2026-10-16T19:35:30.887Z"
+    },
+    {
+      "name": "raw-control-get-after",
+      "at": "2026-10-16T19:35:30.929Z"
+    },
+    {
+      "name": "cleanup-sdk-kill-owned",
+      "at": "2026-10-16T19:35:30.942Z"
+    },
+    {
+      "name": "cleanup-delete-owned",
+      "at": "2026-10-16T19:35:30.961Z"
+    },
+    {
+      "name": "cleanup-get404-owned",
+      "at": "2026-10-16T19:35:30.976Z"
+    }
+  ],
+  "status": "KEYLESS_RAWGET_CONSTRUCTOR_OBSERVER_PASS",
+  "startedAt": "2026-10-16T19:35:30.388Z",
+  "phase": "cleanup-get404-owned",
+  "ownedMarkerCreated": true,
+  "ownedHoldPid": 1485,
+  "rawGetBefore": {
+    "running": true,
+    "sandboxIdMatched": true,
+    "templateIdMatched": true,
+    "runMetadataMatched": true,
+    "envdTokenPresent": true,
+    "endAt": "2026-10-16T19:37:01.392160762Z"
+  },
+  "pinnedSdkConstructorUsed": true,
+  "connectApiCalled": false,
+  "constructedHandleReadMatched": true,
+  "constructedHandleHoldProved": true,
+  "endAtUnchanged": true,
+  "sdkKill": "completed",
+  "deleteStatus": 404,
+  "cleanupHttpStatus": 404,
+  "cleanupConfirmed": true,
+  "unresolvedCreateOutcome": false,
+  "finishedAt": "2026-10-16T19:35:31.001Z"
+}

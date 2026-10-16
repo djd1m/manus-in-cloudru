@@ -1,0 +1,17 @@
+# Independent v6 keyless qualification evidence review
+
+**SCOPED QUALIFICATION GO:** recorded v6 establishes actual Hermes keyless native MCP registration/call path through the maintained relay, completed same-process protocol audit and byte-exact guest artifact copying. No material evidence inconsistency found. This does not grant paid admissions or native model-task/UI acceptance. No resource/network/probe/model/provider call or test was executed by this reviewer; only this report was written.
+
+Read actual `/tmp/s5b-hermes-native-mcp-v6/receipt.json`, SHA-256 `7cd0aff5897ed53138e293897e530276f5b6e88e68c591de46ba0cb41755cbaf`. Script remains reviewed `832e68371578f788440b23d24b9d53e22d9cce2a86989fe43a7b3145e7bb45b3`. Watchdog records normal exit0 in7.45seconds, consistent with the receipt's approximately7.08-second inner interval. Raw private execution log was not needed or opened.
+
+Recomputed current source/artifact pins match receipt and pre-review: server91526c57…, auditc949717e…, relaya9d09e46…, workspace source65d325e9… and compiled6440740e…. The selected ready Hermes image/selector remains unchanged. CanonicalWorkspacePreflightPassed=true records the production helper prerequisite before relay and copy.
+
+Metadata exit0 confirms the five selected accepted file hashes, Python3.14.8, MCP2.0.0/httpx2.7.0/starlette1.3.1, expected PATH/marker and canonical CLI first line. Seven named credentials are absent before/after metadata and native calls; this is not exhaustive filesystem/environment secret attestation.
+
+The native guest exit0 registers exactly mcp__manus_web__fetch_content and mcp__manus_web__search, observes actual search success and deliberate fetch error, and the maintained host relay counts search1/fetch1/other0. Its endpoint is loopback Streamable HTTP. Native shutdown returned with selected server/registry bookkeeping absent; nativeGracefulCloseProven=false remains explicit.
+
+Audit observation records version1, scope first-completed-handshake, state complete, ordered initialize/tools-list with both HTTP200, actual IDs present, tools capability, exact bare fetch_content/search names and no cursor. Source989bytes hash `e9bcfe84361ce3b2e1fde35e58a108b79eb38699e013623d6e8eedf32afbe03a` equals artifact989bytes hash. Copy exit0, stdout7bytes, stderr0 and artifactByteExact=true establish the reviewed fixed guest copy plus original-owned-handle readback assertion. Raw audit bytes are not retained in this receipt; this review verifies the exact script's persisted assertions/hashes rather than independently reparsing a surviving guest file.
+
+The single owned sandbox im8m9mlnaa9nt5al5x57d has createOutcome known; relay revoked; SDK kill completed; DELETE404 and GET404; cleanupConfirmed=true and unresolvedCreateOutcome=false. No token, environment value or provider content is emitted in the reviewed receipt. The script uses deterministic fake-host responses and no FM/TinyFish/provider request.
+
+This closes the v5 operational artifact-copy gap for the qualified bundle and image combination. v5 remains a separate failed-copy attempt. It does not establish each future task's own native handshake/catalogue, native model-directed copy provenance, real provider results, actual browser download, paid N1/N2 acceptance, malicious same-UID resistance, full-rootfs identity or graceful native close. Root should preserve this exact receipt in durable evidence and keep future admissions behind their separately reviewed source/ops gates. AGENTS/code-critic and memory recall were followed.
