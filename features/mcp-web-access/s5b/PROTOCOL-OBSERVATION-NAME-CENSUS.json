@@ -1,0 +1,10 @@
+{
+  "scope": "Actual project source census, installed K1 layout limitation retained; not claiming dz name-check exit0",
+  "pathsScanned": 255,
+  "basenames": {
+    "mcp-protocol-audit.ts": [],
+    "mcp-protocol-audit.test.ts": []
+  },
+  "newExport": "createMcpProtocolAudit",
+  "exportHits": []
+}

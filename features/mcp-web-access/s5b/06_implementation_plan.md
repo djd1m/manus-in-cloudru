@@ -74,9 +74,19 @@ Execute N1–N3 exactly as requirements: actual guest marker within120s then can
 
 After tested behavior: root reconciles existing runtime-harness-a/claude/runtime OpenSpec scenarios, feature evidence and code; `npm run docs:check` on final source; record evidence only after tests, freeze source during docsrecord. Root alone publishes/activates. Canonical doc locations are existing paths discovered at delivery, not an Autopilot license to write accepted receipts.
 
+### TASK-9 — Bounded same-task protocol observation (ADR-001, S5B-FR-2, S5B-FR-8, S5B-NFR-2, S5B-NFR-4; N2/N3)
+
+Acceptance gap discovered before paid admissions: current native events/relay do not preserve initialize/list responses. Root selected independent Astra existing-server observation design; no requirement relaxation. Autopilot GPT-6 Sol codes; independent GPT-6 Astra reviews; no model/provider operation during coding. Depends TASK-3; TASK-6 final verification and TASK-8 admissions also depend on this source/qualification.
+
+Reuse packages/sandbox/assets/web-mcp-server.ts and existing artifact collection/download. Isolate bounded response observer in packages/sandbox/assets/mcp-protocol-audit.ts with export createMcpProtocolAudit if needed; no new service/API/UI/provider/DB/envvar or large-manager orchestration. Observe only actual completed JSON initialize/tools-list responses, preserving HTTP callbacks/overloads/return/backpressure. Record method, bounded actual request ID, status and successful response; do not copy request params/clientInfo, headers/auth/nonce/env/tools-call/provider data or error payloads that may echo inputs.
+
+Create owned private guest directory and exclusive no-follow0600 bounded evidence; no arbitrary user path or preexisting overwrite. Async bounded I/O/queue;16KiB response/16 records/256KiB per process. Abort, invalid JSON/IDs, truncation, overflow or write error makes evidence unusable, without changing MCP replies. Positive task copies original evidence into existing artifact output and browser downloads/validates actual initialize+tools-list exactly search/fetch_content/no cursor. Server evidence plus native runtime calls is protocol observation, not client byte-consumption/full-rootfs or malicious same-UID attestation. Native IDs remain optional/unpaired.
+
+Focused tests in packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts and existing web-mcp-server.test.ts: actual initialize/list and unchanged calls; split writes/overloads/callbacks/backpressure; aborted/error/oversized/flood/nonmatching IDs; preexisting/symlink refusal; request/provider/secret exclusion and finite failure. Run relevant sandbox/MCP, types/build and local MCP browser gate on final source. Requalify the changed host-injected asset keyless using existing ready Hermes image, no new image/template/VM. Ops driver and all paid admissions remain GO-false until accepted source and observation artifact route exist.
+
 ## Dependency order, parallel groups and checkpoints
 
-DAG: exact seed→TASK-1→TASK-2→TASK-3; TASK-1→TASK-4; seed→TASK-5→TASK-7; TASK-1/2/3/4/5→TASK-6; TASK-6/7→TASK-8. No cycle. Packaging source and portable implementation are independent; missing observed lock never blocks TASK-1–4.
+DAG: exact seed→TASK-1→TASK-2→TASK-3; TASK-1→TASK-4; seed→TASK-5→TASK-7; TASK-3→TASK-9; TASK-1/2/3/4/5/9→TASK-6; TASK-6/7→TASK-8. No cycle. Packaging source and portable implementation are independent; missing observed lock never blocks TASK-1–4.
 
 Group1: Autopilot sole coder TASK-1 and TASK-5, independently reviewable (no local coder/substitution). Group2: TASK-2 and TASK-4 UI work after interfaces; root may perform authorized TASK-7 separately. Group3: TASK-3 integration and TASK-6 whole-source review. Group4: TASK-8 root native operations/delivery. Parallel groups denote safe work ownership; no extra model/subagent/resource invocation is implicitly authorized.
 
@@ -155,3 +165,11 @@ EXPECTED_CODE_TARGETS:
 - apps/web/src/components/task-create-dialog-personal.test.tsx
 - apps/web/src/components/task-event-item.test.tsx
 - e2e/mcp-web.spec.ts
+- packages/sandbox/assets/web-mcp-server.ts
+- packages/sandbox/src/deadline.ts
+- apps/api/src/services/runtime-configs.ts
+- scripts/test-db.mjs
+- playwright.config.ts
+
+- packages/sandbox/assets/mcp-protocol-audit.ts
+- packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts

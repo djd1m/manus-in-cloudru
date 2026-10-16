@@ -52,5 +52,26 @@
       "log": "/tmp/manus-s5b-combined-repair3-db.log"
     },
     "browser": "RUNNING /tmp/manus-s5b-api-ui-repair3-mcp-browser.log; no final PASS claimed"
+  },
+  "finalLocalClosure": {
+    "candidateCommit": "42f1a7479df60927ec6337def713140bad143e91",
+    "autopilotApiUiHead": "00df277d38df98fa1b9b74cfbf565c2f0a8e9b89",
+    "browser": {
+      "passed": 2,
+      "failed": 0,
+      "duration": "2.4m",
+      "log": "/tmp/manus-s5b-api-ui-repair7-mcp-browser.log"
+    },
+    "db": {
+      "passed": 96,
+      "testRuns": 16,
+      "log": "/tmp/manus-s5b-combined-repair3-db.log"
+    },
+    "convergence": {
+      "verdict": "closed",
+      "revision": "7d072cc731174247c66f0ecc3fb0bb71319130e3c699d73bb037e39be1e0c92f",
+      "unresolved": []
+    },
+    "scope": "Source/local closure before required protocol observation extension. No native N1/N2/N3, paidQA or release acceptance."
   }
 }

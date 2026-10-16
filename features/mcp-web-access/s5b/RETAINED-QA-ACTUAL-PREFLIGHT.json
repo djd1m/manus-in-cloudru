@@ -1,0 +1,101 @@
+{
+  "scope": "Read-only retained QA structural preflight; no admissions or policy writes",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-combined-review",
+  "sourceCommit": "75025575609819a01181b82df6a7b5f647a9ce87",
+  "database": "manusru_e2e",
+  "schema": "s5a_liveqa_20261015",
+  "accountId": "s5a-qa-tinyfish-20261015",
+  "revision": "s5a-live-4af6-v1",
+  "status": "READY_FOR_PRIVATE_ENV_REVIEW",
+  "credentialValuesStored": false,
+  "startedAt": "2026-10-16T18:53:36.564Z",
+  "finishedAt": "2026-10-16T18:53:36.844Z",
+  "busyProposedPorts": [],
+  "account": {
+    "id": "s5a-qa-tinyfish-20261015",
+    "enabled": true,
+    "revision": "s5a-live-4af6-v1",
+    "searchCap": 1,
+    "fetchCap": 1
+  },
+  "schemaWideOpenWebReceipts": 0,
+  "qaUserId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+  "unexpiredSessionCount": 1,
+  "fmMetadata": {
+    "model": "MiniMaxAI/MiniMax-M2.5",
+    "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688",
+    "updatedAt": "2026-10-14T23:56:07.720Z"
+  },
+  "migrations": [
+    {
+      "migration_name": "20260218000000_init",
+      "checksum": "2372546f40453cba9d719c7eab95d60439002d5be642f96d93760dce73442542"
+    },
+    {
+      "migration_name": "20260218100000_add_sessions",
+      "checksum": "0853f5ca26f8430bf9b8d559f504a41b66fc0ed89a2c72bf8188e4c54bce931f"
+    },
+    {
+      "migration_name": "20260218200000_add_console_output_event",
+      "checksum": "3011700dfd84822a0ba9837b6fc64592623ef5eb5dfe872a393be31af1266535"
+    },
+    {
+      "migration_name": "20261012000000_fm_settings_artifacts",
+      "checksum": "7e54c962b65d5e69ea5c99b215d362ebc0e5394e4ab736b26e7f41f324490ee2"
+    },
+    {
+      "migration_name": "202610120001_runtime_harness",
+      "checksum": "28fc01ed429af28e7020f3fa76e71004b75f24853fa0087bd3768e72cd55915a"
+    },
+    {
+      "migration_name": "202610120002_harness_sources",
+      "checksum": "6f0be0a5afea67d5054735e632c8629899857b0abe03dd1380f83e411ff83877"
+    },
+    {
+      "migration_name": "20261012010000_task_execution_mode",
+      "checksum": "6b770db9ac104819f14180e71f540f93ca76492f1841d9873c06d5a2d78f9dd2"
+    },
+    {
+      "migration_name": "20261012010100_harness_preparation",
+      "checksum": "a14ee42a8cd92db535103287409d852198c4e4849a93f782a09596ba762868cd"
+    },
+    {
+      "migration_name": "202610130001_personal_runtime",
+      "checksum": "5d236a7c3027c2f1ecdaab5283216e4a552ccd4140ead31fd5a8a1288d539105"
+    },
+    {
+      "migration_name": "202610150001_web_capability",
+      "checksum": "56420a545a55da0e5d96d06a7ba47a044c9270029344a1b22c0c20ff4bf274aa"
+    }
+  ],
+  "mainAccount": {
+    "id": "tinyfish-main",
+    "enabled": true,
+    "revision": "s5a-main-v1",
+    "searchCap": 100,
+    "fetchCap": 100
+  },
+  "mainSpend": {
+    "receiptCount": 0,
+    "search": 0,
+    "fetch": 0
+  },
+  "activeHarnessValidations": 0,
+  "reconciliationCandidates": {
+    "tasks": 0,
+    "webReceipts": 0,
+    "retainedAccountWebReceipts": 0
+  },
+  "spent": {
+    "search": 1,
+    "fetch": 1
+  },
+  "oldTaskCount": 3,
+  "oldSettledReceiptCount": 2,
+  "privateEnvPrepared": true,
+  "privateEnvMode": "0600",
+  "servicesStarted": 0,
+  "newAdmissions": 0,
+  "modelCalls": 0,
+  "tinyfishCalls": 0
+}
