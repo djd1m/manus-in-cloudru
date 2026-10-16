@@ -1,0 +1,15 @@
+# Hermes S5b: read-only packaging preflight on the existing VM
+
+2026-10-16. One bounded SSH read through the pinned `ru.cloudmanus.e2b-tunnel.plist` identity, host and known-hosts settings. SSH exit 0, stderr empty. The command read only selected file metadata/hashes and ran `docker image inspect` for one exact, previously recorded digest. No image pull/build/run, E2B admission, install, model/provider call, VM or network mutation occurred.
+
+| Existing-VM item | Observation |
+| --- | --- |
+| `127.0.0.1:5005/agents/hermes-ready@sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0` | Local ordinary-user `docker image inspect` succeeded. Image ID is `sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0`; RepoDigests contain the exact loopback reference and `e2b-agent-hermes-ready@sha256:822b38…`. This confirms local Docker metadata for the recorded **ready parent** only; it does not attest the final E2B patch layer or registry health. |
+| `/home/operator/e2b/poc-tests/runtime-patch/configure.py` | Regular, 4,438 bytes, SHA-256 `c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c`; matches the current Hermes operator descriptor. |
+| `/home/operator/e2b/poc-tests/runtime-patch/run-agent.py` | Regular, 4,552 bytes, SHA-256 `e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb`; matches the current Hermes operator descriptor. |
+| `/home/operator/e2b/poc-tests/runtime-patch/rg` | Regular, 4,566,560 bytes, SHA-256 `a1c942be0be0c5637ac5a080dcad4b05e9fc9d61aef36b119bad86a4c68f2987`. |
+| Historical Docker input candidates | `Dockerfile.hermes`, `hermes-source.tar.gz`, and `uv.lock` absent at both `/home/operator/e2b/agent-images/` and `/home/operator/e2b/poc-tests/agent-images/`; both directories themselves are absent. Other locations were not searched. These build inputs need a separately reviewed staging path if the chosen recipe requires them. |
+
+The historical ready-parent digest is linked to base E2B template `gt90dwxaz0q5jx6n8j9x`/build `a8bc2083-26a1-4cc9-94f6-986535178a28` by the original import receipt, then to final qualified selector `1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36` by the patch receipt. The original receipts are `evidence/agent-runtimes/e2b-ready-imports.json` and `evidence/agent-runtimes/e2b-template-patches.json` in the separate `e2b-cloudru-feasibility` research repository; the product [runtime inventory](../../../docs/evidence/runtime-image-inventory-20261012.json) records the selected final build. Today's Docker metadata read did not re-query E2B template metadata.
+
+The separate keyless guest lock probe observed `/opt/hermes/uv.lock` as regular, 1,205,416 bytes, SHA-256 `2bc4db483e9cba927cd7147f9ccbb09635f85bb3f1f36d6e9d51d06b65d1c67e`; lock MCP packages are `mcp` 2.0.0, `httpx2` 2.7.0 and `starlette` 1.3.1, with the `hermes-agent` MCP extra present. Its owned sandbox was deleted and GET returned 404. See [lock receipt](../../../docs/evidence/s5b-hermes-lock16-prerequisite.json). That guest read and this VM read establish available inputs; neither proves an MCP-capable rebuilt image or native handshake.

@@ -1,0 +1,109 @@
+{
+  "observedAt": "2026-10-16T16:44:17.267Z",
+  "scope": "Read-only account/ledger baseline only; no keys, prompts, reset or admissions",
+  "data": [
+    {
+      "schema": "public",
+      "accounts": [
+        {
+          "id": "tinyfish-main",
+          "enabled": true,
+          "revision": "s5a-main-v1",
+          "search_cap": 100,
+          "fetch_cap": 100,
+          "receipt_count": 0,
+          "search_spent": 0,
+          "fetch_spent": 0
+        }
+      ],
+      "receiptStates": []
+    },
+    {
+      "schema": "s5a_liveqa_20261015",
+      "status": "tables_missing"
+    }
+  ],
+  "initialLookupNote": "First lookup used main manusru database for both schema names; absent QA tables there do not imply lost history. Correct retained QA lookup below uses manusru_e2e. No writes occurred.",
+  "actualQaObservedAt": "2026-10-16T16:45:03.937Z",
+  "actualQa": {
+    "database": "manusru_e2e",
+    "schema": "s5a_liveqa_20261015",
+    "accounts": [
+      {
+        "id": "s5a-qa-tinyfish-20261015",
+        "enabled": true,
+        "revision": "s5a-live-4af6-v1",
+        "search_cap": 1,
+        "fetch_cap": 1,
+        "receipt_count": 2,
+        "search_spent": 1,
+        "fetch_spent": 1
+      }
+    ],
+    "receiptStates": [
+      {
+        "account_id": "s5a-qa-tinyfish-20261015",
+        "status": "completed",
+        "count": 2
+      }
+    ],
+    "ledgerTableCounts": [
+      {
+        "table_schema": "s4c_final_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4c_initial_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4c_liveqa_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4c_main_verify_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4c_repair_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4c_workspace_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4d_integrated_20261016",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4d_liveqa_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s4d_local_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s5a_final_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s5a_liveqa_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s5a_main_verify_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s5a_repair_tests_20261015",
+        "tables": 2
+      },
+      {
+        "table_schema": "s5a_tests_20261015",
+        "tables": 2
+      }
+    ]
+  }
+}

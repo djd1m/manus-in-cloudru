@@ -1,0 +1,27 @@
+{
+  "taskId": "5f03f560-cdb2-436e-8812-5f19dc96a88c",
+  "statusAtAdmission": "queued",
+  "turnId": "turn-173c143e-cbf2-446c-825b-d6874d0b2f41",
+  "base": {
+    "branch": "manus/runtime-harness-a-base",
+    "seed_sha": "17c40d5617e13ebcd56080a6d3a67f43614e20c5"
+  },
+  "appliedMode": {
+    "planning": false,
+    "validation": false
+  },
+  "requestedModel": "gpt-6-sol",
+  "actualExecutionModel": null,
+  "actualExecutionModelReason": "create response model null; explicit routing request is not execution proof",
+  "sandboxResources": {
+    "flavor_id": "medium",
+    "cpu_millis": 8000,
+    "memory_mib": 15360,
+    "disk_mib": 40960
+  },
+  "createdAt": "2026-10-16T16:42:05.968091Z",
+  "planningPublication": "17c40d5617e13ebcd56080a6d3a67f43614e20c5",
+  "independentReview": "GPT-6 Astra external, required before acceptance",
+  "nativeAcceptance": "pending; no provider/FM/E2B operations authorized to coder",
+  "ownerQuotaRule": "native research only; TinyFish reserved for bounded E2B tests"
+}

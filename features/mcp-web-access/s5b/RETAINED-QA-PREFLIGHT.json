@@ -1,0 +1,26 @@
+{
+  "observedAt": "2026-10-16T16:46:53.909Z",
+  "scope": "Read-only retained S5a QA configuration/identity readiness; no credential decryption or launch",
+  "database": "manusru_e2e",
+  "schema": "s5a_liveqa_20261015",
+  "qaConfigPrivate": true,
+  "providerKeyFileExists": true,
+  "qaUserExists": true,
+  "fm": {
+    "model": "MiniMaxAI/MiniMax-M2.5"
+  },
+  "personal": [
+    {
+      "runtimeId": "claude",
+      "status": "succeeded",
+      "checkedAt": "2026-10-14T23:56:21.656Z"
+    }
+  ],
+  "activeTasks": 0,
+  "pendingChecks": 0,
+  "activePreparations": 0,
+  "taskCount": 3,
+  "unexpiredQaSessionCount": 1,
+  "sessionCountObservedAt": "2026-10-16T16:54:06.575Z",
+  "sessionTokensReadOrPrinted": false
+}
