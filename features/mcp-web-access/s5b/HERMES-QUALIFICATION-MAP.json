@@ -1,0 +1,39 @@
+{
+  "schema": "manus-s5b-hermes-native-qualification/1",
+  "observedAt": "2026-10-16T18:45:07.225644+00:00",
+  "qualifiedAssetFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s5b-qualified-52fa4609-af67c813-08caca22.json",
+  "qualifiedAssetSha256": "b7846bf65df8756f0e9d4f58197cd9c7b455a83c690e9744716bd447507d64af",
+  "assetActivated": false,
+  "selector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "templateId": "fstht3j1ly1ih3tfrg5f",
+  "buildId": "af67c813-c950-46d4-b357-40e35bb3bca9",
+  "immutableImageDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "sourceCommit": "52fa4609267ba12175a5b4fd09ce15485bf6af80",
+  "sourceDockerfileSha256": "7d99e570298e16c51b7a2451edff58665c97a96f3b0b6b7fb95041acf0bc8708",
+  "sourceHelperSha256": "1fd8e86f4e2bc7be19c28e42da9b2fd0aa8458c624c609396304081116e4ab25",
+  "candidateRelaySha256": "a9d09e46aa1b9007486c3f5bb496da555d4431f2a9a5d646aa7d59c22c639d25",
+  "candidateServerAssetSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+  "nativeProbeReceipt": "/Users/dpzhechkov/Documents/cloudru-manus/docs/evidence/s5b-hermes-native-mcp-v4-prerequisite.json",
+  "nativeProbeReceiptSha256": "807a48938e7c009a244446c780a993b105f8a5a895e48a5da143d9a241e9c7ff",
+  "nativeProbeStatus": "NATIVE_CLIENT_CALL_PATH_OBSERVED_KEYLESS",
+  "nativeSandboxId": "ioba3lfxwos7vooy2j12n",
+  "nativeSandboxCleanupStatus": 404,
+  "nativeGracefulCloseProven": false,
+  "nativeToolNames": [
+    "mcp__manus_web__fetch_content",
+    "mcp__manus_web__search"
+  ],
+  "hostRelayFrames": {
+    "search": 1,
+    "fetch_content": 1
+  },
+  "operatorAssetQualification": {
+    "lockSha256": "2bc4db483e9cba927cd7147f9ccbb09635f85bb3f1f36d6e9d51d06b65d1c67e",
+    "projectSha256": "cadde2f6a92574d292103f43abf66408b1d841cd9ea332ca7f3e3dfc5dcc87fd",
+    "parentImageDigest": "sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0",
+    "patchSha256": "7d99e570298e16c51b7a2451edff58665c97a96f3b0b6b7fb95041acf0bc8708"
+  },
+  "rollbackSelector": "1waf6l4nk5uafh51opiy:build-87bfee52-5e86-4300-ad57-00cdf45cdd36",
+  "rollbackAssetFile": "/Users/dpzhechkov/Library/Application Support/cloudru-manus/config/s4d-5d838156-hermes.json",
+  "scope": "Keyless selected-file/package/native-client qualification only; no main activation, personal/model task, full image attestation or production UI acceptance"
+}

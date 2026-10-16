@@ -40,5 +40,17 @@
     "failure": "429 rate limiter after expanded UI submissions; test pacing repair admitted",
     "log": "/tmp/manus-s5b-api-ui-repair2-mcp-browser.log"
   },
-  "boundary": "Synthetic local fixture and real PostgreSQL tests only; no new native E2B, FM or TinyFish acceptance"
+  "boundary": "Synthetic local fixture and real PostgreSQL tests only; no new native E2B, FM or TinyFish acceptance",
+  "followup": {
+    "candidateCommit": "5930278ea484e74dcf2cc49912013a19cdbfe93f",
+    "autopilotHead": "be8093add959841d636fd56c3c3fcb98fa7a6e90",
+    "delta": "Test/fixture only; unchanged product implementation. Prior six local gate proofs retained by component.",
+    "db": {
+      "status": "PASS",
+      "passed": 96,
+      "testRuns": 16,
+      "log": "/tmp/manus-s5b-combined-repair3-db.log"
+    },
+    "browser": "RUNNING /tmp/manus-s5b-api-ui-repair3-mcp-browser.log; no final PASS claimed"
+  }
 }

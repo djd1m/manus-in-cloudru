@@ -1,0 +1,15 @@
+# Final local runner review
+
+Source5930278ea484e74dcf2cc49912013a19cdbfe93f, QErevisiond18516a70e685f675453c0e7105d0c21d80573a5a2c7068b59445e9fa08677ca, nonceceae3979-142e-4c0e-810a-bcc9cc21167b. All71actualartifact hashes independently verified;14historical conditions retained. Final browser gate still running; R5/RR4 not yet closed.
+
+Current outcome: packaging/runner component GO retained; whole S5b local UI acceptance remains CONDITIONAL. Runner/package source is byte-identical112e; no new product implementation change. Own current-revision receipt refreshed under flock, all10 own and14 host conditions preserved; API entry untouched.
+
+New source directly addresses the prior rate-limit and V11 omissions: actual UI POST events plus direct admission attempts are paced within existing10/60s policy; assertion timeouts remain unchanged, wholematrix ceiling300s accounts for real waits. Actual fixture qualification removal makes Hermes readiness stale, exposes exact package/asset reason in settings, refuses409 with unchanged tasks/receipts/create counters, runs a real local personal recheck, then launches ordinary offline default with no web binding; qualification and readiness are restored. These are local fixtures, not native evidence.
+
+Actual `/tmp/manus-s5b-api-ui-repair3-mcp-browser.log`: **1PASS1FAIL,2.4min**. Three-runtime positives/offline/error/cancel and unqualified-Hermes assertions progressed to stale-selection409, then line347 failed strict locator resolution because `getByRole('alert')` matched the application alert and Next route announcer. Therefore final draft/refusal/refresh assertions are not all executed. R5/RR4 remain false until Autopilot scopes the locator and complete rerun passes; no product limit weakening or local code patch recommended. Root already owns that bounded test-only followup.
+
+No new material runner/packaging defect found. Build/native lifecycle outcome remains independent and no native GO is claimed. No tests, cloud/provider/FM/native calls or measured file edits performed by reviewer. Existing two unbound preview reports remain honest history; plain/reference prospective receipt only.
+
+Latest source `2cdf86a2cf1980945dbdaf0eb919e44e60d48a82`, QErevision `4f006ecdf9c3cf639ef1dae1677cab0cd1d5dcf9433f66a027df5764a9c8ba55`, nonce `6ecc6623-a428-4a94-9270-38ce15d8ab2c`. All71hashes checked again. Actual tiny delta scopes existing alert/instruction assertions to `form#compose` with expected text retained. No new source issue identified; prior component validation unchanged.
+
+Actual final repair4 browser log ended **1PASS1FAIL,5.4min**:300000ms ceiling exceeded, reported at cleanup `page.request.get` line380. This does not establish successful completion of the full matrix/cleanup, and the final stack alone cannot identify where time was originally spent. Inspect trace chronology before choosing another bounded test fix; do not infer a need to raise limits or claim passing from source inspection. Own receipt refreshed under flock with original condition objects immutable; R5/RR4 remain false. No full S5b/native GO.

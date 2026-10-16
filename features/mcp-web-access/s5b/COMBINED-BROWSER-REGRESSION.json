@@ -1,0 +1,54 @@
+{
+  "candidate": "52fa4609267ba12175a5b4fd09ce15485bf6af80",
+  "gates": [
+    {
+      "stage": "test:e2e",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-combined-test-e2e.log",
+      "passed": 19,
+      "skipped": 11
+    },
+    {
+      "stage": "test:e2e:preparation",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-combined-test-e2e-preparation.log",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "stage": "test:e2e:personal:local",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-combined-test-e2e-personal-local.log",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "stage": "test:e2e:codex",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-combined-test-e2e-codex.log",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "stage": "test:e2e:opencode",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-combined-test-e2e-opencode.log",
+      "passed": 2,
+      "skipped": 0
+    },
+    {
+      "stage": "test:e2e:hermes",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-combined-test-e2e-hermes.log",
+      "passed": 3,
+      "skipped": 0
+    }
+  ],
+  "boundary": "Local real API and PostgreSQL with synthetic sandbox transport. No actual E2B or model calls."
+}

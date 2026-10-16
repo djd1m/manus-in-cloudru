@@ -1,0 +1,51 @@
+{
+  "scope": "One future-qualified Hermes native MCP client with maintained host relay; no FM, TinyFish or model calls",
+  "candidateRelease": "/tmp/cloudru-manus-s5b-combined-review",
+  "newSelector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "immutableImageDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "candidateRelaySha256": "a9d09e46aa1b9007486c3f5bb496da555d4431f2a9a5d646aa7d59c22c639d25",
+  "candidateServerAssetSha256": "cb43b64fce3d3405ac6b2e9d84f3114ff54ab28a082787a3dcff1c900664a15e",
+  "sdkEntry": "/private/tmp/cloudru-manus-s5b-combined-review/node_modules/e2b/dist/index.js",
+  "reviewedScriptSha256": "b1fdae130269f3093a983d04444f57661395d279bdfec85015dfd39afe29fedc",
+  "sandboxTtlMs": 90000,
+  "cooperativeHostBudgetMs": 180000,
+  "network": {
+    "allowOut": [],
+    "denyOut": [
+      "0.0.0.0/0"
+    ],
+    "allowPublicTraffic": false
+  },
+  "resourceCaps": {
+    "newKeylessSandbox": 1,
+    "appAdmissions": 0,
+    "providerKeys": 0,
+    "modelCalls": 0,
+    "tinyfishCalls": 0
+  },
+  "phases": [
+    {
+      "name": "create-one-owned-sandbox",
+      "at": "2026-10-16T18:34:21.196Z"
+    }
+  ],
+  "createAttempted": true,
+  "createOutcome": "unknown",
+  "startedAt": "2026-10-16T18:34:21.194Z",
+  "relay": {
+    "searchFrames": 0,
+    "fetchFrames": 0,
+    "otherFrames": 0,
+    "revoked": false
+  },
+  "metadataCommandCountMax": 1,
+  "phase": "create-one-owned-sandbox",
+  "createPromiseSettledRejected": true,
+  "createRejectClass": "SandboxError",
+  "status": "FAIL_UNKNOWN_CREATE_OUTCOME",
+  "failurePhase": "create-one-owned-sandbox",
+  "errorClass": "SandboxError",
+  "cleanupConfirmed": false,
+  "unresolvedCreateOutcome": true,
+  "finishedAt": "2026-10-16T18:34:21.383Z"
+}
