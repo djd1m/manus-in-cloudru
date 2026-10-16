@@ -175,3 +175,12 @@ EXPECTED_CODE_TARGETS:
 
 - packages/sandbox/assets/mcp-protocol-audit.ts
 - packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts
+
+
+## 2026-10-17 TASK-8/9 acceptance amendment after actual Codex error-only task
+
+The historical TASK-8 invalid-port-then-paid **same-task per-runtime** sequence above is superseded for the bounded retained QA run. Actual Codex called managed `fetch_content` on the invalid public port, received the host error with zero new spend, and finished without the valid search/fetch. Preserve that task as error-path evidence only; do not label it N2 success or retry it as the same attempt.
+
+Run six further user tasks under one separate reviewed package: Codex valid-positive → Codex web-bound cancel → OpenCode valid-positive → OpenCode web-bound cancel → Hermes web-bound cancel → Hermes valid-positive. All cancellations must be admitted while the retained account still has remaining search and fetch allowance; an unexpected cancellation callback/charge stops the sequence. Each valid-positive task must independently satisfy revised N2 in `01_requirements.md`; use a valid-only prompt without intentionally poisoning its first call. Same-task native handshake audit is captured early and operator-copied exactly into an audit artifact while that task executes, with source/copied/UI-downloaded bytes equal. The model alone writes the separate cited research report. Do not require a model-executed long quoted Python audit-copy command or claim that an operator copy was model work.
+
+Current observed baseline is11tasks/5checks/2provider receipts, spend1/1. New ceiling is6 remaining user admissions /10 cumulative,4 cumulative personal checks,0 preparations and only+3search/+3fetched URLs under caps4/4. Full success totals17tasks/5checks/8receipts/spend4/4; early failure follows actual ledger, no refund or replacement. N1 live foreground/UI/terminal/404 proof, N3 honest IDs, authorization/ledger tests, Claude regression and separate independent review remain required. The old audit server source, first-completed-handshake limitation and product-code implementation are unchanged. A new source/QE manifest binding is required after this documentation change; old closed local review applies to pre-amendment document bytes only.
