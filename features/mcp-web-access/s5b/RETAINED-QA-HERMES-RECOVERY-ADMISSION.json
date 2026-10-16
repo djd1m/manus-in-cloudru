@@ -1,0 +1,369 @@
+{
+  "scope": "Retained QA UI/API native web acceptance, same account/revision, no new user or credential",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-combined-review",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "admissions": {
+    "personalAttempted": 1,
+    "taskAttempted": 1,
+    "preparation": 0
+  },
+  "ownedTasks": [
+    {
+      "runtime": "codex",
+      "kind": "cancel",
+      "id": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "admittedAt": "2026-10-16T20:45:10.546Z",
+      "accepted": false
+    }
+  ],
+  "ownedChecks": [
+    {
+      "runtime": "hermes",
+      "id": "128fa21d-18d3-4cc9-a072-72d204ddb6cd",
+      "taskId": "229ada7d-30ee-42c8-8a94-a32d3474c74d"
+    }
+  ],
+  "pendingAdmissions": [
+    {
+      "kind": "personal",
+      "runtime": "hermes",
+      "beforeIds": [
+        "66be6607-5a5e-487c-8369-a157f34e0478",
+        "90158aba-e35f-48a4-bf74-3afb51e5466d",
+        "626b7afe-f0b2-4062-8460-d73decc213ba",
+        "f776c09f-b1a4-4605-a086-df421a05755d"
+      ],
+      "admittedAt": "2026-10-16T20:44:51.833Z",
+      "reconciledId": "128fa21d-18d3-4cc9-a072-72d204ddb6cd",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "cancel",
+      "runtime": "codex",
+      "beforeIds": [
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce"
+      ],
+      "admittedAt": "2026-10-16T20:45:10.546Z",
+      "reconciledId": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "outcome": "owned_row_observed"
+    }
+  ],
+  "ownedSandboxIds": [
+    "ijwodrjuknlvz5m9fa9w7",
+    "imp2xkmt0lo981p4ykjud"
+  ],
+  "steps": [
+    {
+      "name": "restored_original_lucia_session_on_qa_ui_proxy",
+      "state": "PASS",
+      "at": "2026-10-16T20:44:51.483Z",
+      "apiPort": 4234,
+      "uiPort": 3234,
+      "sessionTokenPersisted": false,
+      "nextBuildIdPresent": true
+    },
+    {
+      "name": "codex_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T20:44:51.590Z",
+      "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "opencode_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T20:44:51.626Z",
+      "latestCheckId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:44:51.628Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "hermes_personal_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T20:44:51.833Z"
+    },
+    {
+      "name": "hermes_personal_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.223Z",
+      "sandboxId": "imp2xkmt0lo981p4ykjud",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.227Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "hermes_personal_native_ready",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.271Z",
+      "taskId": "229ada7d-30ee-42c8-8a94-a32d3474c74d",
+      "checkId": "128fa21d-18d3-4cc9-a072-72d204ddb6cd",
+      "sandboxId": "imp2xkmt0lo981p4ykjud",
+      "cleanup": "confirmed",
+      "webBinding": false,
+      "modelId": "MiniMaxAI/MiniMax-M2.5",
+      "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688"
+    },
+    {
+      "name": "codex_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.309Z",
+      "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "opencode_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.345Z",
+      "latestCheckId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.348Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "codex_cancel_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T20:45:10.546Z",
+      "sequence": 1
+    },
+    {
+      "name": "codex_cancel_task_owned",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:10.649Z",
+      "id": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "runtime": "codex",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "codex_cancel_marker_native_command",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:39.469Z",
+      "taskId": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "terminalTool": "command_execution",
+      "markerCommandExitCode": 0,
+      "markerNativeIdPresent": true,
+      "markerNativePairClaim": true
+    },
+    {
+      "name": "constructed_owned_running_sandbox_handle",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:39.622Z",
+      "taskId": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "sandboxId": "ijwodrjuknlvz5m9fa9w7",
+      "rawGetTokenPresent": true,
+      "controlConnectCalled": false,
+      "endAtUnchanged": true
+    },
+    {
+      "name": "codex_owned_marker_file_read",
+      "state": "PASS",
+      "at": "2026-10-16T20:45:39.850Z",
+      "taskId": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "sandboxId": "ijwodrjuknlvz5m9fa9w7",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "fail_stop",
+      "state": "STOP",
+      "at": "2026-10-16T20:45:39.919Z",
+      "errorClass": "CommandExitError"
+    },
+    {
+      "name": "owned_failure_interrupt_or_cancel",
+      "state": "REQUESTED",
+      "at": "2026-10-16T20:45:40.038Z",
+      "taskId": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+      "kind": "task",
+      "responseStatus": 200
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:45:40.567Z",
+      "taskId": "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:45:40.568Z",
+      "taskId": "229ada7d-30ee-42c8-8a94-a32d3474c74d"
+    },
+    {
+      "name": "owned_ui_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:45:40.953Z",
+      "pid": 60682,
+      "port": 3234
+    },
+    {
+      "name": "owned_api_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:45:41.208Z",
+      "pid": 60651,
+      "port": 4234
+    }
+  ],
+  "status": "STOP_RETAINED_QA_ADMISSIONS",
+  "rawPromptsStreamsKeysOrSessionTokensStored": false,
+  "startedAt": "2026-10-16T20:44:48.957Z",
+  "ownedGroups": {
+    "api": {
+      "pgid": 60651,
+      "leader": {
+        "pid": 60651,
+        "started": "Fri Oct 16 23:44:37 2026"
+      },
+      "members": [
+        {
+          "pid": 60651,
+          "started": "Fri Oct 16 23:44:37 2026"
+        },
+        {
+          "pid": 60651,
+          "started": "Fri Oct 16 23:44:37 2026"
+        }
+      ]
+    },
+    "ui": {
+      "pgid": 60682,
+      "leader": {
+        "pid": 60682,
+        "started": "Fri Oct 16 23:44:39 2026"
+      },
+      "members": [
+        {
+          "pid": 60682,
+          "started": "Fri Oct 16 23:44:39 2026"
+        },
+        {
+          "pid": 60682,
+          "started": "Fri Oct 16 23:44:39 2026"
+        }
+      ]
+    }
+  },
+  "accountId": "s5a-qa-tinyfish-20261015",
+  "revision": "s5a-live-4af6-v1",
+  "originalTaskIds": [
+    "42c0c153-7879-4d4f-8a22-91b5770444e3",
+    "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+    "892e16e6-e368-4a5d-add1-cb1f85fcebb4",
+    "e4847a91-1b11-406d-a234-5a6678a95981",
+    "f3733a3c-a564-4620-a00a-db1fb0e58794",
+    "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce"
+  ],
+  "originalReceiptIds": [
+    "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+    "944ae60d-f711-4164-a57e-e78b07d8b85c"
+  ],
+  "startupBaseline": {
+    "taskCount": 6,
+    "personalCheckCount": 4,
+    "cumulativePriorAdmissions": {
+      "personal": 3,
+      "userTasks": 0,
+      "preparation": 0
+    },
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "receiptCount": 2,
+    "allSchemaOpenReceipts": 0,
+    "mainSpent": {
+      "search": 0,
+      "fetch": 0
+    },
+    "originalRowsUnchanged": true,
+    "oldPersonalRowsUnchanged": true,
+    "migrationsUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "allFourRuntimeSettingsUnchanged": true,
+    "priorAttemptAdmissions": {
+      "personal": 0,
+      "tasks": 0,
+      "preparation": 0
+    }
+  },
+  "catalogueQualification": {
+    "actualHermesKeylessNativeAuditAndArtifactCopy": true,
+    "rawGetConstructorObserverQualified": true,
+    "taskLocalAuditRequiredForEveryPositive": true,
+    "serverAuditContract": "first-completed-handshake/1",
+    "preAdmissionIsNotTaskLocalProof": true
+  },
+  "errorClass": "CommandExitError",
+  "finalSpend": {
+    "search": 1,
+    "fetch": 1,
+    "receiptCount": 2,
+    "statusCounts": {
+      "completed": 2
+    }
+  },
+  "finalConservation": {
+    "observed": true,
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "onlyOwnedNewTasks": true,
+    "onlyOwnedNewChecks": true,
+    "onlyOwnedNewReceipts": true,
+    "exactAcceptedReceiptCount": true,
+    "accountUnchanged": true,
+    "mainUnchanged": true,
+    "settingsTransitionsAllowed": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "schemaWideOpenReceipts": 0,
+    "taskCount": 8,
+    "personalCheckCount": 5,
+    "receiptCount": 2,
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "passed": true
+  },
+  "ownedSandboxCleanup": [
+    {
+      "sid": "imp2xkmt0lo981p4ykjud",
+      "controlStatus": 404
+    },
+    {
+      "sid": "ijwodrjuknlvz5m9fa9w7",
+      "controlStatus": 404
+    }
+  ],
+  "finishedAt": "2026-10-16T20:45:41.209Z"
+}

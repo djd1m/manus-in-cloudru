@@ -1,0 +1,324 @@
+{
+  "status": "OWNED_QA_SERVICES_READY_FOR_ADMISSIONS_REVIEW",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "qaDatabase": "manusru_e2e/s5a_liveqa_20261015",
+  "apiPort": 4234,
+  "uiPort": 3234,
+  "nextDistDir": ".next-s5b-retained-qa",
+  "noAmbientFmOrProviderKeysForwarded": true,
+  "buildAttempted": false,
+  "reusedExistingQaNextBuild": true,
+  "apiStarted": true,
+  "uiStarted": true,
+  "startedAt": "2026-10-16T20:44:37.340Z",
+  "prestart": {
+    "taskCount": 6,
+    "personalCheckCount": 4,
+    "receiptCount": 2,
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "schemaWideOpenReceipts": 0,
+    "activeHarness": 0,
+    "migrationMatch": true,
+    "oldTasksReceiptsChecksUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "restorableSessionCount": 1,
+    "mainAccountUnchanged": true,
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "settingsBaseline": [
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "claude",
+        "enabled": true,
+        "settingsVersion": 1,
+        "latestCheckId": "66be6607-5a5e-487c-8369-a157f34e0478",
+        "defaultHarnessId": "fdc69412-0594-4ebd-b6bd-4c8149efe415"
+      },
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "codex",
+        "enabled": true,
+        "settingsVersion": 2,
+        "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+        "defaultHarnessId": null
+      },
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "opencode",
+        "enabled": true,
+        "settingsVersion": 2,
+        "latestCheckId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+        "defaultHarnessId": null
+      },
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "hermes",
+        "enabled": true,
+        "settingsVersion": 2,
+        "latestCheckId": "f776c09f-b1a4-4605-a086-df421a05755d",
+        "defaultHarnessId": null
+      }
+    ],
+    "reusedQaNextBuildId": "9GguTLMG6HOTq46hjOH5k",
+    "firstAttemptZeroAdmissions": true,
+    "resume1Admissions": {
+      "personal": 3,
+      "tasks": 0,
+      "preparation": 0
+    },
+    "oldOwnedSandboxGet404Count": 6,
+    "history": {
+      "status": "READY_HERMES_RECOVERY",
+      "qaUserId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+      "tasks": [
+        {
+          "id": "42c0c153-7879-4d4f-8a22-91b5770444e3",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "status": "completed",
+          "sandboxId": "i4qx1mnyb2csjy9h8huux",
+          "cleanupState": "confirmed",
+          "createOutcome": "known",
+          "lifecycleVersion": 2,
+          "_count": {
+            "events": 6,
+            "storedArtifacts": 1
+          }
+        },
+        {
+          "id": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "status": "completed",
+          "sandboxId": "icvvhjbjukkl7mefdufis",
+          "cleanupState": "confirmed",
+          "createOutcome": "known",
+          "lifecycleVersion": 2,
+          "_count": {
+            "events": 10,
+            "storedArtifacts": 1
+          }
+        },
+        {
+          "id": "892e16e6-e368-4a5d-add1-cb1f85fcebb4",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "status": "completed",
+          "sandboxId": "ih59osx5qf11mdy6bnbzx",
+          "cleanupState": "confirmed",
+          "createOutcome": "known",
+          "lifecycleVersion": 2,
+          "_count": {
+            "events": 8,
+            "storedArtifacts": 1
+          }
+        },
+        {
+          "id": "e4847a91-1b11-406d-a234-5a6678a95981",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "status": "completed",
+          "sandboxId": "isx1eyl0xww9yrdb0wx7c",
+          "cleanupState": "confirmed",
+          "createOutcome": "known",
+          "lifecycleVersion": 2,
+          "_count": {
+            "events": 5,
+            "storedArtifacts": 1
+          }
+        },
+        {
+          "id": "f3733a3c-a564-4620-a00a-db1fb0e58794",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "status": "failed",
+          "sandboxId": "iqry4mlbc9bo3ep94vo1r",
+          "cleanupState": "confirmed",
+          "createOutcome": "known",
+          "lifecycleVersion": 2,
+          "_count": {
+            "events": 1,
+            "storedArtifacts": 0
+          }
+        },
+        {
+          "id": "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "status": "interrupted",
+          "sandboxId": "ie3pqdmlver3e5wmha5w9",
+          "cleanupState": "confirmed",
+          "createOutcome": "known",
+          "lifecycleVersion": 2,
+          "_count": {
+            "events": 2,
+            "storedArtifacts": 0
+          }
+        }
+      ],
+      "personal": [
+        {
+          "id": "66be6607-5a5e-487c-8369-a157f34e0478",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "runtimeId": "claude",
+          "taskId": "42c0c153-7879-4d4f-8a22-91b5770444e3",
+          "status": "succeeded",
+          "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688",
+          "checkedAt": "2026-10-14T23:56:21.656Z"
+        },
+        {
+          "id": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "runtimeId": "codex",
+          "taskId": "892e16e6-e368-4a5d-add1-cb1f85fcebb4",
+          "status": "succeeded",
+          "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688",
+          "checkedAt": "2026-10-16T20:34:51.314Z"
+        },
+        {
+          "id": "626b7afe-f0b2-4062-8460-d73decc213ba",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "runtimeId": "opencode",
+          "taskId": "e4847a91-1b11-406d-a234-5a6678a95981",
+          "status": "succeeded",
+          "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688",
+          "checkedAt": "2026-10-16T20:35:08.596Z"
+        },
+        {
+          "id": "f776c09f-b1a4-4605-a086-df421a05755d",
+          "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+          "runtimeId": "hermes",
+          "taskId": "f3733a3c-a564-4620-a00a-db1fb0e58794",
+          "status": "failed",
+          "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688",
+          "checkedAt": "2026-10-16T20:35:12.795Z"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+          "taskId": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+          "status": "completed",
+          "searchUnits": 1,
+          "fetchUnits": 0,
+          "settledAt": "2026-10-14T23:56:42.898Z"
+        },
+        {
+          "id": "944ae60d-f711-4164-a57e-e78b07d8b85c",
+          "taskId": "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+          "status": "completed",
+          "searchUnits": 0,
+          "fetchUnits": 1,
+          "settledAt": "2026-10-14T23:56:45.638Z"
+        }
+      ],
+      "spent": {
+        "search": 1,
+        "fetch": 1
+      },
+      "migrations": [
+        {
+          "migration_name": "20260218000000_init",
+          "checksum": "2372546f40453cba9d719c7eab95d60439002d5be642f96d93760dce73442542"
+        },
+        {
+          "migration_name": "20260218100000_add_sessions",
+          "checksum": "0853f5ca26f8430bf9b8d559f504a41b66fc0ed89a2c72bf8188e4c54bce931f"
+        },
+        {
+          "migration_name": "20260218200000_add_console_output_event",
+          "checksum": "3011700dfd84822a0ba9837b6fc64592623ef5eb5dfe872a393be31af1266535"
+        },
+        {
+          "migration_name": "20261012000000_fm_settings_artifacts",
+          "checksum": "7e54c962b65d5e69ea5c99b215d362ebc0e5394e4ab736b26e7f41f324490ee2"
+        },
+        {
+          "migration_name": "202610120001_runtime_harness",
+          "checksum": "28fc01ed429af28e7020f3fa76e71004b75f24853fa0087bd3768e72cd55915a"
+        },
+        {
+          "migration_name": "202610120002_harness_sources",
+          "checksum": "6f0be0a5afea67d5054735e632c8629899857b0abe03dd1380f83e411ff83877"
+        },
+        {
+          "migration_name": "20261012010000_task_execution_mode",
+          "checksum": "6b770db9ac104819f14180e71f540f93ca76492f1841d9873c06d5a2d78f9dd2"
+        },
+        {
+          "migration_name": "20261012010100_harness_preparation",
+          "checksum": "a14ee42a8cd92db535103287409d852198c4e4849a93f782a09596ba762868cd"
+        },
+        {
+          "migration_name": "202610130001_personal_runtime",
+          "checksum": "5d236a7c3027c2f1ecdaab5283216e4a552ccd4140ead31fd5a8a1288d539105"
+        },
+        {
+          "migration_name": "202610150001_web_capability",
+          "checksum": "56420a545a55da0e5d96d06a7ba47a044c9270029344a1b22c0c20ff4bf274aa"
+        }
+      ],
+      "fmMetadata": {
+        "model": "MiniMaxAI/MiniMax-M2.5",
+        "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688"
+      },
+      "schemaWideOpenWebReceipts": 0
+    }
+  },
+  "qaNextBuildId": "9GguTLMG6HOTq46hjOH5k",
+  "ownedGroups": {
+    "api": {
+      "pgid": 60651,
+      "members": [
+        {
+          "pid": 60651,
+          "started": "Fri Oct 16 23:44:37 2026"
+        }
+      ],
+      "leader": {
+        "pid": 60651,
+        "started": "Fri Oct 16 23:44:37 2026"
+      }
+    },
+    "ui": {
+      "pgid": 60682,
+      "members": [
+        {
+          "pid": 60682,
+          "started": "Fri Oct 16 23:44:39 2026"
+        }
+      ],
+      "leader": {
+        "pid": 60682,
+        "started": "Fri Oct 16 23:44:39 2026"
+      }
+    }
+  },
+  "apiPid": 60651,
+  "apiSocketPids": [
+    60651
+  ],
+  "webPid": 60682,
+  "uiSocketPids": [
+    60682
+  ],
+  "postStartReadback": {
+    "taskCount": 6,
+    "personalCheckCount": 4,
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "allFourSettingsUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "mainAccountUnchanged": true,
+    "openSchemaReceipts": 0,
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    }
+  }
+}
