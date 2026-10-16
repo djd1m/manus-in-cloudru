@@ -1,0 +1,42 @@
+{
+  "candidate": "2cc0215dc544c68e506cd9868b21ae6172230946",
+  "observedAt": "2026-10-16T17:45:50.403453+00:00",
+  "status": "NO_GO",
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "log": "/tmp/manus-s5b-repair1-typecheck.log"
+    },
+    {
+      "command": "HERMES_QUALIFIED_INPUTS_MANIFEST=/tmp/manus-s5b-qualified-inputs/helper-inputs.json node --test scripts/runtime-images/hermes-mcp-packaging.test.mjs",
+      "exitCode": 1,
+      "passed": 2,
+      "failed": 2,
+      "failure": "Unsafe build context ancestor with standard Mac os.tmpdir alias; source/tests require portable correction",
+      "realPinnedInputs": true
+    },
+    {
+      "command": "npm run test:db",
+      "exitCode": 1,
+      "passed": 60,
+      "failed": 1,
+      "failure": "hermes-runtime-db.test.ts:102 qualified receipt paired with library using old runtime asset; strict product readiness refusal expected",
+      "schema": "s5b_repair1_tests_20261016",
+      "log": "/tmp/manus-s5b-repair1-db.log",
+      "remainingFileRuns": "not executed after canonical first failure"
+    },
+    {
+      "command": "npm run test:e2e:mcp",
+      "exitCode": 1,
+      "passed": 1,
+      "failed": 1,
+      "failure": "native local matrix stops at invalid_arguments assertion: SDK schema rejection never reaches intended host category",
+      "log": "/tmp/manus-s5b-repair1-mcp-browser.log",
+      "scope": "real local browser/API/MCP fixture with fake native/provider, not E2B native acceptance"
+    }
+  ],
+  "providerCalls": 0,
+  "actualS5bModelAdmissions": 0,
+  "productOrTestEditsForVerification": false
+}

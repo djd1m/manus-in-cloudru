@@ -1,0 +1,35 @@
+{
+  "recordedAt": "2026-10-16T17:37:02.936914+00:00",
+  "reviewedBase": "2cc0215dc544c68e506cd9868b21ae6172230946",
+  "sourceStatus": "NO_GO_PARTIAL_TEST_CLOSURE_AND_PACKAGING",
+  "runner": {
+    "taskId": "5f03f560-cdb2-436e-8812-5f19dc96a88c",
+    "turnId": "turn-be25bec3-f985-4aa8-ad3c-d1d34ae97c14",
+    "turnNumber": 3,
+    "sourceBranch": "manus/mcp-web-s5b",
+    "ownedPaths": [
+      "packages/sandbox/**",
+      "scripts/runtime-images/**"
+    ],
+    "requestedModel": "gpt-6-sol"
+  },
+  "apiBrowser": {
+    "taskId": "aa0acff5-5891-46a8-95ad-c3f56060dd42",
+    "sourceBranch": "manus/mcp-web-s5b-api-ui-tests",
+    "targetBranch": "manus/mcp-web-s5b",
+    "admittedSeed": "2cc0215dc544c68e506cd9868b21ae6172230946",
+    "appliedMode": {
+      "planning": false,
+      "validation": false
+    },
+    "ownedPaths": [
+      "apps/api/src/__tests__/**",
+      "e2e/**",
+      "playwright.mcp.config.ts",
+      "minimal apps/web source/tests if causal UI failure"
+    ],
+    "requestedModel": "gpt-6-sol"
+  },
+  "independentReview": "GPT-6 Astra for exact combined source; tests and native acceptance remain root-owned",
+  "nativeProviderAdmissions": 0
+}

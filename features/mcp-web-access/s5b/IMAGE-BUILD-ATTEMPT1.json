@@ -1,0 +1,29 @@
+{
+  "schema": "manus-s5b-image-build-attempt/1",
+  "observedAt": "2026-10-16T18:15:33.429047+00:00",
+  "attemptOrdinal": 1,
+  "status": "FAILED_BEFORE_BUILD_STEPS",
+  "sourceReceiptStatus": "UNKNOWN_BUILD_OR_FAILED",
+  "sourceReceipt": "/tmp/manus-s5b-build-ops/build-receipt.json",
+  "ownedRemoteDir": "/home/operator/e2b/manus-s5b-build-112e7b30-81bf5f9432c4",
+  "privateBuildLogPath": "/home/operator/e2b/manus-s5b-build-112e7b30-81bf5f9432c4/build.log",
+  "privateBuildLogBytes": 65,
+  "privateBuildLogTailBytesRead": 65,
+  "privateBuildLogHashRecorded": false,
+  "safeErrorCategory": "BUILDKIT_SECRET_BUILD_CA_TOO_LARGE",
+  "safeErrorLines": [
+    "ERROR: failed to build: secret build_ca too big. max size 500KiB"
+  ],
+  "composedBuildCaBytes": 554523,
+  "reportedBuildKitSecretLimit": "500KiB",
+  "softwareHeadStatus": 200,
+  "dockerBuildAttempted": true,
+  "dockerBuildExitCode": 1,
+  "dockerPushAttempted": false,
+  "immutableImageDigest": null,
+  "templateImportAttempted": false,
+  "vmScopedSecretsAbsent": true,
+  "macScopedSecretsAbsent": true,
+  "acceptance": "NONE",
+  "causalLimit": "Private build log was 65 bytes and contained only the sanitized size error. A new build recipe/CA artifact requires separate review and a new authorized attempt; this record does not claim image or native client qualification."
+}

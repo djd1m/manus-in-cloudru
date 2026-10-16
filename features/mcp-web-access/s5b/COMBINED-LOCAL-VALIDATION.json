@@ -1,0 +1,44 @@
+{
+  "candidateCommit": "52fa4609267ba12175a5b4fd09ce15485bf6af80",
+  "allSixGatesExitZero": true,
+  "stages": {
+    "typecheck": {
+      "log": "/tmp/manus-s5b-combined-typecheck.log",
+      "passed": 0,
+      "testRuns": 0
+    },
+    "api": {
+      "log": "/tmp/manus-s5b-combined-api.log",
+      "passed": 300,
+      "testRuns": 1
+    },
+    "sandbox": {
+      "log": "/tmp/manus-s5b-combined-sandbox.log",
+      "passed": 317,
+      "testRuns": 1
+    },
+    "web": {
+      "log": "/tmp/manus-s5b-combined-web.log",
+      "passed": 36,
+      "testRuns": 1
+    },
+    "db": {
+      "log": "/tmp/manus-s5b-combined-db.log",
+      "passed": 88,
+      "testRuns": 16
+    },
+    "build": {
+      "log": "/tmp/manus-s5b-combined-build.log",
+      "passed": 0,
+      "testRuns": 0
+    }
+  },
+  "browser": {
+    "source": "261d0ae9dd05a3282dea2e63521fece80eb2c40c",
+    "passed": 1,
+    "failed": 1,
+    "failure": "429 rate limiter after expanded UI submissions; test pacing repair admitted",
+    "log": "/tmp/manus-s5b-api-ui-repair2-mcp-browser.log"
+  },
+  "boundary": "Synthetic local fixture and real PostgreSQL tests only; no new native E2B, FM or TinyFish acceptance"
+}

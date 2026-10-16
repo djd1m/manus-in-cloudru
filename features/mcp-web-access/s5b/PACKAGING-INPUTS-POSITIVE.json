@@ -1,0 +1,19 @@
+{
+  "candidate": "f2ef8aacb91d61b1875b455d1ae58c498c752e62",
+  "observedAt": "2026-10-16T17:22:42.664Z",
+  "actualPublicBytesQualificationPassed": true,
+  "parent": "127.0.0.1:5005/agents/hermes-ready@sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0",
+  "buildArgs": {
+    "QUALIFIED_READY_PARENT": "127.0.0.1:5005/agents/hermes-ready@sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0",
+    "LOCK_SHA256": "2bc4db483e9cba927cd7147f9ccbb09635f85bb3f1f36d6e9d51d06b65d1c67e",
+    "PROJECT_SHA256": "cadde2f6a92574d292103f43abf66408b1d841cd9ea332ca7f3e3dfc5dcc87fd",
+    "LAUNCHER_SHA256": "e86cdb82058c69052589f39473de05af06b0e853cf3c6cedb1880d6c4206babb",
+    "CONFIGURATOR_SHA256": "c5df83e768f5e22b3685f8ceeef13af649ea05ff88fda5f8abf92ead7310640c",
+    "RG_SHA256": "a1c942be0be0c5637ac5a080dcad4b05e9fc9d61aef36b119bad86a4c68f2987"
+  },
+  "hostInjectedHelperSha256": "08be25b26c0fa5deccdb9cbcd5b6caee1f0f516b131934eded1b7781487868fe",
+  "scope": "qualifiedHermesInputs actual success; no context materialization/build/template import",
+  "initialRootAttempt": "rich evidence manifest shape rejected before file qualification; root translated to existing documented flat helper-input contract without source changes",
+  "providerCalls": 0,
+  "modelCalls": 0
+}

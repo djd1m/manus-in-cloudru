@@ -1,0 +1,9 @@
+{
+  "observedAt": "2026-10-16T17:06:19.254Z",
+  "candidate": "f2ef8aacb91d61b1875b455d1ae58c498c752e62",
+  "scope": "Actual compiled pure Codex guard with existing positive fixtures; no network/cloud calls",
+  "baselineAccepted": true,
+  "foreignSiblingAccepted": true,
+  "requiredForeignSiblingBehavior": "reject",
+  "defectReproduced": true
+}

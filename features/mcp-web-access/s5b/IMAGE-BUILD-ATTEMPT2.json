@@ -1,0 +1,30 @@
+{
+  "status": "PUSHED_IMMUTABLE",
+  "candidateCommit": "52fa4609267ba12175a5b4fd09ce15485bf6af80",
+  "helperSha256": "1fd8e86f4e2bc7be19c28e42da9b2fd0aa8458c624c609396304081116e4ab25",
+  "dockerfileSha256": "7d99e570298e16c51b7a2451edff58665c97a96f3b0b6b7fb95041acf0bc8708",
+  "parent": "127.0.0.1:5005/agents/hermes-ready@sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0",
+  "tag": "127.0.0.1:5005/agents/hermes-mcp-s5b:20261016-52fa4609-2889e8b9ebca",
+  "immutableDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "caQualification": {
+    "sourceCertificateCounts": [
+      128,
+      144
+    ],
+    "uniqueCertificateCount": 203,
+    "loadedTrustUnionPreserved": true,
+    "buildCaBytes": 312556,
+    "buildCaSha256": "54012889b3bf25b965ffb22f2c41b3c61ea8eb8d5419faed4e412ff50a88f6c7"
+  },
+  "dockerBuildAttempted": true,
+  "dockerPushAttempted": true,
+  "softwareHeadStatus": 200,
+  "vmScopedSecretsAbsent": true,
+  "macScopedSecretsAbsent": true,
+  "watchdog": {
+    "status": "exited",
+    "exitCode": 0,
+    "elapsedSeconds": 11.7
+  },
+  "meaning": "Successful OCI build and push only. Template import pending; no image/native/model acceptance, old image unchanged."
+}

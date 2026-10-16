@@ -1,0 +1,47 @@
+{
+  "schema": "manus-s5b-qualified-inputs-staging/1",
+  "observedAt": "2026-10-16T17:21:28.497387+00:00",
+  "manifest": "/tmp/manus-s5b-qualified-inputs/qualified-inputs.json",
+  "parent": {
+    "image": "127.0.0.1:5005/agents/hermes-ready@sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0",
+    "imageId": "sha256:822b38cec7277f27f9f22e8a28a40ad4cc97643df0711cb5be76fb1a1b2151c0",
+    "inspection": "one never-started Docker container from exact image, --pull=never --network=none --read-only"
+  },
+  "parentLockVerified": true,
+  "parentProjectVerified": true,
+  "lockedMcpExtra": true,
+  "finalPatchLineage": "sourcequalified",
+  "inputs": {
+    "uv.lock": {
+      "path": "/tmp/manus-s5b-qualified-inputs/uv.lock",
+      "bytes": 1205416,
+      "sha256": "2bc4db483e9cba927cd7147f9ccbb09635f85bb3f1f36d6e9d51d06b65d1c67e"
+    },
+    "pyproject.toml": {
+      "path": "/tmp/manus-s5b-qualified-inputs/pyproject.toml",
+      "bytes": 47942,
+      "sha256": "cadde2f6a92574d292103f43abf66408b1d841cd9ea332ca7f3e3dfc5dcc87fd"
+    },
+    "rg": {
+      "path": "/tmp/manus-s5b-qualified-inputs/rg",
+      "bytes": 4566560,
+      "sha256": "a1c942be0be0c5637ac5a080dcad4b05e9fc9d61aef36b119bad86a4c68f2987"
+    }
+  },
+  "parentContainerOperation": {
+    "createdNeverStarted": true,
+    "ownedCid": "8a48373b30742c6a91614406762db25043a800c89ec14c45d52599a4884e3356",
+    "stateBeforeCopy": "created",
+    "dockerRmExitCode": 0,
+    "containerAbsentConfirmed": true,
+    "onlyTwoCopiedFilesAndTempDirRemoved": true
+  },
+  "limits": {
+    "uvLockBytesMax": 16777216,
+    "pyprojectBytesMax": 1048576,
+    "rgBytesMax": 4823449,
+    "sourceRequestSecondsMax": 20,
+    "sshParentOperationSecondsMax": 30
+  },
+  "scope": "Staging/parent byte evidence only; future packaging/helper tests must bind their own review and resource budget"
+}

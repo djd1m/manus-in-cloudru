@@ -1,0 +1,41 @@
+{
+  "candidate": "f2ef8aacb91d61b1875b455d1ae58c498c752e62",
+  "observedAt": "2026-10-16T17:14:13.397454+00:00",
+  "sourceStatus": "NO_GO_INDEPENDENT_REVIEWS_AND_COMPILED_GUARD_REPRO",
+  "checks": [
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "scope": "all workspace typecheck plus dependencies build",
+      "log": "/tmp/manus-s5b-initial-typecheck.log"
+    },
+    {
+      "command": "node --test scripts/runtime-images/hermes-mcp-packaging.test.mjs",
+      "exitCode": 0,
+      "passed": 2,
+      "scopeLimit": "does not exercise positive actual qualification/context"
+    },
+    {
+      "command": "npm run test:db",
+      "attempt": 1,
+      "exitCode": 1,
+      "passedBeforeStop": 8,
+      "failureClass": "Root test environment error: unsupported SANDBOX_MODE mock, not product failure",
+      "log": "/tmp/manus-s5b-initial-db.log"
+    },
+    {
+      "command": "npm run test:db",
+      "attempt": 2,
+      "exitCode": 0,
+      "passed": 71,
+      "fileRuns": 16,
+      "schema": "s5b_local_tests_20261016",
+      "database": "manusru_e2e",
+      "log": "/tmp/manus-s5b-initial-db-attempt2.log",
+      "scopeLimit": "existing test bodies passed; required matrices still missing per independent review"
+    }
+  ],
+  "providerCalls": 0,
+  "nativeS5bAdmissions": 0,
+  "sourceOrTestChangesForVerification": false
+}
