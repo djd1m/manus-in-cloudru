@@ -1,0 +1,78 @@
+{
+  "scope": "Exact Autopilot Codex approval candidate source/local checks; real pinned native tool approval and paid TinyFish research remain unproved",
+  "sourceCommit": "ab53de3e30dc93a43d040b782fe165da609e2e7c",
+  "parentAutopilotCommit": "4da1307639b56efb1f388687a133f49d6c3fc5f0",
+  "autopilotTaskId": "49305679-ec69-4a2b-b7be-fd3d73711400",
+  "reviewWorktree": "/tmp/cloudru-manus-s5b-approval-review",
+  "syntheticDb": "manusru_e2e/s5b_codex_approval_20261017",
+  "tests": {
+    "typecheck": {
+      "exit": 0,
+      "log": "/tmp/manus-s5b-approval-final-typecheck.log"
+    },
+    "apiUnit": {
+      "exit": 0,
+      "passed": 300,
+      "dbSkippedAndExecutedSeparately": 97,
+      "log": "/tmp/manus-s5b-approval-final-api.log"
+    },
+    "sandboxInitialConcurrent": {
+      "exit": 1,
+      "passed": 345,
+      "failed": 3,
+      "log": "/tmp/manus-s5b-approval-final-sandbox.log",
+      "failureClasses": [
+        "one fixed5s test timeout",
+        "two late-handle kill-spy assertions"
+      ]
+    },
+    "sandboxStandalone": {
+      "exit": 0,
+      "passed": 348,
+      "failed": 0,
+      "log": "/tmp/manus-s5b-approval-final-sandbox-solo.log"
+    },
+    "webUnit": {
+      "exit": 0,
+      "passed": 36,
+      "log": "/tmp/manus-s5b-approval-final-web.log"
+    },
+    "realPostgres": {
+      "exit": 0,
+      "passed": 97,
+      "fileRuns": 16,
+      "log": "/tmp/manus-s5b-approval-final-db.log"
+    },
+    "apiBuild": {
+      "exit": 0,
+      "log": "/tmp/manus-s5b-approval-final-api-build.log"
+    },
+    "apiBackedBrowser": {
+      "exit": 0,
+      "passed": 2,
+      "failed": 0,
+      "log": "/tmp/manus-s5b-approval-final-mcp-browser.log"
+    },
+    "k2PlanCompleteness": {
+      "exit": 0,
+      "failures": 0,
+      "warnings": 1,
+      "warning": "Existing C8 prefixed requirement-ID grammar warning",
+      "log": "/tmp/manus-s5b-approval-review-k2-after-target-fix.log"
+    }
+  },
+  "sourceCodeChangedByRoot": false,
+  "mainActivated": false,
+  "nativeCodexApprovalProven": false,
+  "ci": {
+    "pipeline": 6047034,
+    "status": "failed",
+    "directGitlabJobs": 0,
+    "directGitlabBridgeJobs": 0,
+    "projectCiConfigPathEmpty": true,
+    "autoDevopsEnabled": false,
+    "productCodeCauseUnknown": true
+  },
+  "browserGeneratedNextEnvRestored": true,
+  "reviewConditionLineageRetained": 17
+}

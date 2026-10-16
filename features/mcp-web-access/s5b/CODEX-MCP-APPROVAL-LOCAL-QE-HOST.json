@@ -1,0 +1,556 @@
+{
+  "schema": "fa-review-convergence-1",
+  "phase": "qe",
+  "reviewers": [
+    {
+      "id": "qe-api",
+      "family": "codex"
+    },
+    {
+      "id": "qe-runner",
+      "family": "codex"
+    }
+  ],
+  "snapshot": {
+    "nonce": "699536cb-c00f-49d8-b9ca-0fb7101be65c",
+    "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+    "manifest": [
+      {
+        "path": "apps/api/src/__tests__/harness-http-db.test.ts",
+        "digest": "95702f9806ab00fb16a19ddf4ee0cf704e7fb95ed7369b0db875815c008c50d1"
+      },
+      {
+        "path": "apps/api/src/__tests__/harness-library.test.ts",
+        "digest": "377d6ac205d8de351cfaa83fa78f98c9e8d765ec21042ef89924d36b8d511403"
+      },
+      {
+        "path": "apps/api/src/__tests__/harness-route-validation.test.ts",
+        "digest": "bcf5f5a64dafe861145e394aa7ad7bb84590eda3d3e8b549d8ab101cd888707b"
+      },
+      {
+        "path": "apps/api/src/__tests__/harness-source.test.ts",
+        "digest": "d2cc3cf0c8ab771f862ae29402741f0b473daf6ec7e29ef4a4347ef6fbb3c542"
+      },
+      {
+        "path": "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+        "digest": "3c122a0c02b578d5bd295a6091468542d1ccfaf402bde8cee9cdf7cd5ea24826"
+      },
+      {
+        "path": "apps/api/src/__tests__/personal-runtime-availability.test.ts",
+        "digest": "796a34f48ba2a48f2f0e3811e255d308f079c72c5e4cd62a5ec85cc9dea7c79a"
+      },
+      {
+        "path": "apps/api/src/__tests__/tinyfish-provider.test.ts",
+        "digest": "98a62caa8b0c8f7dd7d26c515d92ae31d83d1106a9697caf64dff6774a9fc2b0"
+      },
+      {
+        "path": "apps/api/src/__tests__/web-budget-db.test.ts",
+        "digest": "354fd65408ab48736c60837072cca7ad97ea8e100c63af4ac86def7321dc37b6"
+      },
+      {
+        "path": "apps/api/src/__tests__/web-capability-db.test.ts",
+        "digest": "fb85f57c40b2a4291fd59d4e9ead5d9628a6123d502fd95570fdd28a2985b05e"
+      },
+      {
+        "path": "apps/api/src/__tests__/web-capability-races-db.test.ts",
+        "digest": "91546a309da9f44449a27d7e5367b8387a33498e81a8f9306690069e72bd99a6"
+      },
+      {
+        "path": "apps/api/src/__tests__/web-snapshot-fixture.ts",
+        "digest": "0a57cb42e5afe5a6f8463a6abd0145b68dfd2a0edeb21716520355e82d2d7fd7"
+      },
+      {
+        "path": "apps/api/src/routes/personal-runtime.ts",
+        "digest": "2670cfb2a88ff1fc13fba458f1ecd3919c1f67e1cffa17adca62416e8c886fc1"
+      },
+      {
+        "path": "apps/api/src/routes/tasks.ts",
+        "digest": "d4a4087ddbcc7c5c80a6a292a29ceddfe063c79f3583d30255cb8e71f83c1cc1"
+      },
+      {
+        "path": "apps/api/src/services/runtime-admission.ts",
+        "digest": "ba2951147e1b42a2ac723a11912823eb7cfb7495b28fb5217d7df8c8e3c937ec"
+      },
+      {
+        "path": "apps/api/src/services/runtime-configs.ts",
+        "digest": "b8ff9915d3d89a30180e1ee153d315d3097341b43f00bdd11c9a78b3b89ff3ec"
+      },
+      {
+        "path": "apps/api/src/services/web-budget.ts",
+        "digest": "b6a9281679300361a16346d21ac519ebca364c1deb24f00bff94a51a33444252"
+      },
+      {
+        "path": "apps/api/src/services/web-policy.ts",
+        "digest": "503c2480782ff1be89b6b28364c8c5c64d9ff44e35cfedc372e5e186fe3d07f3"
+      },
+      {
+        "path": "apps/web/src/components/task-create-dialog-personal.test.tsx",
+        "digest": "1064e15d9de94357015418aaaa95e54fbe862325fe5a5337b65bb3634752d9a1"
+      },
+      {
+        "path": "apps/web/src/components/task-create-dialog.tsx",
+        "digest": "ee12d69ca2047d436553de382cab0617b666db3a7497922a6e84dc12d31c3008"
+      },
+      {
+        "path": "apps/web/src/components/task-event-item.test.tsx",
+        "digest": "1a115c238e996757826037cd48010cfc27c6adfafb3add4d6b836e43f68d9899"
+      },
+      {
+        "path": "apps/web/src/components/task-event-item.tsx",
+        "digest": "9c3a0c13b16214e1c1090a0f9f3165dffe5c62a50279efc8a97fcdbb8c2f5b97"
+      },
+      {
+        "path": "e2e/fixture-server.ts",
+        "digest": "32388ada6c4ee006272d1e34a85c90e871c53ba12757586fbd6edaa2de94fbe5"
+      },
+      {
+        "path": "e2e/mcp-web.spec.ts",
+        "digest": "1a6e2be41d3b03304e24d72c38ff78b37959dd2e21c7561e2f9ec20012f9bb04"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/00_complexity_assessment.md",
+        "digest": "29030a7c46b1c144eb3deb26379ee64c59e5c4aa5d9e4f1879fbe1ec68f162da"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/01_requirements.md",
+        "digest": "29d6f9f92dc0da3149cfbdd9047ee799ac2ba09f0cfa3b19c36c006d30a7b77c"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/02_research.md",
+        "digest": "5704df4b6e004d1555065542bc49392ca093b4e52210bf6d488174c90be4ca79"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/03.5_ideation_report.md",
+        "digest": "a331b8feaa1a40dad1a9a205e98e587312f90d6991df08a06565a4dcd7a5c90e"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+        "digest": "79af46c30a1ce7a44822bab744f7acced31a98820a1fd3a30839bbb8732aabcf"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/03_adr/002-qualify-locked-hermes-client.md",
+        "digest": "3566850337e4b1758a765c191a6ef108c16d83d2c123b254433544b90318a466"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/04_domain_model.md",
+        "digest": "fed5e028b2f30cf57407dadae3b622d4bd7d4c989390dc7e6f4b924e9b119ce9"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/05_architecture.md",
+        "digest": "776a1807d146ac424523331ad0784959164de1eecb248776c659510a5f42dd3d"
+      },
+      {
+        "path": "features/mcp-web-access/s5b/06_implementation_plan.md",
+        "digest": "a708a25035c2db38ac52d301ef83f85d854050496cb7caf116a93fd0d9e8f4b1"
+      },
+      {
+        "path": "openspec/changes/native-managed-web/acceptance-map.md",
+        "digest": "486f6077753771ec327407352c0bad291759eb8f1ab14c4f626c22e665eb49fd"
+      },
+      {
+        "path": "openspec/changes/native-managed-web/proposal.md",
+        "digest": "c9d6655095c47376cd9e5957614eee90931e9aecca6aaede531a7806d2999c16"
+      },
+      {
+        "path": "openspec/changes/native-managed-web/specs/native-managed-web/spec.md",
+        "digest": "15811b9e86e0a6bd2a0d72d676b2d0581717b45cea4d84b8883e5700d92d0e77"
+      },
+      {
+        "path": "openspec/changes/native-managed-web/tasks.md",
+        "digest": "2172fd4cd6b4730486b7c7d824fa2d2ec8c3c4ffcb80decf8f4d1b8a6128c617"
+      },
+      {
+        "path": "packages/sandbox/assets/mcp-protocol-audit.ts",
+        "digest": "c949717e7c90eae883f52e4bc7a1ce4907f55ba06c576ddd74bf7bc096411889"
+      },
+      {
+        "path": "packages/sandbox/assets/web-mcp-server.ts",
+        "digest": "70d06b7d551209316e9f059de2a53f328904a525a92ea6690f47359e221cc422"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/codex-event-parser.test.ts",
+        "digest": "36a5e10105138ee54e3674df6d10fe3f62dfd614b7952de12522cdf286a9db62"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/codex-profile-guard.test.ts",
+        "digest": "5dded350e6fa5f4e36a4961931be4e7a3debd87f79c82a3c5f5e16a9db52ae4e"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+        "digest": "b13ea33818514e60d0636fd0ef19fb21f1fe55c61d0315dce663a2c4fdac0bfd"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/harness-preparation.test.ts",
+        "digest": "fe079d15d34e2cf4f2e387b5e02ff7a1214a996f14a3ae3dd06f798acd0583ae"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/hermes-manager.test.ts",
+        "digest": "f3cecc617ac13cc40be1bfa981dd3c9f3f09264455246fdb4b6ebe13ee87cffb"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/hermes-profile-guard.test.ts",
+        "digest": "ddf6a66ddd70ae764faf6d32f999b38bbda3b6ebde627331c9f068e5eb250458"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/hermes-runtime-adapter.test.ts",
+        "digest": "2710b8b2e69e8519d667f8f1515b79abf3f5e6f736481a9535bd326ec349bb7d"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/managed-web-manager-matrix.test.ts",
+        "digest": "351f8fef82eeab99462bd8b8c931b0dc9b584c190d4aaf169668f2252a7d8371"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/managed-web-profile.test.ts",
+        "digest": "db54d15ab7c85e4e4b265eafaf180781a6dd89b3eb4699341527179f44757206"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts",
+        "digest": "0b0d6d03fb4db199f6e3b724094d1014def82cb804ff6d72ea2267313ce3c1f0"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/mcp-relay.test.ts",
+        "digest": "a994ccd74e58762dccbcaf3402f58c3fe56306e00dbb908a393938c6d25fe437"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/opencode-profile-guard.test.ts",
+        "digest": "c96adc3fa8fff81f9a50995ca25b6b5e04c9f63cf6d7c051721c6e05f2528c9c"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts",
+        "digest": "2dd4aa3d07d4e9f4c7252c3186aa61815c959742db6b52f904fc01cffe0bfa97"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/sandbox-manager.test.ts",
+        "digest": "b763b14035e5c5d81afcbae9780d0013816fcac8f6cb7e78cda9e756478c2e6d"
+      },
+      {
+        "path": "packages/sandbox/src/__tests__/web-mcp-server.test.ts",
+        "digest": "06573f58c8798328c42137163339d9a3bfb9be86b4ddc187b6e5e991c5da0037"
+      },
+      {
+        "path": "packages/sandbox/src/codex-event-parser.ts",
+        "digest": "16e561102b030380fd369ba910d3f3c64f329678a292a11083c75d0f25cbe05d"
+      },
+      {
+        "path": "packages/sandbox/src/codex-profile-guard.ts",
+        "digest": "adb8f2580cb8b8d60dd60a3cf58ed80dc8385b07d81fb767929321059b545cd7"
+      },
+      {
+        "path": "packages/sandbox/src/codex-runtime-adapter.ts",
+        "digest": "12937d0be6c631662eabe59cc7d06c0dcbb116f547d8975a4efc573f262d4aeb"
+      },
+      {
+        "path": "packages/sandbox/src/deadline.ts",
+        "digest": "add9a13f0af2fcc0dd816884fb3365b82d785941beaaaddcf6ad934a63342987"
+      },
+      {
+        "path": "packages/sandbox/src/harness-preparation.ts",
+        "digest": "7e19361c98151ef8a1f29fe1b1c9527cfa2bbd16ec303b82358bcb86c9d3db21"
+      },
+      {
+        "path": "packages/sandbox/src/hermes-profile-guard.ts",
+        "digest": "88011c808e83b02f73deb559d5590cf505b66b372a8630fb98406395b3df325a"
+      },
+      {
+        "path": "packages/sandbox/src/hermes-runtime-adapter.ts",
+        "digest": "3e2c7a2bf92a931a2344d02de50d7b91c117d6382ef352d0e352927eb1784892"
+      },
+      {
+        "path": "packages/sandbox/src/managed-web-profile.ts",
+        "digest": "700861607802bb9cb864939529d3cde033f2ab07261944549195bd4e7d05e356"
+      },
+      {
+        "path": "packages/sandbox/src/mcp-relay.ts",
+        "digest": "da720515595d798451fd5ff4966d0917fc1b3092fb26e80039def6dda2c20d62"
+      },
+      {
+        "path": "packages/sandbox/src/opencode-profile-guard.ts",
+        "digest": "94047f6b2ee198ed75cc05c790175afe3818712ce47aa7768597713732656a53"
+      },
+      {
+        "path": "packages/sandbox/src/opencode-runtime-adapter.ts",
+        "digest": "7a74e7a6ab85c4445bee7b16ed5fa6f7ff58a417c569bd22b19bf261669af3ec"
+      },
+      {
+        "path": "packages/sandbox/src/sandbox-manager.ts",
+        "digest": "6e33b912d2c541751757c9b17f3b017761883704c25a03cb8320570f05218722"
+      },
+      {
+        "path": "packages/shared/src/codex-execution-contracts.ts",
+        "digest": "50481cb207125be532bee41f728377dbeda07ab0516dec77b00e2dca560872b7"
+      },
+      {
+        "path": "packages/shared/src/harness-preparation-contracts.ts",
+        "digest": "d470edbc03dfd63c5891830881874b1945df04132e81ec68040e25cf8285b754"
+      },
+      {
+        "path": "packages/shared/src/hermes-execution-contracts.ts",
+        "digest": "2a3835a266164d70a661c25c6e955642abaf4892854eccfe9e2983dda644df7d"
+      },
+      {
+        "path": "packages/shared/src/index.ts",
+        "digest": "81b04cfdad85c1a003feb565ae1f8fccc10de56551d628b98ed8ac3b1f9140f2"
+      },
+      {
+        "path": "packages/shared/src/opencode-execution-contracts.ts",
+        "digest": "4d376efea05d5fc2d5ae77e90b5e6f484a464db73969a4a484069048eeb098b7"
+      },
+      {
+        "path": "packages/shared/src/web-capability-contracts.ts",
+        "digest": "be496fe564b8e542c5aae24bdcf1bfb7941cd8b2655ac314c38d7bf25726efc9"
+      },
+      {
+        "path": "playwright.config.ts",
+        "digest": "f8d2a8760beff6cc400b0f5a987980f37e67b967a317b3ea185325db27e3597d"
+      },
+      {
+        "path": "playwright.mcp.config.ts",
+        "digest": "03ecfd082adf247a0e6e2a7b1273384d01f0b4edfb77c8ad474a826056bb027c"
+      },
+      {
+        "path": "scripts/runtime-images/Dockerfile.hermes-mcp",
+        "digest": "7d99e570298e16c51b7a2451edff58665c97a96f3b0b6b7fb95041acf0bc8708"
+      },
+      {
+        "path": "scripts/runtime-images/build-hermes-mcp-template.mjs",
+        "digest": "1fd8e86f4e2bc7be19c28e42da9b2fd0aa8458c624c609396304081116e4ab25"
+      },
+      {
+        "path": "scripts/runtime-images/hermes-mcp-packaging.test.mjs",
+        "digest": "b1cfe4cadee4b57ccb36406873ec9f34ae9ea4937ec4f465ff4a6dce1ad37b57"
+      },
+      {
+        "path": "scripts/test-db.mjs",
+        "digest": "f92ecf3d6bdbe8ea2d2db0e733a7efc44eb155e7efcdd0d8fcb1a6ad03633e01"
+      }
+    ]
+  },
+  "conditions": [
+    {
+      "id": "R1",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Reject arbitrary sibling MCP servers in Codex final effective guard before FM dispatch.",
+      "scope": [
+        "packages/sandbox/src/codex-profile-guard.ts",
+        "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts"
+      ],
+      "evidence": "Exact own-key cardinality guard and positive/post-injection foreign-sibling controls retained unchanged from reviewed 2cc; source verified, current aggregate gates pending."
+    },
+    {
+      "id": "R2",
+      "owner": "qe-runner",
+      "severity": "WARNING",
+      "classification": "structural",
+      "requirement": "Serialize every guarded valid TOML/JSONC grammar through the same semantic parsers.",
+      "scope": [
+        "packages/sandbox/src/managed-web-profile.ts",
+        "packages/sandbox/src/__tests__/managed-web-profile.test.ts"
+      ],
+      "evidence": "Shared TOML/JSONC parsers and compact single-quote/comment/trailing-comma controls retained; source verified."
+    },
+    {
+      "id": "R3",
+      "owner": "qe-runner",
+      "severity": "WARNING",
+      "classification": "structural",
+      "requirement": "Preserve clickable returned source URLs through native parser envelopes into actual event renderer.",
+      "scope": [
+        "apps/web/src/components/task-event-item.tsx",
+        "apps/web/src/components/task-event-item.test.tsx",
+        "packages/sandbox/src/codex-event-parser.ts"
+      ],
+      "evidence": "Bounded depth6 and actual parser-to-renderer href controls retained; source verified."
+    },
+    {
+      "id": "R4",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Deliver native manager authority, validation-purpose, lifecycle, source/PATH and distinct-secret separation matrices with causal positive and negative controls.",
+      "scope": [
+        "packages/sandbox/src/__tests__/managed-web-manager-matrix.test.ts",
+        "packages/sandbox/src/sandbox-manager.ts"
+      ],
+      "evidence": "New all-three matrix covers owned success, supplied FM secret/host provider closure, exact source references/PATH, endpoint/tools/native-web/secondary layers, validation refusal/offline preparation, loss/late/deadline/cancel. Root execution pending; no passing claim."
+    },
+    {
+      "id": "R5",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Deliver finite API-backed native UI explicit/default/offline/readiness/prerequisite/race states with readable refusal, draft and selection preservation on refusal/library/availability refresh and keyboard reachability.",
+      "scope": [
+        "e2e/mcp-web.spec.ts",
+        "e2e/fixture-server.ts",
+        "apps/web/src/components/task-create-dialog.tsx"
+      ],
+      "evidence": "d561 still has partial 2cc browser coverage. API/UI repair is not merged; delegated qe-api review pending. No hard-page-reload storage feature required."
+    },
+    {
+      "id": "R6",
+      "owner": "qe-runner",
+      "severity": "WARNING",
+      "classification": "structural",
+      "requirement": "Exercise successful packaging helper with verified real inputs and compare generated context file bytes/build identities.",
+      "scope": [
+        "scripts/runtime-images/build-hermes-mcp-template.mjs",
+        "scripts/runtime-images/hermes-mcp-packaging.test.mjs"
+      ],
+      "evidence": "Root /tmp/manus-s5b-runner-packaging.log records6PASS0skip including real qualified flat-manifest positive materialization; source checks copied hashes and recipe digest."
+    },
+    {
+      "id": "RR1",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Consume established corporate shell-assignment proxy secret using ephemeral BuildKit mounts without credential ARG/COPY/ENV layers.",
+      "scope": [
+        "scripts/runtime-images/Dockerfile.hermes-mcp",
+        "scripts/runtime-images/hermes-mcp-packaging.test.mjs"
+      ],
+      "evidence": "Actual RUN sources secret and exports upper/lowercase proxy and CA. Root PASS shellstub executes extracted real RUN block and asserts values; no image build claim."
+    },
+    {
+      "id": "RR2",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Reapply and verify accepted final runtime marker and executable links on the pinned pre-patch Hermes parent.",
+      "scope": [
+        "scripts/runtime-images/Dockerfile.hermes-mcp",
+        "scripts/runtime-images/hermes-mcp-packaging.test.mjs"
+      ],
+      "evidence": "Actual final RUN writes hermes marker and links launcher/hermes/dz/skills with required executable checks; fixture executes exact command and negative missing-target control. Root PASS observed."
+    },
+    {
+      "id": "RR3",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Close remaining native manager lifecycle/security omissions: per-runtime deadline/lost relay/late handle/cancel cleanup, supplied secret separation, source/PATH and supported authority mutations.",
+      "scope": [
+        "packages/sandbox/src/__tests__/managed-web-manager-matrix.test.ts",
+        "packages/sandbox/src/mcp-relay.ts",
+        "packages/sandbox/src/sandbox-manager.ts"
+      ],
+      "evidence": "All-three source matrix now present, using real manager/relay control and mocked guest transport; tests await current-root execution. No native qualification inferred."
+    },
+    {
+      "id": "RR4",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Exercise native task-create selection controls and finite stale/prerequisite/race refusals while preserving draft on refusal or library/availability refresh and keyboard access.",
+      "scope": [
+        "e2e/mcp-web.spec.ts",
+        "apps/web/src/components/task-create-dialog.tsx"
+      ],
+      "evidence": "API/UI repair pending in separate branch; current measured code still partial. Delegated verification does not close original finding."
+    },
+    {
+      "id": "API-T1",
+      "owner": "qe-api",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Deliver the agreed V1-V13 admission/availability/history and A1/A3 purpose/runtime/owner/generation/account/policy/config/asset/state/deadline authority matrix through relevant real consumers, explicit/default selection and valid positive controls.",
+      "scope": [
+        "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+        "apps/api/src/__tests__/web-capability-db.test.ts",
+        "apps/api/src/__tests__/web-budget-db.test.ts"
+      ],
+      "evidence": "Substantial source/88DB-test progress: all-runtime explicit/default policy/allowance admission, single-field negatives and valid-purpose schema+host controls. Still missing account/asset identity negative cases and unqualified Hermes default; historical path is newly admitted no-web rows. Original meaning retained from INITIAL-API-REVIEW and REPAIR1-API-REVIEW; no prior formal qe-api history asserted."
+    },
+    {
+      "id": "API-T2",
+      "owner": "qe-api",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Prove actual host dispatch and durable receipt limits across runtimes, isolated transplants, same native-ID fresh callback UUID accounting at allowance1/2, per-runtime dedup/conflict and failed/dispatched-unknown/restart/generation/rotation/deletion no-refund history.",
+      "scope": [
+        "apps/api/src/__tests__/web-budget-db.test.ts",
+        "apps/api/src/__tests__/web-capability-db.test.ts",
+        "apps/api/src/__tests__/web-capability-races-db.test.ts"
+      ],
+      "evidence": "Real search+fetch final-unit dispatch races, per-runtime duplicate/conflict/failed/cap/deletion, actual server callback cap1/2 all added and covered by88DB PASS. Parameterized reconciliation creates reserved receipts, not dispatched ones; per-runtime dispatched-to-unknown restart/replay no-redispatch remains missing. Original T2 meaning retained."
+    },
+    {
+      "id": "API-T3",
+      "owner": "qe-api",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Complete the finite API-backed native UI explicit/default/offline/readiness/Hermes-prerequisite/race/stale-bound matrix with draft/reason/selection preservation on refresh and keyboard reachability; obtain a passing complete local gate.",
+      "scope": [
+        "e2e/mcp-web.spec.ts",
+        "e2e/fixture-server.ts"
+      ],
+      "evidence": "Actual form/option wait/select/focus+Enter now used; real API runtime checks, no seeded readiness. Browser261d0ae exact measured files:1PASS1FAIL expected201 actual429 at submit128/default179, /tmp/manus-s5b-api-ui-repair2-mcp-browser.log. Correct product10requests/60s same-IP limit exceeded by fixture sequence; pace test without bypass. Unqualified Hermes UI case absent and missing-readiness not201 assertion imprecise. Original T3 meaning retained."
+    },
+    {
+      "id": "API-T4",
+      "owner": "qe-api",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Repair the deterministic browser fixture host-error and exact unavailable-copy contradictions: use a schema-valid host-rejected input before reservation and assert actual agreed rendering, with completed local browser evidence.",
+      "scope": [
+        "e2e/fixture-server.ts",
+        "e2e/mcp-web.spec.ts"
+      ],
+      "evidence": "Both source contradictions fixed: fetch_content port444 reaches host invalid_arguments, disabled copy matches actual prefix+reason. Full all-runtime browser confirmation incomplete owing429; no remaining source contradiction asserted. Original REPAIR1 T4 meaning retained."
+    },
+    {
+      "id": "AUDIT-1",
+      "owner": "qe-runner",
+      "severity": "HIGH",
+      "classification": "structural",
+      "requirement": "Audit persistence/invalidation failure must make evidence unusable without terminating or changing the maintained MCP service.",
+      "scope": [
+        "packages/sandbox/assets/mcp-protocol-audit.ts",
+        "packages/sandbox/assets/web-mcp-server.ts",
+        "packages/sandbox/src/__tests__/web-mcp-server.test.ts"
+      ],
+      "evidence": "invalidate default process.exit1 at85 terminates MCP on deleted audit directory. Actual authoritative33PASS log includes causal test expecting server exit1 after successful catalogue; violates TASK9 unchanged MCP behavior. Replace fatal process behavior and prove subsequent calls still work with unusable evidence."
+    },
+    {
+      "id": "AUDIT-2",
+      "owner": "qe-runner",
+      "severity": "WARNING",
+      "classification": "structural",
+      "requirement": "All supported ServerResponse end overloads, including end(callback), must preserve completed valid evidence and original callback behavior.",
+      "scope": [
+        "packages/sandbox/assets/mcp-protocol-audit.ts",
+        "packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts"
+      ],
+      "evidence": "Isolated real-loopback exact-module reproduction write(validJSON)+end(callback):callbacks2 and correctwire, but audit unusable response_limit because bytes(function) returnsnull. Normalize overload arguments before retention; add causal control."
+    },
+    {
+      "id": "AUDIT-3",
+      "owner": "qe-runner",
+      "severity": "WARNING",
+      "classification": "structural",
+      "requirement": "Complete initialization qualification must require an actual tools capability object as well as the exact nonpaginated two-tool catalogue.",
+      "scope": [
+        "packages/sandbox/assets/mcp-protocol-audit.ts",
+        "packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts"
+      ],
+      "evidence": "Isolated exact-module realHTTP initialize capabilities:{} followed by exacttwo tools marks state complete. Root qualification expects tools capability; observed integration test asserts it only for goldenSDK response. Validate capability and test missing/invalid controls before treating complete as qualification."
+    },
+    {
+      "id": "APPROVAL-T1",
+      "owner": "qe-api",
+      "severity": "WARNING",
+      "classification": "structural",
+      "requirement": "Prove persisted old-v1 Codex web binding is refused at the real PostgreSQL host/reservation boundary with otherwise valid owner, bundle, generation and account allowance; preserve zero new transport/receipt/spend and historical rows, and prove new-v2 admission captures the current digest with a passing control.",
+      "scope": [
+        "apps/api/src/__tests__/web-capability-db.test.ts",
+        "apps/api/src/services/web-budget.ts",
+        "packages/sandbox/src/mcp-relay.ts"
+      ],
+      "evidence": "Independent Astra source review of first Autopilot commit4da1307 found only mocked manager stale-digest refusal; no persisted old-v1 host+snapshot real-DB proof. Follow-up ab53de3 added the causal old-v1/stored-host negative and current-v2 positive; authoritative PostgreSQL gate97PASS/16file runs, independent API review pending QE rebind."
+    }
+  ],
+  "reviewSeen": true,
+  "rework": true,
+  "changedPaths": []
+}

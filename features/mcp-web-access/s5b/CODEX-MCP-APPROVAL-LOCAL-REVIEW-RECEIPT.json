@@ -1,0 +1,442 @@
+{
+  "schema": "fa-review-convergence-1",
+  "phase": "qe",
+  "nonce": "699536cb-c00f-49d8-b9ca-0fb7101be65c",
+  "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+  "author": {
+    "addressed": [],
+    "changedScope": [
+      "apps/api/src/__tests__/web-capability-db.test.ts",
+      "apps/web/next-env.d.ts",
+      "features/mcp-web-access/s5b/01_requirements.md",
+      "features/mcp-web-access/s5b/03_adr/001-reuse-owned-loopback-relay.md",
+      "features/mcp-web-access/s5b/06_implementation_plan.md",
+      "openspec/changes/native-managed-web/acceptance-map.md",
+      "openspec/changes/native-managed-web/proposal.md",
+      "openspec/changes/native-managed-web/specs/native-managed-web/spec.md",
+      "openspec/changes/native-managed-web/tasks.md",
+      "packages/sandbox/src/__tests__/codex-profile-guard.test.ts",
+      "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts",
+      "packages/sandbox/src/__tests__/managed-web-profile.test.ts",
+      "packages/sandbox/src/codex-profile-guard.ts",
+      "packages/sandbox/src/managed-web-profile.ts",
+      "packages/sandbox/src/mcp-relay.ts"
+    ],
+    "classification": "structural",
+    "delta": "Autopilot exact seed44980af added only two per-tool Codex MCP approval_mode=approve entries under owned manus_web, tightened semantic guard and bumped Codex-only webMcpConfigDigest; follow-up ab53de3 added causal real-DB stale authority test. Root moved dated amendments before final target list and restored Playwright-generated next-env to tracked bytes. No product code authored locally; other runtime/profile/server assets unchanged.",
+    "evidence": "Candidate ab53de3: K2PASS0fail1knownwarning; typecheckPASS; API300PASS; standalone sandbox348PASS (earlier concurrent3failures retained), web36PASS; actualPG97PASS/16runs; APIbuildPASS; API-backedMCPbrowser2PASS. See root CODEX-MCP-APPROVAL-LOCAL-VALIDATION.json and independent DB/source reports. No paid E2B success claim.",
+    "newRisks": {
+      "assessment": "Exactly two owned managed Codex tools become headless autoapproved within captured host account caps. This is intended but pinned0.162.1 effective native approval and newly paid search/fetch remain unproven. If enterprise requirements are stricter, fail closed. Existing all-schema task history and provider spend preserved.",
+      "evidence": "Official Codex config documents per-tool approval; pinned tag source indicates Approve path, while real E2B task with patched software has not run. CI pipeline6047034 had0 GitLab jobs/bridges; local gates provide source evidence but not CI-green.",
+      "conditions": [
+        {
+          "id": "APPROVAL-T1",
+          "owner": "qe-api",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Prove persisted old-v1 Codex web binding is refused at the real PostgreSQL host/reservation boundary with otherwise valid owner, bundle, generation and account allowance; preserve zero new transport/receipt/spend and historical rows, and prove new-v2 admission captures the current digest with a passing control.",
+          "scope": [
+            "apps/api/src/__tests__/web-capability-db.test.ts",
+            "apps/api/src/services/web-budget.ts",
+            "packages/sandbox/src/mcp-relay.ts"
+          ],
+          "evidence": "Independent Astra source review of first Autopilot commit4da1307 found only mocked manager stale-digest refusal; no persisted old-v1 host+snapshot real-DB proof. Follow-up ab53de3 added the causal old-v1/stored-host negative and current-v2 positive; authoritative PostgreSQL gate97PASS/16file runs, independent API review pending QE rebind."
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "reviewer": "qe-runner",
+      "family": "codex",
+      "independent": true,
+      "verdict": "clean",
+      "conditions": [
+        {
+          "id": "R1",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Reject arbitrary sibling MCP servers in Codex final effective guard before FM dispatch.",
+          "scope": [
+            "packages/sandbox/src/codex-profile-guard.ts",
+            "packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts"
+          ],
+          "evidence": "Exact own-key cardinality guard and positive/post-injection foreign-sibling controls retained unchanged from reviewed 2cc; source verified, current aggregate gates pending."
+        },
+        {
+          "id": "R2",
+          "owner": "qe-runner",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Serialize every guarded valid TOML/JSONC grammar through the same semantic parsers.",
+          "scope": [
+            "packages/sandbox/src/managed-web-profile.ts",
+            "packages/sandbox/src/__tests__/managed-web-profile.test.ts"
+          ],
+          "evidence": "Shared TOML/JSONC parsers and compact single-quote/comment/trailing-comma controls retained; source verified."
+        },
+        {
+          "id": "R3",
+          "owner": "qe-runner",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Preserve clickable returned source URLs through native parser envelopes into actual event renderer.",
+          "scope": [
+            "apps/web/src/components/task-event-item.tsx",
+            "apps/web/src/components/task-event-item.test.tsx",
+            "packages/sandbox/src/codex-event-parser.ts"
+          ],
+          "evidence": "Bounded depth6 and actual parser-to-renderer href controls retained; source verified."
+        },
+        {
+          "id": "R4",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Deliver native manager authority, validation-purpose, lifecycle, source/PATH and distinct-secret separation matrices with causal positive and negative controls.",
+          "scope": [
+            "packages/sandbox/src/__tests__/managed-web-manager-matrix.test.ts",
+            "packages/sandbox/src/sandbox-manager.ts"
+          ],
+          "evidence": "New all-three matrix covers owned success, supplied FM secret/host provider closure, exact source references/PATH, endpoint/tools/native-web/secondary layers, validation refusal/offline preparation, loss/late/deadline/cancel. Root execution pending; no passing claim."
+        },
+        {
+          "id": "R5",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Deliver finite API-backed native UI explicit/default/offline/readiness/prerequisite/race states with readable refusal, draft and selection preservation on refusal/library/availability refresh and keyboard reachability.",
+          "scope": [
+            "e2e/mcp-web.spec.ts",
+            "e2e/fixture-server.ts",
+            "apps/web/src/components/task-create-dialog.tsx"
+          ],
+          "evidence": "d561 still has partial 2cc browser coverage. API/UI repair is not merged; delegated qe-api review pending. No hard-page-reload storage feature required."
+        },
+        {
+          "id": "R6",
+          "owner": "qe-runner",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Exercise successful packaging helper with verified real inputs and compare generated context file bytes/build identities.",
+          "scope": [
+            "scripts/runtime-images/build-hermes-mcp-template.mjs",
+            "scripts/runtime-images/hermes-mcp-packaging.test.mjs"
+          ],
+          "evidence": "Root /tmp/manus-s5b-runner-packaging.log records6PASS0skip including real qualified flat-manifest positive materialization; source checks copied hashes and recipe digest."
+        },
+        {
+          "id": "RR1",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Consume established corporate shell-assignment proxy secret using ephemeral BuildKit mounts without credential ARG/COPY/ENV layers.",
+          "scope": [
+            "scripts/runtime-images/Dockerfile.hermes-mcp",
+            "scripts/runtime-images/hermes-mcp-packaging.test.mjs"
+          ],
+          "evidence": "Actual RUN sources secret and exports upper/lowercase proxy and CA. Root PASS shellstub executes extracted real RUN block and asserts values; no image build claim."
+        },
+        {
+          "id": "RR2",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Reapply and verify accepted final runtime marker and executable links on the pinned pre-patch Hermes parent.",
+          "scope": [
+            "scripts/runtime-images/Dockerfile.hermes-mcp",
+            "scripts/runtime-images/hermes-mcp-packaging.test.mjs"
+          ],
+          "evidence": "Actual final RUN writes hermes marker and links launcher/hermes/dz/skills with required executable checks; fixture executes exact command and negative missing-target control. Root PASS observed."
+        },
+        {
+          "id": "RR3",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Close remaining native manager lifecycle/security omissions: per-runtime deadline/lost relay/late handle/cancel cleanup, supplied secret separation, source/PATH and supported authority mutations.",
+          "scope": [
+            "packages/sandbox/src/__tests__/managed-web-manager-matrix.test.ts",
+            "packages/sandbox/src/mcp-relay.ts",
+            "packages/sandbox/src/sandbox-manager.ts"
+          ],
+          "evidence": "All-three source matrix now present, using real manager/relay control and mocked guest transport; tests await current-root execution. No native qualification inferred."
+        },
+        {
+          "id": "RR4",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Exercise native task-create selection controls and finite stale/prerequisite/race refusals while preserving draft on refusal or library/availability refresh and keyboard access.",
+          "scope": [
+            "e2e/mcp-web.spec.ts",
+            "apps/web/src/components/task-create-dialog.tsx"
+          ],
+          "evidence": "API/UI repair pending in separate branch; current measured code still partial. Delegated verification does not close original finding."
+        },
+        {
+          "id": "AUDIT-1",
+          "owner": "qe-runner",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Audit persistence/invalidation failure must make evidence unusable without terminating or changing the maintained MCP service.",
+          "scope": [
+            "packages/sandbox/assets/mcp-protocol-audit.ts",
+            "packages/sandbox/assets/web-mcp-server.ts",
+            "packages/sandbox/src/__tests__/web-mcp-server.test.ts"
+          ],
+          "evidence": "invalidate default process.exit1 at85 terminates MCP on deleted audit directory. Actual authoritative33PASS log includes causal test expecting server exit1 after successful catalogue; violates TASK9 unchanged MCP behavior. Replace fatal process behavior and prove subsequent calls still work with unusable evidence."
+        },
+        {
+          "id": "AUDIT-2",
+          "owner": "qe-runner",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "All supported ServerResponse end overloads, including end(callback), must preserve completed valid evidence and original callback behavior.",
+          "scope": [
+            "packages/sandbox/assets/mcp-protocol-audit.ts",
+            "packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts"
+          ],
+          "evidence": "Isolated real-loopback exact-module reproduction write(validJSON)+end(callback):callbacks2 and correctwire, but audit unusable response_limit because bytes(function) returnsnull. Normalize overload arguments before retention; add causal control."
+        },
+        {
+          "id": "AUDIT-3",
+          "owner": "qe-runner",
+          "severity": "WARNING",
+          "classification": "structural",
+          "requirement": "Complete initialization qualification must require an actual tools capability object as well as the exact nonpaginated two-tool catalogue.",
+          "scope": [
+            "packages/sandbox/assets/mcp-protocol-audit.ts",
+            "packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts"
+          ],
+          "evidence": "Isolated exact-module realHTTP initialize capabilities:{} followed by exacttwo tools marks state complete. Root qualification expects tools capability; observed integration test asserts it only for goldenSDK response. Validate capability and test missing/invalid controls before treating complete as qualification."
+        }
+      ],
+      "verifications": [
+        {
+          "id": "R1",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Final ab53de3 Codexguard retains exactoneserver/twotools andadds only search/fetch_content approval_mode=approve. Directmissing/changed/default/third/wildcard/projectlayer negatives plus postinjectionmanager denial andvalidcontrol executed in standalone348PASS. Globalnever andnativewebdeny retained; no nativeeffectivenessclaim.",
+          "implementationVerified": true
+        },
+        {
+          "id": "R2",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Previously reviewed implementation preserved except narrowapprovedCodexpertoolshape; currentcanonical sandbox348PASS/web36PASS/MCPbrowser2PASS directlyread. Relevant grammar/parserlinks/managerauthoritysourcePATHlifecycle/UIoffline/refusal/draft controls retained. Initialparallel3sandboxfailures separatelyretained; no nativeCLIapprovalproof inferred.",
+          "implementationVerified": true
+        },
+        {
+          "id": "R3",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Previously reviewed implementation preserved except narrowapprovedCodexpertoolshape; currentcanonical sandbox348PASS/web36PASS/MCPbrowser2PASS directlyread. Relevant grammar/parserlinks/managerauthoritysourcePATHlifecycle/UIoffline/refusal/draft controls retained. Initialparallel3sandboxfailures separatelyretained; no nativeCLIapprovalproof inferred.",
+          "implementationVerified": true
+        },
+        {
+          "id": "R4",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Previously reviewed implementation preserved except narrowapprovedCodexpertoolshape; currentcanonical sandbox348PASS/web36PASS/MCPbrowser2PASS directlyread. Relevant grammar/parserlinks/managerauthoritysourcePATHlifecycle/UIoffline/refusal/draft controls retained. Initialparallel3sandboxfailures separatelyretained; no nativeCLIapprovalproof inferred.",
+          "implementationVerified": true
+        },
+        {
+          "id": "R5",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Previously reviewed implementation preserved except narrowapprovedCodexpertoolshape; currentcanonical sandbox348PASS/web36PASS/MCPbrowser2PASS directlyread. Relevant grammar/parserlinks/managerauthoritysourcePATHlifecycle/UIoffline/refusal/draft controls retained. Initialparallel3sandboxfailures separatelyretained; no nativeCLIapprovalproof inferred.",
+          "implementationVerified": true
+        },
+        {
+          "id": "R6",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Root /tmp/manus-s5b-runner-packaging.log records6PASS0skip including real qualified flat-manifest positive materialization; source checks copied hashes and recipe digest. Current112e exact recipe rerun: /tmp/manus-s5b-runner-final-packaging.log6PASS0skip; only syntax directive removed, implementation RUN blocks unchanged.",
+          "implementationVerified": true
+        },
+        {
+          "id": "RR1",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Actual RUN sources secret and exports upper/lowercase proxy and CA. Root PASS shellstub executes extracted real RUN block and asserts values; no image build claim. Current112e exact recipe rerun: /tmp/manus-s5b-runner-final-packaging.log6PASS0skip; only syntax directive removed, implementation RUN blocks unchanged.",
+          "implementationVerified": true
+        },
+        {
+          "id": "RR2",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Actual final RUN writes hermes marker and links launcher/hermes/dz/skills with required executable checks; fixture executes exact command and negative missing-target control. Root PASS observed. Current112e exact recipe rerun: /tmp/manus-s5b-runner-final-packaging.log6PASS0skip; only syntax directive removed, implementation RUN blocks unchanged.",
+          "implementationVerified": true
+        },
+        {
+          "id": "RR3",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Previously reviewed implementation preserved except narrowapprovedCodexpertoolshape; currentcanonical sandbox348PASS/web36PASS/MCPbrowser2PASS directlyread. Relevant grammar/parserlinks/managerauthoritysourcePATHlifecycle/UIoffline/refusal/draft controls retained. Initialparallel3sandboxfailures separatelyretained; no nativeCLIapprovalproof inferred.",
+          "implementationVerified": true
+        },
+        {
+          "id": "RR4",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "Previously reviewed implementation preserved except narrowapprovedCodexpertoolshape; currentcanonical sandbox348PASS/web36PASS/MCPbrowser2PASS directlyread. Relevant grammar/parserlinks/managerauthoritysourcePATHlifecycle/UIoffline/refusal/draft controls retained. Initialparallel3sandboxfailures separatelyretained; no nativeCLIapprovalproof inferred.",
+          "implementationVerified": true
+        },
+        {
+          "id": "AUDIT-1",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "implementationVerified": true,
+          "evidence": "Immutablefirst-completed-handshake source/serverbytes unchangedfromacceptedf01; callback-onlyend/tools-capability/presealfailure/postsealimmutability/bundledcontinuedHTTP tests pass in final348sandbox. Dynamicportfix retained; no all-later-RPC/nativebyteconsumptionclaim."
+        },
+        {
+          "id": "AUDIT-2",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "implementationVerified": true,
+          "evidence": "Immutablefirst-completed-handshake source/serverbytes unchangedfromacceptedf01; callback-onlyend/tools-capability/presealfailure/postsealimmutability/bundledcontinuedHTTP tests pass in final348sandbox. Dynamicportfix retained; no all-later-RPC/nativebyteconsumptionclaim."
+        },
+        {
+          "id": "AUDIT-3",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "implementationVerified": true,
+          "evidence": "Immutablefirst-completed-handshake source/serverbytes unchangedfromacceptedf01; callback-onlyend/tools-capability/presealfailure/postsealimmutability/bundledcontinuedHTTP tests pass in final348sandbox. Dynamicportfix retained; no all-later-RPC/nativebyteconsumptionclaim."
+        }
+      ],
+      "newRisks": {
+        "assessment": "No new material runner/source/localrisk. Intended two-toolheadlessapproval boundedbyhostauthority/ledger. Pinnednativeapprovaleffectiveness andpaidresearch remainunproven; stricterenterprise requirements mustfailclosed.",
+        "evidence": "Currentactualgates and77measuredhasheschecked; no model/provider/E2B calls byreviewer. Existing13ownconditionobjects preservedexact; qe-api APPROVAL-T1/otherentriesuntouched.",
+        "conditions": []
+      },
+      "authorAssessmentChecked": true,
+      "deltaVerification": {
+        "classification": "structural",
+        "implementationVerified": true,
+        "evidence": "All77manifesthashes/revisionverified; exactAutopilot44980af..ab53de3product/testdelta anddatedplanning/spec scopes inspected. TwoownedCodexapprovaloverrides+exactguard+Codexonlydigest correct; no globalpolicy/serverdefault/foreignpermission changes. RealDBrepair inspected, APPROVAL-T1 remains qe-api-owned. Actualtypes/API300/sandboxsolo348/web36/PG97in16runs/APIbuild/MCPbrowser2PASS read; priorparallel345PASS3FAIL retained. Native0.162.1 effectiveauthorization remains explicitfuturegate."
+      }
+    },
+    {
+      "reviewer": "qe-api",
+      "family": "codex",
+      "independent": true,
+      "verdict": "clean",
+      "conditions": [
+        {
+          "id": "API-T1",
+          "owner": "qe-api",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Deliver the agreed V1-V13 admission/availability/history and A1/A3 purpose/runtime/owner/generation/account/policy/config/asset/state/deadline authority matrix through relevant real consumers, explicit/default selection and valid positive controls.",
+          "scope": [
+            "apps/api/src/__tests__/hermes-runtime-db.test.ts",
+            "apps/api/src/__tests__/web-capability-db.test.ts",
+            "apps/api/src/__tests__/web-budget-db.test.ts"
+          ],
+          "evidence": "Substantial source/88DB-test progress: all-runtime explicit/default policy/allowance admission, single-field negatives and valid-purpose schema+host controls. Still missing account/asset identity negative cases and unqualified Hermes default; historical path is newly admitted no-web rows. Original meaning retained from INITIAL-API-REVIEW and REPAIR1-API-REVIEW; no prior formal qe-api history asserted."
+        },
+        {
+          "id": "API-T2",
+          "owner": "qe-api",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Prove actual host dispatch and durable receipt limits across runtimes, isolated transplants, same native-ID fresh callback UUID accounting at allowance1/2, per-runtime dedup/conflict and failed/dispatched-unknown/restart/generation/rotation/deletion no-refund history.",
+          "scope": [
+            "apps/api/src/__tests__/web-budget-db.test.ts",
+            "apps/api/src/__tests__/web-capability-db.test.ts",
+            "apps/api/src/__tests__/web-capability-races-db.test.ts"
+          ],
+          "evidence": "Real search+fetch final-unit dispatch races, per-runtime duplicate/conflict/failed/cap/deletion, actual server callback cap1/2 all added and covered by88DB PASS. Parameterized reconciliation creates reserved receipts, not dispatched ones; per-runtime dispatched-to-unknown restart/replay no-redispatch remains missing. Original T2 meaning retained."
+        },
+        {
+          "id": "API-T3",
+          "owner": "qe-api",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Complete the finite API-backed native UI explicit/default/offline/readiness/Hermes-prerequisite/race/stale-bound matrix with draft/reason/selection preservation on refresh and keyboard reachability; obtain a passing complete local gate.",
+          "scope": [
+            "e2e/mcp-web.spec.ts",
+            "e2e/fixture-server.ts"
+          ],
+          "evidence": "Actual form/option wait/select/focus+Enter now used; real API runtime checks, no seeded readiness. Browser261d0ae exact measured files:1PASS1FAIL expected201 actual429 at submit128/default179, /tmp/manus-s5b-api-ui-repair2-mcp-browser.log. Correct product10requests/60s same-IP limit exceeded by fixture sequence; pace test without bypass. Unqualified Hermes UI case absent and missing-readiness not201 assertion imprecise. Original T3 meaning retained."
+        },
+        {
+          "id": "API-T4",
+          "owner": "qe-api",
+          "severity": "HIGH",
+          "classification": "structural",
+          "requirement": "Repair the deterministic browser fixture host-error and exact unavailable-copy contradictions: use a schema-valid host-rejected input before reservation and assert actual agreed rendering, with completed local browser evidence.",
+          "scope": [
+            "e2e/fixture-server.ts",
+            "e2e/mcp-web.spec.ts"
+          ],
+          "evidence": "Both source contradictions fixed: fetch_content port444 reaches host invalid_arguments, disabled copy matches actual prefix+reason. Full all-runtime browser confirmation incomplete owing429; no remaining source contradiction asserted. Original REPAIR1 T4 meaning retained."
+        }
+      ],
+      "verifications": [
+        {
+          "id": "API-T1",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "VERIFIED ab53de3:77manifesthashes; unchangedauthority source plus currentCodexv2capture explicit/default in actual admission suite, manager/realDB stale internally matchingv1refusal; originalpurpose/owner/policy/asset/state/deadline/history controls retained.97realPGPASS16files; no nativeclaim.",
+          "implementationVerified": true
+        },
+        {
+          "id": "API-T2",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "VERIFIED current97realPGPASS: original hostdispatch/receipt caps/dedup/conflict/callbackUUID/failedunknownhistory suite retained. Newold-v1 rejects0newreceipts/transport/spend while preservinghistoricalrow; currentv2positive exactly1dispatch. No refunds/replays invented.",
+          "implementationVerified": true
+        },
+        {
+          "id": "API-T3",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "VERIFIED actual /tmp/manus-s5b-approval-final-mcp-browser.log2PASS0FAIL2.5m finalab53de3. RealAPI/DB/maintainedMCP browserfixture selected/default/offline/readiness/qualification/refusal/draft/artifact matrix withnewCodexprofile passes. NativeCLI substituted; no real pinnedapprovalGO.",
+          "implementationVerified": true
+        },
+        {
+          "id": "API-T4",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "VERIFIED samefresh2PASSbrowser preserves schema-validport444 hostinvalid_arguments andactualunavailablecopy. Original fixture/textdefects remainclosed; no nativequalificationinference.",
+          "implementationVerified": true
+        },
+        {
+          "id": "APPROVAL-T1",
+          "revision": "2de0047b1ba23c6472c388539d531ba9991804d7e67013c3068ff7ad80cc7682",
+          "classification": "structural",
+          "evidence": "VERIFIED exactauthorcondition ab53de3: persistedold-v1stored+hostdigest otherwisevalidowner/bundle/generation/account/deadline andsparequota -> stale_task/zeroNEWreceipttransportspend/historicalrowunchanged. Removingcurrentdigest comparator makesnegativefail. Newv2fixturehost dispatchesonce; actualnewv2admission capture coveredexistinghermes-runtime-db147–149 Codexexplicit/default. BothrealPGfiles executed18+7 within97PASS16runs. No transactionmock/nativeGO.",
+          "implementationVerified": true
+        }
+      ],
+      "newRisks": {
+        "assessment": "Adopted author APPROVAL-T1 exactly as originating API condition and verified locally. No additional material API risk; narrowtwo-toolautoapproval intendedwithinhostlimits, realpinnednativegate remains unsatisfiedoutside localQE.",
+        "evidence": "Exactold-v1causalPGtest plus existingrealadmissioncapture both executed; actualnewbrowser2PASS. No CIgreen/nativeclaim.",
+        "conditions": [
+          {
+            "id": "APPROVAL-T1",
+            "owner": "qe-api",
+            "severity": "WARNING",
+            "classification": "structural",
+            "requirement": "Prove persisted old-v1 Codex web binding is refused at the real PostgreSQL host/reservation boundary with otherwise valid owner, bundle, generation and account allowance; preserve zero new transport/receipt/spend and historical rows, and prove new-v2 admission captures the current digest with a passing control.",
+            "scope": [
+              "apps/api/src/__tests__/web-capability-db.test.ts",
+              "apps/api/src/services/web-budget.ts",
+              "packages/sandbox/src/mcp-relay.ts"
+            ],
+            "evidence": "Independent Astra source review of first Autopilot commit4da1307 found only mocked manager stale-digest refusal; no persisted old-v1 host+snapshot real-DB proof. Follow-up ab53de3 added the causal old-v1/stored-host negative and current-v2 positive; authoritative PostgreSQL gate97PASS/16file runs, independent API review pending QE rebind."
+          }
+        ]
+      },
+      "authorAssessmentChecked": true,
+      "deltaVerification": {
+        "classification": "structural",
+        "implementationVerified": true,
+        "evidence": "Independent77/77hash+compactrev,73→77pathcomparison,all15authorchangedScope andexactCodexonlytwoapprovals/strictguard/digestdelta checked. FreshactualAPI300/PG97/16/sandboxsolo348/web36/type/build/browser2PASS; concurrent3sandboxfail retained. ExactauthorAPPROVAL-T1adopted/verified,old4immutableconditions preserved. Root QE-APPROVAL-FINAL-API-REVIEW.md. Source-localGO only; pinnednativeapproval/paid/release unproven."
+      }
+    }
+  ]
+}
