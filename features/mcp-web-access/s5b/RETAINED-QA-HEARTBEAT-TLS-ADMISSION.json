@@ -1,0 +1,82 @@
+{
+  "scope": "Retained QA UI/API native web acceptance, same account/revision, no new user or credential",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-approval-review",
+  "sourceCommit": "ab53de3e30dc93a43d040b782fe165da609e2e7c",
+  "admissions": {
+    "personalAttempted": 0,
+    "taskAttempted": 0,
+    "preparation": 0
+  },
+  "ownedTasks": [],
+  "ownedChecks": [],
+  "pendingAdmissions": [],
+  "ownedSandboxIds": [],
+  "steps": [
+    {
+      "name": "fail_stop",
+      "state": "STOP",
+      "at": "2026-10-16T22:27:39.879Z",
+      "errorClass": "UnsafeHostTLS"
+    },
+    {
+      "name": "owned_ui_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T22:27:40.135Z",
+      "pid": 65179,
+      "port": 3234
+    },
+    {
+      "name": "owned_api_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T22:27:40.375Z",
+      "pid": 65158,
+      "port": 4234
+    }
+  ],
+  "status": "STOP_RETAINED_QA_ADMISSIONS",
+  "rawPromptsStreamsKeysOrSessionTokensStored": false,
+  "startedAt": "2026-10-16T22:27:39.398Z",
+  "ownedGroups": {
+    "api": {
+      "pgid": 65158,
+      "leader": {
+        "pid": 65158,
+        "started": "Sat Oct 17 01:26:57 2026"
+      },
+      "members": [
+        {
+          "pid": 65158,
+          "started": "Sat Oct 17 01:26:57 2026"
+        },
+        {
+          "pid": 65158,
+          "started": "Sat Oct 17 01:26:57 2026"
+        }
+      ]
+    },
+    "ui": {
+      "pgid": 65179,
+      "leader": {
+        "pid": 65179,
+        "started": "Sat Oct 17 01:26:58 2026"
+      },
+      "members": [
+        {
+          "pid": 65179,
+          "started": "Sat Oct 17 01:26:58 2026"
+        },
+        {
+          "pid": 65179,
+          "started": "Sat Oct 17 01:26:58 2026"
+        }
+      ]
+    }
+  },
+  "errorClass": "UnsafeHostTLS",
+  "finalSpendErrorClass": "TypeError",
+  "finalConservation": {
+    "observed": false,
+    "reason": "setup_incomplete"
+  },
+  "finishedAt": "2026-10-16T22:27:40.377Z"
+}

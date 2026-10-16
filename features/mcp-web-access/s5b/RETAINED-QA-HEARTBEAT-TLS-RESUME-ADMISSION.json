@@ -1,0 +1,609 @@
+{
+  "scope": "Retained QA UI/API native web acceptance, same account/revision, no new user or credential",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-approval-review",
+  "sourceCommit": "ab53de3e30dc93a43d040b782fe165da609e2e7c",
+  "admissions": {
+    "personalAttempted": 0,
+    "taskAttempted": 2,
+    "preparation": 0
+  },
+  "ownedTasks": [
+    {
+      "runtime": "opencode",
+      "kind": "positive",
+      "id": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "admittedAt": "2026-10-16T22:32:43.488Z",
+      "accepted": true,
+      "taskLocalAudit": {
+        "sourceBytes": 989,
+        "sourceSha256": "6392581c99e0b5ad00e7d752201281940884a3254eddb446d4093ffd31b01ea7",
+        "bareListedNames": [
+          "fetch_content",
+          "search"
+        ],
+        "actualResponseIdsPresent": [
+          true,
+          true
+        ],
+        "initializeCapabilitiesToolsObject": true,
+        "noCursor": true,
+        "originalCapturedWhileExecuting": true,
+        "sourcePathClass": "unique-server-owned-private-guest-file",
+        "stablePostSeal": true,
+        "sameUidTamperingNotExcluded": true,
+        "nativeClientConsumptionOfEveryByteUnproven": true,
+        "operatorCopyAttempted": true,
+        "operatorCopy": {
+          "exitCode": 0,
+          "stdoutBytes": 26,
+          "stderrBytes": 0,
+          "exactSdkCommandExitError": false,
+          "fixedSuccessMarkerObserved": true,
+          "copiedBytes": 989,
+          "copiedSha256": "6392581c99e0b5ad00e7d752201281940884a3254eddb446d4093ffd31b01ea7",
+          "byteExactToOriginalBeforeCompletion": true,
+          "copiedWhileTaskExecuting": true,
+          "operatorCopied": true,
+          "modelCreated": false
+        },
+        "browserDownload": {
+          "bytes": 989,
+          "sha256": "6392581c99e0b5ad00e7d752201281940884a3254eddb446d4093ffd31b01ea7",
+          "byteExactToPreCleanupOriginal": true,
+          "downloadedThroughQaUi": true
+        }
+      },
+      "nativeEvidence": {
+        "managedCallCount": 2,
+        "nativeIdsPresent": 2,
+        "unpairedNativeCalls": 0,
+        "nativeIdPairClaimForUnpaired": false,
+        "nativeIdCorrelatedResults": 2,
+        "anonymousOrderedOutputs": 0,
+        "invalidToPaidRecoveryNotTested": true,
+        "actualNativeOrderingObserved": true,
+        "successfulSearchResultObserved": true,
+        "successfulFetchResultObserved": true,
+        "nativeFallbackCount": 0,
+        "returnedSourceUrls": [
+          "https://www.iana.org/help/example-domains"
+        ],
+        "returnedDocumentationFact": true,
+        "sameTaskNativeInitializeAndExactListObserved": true
+      },
+      "artifact": {
+        "name": "s5b-opencode-web-proof.md",
+        "bytes": 1187,
+        "sha256": "ed605e3bb40ccbd4205847e638031db25edaeeb40381ba327abaf491f23a8e83",
+        "citesReturnedSource": true,
+        "includesBothReturnedExampleDomains": true,
+        "documentsExampleDomainRole": true,
+        "uiDownloadObserved": true,
+        "qaUiSourceLinkOpened": true,
+        "qaUiValidResultReadable": true
+      }
+    },
+    {
+      "runtime": "codex",
+      "kind": "cancel",
+      "id": "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+      "admittedAt": "2026-10-16T22:33:25.933Z",
+      "accepted": false,
+      "foregroundCommand": {
+        "sourceSha256": "207cde71526ad0e3f1a72ad8971fc8af78d6c9f9d677d74666fe9ee6946608d0",
+        "base64TokenLength": 2680,
+        "sourceRoundTripChecked": true,
+        "oneAsciiLine": true,
+        "interpreterOnlyDecoder": true,
+        "markerPathClass": "unique-owned-private-guest-heartbeat"
+      }
+    }
+  ],
+  "ownedChecks": [],
+  "pendingAdmissions": [
+    {
+      "kind": "positive",
+      "runtime": "opencode",
+      "beforeIds": [
+        "37f5d20b-a216-4178-9cde-a32987aa1444",
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+        "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+        "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+        "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+        "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+        "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+        "4401b123-e6b5-4bf9-94e5-a4d42cc73289"
+      ],
+      "admittedAt": "2026-10-16T22:32:43.488Z",
+      "reconciledId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "cancel",
+      "runtime": "codex",
+      "beforeIds": [
+        "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+        "37f5d20b-a216-4178-9cde-a32987aa1444",
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+        "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+        "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+        "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+        "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+        "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+        "4401b123-e6b5-4bf9-94e5-a4d42cc73289"
+      ],
+      "admittedAt": "2026-10-16T22:33:25.933Z",
+      "reconciledId": "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+      "outcome": "owned_row_observed"
+    }
+  ],
+  "ownedSandboxIds": [
+    "izwrg4drnmk10bxouuskq",
+    "i2z8kll4llk7m8waomomt"
+  ],
+  "steps": [
+    {
+      "name": "restored_original_lucia_session_on_qa_ui_proxy",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.096Z",
+      "apiPort": 4234,
+      "uiPort": 3234,
+      "sessionTokenPersisted": false,
+      "nextBuildIdPresent": true
+    },
+    {
+      "name": "codex_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.161Z",
+      "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "opencode_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.198Z",
+      "latestCheckId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "hermes_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.232Z",
+      "latestCheckId": "128fa21d-18d3-4cc9-a072-72d204ddb6cd",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.235Z",
+      "search": 2,
+      "fetch": 2,
+      "receiptCount": 4,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.237Z",
+      "search": 2,
+      "fetch": 2,
+      "receiptCount": 4,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "opencode_positive_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T22:32:43.488Z",
+      "sequence": 1
+    },
+    {
+      "name": "opencode_positive_task_owned",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:43.630Z",
+      "id": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "runtime": "opencode",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "constructed_owned_running_sandbox_handle",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:44.410Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "rawGetTokenPresent": true,
+      "controlConnectCalled": false,
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:44.678Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:45.486Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:46.256Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:47.056Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:47.818Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:48.739Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:49.502Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:49.643Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:50.422Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:50.473Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:51.251Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:51.287Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:52.081Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:52.110Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:52.878Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:52.908Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_postseal_byte_read",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:52.941Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "operator_original_audit_copy",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:53.006Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "operator_audit_copy_readback",
+      "state": "PASS",
+      "at": "2026-10-16T22:32:53.046Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_positive_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-16T22:33:24.760Z",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T22:33:24.764Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "opencode_positive_native_web_and_download",
+      "state": "PASS",
+      "at": "2026-10-16T22:33:25.769Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+      "sandboxId": "i2z8kll4llk7m8waomomt",
+      "providerDelta": {
+        "search": 1,
+        "fetch": 1
+      },
+      "actualNativeIdCount": 2,
+      "unpairedNativeCallCount": 0,
+      "sameTaskNativeCatalogueProven": true,
+      "operatorCopiedServerAuditByteMatchedUiDownload": true,
+      "invalidToPaidRecoveryNotTested": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T22:33:25.772Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "codex_cancel_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T22:33:25.933Z",
+      "sequence": 2
+    },
+    {
+      "name": "codex_cancel_task_owned",
+      "state": "PASS",
+      "at": "2026-10-16T22:33:26.063Z",
+      "id": "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+      "runtime": "codex",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "fail_stop",
+      "state": "STOP",
+      "at": "2026-10-16T22:34:52.593Z",
+      "errorClass": "OwnedGuestHeartbeatNotObserved"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T22:34:52.628Z",
+      "taskId": "ba758fe7-2040-4ad1-aa99-9e4bac57ad77"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T22:34:52.629Z",
+      "taskId": "8695fc66-c698-4315-83c2-d0ce9bff1b75"
+    },
+    {
+      "name": "owned_ui_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T22:34:52.978Z",
+      "pid": 70413,
+      "port": 3234
+    },
+    {
+      "name": "owned_api_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T22:34:53.211Z",
+      "pid": 70382,
+      "port": 4234
+    }
+  ],
+  "status": "STOP_RETAINED_QA_ADMISSIONS",
+  "rawPromptsStreamsKeysOrSessionTokensStored": false,
+  "startedAt": "2026-10-16T22:32:41.476Z",
+  "ownedGroups": {
+    "api": {
+      "pgid": 70382,
+      "leader": {
+        "pid": 70382,
+        "started": "Sat Oct 17 01:32:18 2026"
+      },
+      "members": [
+        {
+          "pid": 70382,
+          "started": "Sat Oct 17 01:32:18 2026"
+        },
+        {
+          "pid": 70382,
+          "started": "Sat Oct 17 01:32:18 2026"
+        }
+      ]
+    },
+    "ui": {
+      "pgid": 70413,
+      "leader": {
+        "pid": 70413,
+        "started": "Sat Oct 17 01:32:19 2026"
+      },
+      "members": [
+        {
+          "pid": 70413,
+          "started": "Sat Oct 17 01:32:19 2026"
+        },
+        {
+          "pid": 70413,
+          "started": "Sat Oct 17 01:32:19 2026"
+        }
+      ]
+    }
+  },
+  "accountId": "s5a-qa-tinyfish-20261015",
+  "revision": "s5a-live-4af6-v1",
+  "originalTaskIds": [
+    "42c0c153-7879-4d4f-8a22-91b5770444e3",
+    "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+    "37f5d20b-a216-4178-9cde-a32987aa1444",
+    "229ada7d-30ee-42c8-8a94-a32d3474c74d",
+    "892e16e6-e368-4a5d-add1-cb1f85fcebb4",
+    "e4847a91-1b11-406d-a234-5a6678a95981",
+    "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+    "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+    "f3733a3c-a564-4620-a00a-db1fb0e58794",
+    "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+    "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+    "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+    "4401b123-e6b5-4bf9-94e5-a4d42cc73289",
+    "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b"
+  ],
+  "originalReceiptIds": [
+    "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+    "944ae60d-f711-4164-a57e-e78b07d8b85c",
+    "b42b9ace-b6e0-4d05-a3e3-9f483ae6b069",
+    "8b9c9f71-45e6-4bd0-85d6-6e82bad60458"
+  ],
+  "startupBaseline": {
+    "taskCount": 14,
+    "personalCheckCount": 5,
+    "cumulativePriorAdmissions": {
+      "personal": 4,
+      "userTasks": 7,
+      "preparation": 0
+    },
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 2,
+      "fetch": 2
+    },
+    "receiptCount": 4,
+    "allSchemaOpenReceipts": 0,
+    "mainSpent": {
+      "search": 0,
+      "fetch": 0
+    },
+    "originalRowsUnchanged": true,
+    "oldPersonalRowsUnchanged": true,
+    "migrationsUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "allFourRuntimeSettingsUnchanged": true,
+    "priorAttemptAdmissions": {
+      "personal": 4,
+      "tasks": 7,
+      "preparation": 0
+    }
+  },
+  "catalogueQualification": {
+    "actualHermesKeylessNativeAuditAndArtifactCopy": true,
+    "rawGetConstructorObserverQualified": true,
+    "taskLocalAuditRequiredForEveryPositive": true,
+    "serverAuditContract": "first-completed-handshake/1",
+    "preAdmissionIsNotTaskLocalProof": true
+  },
+  "errorClass": "OwnedGuestHeartbeatNotObserved",
+  "finalSpend": {
+    "search": 3,
+    "fetch": 3,
+    "receiptCount": 6,
+    "statusCounts": {
+      "completed": 6
+    }
+  },
+  "finalConservation": {
+    "observed": true,
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "onlyOwnedNewTasks": true,
+    "onlyOwnedNewChecks": true,
+    "onlyOwnedNewReceipts": true,
+    "exactAcceptedReceiptCount": true,
+    "accountUnchanged": true,
+    "mainUnchanged": true,
+    "settingsTransitionsAllowed": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "schemaWideOpenReceipts": 0,
+    "taskCount": 16,
+    "personalCheckCount": 5,
+    "receiptCount": 6,
+    "spent": {
+      "search": 3,
+      "fetch": 3
+    },
+    "passed": true
+  },
+  "ownedSandboxCleanup": [
+    {
+      "sid": "i2z8kll4llk7m8waomomt",
+      "controlStatus": 404
+    },
+    {
+      "sid": "izwrg4drnmk10bxouuskq",
+      "controlStatus": 404
+    }
+  ],
+  "finishedAt": "2026-10-16T22:34:53.212Z"
+}

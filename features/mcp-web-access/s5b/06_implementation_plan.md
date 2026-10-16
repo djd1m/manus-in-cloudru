@@ -149,6 +149,14 @@ Implement **only an operational QA script** under a separate private GO=false pa
 
 Run exactly five remaining user tasks in order: OpenCode positive → Codex cancellation → OpenCode cancellation → Hermes cancellation → Hermes positive. Each admission rechecks source, old rows/SIDs, current three readiness checks, same QA account and remaining allowance. Stop on any failed/unknown task, unexpected cancellation charge or cleanup. At success, total19tasks/5checks/8receipts/spend4/4 and all3 N2/all3 N1 can be independently reviewed. Only then reconcile OpenSpec/code/scenarios, record docs evidence, publish and activate versioned main with rollback/readback checks. Historical plans/counters above describe earlier proposed ceilings, not extra authorization.
 
+## 2026-10-17 TASK-15 — Codex N1 provenance repair and four-task continuation
+
+The reviewed heartbeat package's first driver stopped before admission on unsafe ambient host TLS; its zero-admission receipt and confirmed shutdown are retained, while finalConservation was unobserved. An independently reviewed strict-TLS resume then passed OpenCode N2 and attempted Codex N1. The latter's native Base64 differed by one diagnostic-string character from the expected writer; the exact-token gate never read the marker, the task completed, and failure cleanup removed the sandbox. Final conservation passed. Current16tasks/5checks/6completed receipts/spend3/3, personal4/user9/preparation0. Codex and OpenCode N2 are passed slices; all3N1 and Hermes N2 remain open.
+
+Ops Sol prepares **only a separate GO=false operational QA provenance repair** with structural/AST or equally narrow fixed-position comparison that accepts the observed diagnostic-string difference and rejects every code/path/timing/predicate/import/other-literal mutation. Offline replay against sanitized existing event data and mutation negatives precede independent Astra exact-byte review. Preserve two-read heartbeat, actual UI2s, terminal/no-late-completion, relay/GET404 and existing N2 report/audit checks. No product code, asset, image, provider cap or personal/preparation changes.
+
+After frozen repair review, one new retained package may admit exactly four users in order Codex cancel → OpenCode cancel → Hermes cancel → Hermes positive. Cumulative user ceiling13, full20tasks/5checks/8receipts/spend4/4, only+1search/+1fetch unit under existing4/4. Recheck all16old rows/events/artifacts/receipts/settings/FM/migrations/main, current readiness, oldSID404, owned process/ports and strictTLS before startup/admission. Each cancellation stays web-bound while spent3/4 and must be zero charge. Fail/unknown stops without replacement. All-runtime QA, independent fleet review, integrated tests/docsrecord and publication/main cutover stay separate gates. Older counters above are historical.
+
 EXPECTED_CODE_TARGETS:
 - packages/shared/src/codex-execution-contracts.ts
 - packages/shared/src/opencode-execution-contracts.ts
