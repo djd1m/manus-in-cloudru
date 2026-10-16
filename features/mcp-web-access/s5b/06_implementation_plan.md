@@ -141,6 +141,14 @@ Observed trigger: a valid native Codex task on candidate6ae called both managed 
 
 K1: no new command, module or export is introduced by the minimal repair; inspect names again if scope expands. K2 plan-completeness is rerun on these actual amended bytes before dispatch. Autopilot coder and Astra planner/reviewer are different models; the normal QA/history ledger and old NO-GO evidence remain immutable. Any additional personal/user attempts require a reviewed cumulative operations ceiling, not a reset or automatic retry.
 
+## 2026-10-17 TASK-14 — retained native heartbeat continuation
+
+Codex TASK-13 native positive **passed** on candidate ab53de3: real managed search/fetch, model-authored cited report and UI download, same-task audit byte equality, completed terminal and owned GET404. Subsequent Codex N1 attempt failed its cross-channel `/proc` observer; failure-path interruption/cleanup passed, but UI cancellation criterion did not. Baseline is14tasks/5checks/4receipts/spend2/2; cumulative personal4/user7/preparation0. The source and local QE stay closed; native all-runtime and release gates stay open.
+
+Implement **only an operational QA script** under a separate private GO=false package, with the reviewed fixed foreground heartbeat and two same-marker owned-handle reads from the dated N1 requirement. Offline tests must reject static/replayed, malformed/partial/oversized, token/writer-changed and late markers while accepting strictly increasing sequence/time. Freeze script hashes, obtain independent Astra source review, then bind root GO for one serial retained run. Do not change product code, add a personal/preparation check, reset account, build a new asset or use TinyFish for research.
+
+Run exactly five remaining user tasks in order: OpenCode positive → Codex cancellation → OpenCode cancellation → Hermes cancellation → Hermes positive. Each admission rechecks source, old rows/SIDs, current three readiness checks, same QA account and remaining allowance. Stop on any failed/unknown task, unexpected cancellation charge or cleanup. At success, total19tasks/5checks/8receipts/spend4/4 and all3 N2/all3 N1 can be independently reviewed. Only then reconcile OpenSpec/code/scenarios, record docs evidence, publish and activate versioned main with rollback/readback checks. Historical plans/counters above describe earlier proposed ceilings, not extra authorization.
+
 EXPECTED_CODE_TARGETS:
 - packages/shared/src/codex-execution-contracts.ts
 - packages/shared/src/opencode-execution-contracts.ts

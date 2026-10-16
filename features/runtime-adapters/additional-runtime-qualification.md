@@ -4,12 +4,12 @@ Recorded 2026-10-16 after the owner's question about pi.dev and DeepSeek Harness
 
 ## Queue and scope
 
-These candidates follow the current S5b managed-web implementation for Codex, OpenCode and Hermes. They are not implemented adapters and have no E2B acceptance evidence in this project. Existing Claude/Codex/OpenCode/Hermes acceptance does not establish their compatibility.
+The owner placed both candidates in the backlog on 2026-10-17. Resume only after (1) real E2B runtime/web acceptance and (2) independent final review, OpenSpec drift reconciliation, publication and activation of the current S5b release. They are not implemented adapters and have no E2B acceptance evidence in this project. Existing Claude/Codex/OpenCode/Hermes acceptance does not establish their compatibility.
 
 | Candidate | Identification | Current state |
 | --- | --- | --- |
-| pi.dev | Owner named pi.dev; official source and pinned release to be verified before a probe | Qualification queued; no install or E2B run performed |
-| DeepSeek Harness | Owner confirmed https://github.com/deepseek-ai/deepseek-harness | Qualification queued; native-source research in progress; no install or E2B run performed |
+| pi.dev | Owner named pi.dev; preliminary official-source research and release pin are recorded in `additional-runtime-research.md` | Deferred; no install or E2B run performed |
+| DeepSeek Harness | Owner confirmed https://github.com/deepseek-ai/deepseek-harness; preliminary official-source research and release pin are recorded in `additional-runtime-research.md` | Deferred; no install or E2B run performed |
 
 ## Required qualification
 
