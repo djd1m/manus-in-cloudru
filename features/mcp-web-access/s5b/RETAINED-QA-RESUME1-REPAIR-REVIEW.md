@@ -1,0 +1,11 @@
+# Independent resume1 conservation repair review
+
+**SCOPED GO for the corrected driver and unchanged startup within the already authorized resume1 limits.** Driver SHA-256 `32033beb1541afd889fbba634de248019c84d1029753f86dc4e5346960063e0b`; startup remains `ccd2ceed68f1109f887349c851a9c3343dcb4cdfc102ecd9640a5713ce28a1b8`. Hashes recomputed; package/binding match. At final read startupGo was already true under root control; admissions go remained false. This review does not itself enable either stage. No script, service, database, network/cloud/model/provider operation or test was executed; only this report was written.
+
+Read the exact diff against frozen review1 plus the full affected finalConservation and personal admission/reconciliation context. The delta is confined to the previously reported settings oracle. No new substantive defect found; the earlier MEDIUM finding is resolved.
+
+Baseline state is now allowed only before an observed enable and with no owned/reconciled check. Once enable was confirmed by UI response or independent row transition, false/v1 rollback cannot pass. true/v2/latestCheck=null is allowed only while no owned/reconciled personal check exists. Thereafter exactly one deduplicated check ID must equal latestCheckId and belong in queried validation rows to the same retained user/runtime. Multiple check IDs, changed defaults or other-settings drift fail conservation.
+
+Unknown PATCH with observed true/v2/null can remain conserved while the existing enable flow stops without retry; the repair does not convert uncertain response into admission permission. Reconciled personal IDs are considered as well as ownedChecks. Surrounding unknown-admission cleanup adds observed check/task ownership and retains ambiguous cases conservatively. Earlier-start/old-history/provider/migration/FM gates, source/Next reuse and owned-process lifecycle are unchanged.
+
+This source verdict permits only the separately bound resume under the original shared ceilings:3 personal checks,6 user tasks,0 preparations,+3search/+3URLs, same account/revision/caps4/4 with initial spend1/1. It does not assert execution, successful UI enable/check, native cancellation/positive evidence, provider consumption or final acceptance. Prior attempt evidence remains immutable. AGENTS/code-critic and memory recall were followed.

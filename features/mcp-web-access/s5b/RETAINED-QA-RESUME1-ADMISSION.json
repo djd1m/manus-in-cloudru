@@ -1,0 +1,511 @@
+{
+  "scope": "Retained QA UI/API native web acceptance, same account/revision, no new user or credential",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-combined-review",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "admissions": {
+    "personalAttempted": 3,
+    "taskAttempted": 0,
+    "preparation": 0
+  },
+  "ownedTasks": [],
+  "ownedChecks": [
+    {
+      "runtime": "codex",
+      "id": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "taskId": "892e16e6-e368-4a5d-add1-cb1f85fcebb4"
+    },
+    {
+      "runtime": "opencode",
+      "id": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "taskId": "e4847a91-1b11-406d-a234-5a6678a95981"
+    },
+    {
+      "runtime": "hermes",
+      "id": "f776c09f-b1a4-4605-a086-df421a05755d",
+      "taskId": "f3733a3c-a564-4620-a00a-db1fb0e58794"
+    }
+  ],
+  "pendingAdmissions": [
+    {
+      "kind": "personal",
+      "runtime": "codex",
+      "beforeIds": [
+        "66be6607-5a5e-487c-8369-a157f34e0478"
+      ],
+      "admittedAt": "2026-10-16T20:34:07.306Z",
+      "reconciledId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "personal",
+      "runtime": "opencode",
+      "beforeIds": [
+        "66be6607-5a5e-487c-8369-a157f34e0478",
+        "90158aba-e35f-48a4-bf74-3afb51e5466d"
+      ],
+      "admittedAt": "2026-10-16T20:34:52.035Z",
+      "reconciledId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "personal",
+      "runtime": "hermes",
+      "beforeIds": [
+        "66be6607-5a5e-487c-8369-a157f34e0478",
+        "90158aba-e35f-48a4-bf74-3afb51e5466d",
+        "626b7afe-f0b2-4062-8460-d73decc213ba"
+      ],
+      "admittedAt": "2026-10-16T20:35:09.391Z",
+      "reconciledId": "f776c09f-b1a4-4605-a086-df421a05755d",
+      "outcome": "owned_row_observed"
+    }
+  ],
+  "enableAttempts": [
+    {
+      "runtime": "codex",
+      "attemptedAt": "2026-10-16T20:34:06.991Z",
+      "requestedEnabled": true,
+      "expectedSettingsVersion": 1,
+      "beforeRows": [
+        {
+          "runtimeId": "claude",
+          "enabled": true,
+          "settingsVersion": 1,
+          "latestCheckId": "66be6607-5a5e-487c-8369-a157f34e0478",
+          "defaultHarnessId": "fdc69412-0594-4ebd-b6bd-4c8149efe415"
+        },
+        {
+          "runtimeId": "codex",
+          "enabled": false,
+          "settingsVersion": 1,
+          "latestCheckId": null,
+          "defaultHarnessId": null
+        },
+        {
+          "runtimeId": "opencode",
+          "enabled": false,
+          "settingsVersion": 1,
+          "latestCheckId": null,
+          "defaultHarnessId": null
+        },
+        {
+          "runtimeId": "hermes",
+          "enabled": false,
+          "settingsVersion": 1,
+          "latestCheckId": null,
+          "defaultHarnessId": null
+        }
+      ],
+      "outcome": "UI_PATCH_CONFIRMED",
+      "after": {
+        "runtimeId": "codex",
+        "enabled": true,
+        "settingsVersion": 2,
+        "latestCheckId": null,
+        "defaultHarnessId": null
+      },
+      "otherSettingsUnchanged": true,
+      "returnedSettingsVersion": 2
+    },
+    {
+      "runtime": "opencode",
+      "attemptedAt": "2026-10-16T20:34:51.764Z",
+      "requestedEnabled": true,
+      "expectedSettingsVersion": 1,
+      "beforeRows": [
+        {
+          "runtimeId": "claude",
+          "enabled": true,
+          "settingsVersion": 1,
+          "latestCheckId": "66be6607-5a5e-487c-8369-a157f34e0478",
+          "defaultHarnessId": "fdc69412-0594-4ebd-b6bd-4c8149efe415"
+        },
+        {
+          "runtimeId": "codex",
+          "enabled": true,
+          "settingsVersion": 2,
+          "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+          "defaultHarnessId": null
+        },
+        {
+          "runtimeId": "opencode",
+          "enabled": false,
+          "settingsVersion": 1,
+          "latestCheckId": null,
+          "defaultHarnessId": null
+        },
+        {
+          "runtimeId": "hermes",
+          "enabled": false,
+          "settingsVersion": 1,
+          "latestCheckId": null,
+          "defaultHarnessId": null
+        }
+      ],
+      "outcome": "UI_PATCH_CONFIRMED",
+      "after": {
+        "runtimeId": "opencode",
+        "enabled": true,
+        "settingsVersion": 2,
+        "latestCheckId": null,
+        "defaultHarnessId": null
+      },
+      "otherSettingsUnchanged": true,
+      "returnedSettingsVersion": 2
+    },
+    {
+      "runtime": "hermes",
+      "attemptedAt": "2026-10-16T20:35:09.123Z",
+      "requestedEnabled": true,
+      "expectedSettingsVersion": 1,
+      "beforeRows": [
+        {
+          "runtimeId": "claude",
+          "enabled": true,
+          "settingsVersion": 1,
+          "latestCheckId": "66be6607-5a5e-487c-8369-a157f34e0478",
+          "defaultHarnessId": "fdc69412-0594-4ebd-b6bd-4c8149efe415"
+        },
+        {
+          "runtimeId": "codex",
+          "enabled": true,
+          "settingsVersion": 2,
+          "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+          "defaultHarnessId": null
+        },
+        {
+          "runtimeId": "opencode",
+          "enabled": true,
+          "settingsVersion": 2,
+          "latestCheckId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+          "defaultHarnessId": null
+        },
+        {
+          "runtimeId": "hermes",
+          "enabled": false,
+          "settingsVersion": 1,
+          "latestCheckId": null,
+          "defaultHarnessId": null
+        }
+      ],
+      "outcome": "UI_PATCH_CONFIRMED",
+      "after": {
+        "runtimeId": "hermes",
+        "enabled": true,
+        "settingsVersion": 2,
+        "latestCheckId": null,
+        "defaultHarnessId": null
+      },
+      "otherSettingsUnchanged": true,
+      "returnedSettingsVersion": 2
+    }
+  ],
+  "ownedSandboxIds": [
+    "ih59osx5qf11mdy6bnbzx",
+    "isx1eyl0xww9yrdb0wx7c",
+    "iqry4mlbc9bo3ep94vo1r"
+  ],
+  "steps": [
+    {
+      "name": "restored_original_lucia_session_on_qa_ui_proxy",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:06.857Z",
+      "apiPort": 4234,
+      "uiPort": 3234,
+      "sessionTokenPersisted": false,
+      "nextBuildIdPresent": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:06.871Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "codex_enabled_through_actual_settings_ui",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:07.102Z",
+      "fromVersion": 1,
+      "returnedVersion": 2,
+      "otherSettingsUnchanged": true
+    },
+    {
+      "name": "codex_personal_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T20:34:07.306Z"
+    },
+    {
+      "name": "codex_personal_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:51.631Z",
+      "sandboxId": "ih59osx5qf11mdy6bnbzx",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:51.636Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "codex_personal_native_ready",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:51.668Z",
+      "taskId": "892e16e6-e368-4a5d-add1-cb1f85fcebb4",
+      "checkId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "sandboxId": "ih59osx5qf11mdy6bnbzx",
+      "cleanup": "confirmed",
+      "webBinding": false,
+      "modelId": "MiniMaxAI/MiniMax-M2.5",
+      "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688"
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:51.671Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "opencode_enabled_through_actual_settings_ui",
+      "state": "PASS",
+      "at": "2026-10-16T20:34:51.842Z",
+      "fromVersion": 1,
+      "returnedVersion": 2,
+      "otherSettingsUnchanged": true
+    },
+    {
+      "name": "opencode_personal_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T20:34:52.035Z"
+    },
+    {
+      "name": "opencode_personal_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-16T20:35:08.977Z",
+      "sandboxId": "isx1eyl0xww9yrdb0wx7c",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:35:08.981Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "opencode_personal_native_ready",
+      "state": "PASS",
+      "at": "2026-10-16T20:35:09.024Z",
+      "taskId": "e4847a91-1b11-406d-a234-5a6678a95981",
+      "checkId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "sandboxId": "isx1eyl0xww9yrdb0wx7c",
+      "cleanup": "confirmed",
+      "webBinding": false,
+      "modelId": "MiniMaxAI/MiniMax-M2.5",
+      "configurationGeneration": "3c84ceff-ae78-454b-a091-0361a4910688"
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:35:09.026Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "hermes_enabled_through_actual_settings_ui",
+      "state": "PASS",
+      "at": "2026-10-16T20:35:09.189Z",
+      "fromVersion": 1,
+      "returnedVersion": 2,
+      "otherSettingsUnchanged": true
+    },
+    {
+      "name": "hermes_personal_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-16T20:35:09.391Z"
+    },
+    {
+      "name": "fail_stop",
+      "state": "STOP",
+      "at": "2026-10-16T20:35:12.944Z",
+      "errorClass": "PersonalCheckNotCurrentSuccessfulWebFree"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:35:12.982Z",
+      "taskId": "892e16e6-e368-4a5d-add1-cb1f85fcebb4"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:35:12.984Z",
+      "taskId": "e4847a91-1b11-406d-a234-5a6678a95981"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:35:12.985Z",
+      "taskId": "f3733a3c-a564-4620-a00a-db1fb0e58794"
+    },
+    {
+      "name": "owned_ui_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:35:13.319Z",
+      "pid": 47566,
+      "port": 3234
+    },
+    {
+      "name": "owned_api_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:35:13.562Z",
+      "pid": 47538,
+      "port": 4234
+    }
+  ],
+  "status": "STOP_RETAINED_QA_ADMISSIONS",
+  "rawPromptsStreamsKeysOrSessionTokensStored": false,
+  "startedAt": "2026-10-16T20:34:05.040Z",
+  "ownedGroups": {
+    "api": {
+      "pgid": 47538,
+      "leader": {
+        "pid": 47538,
+        "started": "Fri Oct 16 23:33:26 2026"
+      },
+      "members": [
+        {
+          "pid": 47538,
+          "started": "Fri Oct 16 23:33:26 2026"
+        },
+        {
+          "pid": 47538,
+          "started": "Fri Oct 16 23:33:26 2026"
+        }
+      ]
+    },
+    "ui": {
+      "pgid": 47566,
+      "leader": {
+        "pid": 47566,
+        "started": "Fri Oct 16 23:33:28 2026"
+      },
+      "members": [
+        {
+          "pid": 47566,
+          "started": "Fri Oct 16 23:33:28 2026"
+        },
+        {
+          "pid": 47566,
+          "started": "Fri Oct 16 23:33:28 2026"
+        }
+      ]
+    }
+  },
+  "accountId": "s5a-qa-tinyfish-20261015",
+  "revision": "s5a-live-4af6-v1",
+  "originalTaskIds": [
+    "42c0c153-7879-4d4f-8a22-91b5770444e3",
+    "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+    "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac"
+  ],
+  "originalReceiptIds": [
+    "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+    "944ae60d-f711-4164-a57e-e78b07d8b85c"
+  ],
+  "startupBaseline": {
+    "taskCount": 3,
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "receiptCount": 2,
+    "allSchemaOpenReceipts": 0,
+    "mainSpent": {
+      "search": 0,
+      "fetch": 0
+    },
+    "originalRowsUnchanged": true,
+    "oldPersonalRowsUnchanged": true,
+    "migrationsUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "allFourRuntimeSettingsUnchanged": true,
+    "priorAttemptAdmissions": {
+      "personal": 0,
+      "tasks": 0,
+      "preparation": 0
+    }
+  },
+  "catalogueQualification": {
+    "actualHermesKeylessNativeAuditAndArtifactCopy": true,
+    "rawGetConstructorObserverQualified": true,
+    "taskLocalAuditRequiredForEveryPositive": true,
+    "serverAuditContract": "first-completed-handshake/1",
+    "preAdmissionIsNotTaskLocalProof": true
+  },
+  "errorClass": "PersonalCheckNotCurrentSuccessfulWebFree",
+  "finalSpend": {
+    "search": 1,
+    "fetch": 1,
+    "receiptCount": 2,
+    "statusCounts": {
+      "completed": 2
+    }
+  },
+  "finalConservation": {
+    "observed": true,
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "onlyOwnedNewTasks": true,
+    "onlyOwnedNewChecks": true,
+    "onlyOwnedNewReceipts": true,
+    "exactAcceptedReceiptCount": true,
+    "accountUnchanged": true,
+    "mainUnchanged": true,
+    "settingsTransitionsAllowed": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "schemaWideOpenReceipts": 0,
+    "taskCount": 6,
+    "personalCheckCount": 4,
+    "receiptCount": 2,
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "passed": true
+  },
+  "ownedSandboxCleanup": [
+    {
+      "sid": "ih59osx5qf11mdy6bnbzx",
+      "controlStatus": 404
+    },
+    {
+      "sid": "isx1eyl0xww9yrdb0wx7c",
+      "controlStatus": 404
+    },
+    {
+      "sid": "iqry4mlbc9bo3ep94vo1r",
+      "controlStatus": 404
+    }
+  ],
+  "finishedAt": "2026-10-16T20:35:13.562Z"
+}

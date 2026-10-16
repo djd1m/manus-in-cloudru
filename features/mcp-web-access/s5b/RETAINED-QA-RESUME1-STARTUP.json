@@ -1,0 +1,124 @@
+{
+  "status": "OWNED_QA_SERVICES_READY_FOR_ADMISSIONS_REVIEW",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "qaDatabase": "manusru_e2e/s5a_liveqa_20261015",
+  "apiPort": 4234,
+  "uiPort": 3234,
+  "nextDistDir": ".next-s5b-retained-qa",
+  "noAmbientFmOrProviderKeysForwarded": true,
+  "buildAttempted": false,
+  "reusedExistingQaNextBuild": true,
+  "apiStarted": true,
+  "uiStarted": true,
+  "startedAt": "2026-10-16T20:33:26.162Z",
+  "prestart": {
+    "taskCount": 3,
+    "receiptCount": 2,
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "schemaWideOpenReceipts": 0,
+    "activeHarness": 0,
+    "migrationMatch": true,
+    "oldTasksReceiptsChecksUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "restorableSessionCount": 1,
+    "mainAccountUnchanged": true,
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "settingsBaseline": [
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "claude",
+        "enabled": true,
+        "settingsVersion": 1,
+        "latestCheckId": "66be6607-5a5e-487c-8369-a157f34e0478",
+        "defaultHarnessId": "fdc69412-0594-4ebd-b6bd-4c8149efe415"
+      },
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "codex",
+        "enabled": false,
+        "settingsVersion": 1,
+        "latestCheckId": null,
+        "defaultHarnessId": null
+      },
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "opencode",
+        "enabled": false,
+        "settingsVersion": 1,
+        "latestCheckId": null,
+        "defaultHarnessId": null
+      },
+      {
+        "userId": "1ab3119c-ac10-4c7f-99f8-fa7839203c96",
+        "runtimeId": "hermes",
+        "enabled": false,
+        "settingsVersion": 1,
+        "latestCheckId": null,
+        "defaultHarnessId": null
+      }
+    ],
+    "reusedQaNextBuildId": "9GguTLMG6HOTq46hjOH5k",
+    "firstAttemptZeroAdmissions": true
+  },
+  "qaNextBuildId": "9GguTLMG6HOTq46hjOH5k",
+  "ownedGroups": {
+    "api": {
+      "pgid": 47538,
+      "members": [
+        {
+          "pid": 47538,
+          "started": "Fri Oct 16 23:33:26 2026"
+        }
+      ],
+      "leader": {
+        "pid": 47538,
+        "started": "Fri Oct 16 23:33:26 2026"
+      }
+    },
+    "ui": {
+      "pgid": 47566,
+      "members": [
+        {
+          "pid": 47566,
+          "started": "Fri Oct 16 23:33:28 2026"
+        }
+      ],
+      "leader": {
+        "pid": 47566,
+        "started": "Fri Oct 16 23:33:28 2026"
+      }
+    }
+  },
+  "apiPid": 47538,
+  "apiSocketPids": [
+    47538
+  ],
+  "webPid": 47566,
+  "uiSocketPids": [
+    47566
+  ],
+  "postStartReadback": {
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "allFourSettingsUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "mainAccountUnchanged": true,
+    "openSchemaReceipts": 0,
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    }
+  }
+}
