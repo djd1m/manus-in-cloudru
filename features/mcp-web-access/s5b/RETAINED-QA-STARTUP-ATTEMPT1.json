@@ -1,0 +1,190 @@
+{
+  "status": "OWNED_QA_SERVICES_READY_FOR_ADMISSIONS_REVIEW",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "qaDatabase": "manusru_e2e/s5a_liveqa_20261015",
+  "apiPort": 4234,
+  "uiPort": 3234,
+  "nextDistDir": ".next-s5b-retained-qa",
+  "noAmbientFmOrProviderKeysForwarded": true,
+  "buildAttempted": true,
+  "apiStarted": true,
+  "uiStarted": true,
+  "startedAt": "2026-10-16T20:10:52.999Z",
+  "prestart": {
+    "taskCount": 3,
+    "receiptCount": 2,
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "schemaWideOpenReceipts": 0,
+    "activeHarness": 0,
+    "migrationMatch": true,
+    "oldTasksReceiptsChecksUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "restorableSessionCount": 1,
+    "mainAccountUnchanged": true,
+    "accountCaps": {
+      "search": 1,
+      "fetch": 1
+    }
+  },
+  "ownedGroups": {
+    "builder": {
+      "pgid": 24068,
+      "members": [
+        {
+          "pid": 24068,
+          "started": "Fri Oct 16 23:10:53 2026"
+        },
+        {
+          "pid": 24205,
+          "started": "Fri Oct 16 23:10:58 2026"
+        },
+        {
+          "pid": 24253,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24254,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24255,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24256,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24257,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24258,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24259,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24260,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24261,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24262,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24263,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24264,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24265,
+          "started": "Fri Oct 16 23:11:00 2026"
+        },
+        {
+          "pid": 24356,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24357,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24358,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24359,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24360,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24361,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24362,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24363,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24364,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24365,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24366,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24367,
+          "started": "Fri Oct 16 23:11:01 2026"
+        },
+        {
+          "pid": 24368,
+          "started": "Fri Oct 16 23:11:01 2026"
+        }
+      ],
+      "leader": {
+        "pid": 24068,
+        "started": "Fri Oct 16 23:10:53 2026"
+      }
+    },
+    "api": {
+      "pgid": 24452,
+      "members": [
+        {
+          "pid": 24452,
+          "started": "Fri Oct 16 23:11:04 2026"
+        }
+      ],
+      "leader": {
+        "pid": 24452,
+        "started": "Fri Oct 16 23:11:04 2026"
+      }
+    },
+    "ui": {
+      "pgid": 24473,
+      "members": [
+        {
+          "pid": 24473,
+          "started": "Fri Oct 16 23:11:05 2026"
+        }
+      ],
+      "leader": {
+        "pid": 24473,
+        "started": "Fri Oct 16 23:11:05 2026"
+      }
+    }
+  },
+  "qaNextBuildId": "9GguTLMG6HOTq46hjOH5k",
+  "apiPid": 24452,
+  "apiSocketPids": [
+    24452
+  ],
+  "webPid": 24473,
+  "uiSocketPids": [
+    24473
+  ]
+}

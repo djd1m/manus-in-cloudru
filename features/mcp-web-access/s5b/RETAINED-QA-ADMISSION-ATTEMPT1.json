@@ -1,0 +1,165 @@
+{
+  "scope": "Retained QA UI/API native web acceptance, same account/revision, no new user or credential",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-combined-review",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "admissions": {
+    "personalAttempted": 0,
+    "taskAttempted": 0,
+    "preparation": 0
+  },
+  "ownedTasks": [],
+  "ownedChecks": [],
+  "pendingAdmissions": [],
+  "ownedSandboxIds": [],
+  "steps": [
+    {
+      "name": "restored_original_lucia_session_on_qa_ui_proxy",
+      "state": "PASS",
+      "at": "2026-10-16T20:11:29.772Z",
+      "apiPort": 4234,
+      "uiPort": 3234,
+      "sessionTokenPersisted": false,
+      "nextBuildIdPresent": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-16T20:11:29.775Z",
+      "search": 1,
+      "fetch": 1,
+      "receiptCount": 2,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "fail_stop",
+      "state": "STOP",
+      "at": "2026-10-16T20:11:29.953Z",
+      "errorClass": "PersonalCurrentStateUnexpected"
+    },
+    {
+      "name": "owned_ui_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:11:30.272Z",
+      "pid": 24473,
+      "port": 3234
+    },
+    {
+      "name": "owned_api_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-16T20:11:30.511Z",
+      "pid": 24452,
+      "port": 4234
+    }
+  ],
+  "status": "STOP_RETAINED_QA_ADMISSIONS",
+  "rawPromptsStreamsKeysOrSessionTokensStored": false,
+  "startedAt": "2026-10-16T20:11:28.061Z",
+  "ownedGroups": {
+    "api": {
+      "pgid": 24452,
+      "leader": {
+        "pid": 24452,
+        "started": "Fri Oct 16 23:11:04 2026"
+      },
+      "members": [
+        {
+          "pid": 24452,
+          "started": "Fri Oct 16 23:11:04 2026"
+        },
+        {
+          "pid": 24452,
+          "started": "Fri Oct 16 23:11:04 2026"
+        }
+      ]
+    },
+    "ui": {
+      "pgid": 24473,
+      "leader": {
+        "pid": 24473,
+        "started": "Fri Oct 16 23:11:05 2026"
+      },
+      "members": [
+        {
+          "pid": 24473,
+          "started": "Fri Oct 16 23:11:05 2026"
+        },
+        {
+          "pid": 24473,
+          "started": "Fri Oct 16 23:11:05 2026"
+        }
+      ]
+    }
+  },
+  "accountId": "s5a-qa-tinyfish-20261015",
+  "revision": "s5a-live-4af6-v1",
+  "originalTaskIds": [
+    "42c0c153-7879-4d4f-8a22-91b5770444e3",
+    "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+    "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac"
+  ],
+  "originalReceiptIds": [
+    "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+    "944ae60d-f711-4164-a57e-e78b07d8b85c"
+  ],
+  "startupBaseline": {
+    "taskCount": 3,
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "receiptCount": 2,
+    "allSchemaOpenReceipts": 0,
+    "mainSpent": {
+      "search": 0,
+      "fetch": 0
+    },
+    "originalRowsUnchanged": true,
+    "oldPersonalRowsUnchanged": true,
+    "migrationsUnchanged": true,
+    "fmGenerationUnchanged": true
+  },
+  "catalogueQualification": {
+    "actualHermesKeylessNativeAuditAndArtifactCopy": true,
+    "rawGetConstructorObserverQualified": true,
+    "taskLocalAuditRequiredForEveryPositive": true,
+    "serverAuditContract": "first-completed-handshake/1",
+    "preAdmissionIsNotTaskLocalProof": true
+  },
+  "errorClass": "PersonalCurrentStateUnexpected",
+  "finalSpend": {
+    "search": 1,
+    "fetch": 1,
+    "receiptCount": 2,
+    "statusCounts": {
+      "completed": 2
+    }
+  },
+  "finalConservation": {
+    "observed": true,
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "onlyOwnedNewTasks": true,
+    "onlyOwnedNewChecks": true,
+    "onlyOwnedNewReceipts": true,
+    "exactAcceptedReceiptCount": true,
+    "accountUnchanged": true,
+    "mainUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "schemaWideOpenReceipts": 0,
+    "taskCount": 3,
+    "personalCheckCount": 1,
+    "receiptCount": 2,
+    "spent": {
+      "search": 1,
+      "fetch": 1
+    },
+    "passed": true
+  },
+  "finishedAt": "2026-10-16T20:11:30.511Z"
+}

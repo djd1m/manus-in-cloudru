@@ -1,0 +1,66 @@
+{
+  "scope": "Actual source/local qualification only; no native model/task or paid-provider acceptance",
+  "sourceCommit": "6ae36d688377669911f6015f67ce7f1e2f94d815",
+  "runnerAutopilotHead": "b9ff5eba9a95b05fc910b671bab58048a183b990",
+  "apiUiAutopilotHead": "00df277d38df98fa1b9b74cfbf565c2f0a8e9b89",
+  "gates": [
+    {
+      "stage": "typecheck",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-audit-final-typecheck.log"
+    },
+    {
+      "stage": "api",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-audit-final-api.log"
+    },
+    {
+      "stage": "sandbox",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-audit-final-sandbox.log"
+    },
+    {
+      "stage": "web",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-audit-final-web.log"
+    },
+    {
+      "stage": "db",
+      "status": 0,
+      "error": null,
+      "log": "/tmp/manus-s5b-audit-final-db.log"
+    }
+  ],
+  "passingCounts": {
+    "api": 300,
+    "sandbox": 344,
+    "web": 36,
+    "canonicalDbTests": 96,
+    "canonicalDbFileRuns": 16,
+    "focusedDynamicPortAuditTests": 43,
+    "mcpBrowserTests": 2
+  },
+  "mcpBrowser": {
+    "exitCode": 0,
+    "failed": 0,
+    "duration": "2.5 minutes",
+    "log": "/tmp/manus-s5b-audit-final-mcp-browser.log",
+    "rootExecutionSession": 52578
+  },
+  "apiBuild": {
+    "exitCode": 0,
+    "log": "/tmp/manus-s5b-audit-final-api-build.log"
+  },
+  "serverAssetSha256": "91526c57c04a2c714e7298d874657874b96185f4339c7fda075115437f0969cc",
+  "retainedFailures": [
+    "initial audit source review rejected despite33tests passing",
+    "repair focused41passed/1failed because Apple sharingd owned fixed8770; test-only dynamic-port repair passed43",
+    "native v5 passed audit/calls but artifact-copy failed; separate v6 qualified canonical workspace preparation and exact copy"
+  ],
+  "mainActivated": false,
+  "retainedQaAdmissionsStarted": false
+}
