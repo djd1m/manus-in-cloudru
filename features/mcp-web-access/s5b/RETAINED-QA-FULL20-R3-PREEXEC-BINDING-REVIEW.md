@@ -1,0 +1,15 @@
+# Independent pre-execution binding review: archival r3
+
+2026-10-18, Astra. **Scoped GO for root to enable only the archive go/environment gate and perform ONE reviewed read-only two-snapshot archival collection plus its bounded health/historical-SID GETs.** Actual outputs still require independent review. No startup/admission/provider/E2B-create permission is included.
+
+Exact reviewed package remains51fc22424ad33557753e020c14f7051e160bcf1cbf7b47850bc3b165e115302c. Current bound input SHA **f0519fef4bd61836dd610fd0351d224896d654e356f492f9d38ae4f7e14ad1e8**. In-memory reversal of sourceReviewGo, reviewed-package/module hashes and newly filled control-origin/asset/selector fields exactly reconstructs original GO-false binding7d4a4f02549aacf949c761c2bf6bccd209e653d423b52e7b5049b56772dc686c. No extra changed fields or hidden execution expansion was observed.
+
+All ten reviewed module/launcher hashes equal package entries; reviewedPackageSha256 matches actual package bytes. All nine immutable historical input files still match their hashes, and the expected27-SID inventory is unchanged. Current go=false/sourceReviewGo=true; service/task authorization counts remain0; archive receipt/manifest/projection outputs are absent.
+
+Locally parsed existing private QA/main configuration only in memory and emitted boolean identity checks: configured control origin exactly matches bound http://127.0.0.1:4300 with root path/no credentials/query/fragment; asset path exactly matches the existing configured file; it is current-user regular non-symlink0600; asset bytes match reviewed r3 qualified hash, selector matches the fixed qualified template/build and web qualification is present. Main database is the pinned manusru/default-public target. No key/session/ciphertext/config values were copied into this review or binding.
+
+The image/template/asset chain and public metadata qualification remain those already independently reviewed; this binding adds no new asset or template. The control loopback endpoint is the existing configured tunnel, not a new endpoint provisioned by this review. Actual health and SID404 remain operations for the collector, not facts inferred here.
+
+Execution scope is unchanged: two separately consistent QA/main rounds1500ms apart (four READ ONLY RepeatableRead transactions), bounded safe row projections, exact byte equality, main/QA port checks and27 direct historical GET404 with manual redirects/exact response URLs/absolute cutoffs. No payload/path/content/secret read enters JS beyond already approved scalar/private-config handling. Unknown/changed rows/readback stop; no retry/rebase or write. New baseline states observed-now stability, never historical last-four continuity.
+
+Only root may now make the separate one-run execution binding; preserve this bound-input hash and resulting go-only delta. Actual artifact hashes/invariants/cleanup/read-only evidence must then be independently accepted before use by pre-start comparator/startup. Only this review note written; no DB/HTTP/E2B/provider operation by reviewer. dz recall consulted.
