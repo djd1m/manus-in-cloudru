@@ -8,6 +8,7 @@
 - [ ] Final independent fleet review, source/docs/acceptance drift check and evidence record.
 - [ ] Publish reviewed source and activate the versioned main release with rollback/readback evidence.
 - [x] Autopilot MR !15 source-link renderer accepts nested JSON string `result`; parent red3/11, fixed focused11/11, web43/43 and typecheck pass with independent Astra source GO.
+- [x] Autopilot MR !16 isolated Next-dev browser regression covers nested source anchor and exact artifact download bytes with mock API; independent parent red/fixed green and default-suite exclusion verified, Astra source GO. This does not satisfy live Hermes N2.
 - [ ] Diagnose and, if safely enforceable without provider egress, replay read-only owner UI source/report/audit downloads against the stored R8C task. This cannot recover its missing live wrapper witness.
 
 Historical retained QA checkpoint after the reviewed four-task package:20 tasks,5 checks,6 completed receipts/spend3/3; cumulative personal4/user13/preparation0. Codex/OpenCode/Hermes N1 passed the driver with no extra web spend; Hermes valid N2 stopped before provider calls because its audit capture deadline expired. At that checkpoint one search+one fetched-URL unit remained under caps4/4 and cumulative user13 had reached its reviewed ceiling. Failed/unknown units stay spent. Existing main account stays separate. This is a candidate checklist, not a claim that unchecked steps passed.
