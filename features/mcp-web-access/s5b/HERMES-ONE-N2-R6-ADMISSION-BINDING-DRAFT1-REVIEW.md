@@ -1,0 +1,11 @@
+# Independent exact admission binding review: r6 draft1
+
+2026-10-18. **NO-GO for exact draft9ecacc121cf52625cd462e798879ee4f9ed0f5ffd1b73c109688dddfd85ad718.** It leaves qaBuildReviewed=false; driver.cjs line27 requires true and would throw PatchedProductAndBuildReviewBindingRequired before setup. freshBuildGo=true does not satisfy that separate check. No task or live operation executed. Package/product/binding untouched; local pure verification/process inspection only. dz recall consulted.
+
+Reviewed `/tmp/manus-s5b-hermes-one-n2-r6-admission-binding-draft-20261018.json` against base binding7a5526bcf4d6d6528d2468c6f9dea760419775878a18a882111baf2e4700f9fc and package47131823dd645f00d3ad4d7a3c90fe5954247794726b01bf3117a5820492cd6f. All three hashes reproduced independently.
+
+Exactly21 fields differ:11 required reviewed hashes,9 readiness/review/startup/admission booleans and newAdmissionsAuthorized0→1. No keys removed. All11 new hash values and other directly referenced driver reviewed-hash mappings agree with package entries. Original source/assets/archive/settings/SIDs/budgets, original Next identity/cache supplement and external r5 receipt SHA49496160ef9bd14ffdcc3ad816f15af1e38b931fd85dfd5fa99070c22fd98041 remain unchanged. Owned PID/start-time/group transition checks pass for8386/8408. Pure loadBaseline yields the accepted b9e62ed… digest; current build-conservation helper passes124original files/40directories plus exactly3cache files/4directories. New r6 task receipt is absent.
+
+Minimal correction is a separate versioned draft adding only qaBuildReviewed=true, supported by the original build review plus r6 exact narrow-cache conservation review. Preserve this failed draft as evidence; independently review the corrected exact hash before installation or invocation. No product/executable change or second startup is required.
+
+This NO-GO concerns the exact binding's missing required gate, not reversal of the r6 SOURCE/PACKAGE GO. Even a corrected binding requires immediate current ownership/build/dependency/receipt/retained-QA/main checks and the driver's auth/readiness/spend checks before its one allowed POST. Root's already reported current Hermes ready GET followed by archive equality supplies recent operator readiness evidence; no reviewer GET was made. No failed preflight authorizes a replacement paid attempt or bypass.
