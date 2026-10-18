@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 const port = 3297;
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: './tests/browser-isolated',
   testMatch: 'hermes-source-browser.spec.ts',
   timeout: 60_000,
   expect: { timeout: 15_000 },
