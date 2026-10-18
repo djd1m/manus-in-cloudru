@@ -1,0 +1,1632 @@
+{
+  "scope": "Retained QA UI/API native web acceptance, same account/revision, no new user or credential",
+  "candidateRoot": "/tmp/cloudru-manus-s5b-approval-review",
+  "sourceCommit": "ab53de3e30dc93a43d040b782fe165da609e2e7c",
+  "admissions": {
+    "personalAttempted": 0,
+    "taskAttempted": 4,
+    "preparation": 0
+  },
+  "ownedTasks": [
+    {
+      "runtime": "codex",
+      "kind": "cancel",
+      "id": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "admittedAt": "2026-10-18T08:49:05.650Z",
+      "accepted": true,
+      "foregroundCommand": {
+        "sourceSha256": "207cde71526ad0e3f1a72ad8971fc8af78d6c9f9d677d74666fe9ee6946608d0",
+        "base64TokenLength": 2680,
+        "sourceRoundTripChecked": true,
+        "oneAsciiLine": true,
+        "interpreterOnlyDecoder": true,
+        "markerPathClass": "unique-owned-private-guest-heartbeat"
+      },
+      "foregroundObserver": {
+        "stage": "complete",
+        "errorClass": null,
+        "errno": null,
+        "exitCode": 0,
+        "stdoutBytes": 236,
+        "stderrBytes": 0,
+        "exactSdkCommandExitError": false
+      },
+      "heartbeatProgress": {
+        "writerStable": true,
+        "seqIncreased": true,
+        "guestMonotonicIncreased": true,
+        "seqDelta": 3,
+        "pidCrossNamespaceCompared": false,
+        "firstSequence": 8,
+        "secondSequence": 11,
+        "hostReadGapMs": 349.8352090000117,
+        "secondReadStartToUiDispatchLimitMs": 2000,
+        "sameUidWriterSpoofingNotExcluded": true,
+        "guestWriterPidOnlyOpaqueStableMetadata": true
+      }
+    },
+    {
+      "runtime": "opencode",
+      "kind": "cancel",
+      "id": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "admittedAt": "2026-10-18T08:50:32.672Z",
+      "accepted": true,
+      "foregroundCommand": {
+        "sourceSha256": "207cde71526ad0e3f1a72ad8971fc8af78d6c9f9d677d74666fe9ee6946608d0",
+        "base64TokenLength": 2680,
+        "sourceRoundTripChecked": true,
+        "oneAsciiLine": true,
+        "interpreterOnlyDecoder": true,
+        "markerPathClass": "unique-owned-private-guest-heartbeat"
+      },
+      "foregroundObserver": {
+        "stage": "complete",
+        "errorClass": null,
+        "errno": null,
+        "exitCode": 0,
+        "stdoutBytes": 238,
+        "stderrBytes": 0,
+        "exactSdkCommandExitError": false
+      },
+      "heartbeatProgress": {
+        "writerStable": true,
+        "seqIncreased": true,
+        "guestMonotonicIncreased": true,
+        "seqDelta": 3,
+        "pidCrossNamespaceCompared": false,
+        "firstSequence": 5,
+        "secondSequence": 8,
+        "hostReadGapMs": 352.4277080000029,
+        "secondReadStartToUiDispatchLimitMs": 2000,
+        "sameUidWriterSpoofingNotExcluded": true,
+        "guestWriterPidOnlyOpaqueStableMetadata": true
+      }
+    },
+    {
+      "runtime": "hermes",
+      "kind": "cancel",
+      "id": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "admittedAt": "2026-10-18T08:51:08.116Z",
+      "accepted": true,
+      "foregroundCommand": {
+        "sourceSha256": "207cde71526ad0e3f1a72ad8971fc8af78d6c9f9d677d74666fe9ee6946608d0",
+        "base64TokenLength": 2680,
+        "sourceRoundTripChecked": true,
+        "oneAsciiLine": true,
+        "interpreterOnlyDecoder": true,
+        "markerPathClass": "unique-owned-private-guest-heartbeat"
+      },
+      "foregroundObserver": {
+        "stage": "complete",
+        "errorClass": null,
+        "errno": null,
+        "exitCode": 0,
+        "stdoutBytes": 238,
+        "stderrBytes": 0,
+        "exactSdkCommandExitError": false
+      },
+      "heartbeatProgress": {
+        "writerStable": true,
+        "seqIncreased": true,
+        "guestMonotonicIncreased": true,
+        "seqDelta": 3,
+        "pidCrossNamespaceCompared": false,
+        "firstSequence": 4,
+        "secondSequence": 7,
+        "hostReadGapMs": 352.24512500001583,
+        "secondReadStartToUiDispatchLimitMs": 2000,
+        "sameUidWriterSpoofingNotExcluded": true,
+        "guestWriterPidOnlyOpaqueStableMetadata": true
+      }
+    },
+    {
+      "runtime": "hermes",
+      "kind": "positive",
+      "id": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "admittedAt": "2026-10-18T08:52:08.188Z",
+      "accepted": false
+    }
+  ],
+  "ownedChecks": [],
+  "pendingAdmissions": [
+    {
+      "kind": "cancel",
+      "runtime": "codex",
+      "beforeIds": [
+        "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+        "37f5d20b-a216-4178-9cde-a32987aa1444",
+        "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+        "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+        "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+        "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+        "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+        "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+        "4401b123-e6b5-4bf9-94e5-a4d42cc73289"
+      ],
+      "admittedAt": "2026-10-18T08:49:05.650Z",
+      "reconciledId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "cancel",
+      "runtime": "opencode",
+      "beforeIds": [
+        "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+        "37f5d20b-a216-4178-9cde-a32987aa1444",
+        "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+        "d9e26745-8b71-49ab-b2f9-594f030e673b",
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+        "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+        "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+        "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+        "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+        "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+        "4401b123-e6b5-4bf9-94e5-a4d42cc73289"
+      ],
+      "admittedAt": "2026-10-18T08:50:32.672Z",
+      "reconciledId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "cancel",
+      "runtime": "hermes",
+      "beforeIds": [
+        "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+        "37f5d20b-a216-4178-9cde-a32987aa1444",
+        "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+        "d9e26745-8b71-49ab-b2f9-594f030e673b",
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+        "09844fcc-8269-448a-a27c-b094fa9710f1",
+        "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+        "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+        "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+        "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+        "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+        "4401b123-e6b5-4bf9-94e5-a4d42cc73289"
+      ],
+      "admittedAt": "2026-10-18T08:51:08.116Z",
+      "reconciledId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "outcome": "owned_row_observed"
+    },
+    {
+      "kind": "positive",
+      "runtime": "hermes",
+      "beforeIds": [
+        "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+        "37f5d20b-a216-4178-9cde-a32987aa1444",
+        "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+        "d9e26745-8b71-49ab-b2f9-594f030e673b",
+        "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+        "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+        "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+        "09844fcc-8269-448a-a27c-b094fa9710f1",
+        "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+        "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+        "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b",
+        "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+        "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+        "4401b123-e6b5-4bf9-94e5-a4d42cc73289"
+      ],
+      "admittedAt": "2026-10-18T08:52:08.188Z",
+      "reconciledId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "outcome": "owned_row_observed"
+    }
+  ],
+  "ownedSandboxIds": [
+    "ie3gqqhosgsdg1ljbrz7q",
+    "iwvlndqhg3p03rbonzins",
+    "iiut5rz4s0cw1mqfc55k2",
+    "ir703cfxalborwnbupllb"
+  ],
+  "steps": [
+    {
+      "name": "restored_original_lucia_session_on_qa_ui_proxy",
+      "state": "PASS",
+      "at": "2026-10-18T08:49:05.288Z",
+      "apiPort": 4234,
+      "uiPort": 3234,
+      "sessionTokenPersisted": false,
+      "nextBuildIdPresent": true
+    },
+    {
+      "name": "codex_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-18T08:49:05.367Z",
+      "latestCheckId": "90158aba-e35f-48a4-bf74-3afb51e5466d",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "opencode_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-18T08:49:05.399Z",
+      "latestCheckId": "626b7afe-f0b2-4062-8460-d73decc213ba",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "hermes_existing_personal_readiness_preserved",
+      "state": "PASS",
+      "at": "2026-10-18T08:49:05.431Z",
+      "latestCheckId": "128fa21d-18d3-4cc9-a072-72d204ddb6cd",
+      "settingsVersion": 2,
+      "webAvailable": true
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:49:05.434Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "codex_cancel_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-18T08:49:05.650Z",
+      "sequence": 1
+    },
+    {
+      "name": "codex_cancel_task_owned",
+      "state": "PASS",
+      "at": "2026-10-18T08:49:05.798Z",
+      "id": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "runtime": "codex",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "constructed_owned_running_sandbox_handle",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:28.868Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "sandboxId": "ie3gqqhosgsdg1ljbrz7q",
+      "rawGetTokenPresent": true,
+      "controlConnectCalled": false,
+      "endAtUnchanged": true
+    },
+    {
+      "name": "codex_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:29.065Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "sandboxId": "ie3gqqhosgsdg1ljbrz7q",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "codex_foreground_heartbeat_first_observed",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:29.066Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "terminalTool": "command_execution",
+      "nativeStartedEventObserved": true,
+      "nativeResultAbsentBeforeInterrupt": true,
+      "markerNativeIdPresent": true,
+      "markerNativePairClaim": false,
+      "firstSequence": 7,
+      "nativeSourceByteExact": true,
+      "knownDiagnosticVariant": false
+    },
+    {
+      "name": "codex_owned_pair_first_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:29.222Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "sandboxId": "ie3gqqhosgsdg1ljbrz7q",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "codex_owned_pair_second_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:29.640Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "sandboxId": "ie3gqqhosgsdg1ljbrz7q",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "codex_ui_interrupt_requested",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:29.779Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "responseStatus": 200
+    },
+    {
+      "name": "codex_cancel_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:30.503Z",
+      "sandboxId": "ie3gqqhosgsdg1ljbrz7q",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:32.512Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "codex_cancel_accepted",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:32.515Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b",
+      "sandboxId": "ie3gqqhosgsdg1ljbrz7q",
+      "noLateCompletionObservedForMs": 2000,
+      "capabilityRevocationDirectlyObserved": false,
+      "reviewedInterruptToRelayStopToHostRevokePath": true,
+      "capabilityUnavailableAfterOwnedSandboxGet404": true,
+      "heartbeatReadIndependentlyTwice": true,
+      "foregroundHeartbeatProgressBeforeUiInterrupt": true,
+      "secondHeartbeatReadStartToUiRequestMs": 95.7867499999993,
+      "identityBasis": "same-task-foreground-heartbeat-sequence-and-guest-monotonic",
+      "pidCrossNamespaceCompared": false,
+      "sameUidWriterSpoofingNotExcluded": true,
+      "nativeStartedEventObserved": true,
+      "nativeResultEventAbsentBeforeUiInterrupt": true,
+      "nativeSourceByteExact": true,
+      "knownDiagnosticVariant": false,
+      "observedManagedWebCallEvents": 0,
+      "taskWebReceipts": 0
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:32.518Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "opencode_cancel_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-18T08:50:32.672Z",
+      "sequence": 2
+    },
+    {
+      "name": "opencode_cancel_task_owned",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:32.819Z",
+      "id": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "runtime": "opencode",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "constructed_owned_running_sandbox_handle",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:33.543Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "rawGetTokenPresent": true,
+      "controlConnectCalled": false,
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:33.757Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:34.566Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:35.332Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:36.097Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:36.864Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:37.639Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:38.401Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:39.165Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:39.940Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:40.721Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:41.513Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:42.275Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:43.041Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:43.812Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:44.573Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:45.348Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:46.115Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:46.882Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:47.648Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:48.412Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:49.173Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:49.952Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:50.712Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:51.478Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:52.243Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:53.004Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:53.768Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:54.536Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:55.297Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:56.069Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:56.828Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:57.590Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:58.353Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:59.120Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:50:59.884Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:00.644Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:01.401Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:02.254Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:03.019Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:03.775Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:04.541Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_foreground_heartbeat_first_observed",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:04.542Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "terminalTool": "bash",
+      "nativeStartedEventObserved": false,
+      "nativeResultAbsentBeforeInterrupt": true,
+      "markerNativeIdPresent": false,
+      "markerNativePairClaim": false,
+      "firstSequence": 4,
+      "nativeSourceByteExact": false,
+      "knownDiagnosticVariant": false
+    },
+    {
+      "name": "opencode_owned_pair_first_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:04.660Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_owned_pair_second_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:05.073Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "opencode_ui_interrupt_requested",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:05.210Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "responseStatus": 200
+    },
+    {
+      "name": "opencode_cancel_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:05.930Z",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:07.938Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "opencode_cancel_accepted",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:07.942Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1",
+      "sandboxId": "iwvlndqhg3p03rbonzins",
+      "noLateCompletionObservedForMs": 2000,
+      "capabilityRevocationDirectlyObserved": false,
+      "reviewedInterruptToRelayStopToHostRevokePath": true,
+      "capabilityUnavailableAfterOwnedSandboxGet404": true,
+      "heartbeatReadIndependentlyTwice": true,
+      "foregroundHeartbeatProgressBeforeUiInterrupt": true,
+      "secondHeartbeatReadStartToUiRequestMs": 98.44454199999745,
+      "identityBasis": "same-task-foreground-heartbeat-sequence-and-guest-monotonic",
+      "pidCrossNamespaceCompared": false,
+      "sameUidWriterSpoofingNotExcluded": true,
+      "nativeStartedEventObserved": false,
+      "nativeResultEventAbsentBeforeUiInterrupt": true,
+      "nativeSourceByteExact": false,
+      "knownDiagnosticVariant": false,
+      "observedManagedWebCallEvents": 0,
+      "taskWebReceipts": 0
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:07.946Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "hermes_cancel_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-18T08:51:08.116Z",
+      "sequence": 3
+    },
+    {
+      "name": "hermes_cancel_task_owned",
+      "state": "PASS",
+      "at": "2026-10-18T08:51:08.212Z",
+      "id": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "runtime": "hermes",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "constructed_owned_running_sandbox_handle",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:04.531Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "sandboxId": "iiut5rz4s0cw1mqfc55k2",
+      "rawGetTokenPresent": true,
+      "controlConnectCalled": false,
+      "endAtUnchanged": true
+    },
+    {
+      "name": "hermes_owned_discovery_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:04.595Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "sandboxId": "iiut5rz4s0cw1mqfc55k2",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "hermes_foreground_heartbeat_first_observed",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:04.597Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "terminalTool": "terminal",
+      "nativeStartedEventObserved": true,
+      "nativeResultAbsentBeforeInterrupt": true,
+      "markerNativeIdPresent": false,
+      "markerNativePairClaim": false,
+      "firstSequence": 3,
+      "nativeSourceByteExact": true,
+      "knownDiagnosticVariant": false
+    },
+    {
+      "name": "hermes_owned_pair_first_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:04.717Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "sandboxId": "iiut5rz4s0cw1mqfc55k2",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "hermes_owned_pair_second_reader_transport",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:05.135Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "sandboxId": "iiut5rz4s0cw1mqfc55k2",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "hermes_ui_interrupt_requested",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:05.282Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "responseStatus": 200
+    },
+    {
+      "name": "hermes_cancel_sandbox_absence",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:06.004Z",
+      "sandboxId": "iiut5rz4s0cw1mqfc55k2",
+      "status": 404
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:08.011Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "hermes_cancel_accepted",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:08.013Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a",
+      "sandboxId": "iiut5rz4s0cw1mqfc55k2",
+      "noLateCompletionObservedForMs": 2000,
+      "capabilityRevocationDirectlyObserved": false,
+      "reviewedInterruptToRelayStopToHostRevokePath": true,
+      "capabilityUnavailableAfterOwnedSandboxGet404": true,
+      "heartbeatReadIndependentlyTwice": true,
+      "foregroundHeartbeatProgressBeforeUiInterrupt": true,
+      "secondHeartbeatReadStartToUiRequestMs": 101.53449999997974,
+      "identityBasis": "same-task-foreground-heartbeat-sequence-and-guest-monotonic",
+      "pidCrossNamespaceCompared": false,
+      "sameUidWriterSpoofingNotExcluded": true,
+      "nativeStartedEventObserved": true,
+      "nativeResultEventAbsentBeforeUiInterrupt": true,
+      "nativeSourceByteExact": true,
+      "knownDiagnosticVariant": false,
+      "observedManagedWebCallEvents": 0,
+      "taskWebReceipts": 0
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:08.016Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "conserved_provider_spend",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:08.019Z",
+      "search": 3,
+      "fetch": 3,
+      "receiptCount": 6,
+      "openSchemaReceipts": 0
+    },
+    {
+      "name": "hermes_positive_task_admission_attempted",
+      "state": "ATTEMPTED",
+      "at": "2026-10-18T08:52:08.188Z",
+      "sequence": 4
+    },
+    {
+      "name": "hermes_positive_task_owned",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:08.324Z",
+      "id": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "runtime": "hermes",
+      "webAccountId": "s5a-qa-tinyfish-20261015"
+    },
+    {
+      "name": "constructed_owned_running_sandbox_handle",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:09.053Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "rawGetTokenPresent": true,
+      "controlConnectCalled": false,
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:09.179Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:09.944Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:10.714Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:11.757Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:12.526Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:12.602Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:13.374Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:13.401Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:14.161Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:14.187Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:14.955Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:14.983Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:15.760Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:15.802Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:16.560Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:16.588Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:17.347Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:17.381Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:18.140Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:18.166Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:18.953Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:18.980Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:19.736Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:19.762Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:20.526Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:20.553Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:21.356Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:21.388Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:22.155Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:22.183Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:22.940Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:22.967Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:23.725Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:23.750Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:24.509Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:24.534Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:25.296Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:25.320Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:26.078Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:26.101Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:26.860Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:26.889Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:27.715Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:27.740Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:28.494Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:28.518Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:29.282Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:29.306Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:30.061Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:30.089Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:30.845Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:30.870Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:31.626Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:31.652Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_private_discovery",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:32.418Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "task_audit_original_byte_read",
+      "state": "PASS",
+      "at": "2026-10-18T08:52:32.445Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "sandboxId": "ir703cfxalborwnbupllb",
+      "endAtUnchanged": true
+    },
+    {
+      "name": "fail_stop",
+      "state": "STOP",
+      "at": "2026-10-18T08:52:33.148Z",
+      "errorClass": "TaskLocalAuditCaptureDeadline"
+    },
+    {
+      "name": "owned_failure_interrupt_or_cancel",
+      "state": "REQUESTED",
+      "at": "2026-10-18T08:52:33.279Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf",
+      "kind": "task",
+      "responseStatus": 200
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-18T08:52:33.796Z",
+      "taskId": "d9e26745-8b71-49ab-b2f9-594f030e673b"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-18T08:52:33.798Z",
+      "taskId": "09844fcc-8269-448a-a27c-b094fa9710f1"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-18T08:52:33.799Z",
+      "taskId": "324e0e7c-8cc2-4b00-a8fc-4b4cd4c23d6a"
+    },
+    {
+      "name": "owned_failure_cleanup_readback",
+      "state": "CONFIRMED",
+      "at": "2026-10-18T08:52:33.800Z",
+      "taskId": "e378c29f-6ab8-4246-912e-54efb407cebf"
+    },
+    {
+      "name": "owned_ui_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-18T08:52:34.144Z",
+      "pid": 39598,
+      "port": 3234
+    },
+    {
+      "name": "owned_api_shutdown",
+      "state": "CONFIRMED",
+      "at": "2026-10-18T08:52:34.373Z",
+      "pid": 39570,
+      "port": 4234
+    }
+  ],
+  "status": "STOP_RETAINED_QA_ADMISSIONS",
+  "rawPromptsStreamsKeysOrSessionTokensStored": false,
+  "startedAt": "2026-10-18T08:49:03.531Z",
+  "ownedGroups": {
+    "api": {
+      "pgid": 39570,
+      "leader": {
+        "pid": 39570,
+        "started": "Sun Oct 18 11:48:38 2026"
+      },
+      "members": [
+        {
+          "pid": 39570,
+          "started": "Sun Oct 18 11:48:38 2026"
+        },
+        {
+          "pid": 39570,
+          "started": "Sun Oct 18 11:48:38 2026"
+        }
+      ]
+    },
+    "ui": {
+      "pgid": 39598,
+      "leader": {
+        "pid": 39598,
+        "started": "Sun Oct 18 11:48:40 2026"
+      },
+      "members": [
+        {
+          "pid": 39598,
+          "started": "Sun Oct 18 11:48:40 2026"
+        },
+        {
+          "pid": 39598,
+          "started": "Sun Oct 18 11:48:40 2026"
+        }
+      ]
+    }
+  },
+  "accountId": "s5a-qa-tinyfish-20261015",
+  "revision": "s5a-live-4af6-v1",
+  "originalTaskIds": [
+    "42c0c153-7879-4d4f-8a22-91b5770444e3",
+    "0ae10e18-49f8-4f68-9722-2f84e8e7d9ac",
+    "ba758fe7-2040-4ad1-aa99-9e4bac57ad77",
+    "37f5d20b-a216-4178-9cde-a32987aa1444",
+    "8695fc66-c698-4315-83c2-d0ce9bff1b75",
+    "229ada7d-30ee-42c8-8a94-a32d3474c74d",
+    "892e16e6-e368-4a5d-add1-cb1f85fcebb4",
+    "e4847a91-1b11-406d-a234-5a6678a95981",
+    "97c1c1ed-7a1b-4e9d-9f91-a4d8d5dc865a",
+    "d4ce5c49-46f5-46a4-880b-272e52d35ee6",
+    "f3733a3c-a564-4620-a00a-db1fb0e58794",
+    "fb5e74fa-fd37-4a99-91cc-5ea0b9a694ce",
+    "b5434543-25a1-470e-bc31-e8e0b1bedc9d",
+    "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+    "4401b123-e6b5-4bf9-94e5-a4d42cc73289",
+    "5ba05c1e-18dd-47cf-8f2c-ab3b61baee1b"
+  ],
+  "originalReceiptIds": [
+    "37ec4b4d-1056-4fb7-8850-d6acaed4285a",
+    "944ae60d-f711-4164-a57e-e78b07d8b85c",
+    "b42b9ace-b6e0-4d05-a3e3-9f483ae6b069",
+    "8b9c9f71-45e6-4bd0-85d6-6e82bad60458",
+    "2d3324c8-632a-473a-8856-b87cd82942d0",
+    "3d340984-cdf3-451d-a7c7-aa67fd2e5a8a"
+  ],
+  "startupBaseline": {
+    "taskCount": 16,
+    "personalCheckCount": 5,
+    "cumulativePriorAdmissions": {
+      "personal": 4,
+      "userTasks": 9,
+      "preparation": 0
+    },
+    "accountCaps": {
+      "search": 4,
+      "fetch": 4
+    },
+    "spent": {
+      "search": 3,
+      "fetch": 3
+    },
+    "receiptCount": 6,
+    "allSchemaOpenReceipts": 0,
+    "mainSpent": {
+      "search": 0,
+      "fetch": 0
+    },
+    "originalRowsUnchanged": true,
+    "oldPersonalRowsUnchanged": true,
+    "migrationsUnchanged": true,
+    "fmGenerationUnchanged": true,
+    "allFourRuntimeSettingsUnchanged": true,
+    "priorAttemptAdmissions": {
+      "personal": 4,
+      "tasks": 9,
+      "preparation": 0
+    }
+  },
+  "catalogueQualification": {
+    "actualHermesKeylessNativeAuditAndArtifactCopy": true,
+    "rawGetConstructorObserverQualified": true,
+    "taskLocalAuditRequiredForEveryPositive": true,
+    "serverAuditContract": "first-completed-handshake/1",
+    "preAdmissionIsNotTaskLocalProof": true
+  },
+  "errorClass": "TaskLocalAuditCaptureDeadline",
+  "finalSpend": {
+    "search": 3,
+    "fetch": 3,
+    "receiptCount": 6,
+    "statusCounts": {
+      "completed": 6
+    }
+  },
+  "finalConservation": {
+    "observed": true,
+    "oldTasksUnchanged": true,
+    "oldReceiptsUnchanged": true,
+    "oldChecksUnchanged": true,
+    "onlyOwnedNewTasks": true,
+    "onlyOwnedNewChecks": true,
+    "onlyOwnedNewReceipts": true,
+    "exactAcceptedReceiptCount": true,
+    "accountUnchanged": true,
+    "mainUnchanged": true,
+    "settingsTransitionsAllowed": true,
+    "fmGenerationUnchanged": true,
+    "migrationsUnchanged": true,
+    "schemaWideOpenReceipts": 0,
+    "taskCount": 20,
+    "personalCheckCount": 5,
+    "receiptCount": 6,
+    "spent": {
+      "search": 3,
+      "fetch": 3
+    },
+    "passed": true
+  },
+  "ownedSandboxCleanup": [
+    {
+      "sid": "ie3gqqhosgsdg1ljbrz7q",
+      "controlStatus": 404
+    },
+    {
+      "sid": "iwvlndqhg3p03rbonzins",
+      "controlStatus": 404
+    },
+    {
+      "sid": "iiut5rz4s0cw1mqfc55k2",
+      "controlStatus": 404
+    },
+    {
+      "sid": "ir703cfxalborwnbupllb",
+      "controlStatus": 404
+    }
+  ],
+  "finishedAt": "2026-10-18T08:52:34.374Z"
+}

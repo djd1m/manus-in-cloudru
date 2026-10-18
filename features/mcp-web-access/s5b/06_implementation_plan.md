@@ -157,6 +157,14 @@ Ops Sol prepares **only a separate GO=false operational QA provenance repair** w
 
 After frozen repair review, one new retained package may admit exactly four users in order Codex cancel → OpenCode cancel → Hermes cancel → Hermes positive. Cumulative user ceiling13, full20tasks/5checks/8receipts/spend4/4, only+1search/+1fetch unit under existing4/4. Recheck all16old rows/events/artifacts/receipts/settings/FM/migrations/main, current readiness, oldSID404, owned process/ports and strictTLS before startup/admission. Each cancellation stays web-bound while spent3/4 and must be zero charge. Fail/unknown stops without replacement. All-runtime QA, independent fleet review, integrated tests/docsrecord and publication/main cutover stay separate gates. Older counters above are historical.
 
+## 2026-10-18 TASK-16 — Hermes CLI discovery repair via Autopilot
+
+Exact four-task QA proved N1 cancellation for Codex/OpenCode/Hermes with zero web spend; Hermes valid N2 failed `TaskLocalAuditCaptureDeadline`, with pending audit, terminal-only native tool catalog, no managed calls/receipts and latched invalid native record. Driver stopped at30 polls/~25s and interrupted the task before its300s product deadline. Final conservation passed:20tasks/5checks/6receipts/spend3/3; cumulative personal4/user13/preparation0. These are not Hermes N2 success or a reason to spend the remaining unit blindly.
+
+The pinned source-filter mismatch is now established from official Hermes commit818c13b/blob b1cbbb39: `--toolsets ...mcp-manus_web` cannot select configured server key `manus_web`. Dispatch a **new corporate Autopilot GPT-6 Sol** task from exact ab53de3 seed using the independent `HERMES-MCP-CLI-FILTER-AUTOPILOT-BRIEF.md`; root does not author product code. Change only web-enabled Hermes CLI selector and Hermes-only web config digest unless causal tests require a separately reviewed scope expansion. F1 pinned filter/discovery red/green; F2 full CLI with owned MCP/fake model and structured stdout; F3 exact guard/offline/PATH controls; F4 real PostgreSQL stale/new digest and no transport on stale; F5 malformed stdout stays fatal. Preserve all prior N1/N2 outcomes and18 earlier QE conditions. If F2 cannot run locally, report unverified and separately qualify keylessly before paid Hermes N2.
+
+Operational QA owner separately corrects audit polling count/cadence under the original120s/product deadline, with pending→complete and pending-only offline tests, then independently reviews a fresh Hermes-only GO-false package. Conditional one additional user would make cumulative14/full21tasks/5checks/8receipts/spend4/4, using only1search+1fetched URL; no new personal/preparation. This is a planning ceiling, not live admission GO. After exact returned source, root reruns canonical local/QE tests, new Hermes native acceptance, fleet review, OpenSpec drift/docsrecord, publication and versioned main activation.
+
 EXPECTED_CODE_TARGETS:
 - packages/shared/src/codex-execution-contracts.ts
 - packages/shared/src/opencode-execution-contracts.ts
@@ -198,6 +206,7 @@ EXPECTED_CODE_TARGETS:
 - packages/sandbox/src/__tests__/codex-runtime-adapter.test.ts
 - packages/sandbox/src/__tests__/opencode-runtime-adapter.test.ts
 - packages/sandbox/src/__tests__/hermes-runtime-adapter.test.ts
+- packages/sandbox/src/__tests__/hermes-cli-mcp-filter.test.ts
 - packages/sandbox/src/__tests__/harness-preparation.test.ts
 - packages/sandbox/src/__tests__/web-mcp-server.test.ts
 - packages/sandbox/src/__tests__/mcp-relay.test.ts

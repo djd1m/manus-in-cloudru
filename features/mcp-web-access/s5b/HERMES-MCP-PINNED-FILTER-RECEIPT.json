@@ -1,0 +1,16 @@
+{
+  "status": "PINNED_FILTER_OFFLINE_PASS",
+  "pinnedCommit": "818c13be1dc4fd28987e1e881a9408224afd4535",
+  "mcpStartupBlobSha1": "b1cbbb39f09b3f668192de17473efd18117db78a",
+  "mcpStartupBytes": 14329,
+  "mcpDiscoveryBlobSha1": "84c6c0c6729fe69ec9c488c793226f5cc1730c7f",
+  "mcpDiscoveryBytes": 44720,
+  "oldPrefixedSelectionPendingServerCount": 0,
+  "bareConfiguredKeyPendingServerCount": 1,
+  "allSelectionPendingServerCount": 1,
+  "filterForwardedToDiscovery": true,
+  "discoveryUsesExactConfiguredNameMembership": true,
+  "fullCliOrModelExecuted": false,
+  "liveGuestRootfsAttested": false,
+  "rawConfigEnvPromptOrCredentialStored": false
+}

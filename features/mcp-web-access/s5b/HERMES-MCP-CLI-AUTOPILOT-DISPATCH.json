@@ -1,0 +1,18 @@
+{
+  "taskId": "122267fe-9206-4975-8182-82f8c1932f56",
+  "title": "Fix Hermes managed MCP CLI server-key selection",
+  "repository": "devplatform/idp/cloudru-manus-mvp",
+  "repositoryCount": 1,
+  "baseBranch": "manus/mcp-web-s5b-hermes-seed",
+  "seedSha": "1f4b317f8ca80963db8597892030cc6217d0b289",
+  "productAncestorSha": "ab53de3e30dc93a43d040b782fe165da609e2e7c",
+  "requestedModel": "gpt-6-sol",
+  "reportedModelAtAdmission": null,
+  "appliedMode": {
+    "planning": false,
+    "validation": false
+  },
+  "externalPlannerAndIndependentReviewer": "gpt-6-astra",
+  "status": "admitted; implementation/result not yet reviewed",
+  "paidE2bOrProviderTaskAuthorizedByDispatch": false
+}
