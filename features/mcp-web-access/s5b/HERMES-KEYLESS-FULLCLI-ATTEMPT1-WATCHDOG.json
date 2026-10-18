@@ -1,0 +1,18 @@
+{
+  "childExitCode": 0,
+  "childGroupOwnedAtStart": true,
+  "childPid": 9278,
+  "deadlineAt": "2026-10-18T10:02:53.275544+00:00",
+  "driverReceiptClaimedGet404": true,
+  "driverReceiptStatus": "FAIL_CONTROL_INCONCLUSIVE",
+  "elapsedMs": 15658,
+  "finishedAt": "2026-10-18T10:00:13.934507+00:00",
+  "hardSeconds": 175.0,
+  "killSentToOwnedGroup": false,
+  "readbackRequired": true,
+  "startedAt": "2026-10-18T09:59:58.275544+00:00",
+  "status": "CHILD_EXITED_REVIEW_DRIVER_RECEIPT",
+  "termSentToOwnedGroup": false,
+  "timedOut": false,
+  "watchdogPid": 9276
+}

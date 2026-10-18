@@ -1,0 +1,47 @@
+# Independent frozen full-Hermes-CLI package review
+
+2026-10-18, GPT-6 Astra. **NO-GO for executing current frozen bytes: KCLI-1 relay lifetime defect must be corrected first. One bounded keyless sandbox remains justified in principle; this is not a reason to widen resource budgets or start paid QA.** No package/test/process, DB/API, E2B, model/provider or product operation was executed; reviewer read local source/tests/metadata and computed hashes only.
+
+## Exact reviewed identity
+
+Root `/tmp/manus-s5b-hermes-fullcli-package`; driverced3656b2b27aeceb981a72b901c78be63c19794bc5a76a3b8f890e93b699433; fake_model8b021731f7cfa69c37e3792c8837013b6771b70582554cf35bb81ae4da0ea9b7; guest-fullcli7c8f3838c6a84bbd95065e2dbae0aaa7bc511baf028d7be808a587fbc9738392; guest-metadata778a779c19f676a016632cf69651c09620381c66c22c0e420e08a3a31a65f785; stdout-oracle0620aee9ec15ebe67e2f0d3b62bc279cae8b6c3f830ab101bd24ea0d94300546; packageb9107eb999bc86765d52d26998d41fc1860f13985c9b5408fdd37e60c10cf27b; binding1817552107e10da736ab159195b0b0dec2aa2c56c065b7769e159ba5d3a23755; offline-tests5485a134891899a0b7d9cb1b76b7336597648bea08aa63c90aefc9d407531714.
+
+All named artifact hashes independently match. Actual seven compiled relay/server/workspace/parser/SDK/adapter/guard hashes match package. Twelve pinned-source copies match recorded hashes, and qualified descriptor hashesb7846b… as bound. Source is fixed to MR14 7a5687be412f64070dbfe68889ed82a5e9dd7915, selectorfstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9, Hermes web digest91452d6d…. GO/watchdog flagsfalse, SID/PIDsnull, no receipt exists. Host directory is currently0755 (files0600, pinned-sources0700); restore intended private0700 root before any future receipt/raw transient handling. No credential values were read by reviewer.
+
+## KCLI-1 — HIGH:12-second startup budget is passed as the relay's whole lifetime
+
+`qualify-full-cli.mjs` runControl calls:
+
+`startTaskMcpRelay(bridge(), host, Math.min(workCutoff, Date.now() + 12000))`
+
+The third argument is **lifetime deadline**, not just startup wait. Actual compiled/source-bound `packages/sandbox/src/mcp-relay.ts` uses it both for the background server command timeout and for later sendStdin response deadlines. Its own startupCutoff already caps startup at10seconds. The diagnostic therefore kills or expires the maintained server/reply path about12seconds after launch while the full CLI is allowed30seconds. A legitimate cold startup/catalog/search/fetch after12seconds will fail the red/green qualification due to the harness, not the product selector. This could consume the sole diagnostic resource without testing its intended control.
+
+Pass the shared work/control lifetime deadline as the relay's third argument, retain the separate bounded outer startup wait if desired, and ensure it covers the bounded CLI/control observation while respecting work/cleanup limits. Add a causal offline test of real relay behavior after the startup-only deadline but before the control lifetime (e.g. callback at15seconds succeeds, expiry at actual control cutoff fails). The current static test counts calls and checks source substrings; it cannot detect this semantic argument error. No increase to guestTTL120/host180/two30s CLI is required.
+
+## What is otherwise sound by source inspection
+
+Host binds one Sandbox.create promise to existing qualified selector with timeout120000, publicfalse and external denyOut0.0.0.0/0. Work cutoff is min(create observed+100s, host deadline−30s); no CONNECT/deadline reset or image/build/install. Two controls run sequentially; earlier relay is revoked/stopped and its loopback port closure is probed before the next. Unknown create is not retried and late handles remain owned through cleanup callback. Final oracle requires known single create, both controls accepted, zero app/provider counters and directGET404. Kill/DELETE are attempted and failures recorded; an absent sandbox proven by404 is the cleanup criterion, not merely a kill-return flag.
+
+Host overall bounded waits and external-watchdog acknowledgement are present. The runnable watchdog itself is not supplied; root must actually bind/start the reviewed finite watchdog before enabling GO. Some Promise-raced SDK work may resolve late; no unknown cleanup can qualify and no second create is admitted. The future actual receipt must establish cleanup, not assumptions about TTL.
+
+Guest runner uses two isolated private HOME/HERMES_HOME/XDG trees and explicit env with local dummy FM credential/base, no host env spread, inherited provider credential/proxy or external model URL. It directly invokes the pinned observed CLI and verifies its hash between metadata and controls. Metadata reads bounded regular public software files/CLI version only; no existing guest credential/session/config read is intended. All selected guest files must match frozen pinned identities before controls. This is selected-file evidence, not full-rootfs attestation.
+
+Fake HTTP model binds127.0.0.1, exact/v1/chat/completions, body≤1MiB/header≤8KiB/response≤64KiB, six requests per control. It consumes actual presented tool definitions or real tool_search/tool_describe result, then emits deterministic permitted calls. Registration is not injected. Host bridge returns fixed fake source/content and increments actual callback counters; no TinyFish transport exists. Unknown request/response/loop leads to inconclusive, not alternate-provider fallback.
+
+Stdout/stderr are bounded256KiB each in guest, transported in bounded Base64 through SDK result, decoded in host memory and not persisted. Every nonempty stdout record reaches the unchanged product parser. Only exact pinned unknown-toolset warning may be classified on the old control; it is still fed to the parser and honestly marked invalid/failed. Green requires no non-JSON/parser error and completed terminal. Receipt native tool names are filtered to a fixed allowlist before persistence. Original historical discarded stdout is not claimed recovered.
+
+Old control requires no managed catalog/callbacks/complete audit; green requires actual audit initialize/list2, real native/model-visible catalog, one fake search+fetch frame/result sequence, normal exit and parser completion. Separate fresh profile/CLI process and audit-directory delta avoid borrowing a first sealed handshake. Unexpected tool names or extra frames fail. Guest fake HTTP server is stopped before control returns. Source reads no raw user prompt or real provider payload.
+
+## Direct CLI versus product launcher: exact proof scope
+
+This package executes `/usr/local/bin/hermes chat …` and explicitly records productLauncherExecuted=false. It verifies run-agent.py/configure.py hashes but does not execute their profile-identity/runtime-env load, executable selection or signal forwarding. It also stages a managed-equivalent diagnostic profile rather than calling the compiled product generator/guard. Consequently a successful future result can establish **full pinned Hermes CLI filter→catalog→callback→structured-stdout behavior under this explicit keyless profile**, not end-to-end product launcher execution or app acceptance.
+
+This is useful and justified: it exercises the startup filter that direct-registerv6 bypassed. It can supply the native-CLI portion of F2, provided an independent bridge review binds actual returned hermesArgv/MCP profile to the tested inputs and explicitly proves remaining launcher-equivalent environment semantics. Do not mark the entire product F2 automatically closed solely because qualificationOracle says true. Either retain this bounded partial scope and perform the source-equivalence/unchanged-launcher bridge with actual evidence, or revise the keyless harness to exercise the real launcher with synthetic FM config while retaining exact limits and independent review. No extra paid app task is needed to answer that question.
+
+The actual product argv flags/selector match the intended old/new controls by source reading, but product HERMES_EPHEMERAL_SYSTEM_PROMPT and wrapper profile/env behavior are not exercised. That difference must remain in the receipt and final review. Real FM/model/provider choice, app admission/ledger, report artifacts, UI and live N2 remain separate regardless.
+
+## Offline tests and release gates
+
+Inspected fake-model decision/nonstream/stream tests, profile/env negatives, stdout parser poisoning/oversize/UTF8 tests, binding/cleanup oracle tests, late-create callback test and static driver contract. They test useful local properties and frozen receipt reports PASS, but no real listener/full CLI/SDK resource was executed by those tests or this reviewer. Driver lifetime semantics are not covered (KCLI-1). Header/body transport enforcement and native CLI request schema remain future actual-run observations, not established by invoking only FakeModel.decide.
+
+Before execution: fix KCLI-1 and freeze new hashes/causal test evidence, retain GO=false until origin review, set private root mode, bind an actually running external watchdog and preserve explicit direct-CLI scope. Root may then separately enable only this one keyless diagnostic if all exact-byte guards pass. No paid app admission, provider pair or user-ceiling increment is authorized. If any control/source/cleanup outcome is unknown, stop with inconclusive evidence; no automatic resource replacement. Existing3N1 and Codex/OpenCodeN2 remain unchanged.
