@@ -1,0 +1,388 @@
+{
+  "status": "FAIL_CONTROL_INCONCLUSIVE",
+  "selector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "sourceCommit": "7a5687be412f64070dbfe68889ed82a5e9dd7915",
+  "imageDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "sandboxCreatesAttempted": 1,
+  "appAdmissions": 0,
+  "realFmTinyFishProviderCalls": 0,
+  "controls": [
+    {
+      "control": "new",
+      "accepted": true,
+      "observationStage": "accepted",
+      "violationNames": [],
+      "shapeFailures": [],
+      "audit": {
+        "state": "complete",
+        "sourceBytes": 989,
+        "sourceSha256": "e9bcfe84361ce3b2e1fde35e58a108b79eb38699e013623d6e8eedf32afbe03a",
+        "bareListedNames": [
+          "fetch_content",
+          "search"
+        ],
+        "initializeAndListActuallyObserved": true
+      },
+      "guest": {
+        "status": "CONTROL_PROCESS_OBSERVED",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputOverflow": false,
+        "fakeServerStopped": true,
+        "realProviderKeyPresentInChild": false,
+        "productLauncherExecuted": false
+      },
+      "fakeModel": {
+        "control": "new",
+        "requestCount": 6,
+        "titleCalls": 1,
+        "metadataProbeCount": 1,
+        "toolSearchCalls": 1,
+        "describeCalls": 1,
+        "searchCalls": 1,
+        "fetchCalls": 1,
+        "managedCatalogVisible": true,
+        "stage": "done",
+        "failureCode": null,
+        "totalHttpCount": 12,
+        "httpJournalOverflow": false,
+        "httpJournal": [
+          {
+            "ordinal": 1,
+            "method": "GET",
+            "pathClass": "lmstudio_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 2,
+            "method": "GET",
+            "pathClass": "ollama_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 3,
+            "method": "GET",
+            "pathClass": "llamacpp_v1_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 4,
+            "method": "GET",
+            "pathClass": "llamacpp_legacy_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 5,
+            "method": "GET",
+            "pathClass": "vllm_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 6,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "catalog",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 7,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "catalog",
+            "stageAfter": "describe_result",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 8,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "describe_result",
+            "stageAfter": "search_result",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 9,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "search_result",
+            "stageAfter": "fetch_result",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 10,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "fetch_result",
+            "stageAfter": "done",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 11,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "done",
+            "stageAfter": "done",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_title_aux",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "missing",
+              "reasoningEffortMode": "none",
+              "titleAuxSignatureMatched": true,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 12,
+            "method": "GET",
+            "pathClass": "v1_models_probe",
+            "queryPresent": false,
+            "stageBefore": "done",
+            "stageAfter": "done",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_metadata_probe",
+            "bodyShape": null
+          }
+        ],
+        "laterFailureCodes": []
+      },
+      "stdout": {
+        "stdoutBytes": 3166,
+        "stderrBytes": 36,
+        "stdoutRecordCount": 11,
+        "stdoutNonJsonCount": 0,
+        "knownOldUnknownToolsetWarningCount": 0,
+        "unknownNonJsonCount": 0,
+        "parserInvalidCount": 0,
+        "parserAgentErrorCount": 0,
+        "terminalCompleteCount": 1,
+        "stderrLineCount": 1,
+        "parserTerminal": "completed",
+        "nativeToolUseNames": [
+          "tool_search",
+          "tool_describe",
+          "mcp__manus_web__search",
+          "mcp__manus_web__fetch_content"
+        ],
+        "nativeToolResultNames": [
+          "tool_search",
+          "tool_describe",
+          "mcp__manus_web__search",
+          "mcp__manus_web__fetch_content"
+        ],
+        "foreignNativeToolNameCount": 0
+      },
+      "relay": {
+        "searchFrames": 1,
+        "fetchFrames": 1,
+        "foreignFrames": 0,
+        "revoked": false
+      }
+    },
+    {
+      "control": "old",
+      "accepted": false,
+      "observationStage": "pre_guest",
+      "violationNames": [
+        "observation_failed"
+      ],
+      "shapeFailures": [],
+      "audit": {
+        "state": "not_observed"
+      },
+      "guest": null,
+      "fakeModel": null,
+      "stdout": null,
+      "relay": null,
+      "failureCode": "OtherObservedFailure"
+    }
+  ],
+  "phases": [
+    {
+      "name": "create-one-qualified-existing-sandbox",
+      "at": "2026-10-18T11:14:06.256Z"
+    },
+    {
+      "name": "stage-owned-keyless-diagnostic-scripts",
+      "at": "2026-10-18T11:14:06.474Z"
+    },
+    {
+      "name": "verify-selected-installed-source-and-cli",
+      "at": "2026-10-18T11:14:06.681Z"
+    },
+    {
+      "name": "canonical-owned-workspace-preflight",
+      "at": "2026-10-18T11:14:08.564Z"
+    },
+    {
+      "name": "start-new-maintained-relay",
+      "at": "2026-10-18T11:14:08.787Z"
+    },
+    {
+      "name": "run-new-full-hermes-cli",
+      "at": "2026-10-18T11:14:09.899Z"
+    },
+    {
+      "name": "start-old-maintained-relay",
+      "at": "2026-10-18T11:14:23.454Z"
+    }
+  ],
+  "hostDeadlineMs": 180000,
+  "createWaitMaxMs": 30000,
+  "guestTtlMs": 120000,
+  "rawStdoutStderrPersisted": false,
+  "startedAt": "2026-10-18T11:14:06.256Z",
+  "createOutcome": "known",
+  "sandboxId": "ikd0m7mhtj66vwk2plwop",
+  "installedSourceVerified": true,
+  "cli": {
+    "resolvedPathClass": "opt-hermes-installed",
+    "sha256": "7fa0602a9f388de08b3ad951af02b7d113b3716fdfc77b63d00373a32d947ca9",
+    "versionCanonical": "Hermes Agent vunknown (2026.9.24)"
+  },
+  "workspacePreflightReturned": true,
+  "errorClass": "OtherKeylessDiagnosticError",
+  "sdkKillReturned": true,
+  "deleteStatus": 404,
+  "getStatus": 404,
+  "cleanupConfirmed": true,
+  "finishedAt": "2026-10-18T11:14:23.983Z"
+}
