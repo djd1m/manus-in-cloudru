@@ -1,0 +1,17 @@
+# Plan review: stopped-container public software extraction
+
+2026-10-18, independent Astra. **PLAN-GO for preparing this route; NO execution GO.** Root reports the exact accepted immutable image is already cached on the existing build VM, size2,603,638,901bytes. This reviewer performed no remote, Docker, E2B, DB or provider action. dz recall consulted.
+
+One stopped-container extraction is preferable to transferring/parsing the entire image or creating another E2B sandbox: it avoids guest execution and uses Docker's merged filesystem to resolve layer/whiteout semantics. It still creates Docker metadata/filesystem state and therefore requires a frozen independently reviewed ownership/cleanup package.
+
+Required gates:
+
+1. Exact cached immutable image ID only. No pull/build/start/exec/tag/template/VM changes. Read only necessary image ID/size/declared-volume metadata; never print environment/config/credentials. Reject declared volumes unless their automatic creation and cleanup are explicitly reviewed.
+2. At most one create, unique fixed owned name and fresh ownership label, no network/restart and read-only root filesystem. Persist attempted state before create and returned ID immediately. Verify actual container image ID, label and Running=false before copying; the config's textual image reference alone is insufficient.
+3. Copy only /usr/local/bin/hermes link metadata, resolved /opt/hermes/.venv/bin/hermes public console script, its shebang interpreter and pinned /opt/e2b-agent/run-agent.py. Stream docker-cp tar into a bounded reader; do not extract arbitrary archive members/symlinks onto the host. Reject path traversal, unexpected entry types/counts and oversized files.
+4. Resolve symlinks explicitly inside the container filesystem, with finite depth and exact path validation. Treat each relative target against its containing guest directory, not the workstation path. Do not blindly follow archive links or claim that an unresolved symlink's hash identifies interpreter bytes. Docker's merged filesystem avoids implementing OCI whiteouts; unexpected copy/link semantics must stop rather than broaden the file scope.
+5. Retain only public file/link identity, size/mode/owner and SHA. Existing console-script7fa0602a… and wrapper e86cdb82… must match prior evidence. The new interpreter hash requires independent review and binding before paid-package use. No application/provider secrets, arbitrary rootfs content or raw daemon diagnostics belong in receipts.
+6. Remove only the recorded stopped container after ownership/image checks, then independently confirm absence. Do not remove unrelated containers/volumes or kill an unexpectedly running container under this plan. Unknown create outcome is reconciled using the unique name/label; no replacement create. Any unexpected running state, ownership drift or uncertain removal is UNKNOWN and stops further work.
+7. Bound total host/SSH time, each command/read, copied public bytes and cleanup reserve. Strict existing SSH host identity and private credentials remain in force. Freeze exact scripts, command allowlist, package/binding and negative tests before independent execution review; default GO=false.
+
+This creates no E2B/app/personal/preparation task, invokes no Hermes CLI/model/provider and changes no product or accepted evidence. It is not permission to execute docker create/cp/rm now. Only this note was written.
