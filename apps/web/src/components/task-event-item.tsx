@@ -64,6 +64,7 @@ function formatEventMessage(event: TaskEvent): string {
 
 function sourceLinks(event: TaskEvent): string[] {
   if (event.type !== 'tool_result') return [];
+  const maxResultBytes = 65_536;
   const output = event.data.output;
   const urls = new Set<string>();
   const add = (candidate: unknown) => {
@@ -80,6 +81,11 @@ function sourceLinks(event: TaskEvent): string[] {
     if (typeof row.text === 'string' && row.text.startsWith('{')) {
       try { inspect(JSON.parse(row.text), depth + 1); } catch { /* Ordinary tool text. */ }
     }
+    if (typeof row.result === 'string') {
+      if (row.result.length <= maxResultBytes && new TextEncoder().encode(row.result).length <= maxResultBytes) {
+        try { inspect(JSON.parse(row.result), depth + 1); } catch { /* Ordinary tool result. */ }
+      }
+    } else if (row.result) inspect(row.result, depth + 1);
     if (row.results) inspect(row.results, depth + 1);
     if (row.content) inspect(row.content, depth + 1);
   };

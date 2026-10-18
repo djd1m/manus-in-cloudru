@@ -5,6 +5,14 @@ import { newCodexStreamState, parseCodexStreamJson } from '../../../../packages/
 import { newOpenCodeStreamState, parseOpenCodeStreamJson } from '../../../../packages/sandbox/src/opencode-event-parser';
 import { newHermesStreamState, parseHermesStreamJson } from '../../../../packages/sandbox/src/hermes-event-parser';
 
+const ianaUrl = 'https://www.iana.org/help/example-domains';
+const anchors = (html: string) => html.match(/<a\b[^>]*>/g) ?? [];
+const sourceAnchors = (output: unknown, sources?: string[]) => {
+  const html = renderToStaticMarkup(<TaskEventItem event={{ type: 'tool_result', timestamp: Date.now(),
+    data: { output: typeof output === 'string' ? output : JSON.stringify(output), sources } }} />);
+  return anchors(html);
+};
+
 describe('web source rendering', () => {
   it('renders links and honest native IDs from actual Codex OpenCode and Hermes parser results', () => {
     const url = 'https://example.org/native-source';
@@ -42,5 +50,69 @@ describe('web source rendering', () => {
         sources: ['https://example.org/fetch-only'] } }} />);
     expect(html).toContain('Источники:');
     expect(html).toContain('href="https://example.org/fetch-only"');
+  });
+
+  it('renders one safe anchor from the nested Hermes managed fetch result', () => {
+    const output = JSON.stringify({ result: JSON.stringify({ results: [{ url: ianaUrl, final_url: ianaUrl }] }) });
+    expect(sourceAnchors(output)).toEqual([
+      `<a href="${ianaUrl}" target="_blank" rel="noopener noreferrer" class="block break-all underline">`,
+    ]);
+
+    const hermes = parseHermesStreamJson(JSON.stringify({ type: 'tool_result', name: 'mcp-manus_web-fetch',
+      tool_call_id: 'hermes-managed-fetch-7', output }), newHermesStreamState())[0]!;
+    expect(hermes.data.output).toBe(output);
+    expect(anchors(renderToStaticMarkup(<TaskEventItem event={hermes} />))).toEqual([
+      `<a href="${ianaUrl}" target="_blank" rel="noopener noreferrer" class="block break-all underline">`,
+    ]);
+  });
+
+  it('accepts direct results and structured object or array results', () => {
+    for (const output of [
+      { results: [{ url: ianaUrl }] },
+      { result: { results: [{ final_url: ianaUrl }] } },
+      { result: [{ url: ianaUrl }] },
+    ]) {
+      expect(sourceAnchors(output)).toHaveLength(1);
+      expect(sourceAnchors(output)[0]).toContain(`href="${ianaUrl}"`);
+    }
+  });
+
+  it('ignores malformed result JSON and URLs in ordinary prose', () => {
+    expect(sourceAnchors({ result: '{invalid' })).toEqual([]);
+    expect(sourceAnchors({ result: `Fetched ${ianaUrl}` })).toEqual([]);
+    expect(sourceAnchors(`Fetched ${ianaUrl}`)).toEqual([]);
+  });
+
+  it('rejects unsafe and oversized metadata URLs', () => {
+    const multibyte = `https://example.org/${'é'.repeat(1014)}`;
+    const oversized = `https://example.org/${'é'.repeat(1015)}`;
+    expect(new TextEncoder().encode(multibyte).length).toBeLessThanOrEqual(2048);
+    expect(new TextEncoder().encode(oversized).length).toBeGreaterThan(2048);
+    const anchors = sourceAnchors({ results: [
+      { url: 'http://example.org' }, { url: 'javascript:alert(1)' },
+      { url: 'data:text/plain,hello' }, { url: '//example.org/path' },
+      { url: multibyte }, { url: oversized },
+    ] });
+    expect(anchors).toHaveLength(1);
+    expect(anchors[0]).toContain(`href="${new URL(multibyte).toString()}"`);
+  });
+
+  it('caps distinct links at ten and deduplicates normalized metadata', () => {
+    const anchors = sourceAnchors({ results: Array.from({ length: 12 }, (_, index) =>
+      ({ url: `https://example.org/${index}` })) }, ['https://EXAMPLE.org:443/0']);
+    expect(anchors).toHaveLength(10);
+    expect(anchors.filter((anchor) => anchor.includes('href="https://example.org/0"'))).toHaveLength(1);
+    expect(anchors.some((anchor) => anchor.includes('href="https://example.org/10"'))).toBe(false);
+  });
+
+  it('allows metadata at depth six and rejects deeper repeated result wrappers', () => {
+    const wrap = (count: number) => Array.from({ length: count }).reduce<unknown>(
+      (value) => ({ result: JSON.stringify(value) }), { url: ianaUrl });
+    expect(sourceAnchors(wrap(6))).toHaveLength(1);
+    expect(sourceAnchors(wrap(7))).toEqual([]);
+  });
+
+  it('skips result strings above the parse-size bound', () => {
+    expect(sourceAnchors({ result: JSON.stringify({ url: ianaUrl, padding: 'x'.repeat(70_000) }) })).toEqual([]);
   });
 });
