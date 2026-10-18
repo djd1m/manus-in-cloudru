@@ -1,0 +1,11 @@
+# Independent exact full21 r2 read-only execution binding
+
+2026-10-18. **GO for one bounded read-only full21 archival capture using the exact draft below, subject to its unchanged fresh preflight.** No live operation by reviewer. Source GO is recorded separately in HERMES-FULL21-ARCHIVAL-R2-SOURCE-REVIEW.md.
+
+Draft `/tmp/manus-s5b-hermes-full21-r2-readonly-binding-draft-20261018.json` SHA **ba1fe6ba4cc90f72c1359842dc5242e25ca72ffcec2c2b61068263675a684e61** independently reproduced. Closed base SHA2858d31857aeb398c94762340dba6e8dd90d520b33abc81d298ff3cd14f3dea4 and source manifest SHA184d2fb7679d95b30aa7d216941d8a774733731de05d9283ef717daad903e351 match reviewed bytes.
+
+Exactly three fields change: go=true, sourceReviewGo=true, reviewedSourceHashes populated. No keys removed. Its exact ten hash entries match the source manifest: capture, collector, safe-projection, full21-eval, db-target, readonly-io, dependency-tree, qa-build-tree, source-binding and qa-cache-conservation. DB-write/service-start/task-POST/E2B-create/provider authorization counters all remain0. All baseline/failure/source/config/DB-target/SID/cache bindings are unchanged.
+
+Root may preserve the closed binding, install only this draft's exact bytes, recheck source hashes and absent safe-projection.json/archive-manifest.json/capture-receipt.json, and invoke the existing capture once with S5B_HERMES_FULL21_ARCHIVE_GO=1. The reviewed program then must pass its source/dependency/original-build/cache/config checks, QA-off/main-health checks, two READ ONLY QA/main observation rounds and27exact historical SID404 checks. On success planned scope is four read-only transactions and29GETs, zero mutations/services/tasks/providers; actual counters/status must be reviewed afterward. A failed/partial/unknown result is not baseline acceptance and does not authorize an automatic repeat or output overwrite.
+
+This GO permits only observing21/5/6 spend3/3 and preserving the known failed task alongside immutable full20 evidence. Cache-content identity, hidden DB payload continuity, zero historical r6 create requests, actual API readiness and any new paid/replacement task remain outside this decision. Separate actual-result review is required before using the new archive.
