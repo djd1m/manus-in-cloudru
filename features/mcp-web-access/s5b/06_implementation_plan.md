@@ -123,7 +123,7 @@ K1 real source census found no new-name collision (installed dz scanner returned
 ## 2026-10-17 TASK-8/9 acceptance amendment
  after actual Codex error-only task
 
-The historical TASK-8 invalid-port-then-paid **same-task per-runtime** sequence above is superseded for the bounded retained QA run. Actual Codex called managed `fetch_content` on the invalid public port, received the host error with zero new spend, and finished without the valid search/fetch. Preserve that task as error-path evidence only; do not label it N2 success or retry it as the same attempt.
+The historical TASK-8 invalid-port-then-paid **same-task per-runtime** sequence above is superseded for the bounded retained QA run. Actual Codex emitted managed `fetch_content` on the invalid public port but received native approval-policy-never refusal, with zero new spend and no proven host invocation; it finished without valid search/fetch. Preserve that task as native approval-refusal evidence only, not host URL-rejection or N2 success; do not retry it as the same attempt. See the [dated event correction](CODEX-ERROR-PATH-EVIDENCE-CORRECTION-REVIEW.md).
 
 Run six further user tasks under one separate reviewed package: Codex valid-positive → Codex web-bound cancel → OpenCode valid-positive → OpenCode web-bound cancel → Hermes web-bound cancel → Hermes valid-positive. All cancellations must be admitted while the retained account still has remaining search and fetch allowance; an unexpected cancellation callback/charge stops the sequence. Each valid-positive task must independently satisfy revised N2 in `01_requirements.md`; use a valid-only prompt without intentionally poisoning its first call. Same-task native handshake audit is captured early and operator-copied exactly into an audit artifact while that task executes, with source/copied/UI-downloaded bytes equal. The model alone writes the separate cited research report. Do not require a model-executed long quoted Python audit-copy command or claim that an operator copy was model work.
 
@@ -221,3 +221,15 @@ EXPECTED_CODE_TARGETS:
 
 - packages/sandbox/assets/mcp-protocol-audit.ts
 - packages/sandbox/src/__tests__/mcp-protocol-audit.test.ts
+
+### TASK-16 dated F2 pre-admission checkpoint — 2026-10-18
+
+- [x] Independently reviewed [attempt5 RED + attempt6 GREEN cross-run composite](HERMES-COMPOSITE-VERIFIER-REVIEW.md), with immutable receipts/package pins and differential main-turn/title fixture invariance. Historical overall FAILs, `sameSandbox=false` and `sameSandboxPairedPass=false` remain unchanged.
+- [x] Independently reviewed [offline/source product-wrapper bridge](HERMES-WRAPPER-BRIDGE-INDEPENDENT-REVIEW.md) for argv/profile/env/PATH/stdout/refusals. `productLauncherExecuted=false`; local signal exit semantics are INCONCLUSIVE.
+- [x] Adopted only the [F2 pre-admission composed prerequisite](HERMES-PREPAID-F2-CONTRACT-ADOPTION-DECISION.md). It permits consideration of a separately reviewed one-task package, not its execution.
+- [ ] Bind and independently review actual same-task guest product-wrapper witness, final one-task package and audit deadline integration; freshly verify20/5/6/spend3/3, caps4/4, source/build/asset/readiness/old404, then separately approve owned startup and admission.
+- [ ] One valid-only Hermes N2, at most one POST without retry; success-only21tasks/5checks/8receipts/spend4/4, cumulative user14. Require exact task-local audit, managed search/fetch, model-authored cited report, authenticated UI downloads, terminal success and owned404. Then independent fleet/docs/release gates remain.
+
+### 2026-10-18 TASK-8/9 S5B-ERR evidence correction
+
+The [sanitized read-only event projection](CODEX-ERROR-PATH-EVIDENCE-CORRECTION-REVIEW.md) identifies the old Codex invalid-port call's result as native approval-policy-never refusal, not host `invalid_arguments`. Preserve that failed task and zero ledger delta; do not count it as live host URL rejection or N2. Local host-validation and Hermes keyless fake-host scopes remain separate; live Codex/OpenCode host error and error recovery are open. No new task or allowance is allocated to correct this evidence classification.

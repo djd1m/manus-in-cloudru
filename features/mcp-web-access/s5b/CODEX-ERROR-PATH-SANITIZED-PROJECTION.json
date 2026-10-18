@@ -1,0 +1,58 @@
+{
+  "status": "ACTUAL_CODEX_NATIVE_APPROVAL_REFUSAL_NOT_HOST_INVALID_ARGUMENTS",
+  "observedAt": "2026-10-18T11:33:24.753Z",
+  "method": "Prisma SELECTs in SET TRANSACTION READ ONLY; bounded in-memory projection",
+  "task": {
+    "id": "a8786b8d-b6a1-40ed-8d71-f005b2cb43d9",
+    "status": "completed",
+    "purpose": "user"
+  },
+  "immutableAdmissionReceiptSha256": "e01db9d2a0ad575d0a8be23b33709f5d4bd5dfc513df161323495d1f9ca10b85",
+  "nativeCall": {
+    "eventId": "9746c296-1a62-4fd1-88a7-a3434b20b114",
+    "sequence": 2,
+    "type": "tool_call",
+    "tool": "mcp__manus_web__fetch_content",
+    "exactPublicPortFixtureMatched": true
+  },
+  "nativeResult": {
+    "eventId": "791a15a5-16f5-4543-ac0b-2bbfbdaaeb62",
+    "sequence": 3,
+    "type": "tool_result",
+    "nativeCallIdCorrelation": true,
+    "fixedMessageExactMatch": true,
+    "safeErrorClass": "native_approval_policy_never",
+    "hostInvalidArgumentsObserved": false
+  },
+  "taskAccounting": {
+    "receiptCount": 0,
+    "searchUnits": 0,
+    "fetchUnits": 0,
+    "reservationEvidence": false,
+    "providerDispatchProven": false
+  },
+  "historicalAccount": {
+    "before": {
+      "search": 1,
+      "fetch": 1
+    },
+    "after": {
+      "search": 1,
+      "fetch": 1
+    },
+    "receiptCountBefore": 2,
+    "receiptCountAfter": 2
+  },
+  "boundedHistoricalScan": {
+    "taskCount": 20,
+    "toolEventCount": 54,
+    "limit": 1000,
+    "outputInvalidArgumentsMatches": 0
+  },
+  "claims": {
+    "actualNativeRefusal": true,
+    "actualHostUrlValidation": false,
+    "allRuntimeLiveErrors": false
+  },
+  "rawPromptKeySessionCiphertextProviderPayloadStored": false
+}
