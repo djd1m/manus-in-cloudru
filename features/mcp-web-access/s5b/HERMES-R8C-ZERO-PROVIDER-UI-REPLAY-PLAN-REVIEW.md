@@ -1,0 +1,33 @@
+# Independent zero-provider UI replay plan review
+
+2026-10-18. **GO for preparation only. No startup, browser replay or release execution GO.** Plan-only local source inspection; no DB/provider/service/task operation. dz recall consulted. Purpose is diagnosing the completed R8C task's post-completion UI path, not rerunning its model or repairing its missing live witness.
+
+## Scope and minimal baseline
+
+Bind immutable R8C task9975d964-4777-4856-b5ca-ff8844cc2869 and receipt4ca72f1d569e028fcda4b3bec1881fae3b30aa6b55e2a3b6e6c860ff98352452, completed/cleanup confirmed;22tasks/5checks/8completed receipts/spend4/4, user15, no open work. Preserve full21 archive and R8C failed acceptance. Report1371bytes/SHA89c66eac… and operator audit989bytes/SHAe9bcfe84… are already independently observed persisted artifacts.
+
+A separate general-purpose full22 archive is not necessary merely to prepare this one diagnostic replay. Minimal execution design: obtain two stable READ ONLY safe full22 pre-observations; validate them with the existing full21-plus-exact-R8C-delta conservation rule and independently pin the owned task, two receipts,26event metadata rows and two artifact hashes. Save a private, versioned replay reference and its exact source/review provenance. Compare that same current22-task projection after startup and after replay/shutdown. Do not feed22tasks into the old exact-full21 startup gate, reset spend or call this replay reference a released/general archive without separate acceptance. Reusable future operations may justify a distinct reviewed full22 archive later.
+
+## Startup and access controls
+
+Prepare separate GO-false startup-only and replay-only operational artifacts, with exact candidate7a/source/dist/dependencies, accepted QA build plus explicitly classified current runtime cache, current22-task reference and new output paths. No old r8 PID/receipt reuse: QA is stopped. Main release/config/ports4210/3210 remain outside the operation. Before spawn verify zero active task/check/preparation/reconciliation/open receipts, confirmed owned cleanup and unchanged intended policy. Startup reconciliation/policy sync is mutating-capable; it must be source-reviewed for no eligible work and pass exact protected pre/post equality. Abort on unexpected state instead of cleaning or normalizing it.
+
+For a strong zero-provider claim, the reviewed operational runtime should additionally deny model/provider/E2B egress, including loopback4300 and configured proxies, while permitting only exact required QA DB and QA API/UI transport. Use per-process scoped controls rather than a machine-wide firewall that affects main. Cover alternate HTTP/TLS/SDK transport paths in offline rejection tests; a browser route block alone cannot constrain server egress. Do not change product code or import new keys. Any inability to enforce or substantiate the zero-call boundary blocks execution, not merely acceptance afterward.
+
+Fresh owned PID/start-time/PGID/listener/cwd and bounded health proofs are mandatory. Existing owner session must be valid and not require refresh/recreation; preserve auth/session state explicitly. Use the real authenticated API/UI, not mocked task data. Do not call runtime-settings, validation, cleanup/retry/interrupt/message/task-create endpoints. Server source confirms task detail and artifact routes read retained DB data and check owner/purpose; stream replays retained events and closes on completed state rather than launching execution. Review these exact routes and auth behavior in the executable package.
+
+## Bounded Playwright diagnostic
+
+Allowlist only necessary same-origin static/navigation/owner-task-detail/artifact/auth GETs and the single owned task stream; block every mutation request and every unrelated destination. Do not navigate task creation or click retry/interrupt. External source-link test should first check displayed anchor/exact href and intercept its popup navigation intent without fetching external content. This proves link wiring only, not remote page availability; an actual public-source GET would be a distinct declared scope, never an FM/TinyFish/E2B call.
+
+Persist a sanitized START/PASS/FAIL marker and monotonic deadline around each original locator stage: owner/auth, task detail response/render, example.com text, exact returned-source anchor, href/popup intent, report download and audit download. Keep the original locators first so reproduction is attributable; record any later locator experiment separately. Use bounded distinct per-stage timeouts and one total replay deadline. On failure retain stage name, sanitized error class, status/count/visibility booleans and route category only. Do not persist cookies, request headers, raw response/DOM/task prompt, unrestricted Playwright traces/HAR or raw logs; screenshots require redaction before any shared evidence.
+
+Hash downloaded report/audit privately and compare exact expected stored bytes, then delete temporary downloads. Report claims must distinguish DB artifact equality from authenticated UI-download equality. A failed source-link stage should not hide independent artifact checks: the diagnostic plan may attempt separately declared read-only subchecks, each reported independently, without converting failure into overall PASS. No new tasks or sandbox inspection are permitted.
+
+Finally close browser/context, stop only newly owned QA groups with identity validation/bounded exit checks, verify listeners absent and final protected22-task/main state unchanged. UNKNOWN cleanup stops; no automatic relaunch. No new E2B GET is needed to rediscover the already destroyed owned sandbox merely for this replay.
+
+## Acceptance and release policy
+
+A successful replay is supplemental **post-completion UI evidence at a new time**. It can identify a reproducing UI timeout or confirm stored source/report/audit access. It cannot prove which exact original locator failed without original trace evidence, cannot become original in-task UI acceptance, and cannot recover wrapper→CLI/interpreter witness from the deleted sandbox. R8C N2 NO-GO remains even if replay is green.
+
+Current4/4provider allowance and user15 attempt scope are exhausted: stop full Hermes N2 live execution under this contract. Full S5b release remains blocked while its mandatory Hermes N2 witness/acceptance is unmet. A conditional partial release would be a separate product-scope decision with explicit excluded capabilities/feature flags, revised OpenSpec and risk/compatibility/testing evidence; these facts do not authorize one. Continue diagnostic preparation and release-package preparation only, leaving existing main and acceptance claims unchanged.

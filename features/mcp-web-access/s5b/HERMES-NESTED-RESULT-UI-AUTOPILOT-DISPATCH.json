@@ -1,0 +1,16 @@
+{
+  "taskId": "b2bd9a57-1dc8-4028-9b83-2805c1217b20",
+  "title": "Fix Hermes nested managed-web source link rendering",
+  "repository": "devplatform/idp/cloudru-manus-mvp",
+  "baseBranch": "orchestrator/122267fe-9206-4975-8182-82f8c1932f56/fix-hermes-managed-mcp-cli-serve",
+  "seedSha": "7a5687be412f64070dbfe68889ed82a5e9dd7915",
+  "requestedModel": "gpt-6-sol",
+  "appliedMode": {
+    "planning": false,
+    "validation": false
+  },
+  "externalPlannerAndReviewer": "gpt-6-astra",
+  "scope": "Render HTTPS source links from nested string result in TaskEventItem and add focused web tests; no provider or runtime change",
+  "status": "admitted; implementation outcome pending",
+  "paidTaskOrProviderCallAuthorizedByDispatch": false
+}
