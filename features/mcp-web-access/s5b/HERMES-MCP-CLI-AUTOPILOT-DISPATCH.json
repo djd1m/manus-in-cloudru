@@ -7,12 +7,12 @@
   "seedSha": "1f4b317f8ca80963db8597892030cc6217d0b289",
   "productAncestorSha": "ab53de3e30dc93a43d040b782fe165da609e2e7c",
   "requestedModel": "gpt-6-sol",
-  "reportedModelAtAdmission": null,
+  "reportedModelAtAdmission": "gpt-6-sol",
   "appliedMode": {
     "planning": false,
     "validation": false
   },
   "externalPlannerAndIndependentReviewer": "gpt-6-astra",
-  "status": "admitted; implementation/result not yet reviewed",
+  "status": "retry delivered MR !14 head 7a5687be412f64070dbfe68889ed82a5e9dd7915; independent source GO, full CLI pending",
   "paidE2bOrProviderTaskAuthorizedByDispatch": false
 }

@@ -3,7 +3,7 @@
 - [x] Corporate Autopilot source for managed profiles, guards, relay, UI, exact server-side first-handshake audit and the narrow Codex approval repair.
 - [x] Independent source review and local type/API/sandbox/web/DB/Playwright gates on candidate `ab53de3`.
 - [x] Keyless Hermes client and audit/artifact byte-copy qualification, plus real personal checks for Codex/OpenCode/Hermes; earlier failed checks remain in QA history.
-- [ ] Three valid-only native E2B tasks, one per runtime: actual search+fetch, model-authored cited report, UI download, same-task audit, terminal success and sandbox404. Codex and OpenCode passed; Hermes remains.
+- [ ] Three valid-only native E2B tasks, one per runtime: actual search+fetch, model-authored cited report, UI download, same-task audit, terminal success and sandbox404. Codex and OpenCode passed on ab53; Hermes remains after MR !14 full-CLI keyless qualification.
 - [ ] Native web-bound UI cancellation proof for each runtime while provider allowance remains. Codex/OpenCode/Hermes operational driver passed; independent fleet review remains.
 - [ ] Final independent fleet review, source/docs/acceptance drift check and evidence record.
 - [ ] Publish reviewed source and activate the versioned main release with rollback/readback evidence.
