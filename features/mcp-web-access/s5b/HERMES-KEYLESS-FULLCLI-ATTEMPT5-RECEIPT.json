@@ -1,0 +1,275 @@
+{
+  "status": "FAIL_CONTROL_INCONCLUSIVE",
+  "selector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "sourceCommit": "7a5687be412f64070dbfe68889ed82a5e9dd7915",
+  "imageDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "sandboxCreatesAttempted": 1,
+  "appAdmissions": 0,
+  "realFmTinyFishProviderCalls": 0,
+  "controls": [
+    {
+      "control": "old",
+      "accepted": false,
+      "observationStage": "common_guard",
+      "violationNames": [
+        "fixture_request_rejected"
+      ],
+      "shapeFailures": [],
+      "audit": {
+        "state": "not_observed"
+      },
+      "guest": {
+        "status": "CONTROL_PROCESS_OBSERVED",
+        "exitCode": 0,
+        "timedOut": false,
+        "outputOverflow": false,
+        "fakeServerStopped": true,
+        "realProviderKeyPresentInChild": false,
+        "productLauncherExecuted": false
+      },
+      "fakeModel": {
+        "control": "old",
+        "requestCount": 3,
+        "titleCalls": 1,
+        "toolSearchCalls": 1,
+        "describeCalls": 0,
+        "searchCalls": 0,
+        "fetchCalls": 0,
+        "managedCatalogVisible": false,
+        "stage": "done",
+        "failureCode": "UnexpectedEndpoint",
+        "totalHttpCount": 9,
+        "httpJournalOverflow": false,
+        "httpJournal": [
+          {
+            "ordinal": 1,
+            "method": "GET",
+            "pathClass": "lmstudio_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 2,
+            "method": "GET",
+            "pathClass": "ollama_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 3,
+            "method": "GET",
+            "pathClass": "llamacpp_v1_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 4,
+            "method": "GET",
+            "pathClass": "llamacpp_legacy_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 5,
+            "method": "GET",
+            "pathClass": "vllm_probe",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "first",
+            "decisionEntered": false,
+            "rejectionCode": null,
+            "disposition": "negative_capability_probe",
+            "bodyShape": null
+          },
+          {
+            "ordinal": 6,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "first",
+            "stageAfter": "catalog",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 7,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "catalog",
+            "stageAfter": "done",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_chat",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "true",
+              "reasoningEffortMode": "medium",
+              "titleAuxSignatureMatched": false,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 8,
+            "method": "POST",
+            "pathClass": "chat_completions",
+            "queryPresent": false,
+            "stageBefore": "done",
+            "stageAfter": "done",
+            "decisionEntered": true,
+            "rejectionCode": null,
+            "disposition": "accepted_title_aux",
+            "bodyShape": {
+              "bodyObject": true,
+              "modelMatchesExpected": true,
+              "messagesShapeValid": true,
+              "toolsShapeValid": true,
+              "streamMode": "missing",
+              "reasoningEffortMode": "none",
+              "titleAuxSignatureMatched": true,
+              "unknownBodyKeyCount": 0,
+              "unknownBodyKeyOverflow": false,
+              "unknownOtherCount": 0,
+              "reasoningFamilyPresent": false,
+              "thinkingFamilyPresent": false,
+              "routingFamilyPresent": false,
+              "nestedExtraBodyPresent": false
+            }
+          },
+          {
+            "ordinal": 9,
+            "method": "GET",
+            "pathClass": "models",
+            "queryPresent": false,
+            "stageBefore": "done",
+            "stageAfter": "done",
+            "decisionEntered": false,
+            "rejectionCode": "UnexpectedEndpoint",
+            "disposition": "rejected",
+            "bodyShape": null
+          }
+        ],
+        "laterFailureCodes": []
+      },
+      "stdout": {
+        "stdoutBytes": 1642,
+        "stderrBytes": 36,
+        "stdoutRecordCount": 6,
+        "stdoutNonJsonCount": 1,
+        "knownOldUnknownToolsetWarningCount": 1,
+        "unknownNonJsonCount": 0,
+        "parserInvalidCount": 1,
+        "parserAgentErrorCount": 1,
+        "terminalCompleteCount": 0,
+        "stderrLineCount": 1,
+        "parserTerminal": "failed",
+        "nativeToolUseNames": [
+          "tool_search"
+        ],
+        "nativeToolResultNames": [
+          "tool_search"
+        ],
+        "foreignNativeToolNameCount": 0
+      },
+      "relay": {
+        "searchFrames": 0,
+        "fetchFrames": 0,
+        "foreignFrames": 0,
+        "revoked": false
+      },
+      "failureCode": "FakeModelOrGuestControlUnqualified"
+    }
+  ],
+  "phases": [
+    {
+      "name": "create-one-qualified-existing-sandbox",
+      "at": "2026-10-18T11:00:13.875Z"
+    },
+    {
+      "name": "stage-owned-keyless-diagnostic-scripts",
+      "at": "2026-10-18T11:00:14.083Z"
+    },
+    {
+      "name": "verify-selected-installed-source-and-cli",
+      "at": "2026-10-18T11:00:14.316Z"
+    },
+    {
+      "name": "canonical-owned-workspace-preflight",
+      "at": "2026-10-18T11:00:16.273Z"
+    },
+    {
+      "name": "start-old-maintained-relay",
+      "at": "2026-10-18T11:00:16.503Z"
+    },
+    {
+      "name": "run-old-full-hermes-cli",
+      "at": "2026-10-18T11:00:17.697Z"
+    }
+  ],
+  "hostDeadlineMs": 180000,
+  "createWaitMaxMs": 30000,
+  "guestTtlMs": 120000,
+  "rawStdoutStderrPersisted": false,
+  "startedAt": "2026-10-18T11:00:13.874Z",
+  "createOutcome": "known",
+  "sandboxId": "ik781ewdcj6659m2huegt",
+  "installedSourceVerified": true,
+  "cli": {
+    "resolvedPathClass": "opt-hermes-installed",
+    "sha256": "7fa0602a9f388de08b3ad951af02b7d113b3716fdfc77b63d00373a32d947ca9",
+    "versionCanonical": "Hermes Agent vunknown (2026.9.24)"
+  },
+  "workspacePreflightReturned": true,
+  "errorClass": "FakeModelOrGuestControlUnqualified",
+  "sdkKillReturned": true,
+  "deleteStatus": 404,
+  "getStatus": 404,
+  "cleanupConfirmed": true,
+  "finishedAt": "2026-10-18T11:00:28.805Z"
+}
