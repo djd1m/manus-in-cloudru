@@ -11,6 +11,8 @@
   },
   "externalPlannerAndReviewer": "gpt-6-astra",
   "scope": "Render HTTPS source links from nested string result in TaskEventItem and add focused web tests; no provider or runtime change",
-  "status": "admitted; implementation outcome pending",
+  "status": "delivered MR !15 head a907a31a27c2ef9356c10a87689260ec4f9e0d95; independent source/local QE GO, live UI replay pending",
+  "mergeRequest": "https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp/-/merge_requests/15",
+  "ciStatus": "not_configured; pipeline_absent",
   "paidTaskOrProviderCallAuthorizedByDispatch": false
 }

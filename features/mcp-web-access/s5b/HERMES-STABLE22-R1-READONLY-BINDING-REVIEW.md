@@ -1,0 +1,15 @@
+# Independent exact stable22 read-only capture binding
+
+2026-10-18. **GO for one guarded stable22 reference capture with this exact draft. No QA startup/UI replay/paid-task/release GO.** Local file/listener checks only; no DB/network/private-config-content read by reviewer. dz recall consulted.
+
+Draft `/tmp/manus-s5b-hermes-stable22-binding-draft-20261018.json` SHA **43222ef309ae89563ff972da58708c00af3957d97c3e1f1bcc8f8b91c6e0c46c** independently reproduced against closed binding **986ce73e689bf442ab9c5f19b6a438b0ee2fd889e5e45f1da1b1c7a97b2136ae** and source manifest **6add9d2b24c6fd4a52e3f2154d327b4d2b306ebe013788d5db9493b094372162**. Every source-manifest file hash matches current disk.
+
+Exactly three fields change: go/sourceReviewGo=true and reviewedSourceHashes populated with the exact eight required executable entries. No keys removed; accepted full21/R8C/source/config/target/account inputs remain unchanged. Hash mappings for capture, collector, safe-projection, full22-eval, db-target, dependency-tree, port-state and source-preflight match reviewed source. All DB-write/service-start/task/E2B-create/provider authorization counts remain0.
+
+Package directory is owner0700/nonlink; draft/base regular owner0600; source manifest regular0644 inside the private root. QA/main config files are regular nonlink owner0600; contents were not read. lstat confirms safe-projection.json/reference-manifest.json/capture-receipt.json all absent. Fresh local listener checks: QA4234/3234 absent, main4210/3210 listening. Listener presence is not HTTP health; reviewer made no health GET. The executable must still obtain its two bounded exactURL/nonredirect main health200 results before DB capture.
+
+Root may preserve the closed binding, install only exact draft bytes, recheck source/binding/output/no-concurrent-invocation state and invoke capture once with S5B_HERMES_STABLE22_READ_GO=1. Program must pass all input/source/dependency/private-config/DB-target/port/health gates, then collect two equal READ ONLY QA/main projections separated by1500ms. Successful scope is four bounded read-only transactions plus two main health GETs; no E2B control GET, provider request, task, service or DB mutation.
+
+Only the exact expected22/5/8 spend4/4, known R8C delta and unchanged accepted21safe bytes qualify. Unexpected rows/state, source drift, partial output or unknown failure stops without rebase, overwrite or automatic repeat. Preserve sanitized failure evidence and any partial outputs. A successful reference/manifest/receipt needs separate independent actual-result acceptance before reuse.
+
+This binding creates an observed-now safe reference only. It does not establish hidden event/artifact payload continuity, new provider allowance, missing wrapper witness or N2 success. EGRESS-FINDINGS remains unresolved: no process-scoped zero-provider boundary is proven, so QA startup/UI replay remains outside this authorization. Existing4/4/user15 limits and release acceptance blockers are unchanged.
