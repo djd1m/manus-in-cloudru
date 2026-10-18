@@ -1,0 +1,112 @@
+{
+  "status": "FAIL_CONTROL_INCONCLUSIVE",
+  "selector": "fstht3j1ly1ih3tfrg5f:build-af67c813-c950-46d4-b357-40e35bb3bca9",
+  "sourceCommit": "7a5687be412f64070dbfe68889ed82a5e9dd7915",
+  "imageDigest": "127.0.0.1:5005/agents/hermes-mcp-s5b@sha256:08caca224316028322c91a63d4a154ed825f42974d42deba7c3f2221b3f00cdb",
+  "sandboxCreatesAttempted": 1,
+  "appAdmissions": 0,
+  "realFmTinyFishProviderCalls": 0,
+  "controls": [
+    {
+      "control": "old",
+      "accepted": false,
+      "observationStage": "common_guard",
+      "violationNames": [
+        "fixture_request_rejected"
+      ],
+      "shapeFailures": [],
+      "audit": {
+        "state": "not_observed"
+      },
+      "guest": {
+        "status": "CONTROL_PROCESS_OBSERVED",
+        "exitCode": 1,
+        "timedOut": false,
+        "outputOverflow": false,
+        "fakeServerStopped": true,
+        "realProviderKeyPresentInChild": false,
+        "productLauncherExecuted": false
+      },
+      "fakeModel": {
+        "control": "old",
+        "requestCount": 1,
+        "toolSearchCalls": 0,
+        "describeCalls": 0,
+        "searchCalls": 0,
+        "fetchCalls": 0,
+        "managedCatalogVisible": false,
+        "stage": "first",
+        "failureCode": "UnexpectedEndpoint"
+      },
+      "stdout": {
+        "stdoutBytes": 678,
+        "stderrBytes": 36,
+        "stdoutRecordCount": 3,
+        "stdoutNonJsonCount": 1,
+        "knownOldUnknownToolsetWarningCount": 1,
+        "unknownNonJsonCount": 0,
+        "parserInvalidCount": 1,
+        "parserAgentErrorCount": 1,
+        "terminalCompleteCount": 0,
+        "stderrLineCount": 1,
+        "parserTerminal": "failed",
+        "nativeToolUseNames": [],
+        "nativeToolResultNames": [],
+        "foreignNativeToolNameCount": 0
+      },
+      "relay": {
+        "searchFrames": 0,
+        "fetchFrames": 0,
+        "foreignFrames": 0,
+        "revoked": false
+      },
+      "failureCode": "FakeModelOrGuestControlUnqualified"
+    }
+  ],
+  "phases": [
+    {
+      "name": "create-one-qualified-existing-sandbox",
+      "at": "2026-10-18T10:13:55.509Z"
+    },
+    {
+      "name": "stage-owned-keyless-diagnostic-scripts",
+      "at": "2026-10-18T10:13:55.721Z"
+    },
+    {
+      "name": "verify-selected-installed-source-and-cli",
+      "at": "2026-10-18T10:13:55.994Z"
+    },
+    {
+      "name": "canonical-owned-workspace-preflight",
+      "at": "2026-10-18T10:13:57.836Z"
+    },
+    {
+      "name": "start-old-maintained-relay",
+      "at": "2026-10-18T10:13:58.030Z"
+    },
+    {
+      "name": "run-old-full-hermes-cli",
+      "at": "2026-10-18T10:13:59.096Z"
+    }
+  ],
+  "hostDeadlineMs": 180000,
+  "createWaitMaxMs": 30000,
+  "guestTtlMs": 120000,
+  "rawStdoutStderrPersisted": false,
+  "startedAt": "2026-10-18T10:13:55.507Z",
+  "createOutcome": "known",
+  "sandboxId": "ij11ef46ilcno1trkyiy7",
+  "installedSourceVerified": true,
+  "cli": {
+    "resolvedPathClass": "opt-hermes-installed",
+    "sha256": "7fa0602a9f388de08b3ad951af02b7d113b3716fdfc77b63d00373a32d947ca9",
+    "versionCanonical": "Hermes Agent vunknown (2026.9.24)"
+  },
+  "workspacePreflightReturned": true,
+  "errorClass": "FakeModelOrGuestControlUnqualified",
+  "sdkKillReturned": true,
+  "deleteStatus": 404,
+  "getStatus": 404,
+  "cleanupConfirmed": true,
+  "finishedAt": "2026-10-18T10:14:10.119Z"
+}
