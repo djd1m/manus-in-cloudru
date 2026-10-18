@@ -10,7 +10,7 @@ const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Unsafe OpenCode configuration');
   return value as Record<string, unknown>;
 };
-function jsonc(raw: string): Record<string, unknown> {
+export function parseManagedOpenCodeConfig(raw: string): Record<string, unknown> {
   if (Buffer.byteLength(raw) > 65536) throw new Error('OpenCode configuration too large');
   const errors: ParseError[] = [];
   const parsed: unknown = parse(raw, errors, { allowTrailingComma: true, disallowComments: false });
@@ -23,13 +23,15 @@ const managedPermissions = { bash: 'allow', read: 'allow', edit: 'allow',
 
 /** Validates only the supported active native subset before a credentialed command. */
 export function validateOpenCodeProfile(config: string, marker: string, runtimeEnv: string,
-  model: string, activeLayers: string[] = [], profileRoot = root) {
+  model: string, activeLayers: string[] = [], profileRoot = root, endpoint?: string) {
   const context = modelContextLength(model);
   if (context === null) throw new Error('OpenCode model context unavailable');
-  const doc = jsonc(config);
-  if (!same(Object.keys(doc).sort(), ['$schema', 'model', 'permission', 'provider', 'shell'].sort()) ||
+  const doc = parseManagedOpenCodeConfig(config);
+  if (!same(Object.keys(doc).sort(), ['$schema', 'model', 'permission', 'provider', 'shell', ...(endpoint ? ['mcp'] : [])].sort()) ||
     doc.$schema !== 'https://opencode.ai/config.json' || doc.model !== `cloudru_fm/${model}` || doc.shell !== '/bin/bash' ||
-    !same(doc.permission, managedPermissions)) throw new Error('OpenCode managed policy changed');
+    !same(doc.permission, endpoint ? { ...managedPermissions, manus_web_search: 'allow', manus_web_fetch_content: 'allow' } : managedPermissions)) throw new Error('OpenCode managed policy changed');
+  if (endpoint && !same(doc.mcp, { manus_web: { type: 'remote', url: endpoint, enabled: true, oauth: false, timeout: 30000 } }))
+    throw new Error('OpenCode managed web changed');
   const provider = object(doc.provider);
   if (!same(Object.keys(provider), ['cloudru_fm'])) throw new Error('OpenCode provider changed');
   const cloud = object(provider.cloudru_fm);
@@ -43,7 +45,7 @@ export function validateOpenCodeProfile(config: string, marker: string, runtimeE
     OPENCODE_DISABLE_EXTERNAL_SKILLS: '1', OPENCODE_DISABLE_DEFAULT_PLUGINS: '1',
     OPENCODE_DISABLE_MODELS_FETCH: '1' })) throw new Error('OpenCode environment changed');
   for (const layer of activeLayers) {
-    const addition = jsonc(layer);
+    const addition = parseManagedOpenCodeConfig(layer);
     if (Object.keys(addition).some((key) => key !== 'instructions')) throw new Error('Unsupported active OpenCode config');
     if ('instructions' in addition && (!Array.isArray(addition.instructions) || addition.instructions.length > 20 ||
       addition.instructions.some((entry) => typeof entry !== 'string' || !/^\.\/?[A-Za-z0-9_./*-]{1,256}$/.test(entry) || entry.includes('..'))))
@@ -84,7 +86,7 @@ for path in dict.fromkeys(files):
  result.append(base64.b64encode(open(path,'rb').read()).decode())
 print(json.dumps(result))`;
 
-export async function guardOpenCodeProfile(sandbox: E2BSandbox, cwd: string, model: string, deadlineAt: number) {
+export async function guardOpenCodeProfile(sandbox: E2BSandbox, cwd: string, model: string, deadlineAt: number, endpoint?: string) {
   const reads = await Promise.all(['opencode.json', 'profile.json', 'runtime-env.json'].map(async (name) => {
     const path = `${root}/${name}`;
     const check = await withinDeadline(() => sandbox.commands.run(`test -f ${quote(path)} && test ! -L ${quote(path)} && test "$(stat -c %s ${quote(path)})" -le 65536`,
@@ -98,5 +100,5 @@ export async function guardOpenCodeProfile(sandbox: E2BSandbox, cwd: string, mod
   const encoded: unknown = JSON.parse(observed.stdout);
   if (!Array.isArray(encoded) || encoded.some((entry) => typeof entry !== 'string')) throw new Error('Invalid OpenCode config observation');
   validateOpenCodeProfile(reads[0]!, reads[1]!, reads[2]!, model,
-    encoded.map((entry: string) => Buffer.from(entry, 'base64').toString('utf8')));
+    encoded.map((entry: string) => Buffer.from(entry, 'base64').toString('utf8')), root, endpoint);
 }

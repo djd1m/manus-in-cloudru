@@ -3,21 +3,24 @@ import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@manusru/db';
 import { createTaskWebCapability } from '../services/web-capability.js';
 import { reconcileWebRequests, reserveWebRequest } from '../services/web-budget.js';
+import { webSnapshot } from './web-snapshot-fixture.js';
+import { webMcpAssetDigest, webMcpConfigDigest } from '@manusru/sandbox';
 
 const db = new PrismaClient();
 const accountId = `s5a-race-${randomUUID()}`;
 const owners: string[] = [];
 const tasks: string[] = [];
-const binding = () => ({ version: 1 as const, providerAccountId: accountId, policyRevision: 'v1',
-  bundleDigest: 'a'.repeat(64), configDigest: 'b'.repeat(64), generation: randomUUID() });
+const binding = (runtimeId: 'claude' | 'codex' | 'opencode' | 'hermes' = 'claude') => ({ version: 1 as const,
+  ...(runtimeId === 'claude' ? {} : { runtimeId }), providerAccountId: accountId, policyRevision: 'v1',
+  bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest(runtimeId), generation: randomUUID() });
 const searchBody = () => ({ query: 'fixture', total_results: 1, page: 1,
   results: [{ position: 1, site_name: 'Fixture', url: 'https://example.org/', title: 'Fixture', snippet: 'source' }] });
-async function ownedTask() {
+async function ownedTask(runtimeId: 'claude' | 'codex' | 'opencode' | 'hermes' = 'claude') {
   const user = await db.user.create({ data: { email: `${randomUUID()}@test.example`, name: 'Web race fixture' } });
   owners.push(user.id);
-  const web = binding();
+  const web = binding(runtimeId);
   const task = await db.task.create({ data: { userId: user.id, inputText: 'fixture', status: 'executing', purpose: 'user',
-    executionDeadlineAt: new Date(Date.now() + 60_000), executionSnapshot: { runtimeId: 'claude', web } } });
+    executionDeadlineAt: new Date(Date.now() + 60_000), executionSnapshot: webSnapshot(runtimeId, web) } });
   tasks.push(task.id);
   return { taskId: task.id, ownerId: user.id, binding: web };
 }
@@ -89,6 +92,17 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('web host races with real Post
     expect(transport).not.toHaveBeenCalled();
     const receipt = await db.webRequestReceipt.findFirstOrThrow({ where: { taskId: task.taskId } });
     expect(receipt).toMatchObject({ status: 'unknown', searchUnits: 1 });
+    const spent = (await db.webRequestReceipt.aggregate({ where: { accountId }, _sum: { searchUnits: true } }))._sum.searchUnits!;
+    await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { searchCap: spent } });
+    try {
+      const next = await ownedTask();
+      const replacement = createTaskWebCapability(db, { ...next, apiKey: 'synthetic', transport });
+      expect(await callSearch(replacement)).toEqual({ error: 'quota_exhausted' });
+      expect(transport).not.toHaveBeenCalled();
+      replacement.revoke();
+    } finally {
+      await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { searchCap: 100 } });
+    }
   });
 
   test('revoke during a provider body aborts it, marks unknown and delivers no stale result', async () => {
@@ -107,13 +121,15 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('web host races with real Post
     expect((await db.webRequestReceipt.findFirstOrThrow({ where: { taskId: task.taskId } })).status).toBe('unknown');
   });
 
-  test('stale generation and policy revision refuse launch; reconciliation leaves only active matching generations', async () => {
-    const active = await ownedTask(); const terminal = await ownedTask(); const replaced = await ownedTask();
+  test.each(['claude', 'codex', 'opencode', 'hermes'] as const)(
+    'stale generation and policy revision refuse %s; reconciliation retains spent history', async (runtimeId) => {
+    const active = await ownedTask(runtimeId); const terminal = await ownedTask(runtimeId);
+    const replaced = await ownedTask(runtimeId);
     const transport = vi.fn(async () => Response.json(searchBody()));
     const oldBinding = replaced.binding;
-    const newBinding = binding();
+    const newBinding = binding(runtimeId);
     await db.task.update({ where: { id: replaced.taskId },
-      data: { executionSnapshot: { runtimeId: 'claude', web: newBinding } } });
+      data: { executionSnapshot: webSnapshot(runtimeId, newBinding) } });
     expect(await callSearch(createTaskWebCapability(db, { ...replaced, binding: oldBinding, apiKey: 'synthetic', transport })))
       .toEqual({ error: 'stale_task' });
     expect(transport).not.toHaveBeenCalled();
@@ -123,7 +139,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('web host races with real Post
     expect(pending.every((value) => value.kind === 'reserved')).toBe(true);
     await db.task.update({ where: { id: terminal.taskId }, data: { status: 'completed' } });
     await db.task.update({ where: { id: replaced.taskId },
-      data: { executionSnapshot: { runtimeId: 'claude', web: binding() } } });
+      data: { executionSnapshot: webSnapshot(runtimeId, binding(runtimeId)) } });
     await reconcileWebRequests(db);
     const statuses = await Promise.all([active, terminal, replaced].map(async (task) =>
       (await db.webRequestReceipt.findFirstOrThrow({ where: { taskId: task.taskId } })).status));
@@ -140,5 +156,45 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('web host races with real Post
     await db.task.delete({ where: { id: replaced.taskId } });
     expect((await db.webRequestReceipt.aggregate({ where: { accountId }, _sum: { searchUnits: true } }))._sum.searchUnits).toBe(rotatedUnits);
     expect(transport).toHaveBeenCalledOnce();
+    await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { revision: 'v1' } });
+  });
+
+  test.each(['claude', 'codex', 'opencode', 'hermes'] as const)(
+    'reconciles dispatched %s history without redispatch across host restart or generation change', async (runtimeId) => {
+    const task = await ownedTask(runtimeId);
+    const requestId = randomUUID();
+    const args = { tool: 'search' as const, query: 'fixture' };
+    const transport = vi.fn(async () => Response.json(searchBody()));
+    const original = await reserveWebRequest(db, { ...task, requestId, args });
+    expect(original.kind).toBe('reserved');
+    if (original.kind !== 'reserved') throw new Error('Expected initial reservation');
+    await db.webRequestReceipt.update({ where: { id: original.id }, data: { status: 'dispatched' } });
+    const nextBinding = { ...task.binding, generation: randomUUID() };
+    await db.task.update({ where: { id: task.taskId }, data: { executionSnapshot: webSnapshot(runtimeId, nextBinding) } });
+    await reconcileWebRequests(db);
+    expect((await db.webRequestReceipt.findUniqueOrThrow({ where: { id: original.id } })).status).toBe('unknown');
+    // A restored old snapshot models a restarted worker seeing the same relay request.
+    await db.task.update({ where: { id: task.taskId }, data: { executionSnapshot: webSnapshot(runtimeId, task.binding) } });
+    const restarted = createTaskWebCapability(db, { ...task, apiKey: 'synthetic', transport });
+    expect(await restarted.call({ id: requestId, tool: 'search', args: { query: 'fixture' } }))
+      .toEqual({ error: 'unknown_outcome' });
+    expect(await db.webRequestReceipt.count({ where: { taskId: task.taskId } })).toBe(1);
+    expect((await db.webRequestReceipt.aggregate({ where: { taskId: task.taskId },
+      _sum: { searchUnits: true } }))._sum.searchUnits).toBe(1);
+    expect(transport).not.toHaveBeenCalled();
+    restarted.revoke();
+    await db.task.update({ where: { id: task.taskId }, data: { executionSnapshot: webSnapshot(runtimeId, nextBinding) } });
+    const obsolete = createTaskWebCapability(db, { ...task, apiKey: 'synthetic', transport });
+    expect(await obsolete.call({ id: requestId, tool: 'search', args: { query: 'fixture' } }))
+      .toEqual({ error: 'stale_task' });
+    obsolete.revoke();
+    expect(await db.webRequestReceipt.count({ where: { taskId: task.taskId } })).toBe(1);
+    const next = createTaskWebCapability(db, { ...task, binding: nextBinding, apiKey: 'synthetic', transport });
+    expect(await next.call({ id: requestId, tool: 'search', args: { query: 'fixture' } })).toHaveProperty('results');
+    expect(await db.webRequestReceipt.count({ where: { taskId: task.taskId } })).toBe(2);
+    expect((await db.webRequestReceipt.aggregate({ where: { taskId: task.taskId },
+      _sum: { searchUnits: true } }))._sum.searchUnits).toBe(2);
+    expect(transport).toHaveBeenCalledOnce();
+    next.revoke();
   });
 });

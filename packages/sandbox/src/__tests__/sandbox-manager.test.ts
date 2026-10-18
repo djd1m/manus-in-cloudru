@@ -3,6 +3,9 @@ import type { Logger } from 'pino';
 import type { SandboxEvent, Artifact, TaskInput } from '@manusru/shared';
 import { SandboxManager, type E2BSandbox, type E2BSandboxFactory } from '../sandbox-manager.js';
 import { createHash } from 'node:crypto';
+import { MODEL_METADATA_VERSION, OPENCODE_ADAPTER_VERSION, OPENCODE_PARSER_VERSION,
+  OPENCODE_OUTPUT_TOKEN_BUDGET } from '@manusru/shared';
+import { webMcpAssetDigest, webMcpConfigDigest } from '../mcp-relay.js';
 
 const task: TaskInput = { taskId: '11111111-2222-4333-8444-555555555555', text: 'Сделай отчёт', files: [], template: null };
 const credential = { apiKey: 'sensitive-fm-key', model: 'MiniMaxAI/MiniMax-M2.5' };
@@ -270,5 +273,104 @@ describe('SandboxManager', () => {
     await expect(drain(new SandboxManager({ templateId: 'private', taskTimeoutMs: 5_400_000 }, sample.factory, logger), persisted))
       .rejects.toMatchObject({ code: 'ARTIFACT_COLLECT_FAILED' });
     expect(persisted).not.toHaveBeenCalled();
+  });
+});
+
+describe('OpenCode managed web through the real SandboxManager', () => {
+  const model = 'MiniMaxAI/MiniMax-M2.5';
+  const home = '/home/user/.local/share/e2b-agent/opencode';
+  const selector = 'opencode-template:build-00000000-0000-4000-8000-000000000000';
+  const config = JSON.stringify({ $schema: 'https://opencode.ai/config.json', model: `cloudru_fm/${model}`,
+    provider: { cloudru_fm: { npm: '@ai-sdk/openai-compatible', name: 'Cloud.ru FM',
+      options: { baseURL: 'https://foundation-models.api.cloud.ru/v1', apiKey: '{env:FM_API_KEY}' },
+      models: { [model]: { name: model, limit: { context: 196608, output: 32000 } } } } }, shell: '/bin/bash',
+    permission: { bash: 'allow', read: 'allow', edit: 'allow',
+      external_directory: { '/workspace/**': 'allow', '/artifacts/**': 'allow' }, webfetch: 'deny', websearch: 'deny' } });
+  function owned(mutate: boolean, purpose: 'user' | 'runtime_validation' = 'user') {
+    const writes = new Map<string, string>();
+    const revoke = vi.fn(); const dispatch = vi.fn(async () => ({}));
+    const backgroundKill = vi.fn(async () => true); const disconnect = vi.fn(async () => {});
+    const identity = (runtime: string) => JSON.stringify({ runtime, model,
+      base: 'https://foundation-models.api.cloud.ru/v1', context: '196608' });
+    const values: Record<string, string> = {
+      [`${home}/opencode.json`]: config, [`${home}/profile.json`]: identity('opencode'),
+      [`${home}/runtime-env.json`]: JSON.stringify({ OPENCODE_CONFIG: `${home}/opencode.json`,
+        OPENCODE_DISABLE_EXTERNAL_SKILLS: '1', OPENCODE_DISABLE_DEFAULT_PLUGINS: '1', OPENCODE_DISABLE_MODELS_FETCH: '1' }),
+      '/tmp/manus-handoff.json': JSON.stringify({ exitCode: 0, step: 0, log: '', truncated: false,
+        cwd: '/workspace', env: { ORDINARY: 'retained' } }),
+    };
+    const sandbox: E2BSandbox = { sandboxId: 'owned-opencode', files: {
+      write: vi.fn(async (path, content) => { let value = Buffer.isBuffer(content) ? content.toString('utf8') : content;
+        if (mutate && path === `${home}/opencode.json` && value.includes('manus_web')) value = value.replace('"oauth": false', '"oauth": true');
+        writes.set(path, value); }),
+      read: vi.fn(async (path) => writes.get(path) ?? values[path] ?? ''),
+    }, commands: { run: vi.fn(async (cmd, opts) => {
+      if (cmd === '/usr/local/bin/node --version') return { stdout: 'v22.0.0', stderr: '', exitCode: 0 };
+      if (cmd.includes('shutil.which("opencode")')) return { stdout: JSON.stringify({ path: '/usr/local/bin/opencode', sha256: 'a'.repeat(64) }), stderr: '', exitCode: 0 };
+      if (cmd.includes('S4C_SKILL_SCAN')) return { stdout: JSON.stringify({ activeRoot: null, entryCount: 0, markers: [] }), stderr: '', exitCode: 0 };
+      if (cmd.includes('base64,json,os,stat,sys')) return { stdout: '[]', stderr: '', exitCode: 0 };
+      if (cmd.includes('AGENTS.md') && cmd.startsWith('if test -e')) return { stdout: '', stderr: '', exitCode: 2 };
+      if (cmd === '/tmp/run-opencode.sh') opts?.onStdout?.('{"type":"step_finish","part":{"type":"step-finish","reason":"stop"}}\n');
+      if (cmd.startsWith('find /artifacts')) return { stdout: '', stderr: '', exitCode: 0 };
+      return { stdout: '', stderr: '', exitCode: 0 };
+    }), startBackground: vi.fn(async (_cmd, opts) => {
+      opts.onStdout(JSON.stringify({ version: 1, nonce: opts.envs!.MANUS_WEB_NONCE, ready: true }) + '\n');
+      return { pid: 8, sendStdin: async () => {}, wait: () => new Promise(() => {}), kill: backgroundKill, disconnect };
+    }) }, kill: vi.fn(async () => {}) };
+    const asset = { identityKind: 'operator-observed-build-v1' as const, expectedTemplateId: 'opencode-template',
+      expectedBuildId: '00000000-0000-4000-8000-000000000000', selector, operatorAssetRevision: 'fixture',
+      cliVersion: '1.18.35', profileSchemaVersion: 1 as const, launcherSha256: 'a'.repeat(64), configuratorSha256: 'b'.repeat(64),
+      helperSha256: 'c'.repeat(64), imageDigest: null };
+    const common = { schemaVersion: 6 as const, runtimeId: 'opencode' as const, purpose, templateReference: selector,
+      registryVersion: createHash('sha256').update(selector).digest('hex'), modelId: model, contextLength: 196608,
+      modelMetadataVersion: MODEL_METADATA_VERSION, outputTokenBudget: OPENCODE_OUTPUT_TOKEN_BUDGET as typeof OPENCODE_OUTPUT_TOKEN_BUDGET,
+      adapterVersion: OPENCODE_ADAPTER_VERSION as typeof OPENCODE_ADAPTER_VERSION,
+      parserVersion: OPENCODE_PARSER_VERSION as typeof OPENCODE_PARSER_VERSION, asset,
+      authorization: { checkId: '11111111-2222-4333-8444-555555555560', settingsVersion: 1,
+        configurationGeneration: '11111111-2222-4333-8444-555555555561' } };
+    const material = { harnessId: '11111111-2222-4333-8444-555555555563', harnessName: 'Selected',
+      harnessRevisionId: '11111111-2222-4333-8444-555555555564', instructionDigest: 'a'.repeat(64), instructions: 'Selected',
+      sourceBinding: null, recipe: null, preparationFingerprint: null, preparationValidationId: null, preparationMaxMs: null };
+    const web = { version: 1 as const, runtimeId: 'opencode' as const, providerAccountId: 'fixture', policyRevision: 'v1',
+      bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest('opencode'),
+      generation: '11111111-2222-4333-8444-555555555569' };
+    const task: TaskInput & { webHost?: { revoke: typeof revoke; call: typeof dispatch } } = {
+      taskId: '11111111-2222-4333-8444-555555555562', text: 'Selected', files: [], template: null,
+      executionSnapshot: purpose === 'user' ? { ...common, material, web } : { ...common, material: null, nonce: 'a'.repeat(48) },
+      webHost: purpose === 'user' ? { revoke, call: dispatch } : undefined,
+    };
+    const manager = new SandboxManager({ templateId: 'claude', taskTimeoutMs: 120000 }, { create: async () => sandbox }, logger,
+      { pre: async () => {}, guest: async () => {} });
+    return { manager, sandbox, task, writes, revoke, dispatch, backgroundKill, disconnect };
+  }
+  it.each([false, true])('rejects changed managed configuration before FM delivery: mutation=%s', async (mutation) => {
+    const f = owned(mutation);
+    const run = async () => { const events: SandboxEvent[] = [];
+      for await (const event of f.manager.createAndExecute(f.task, { apiKey: 'fm-secret-sentinel', model })) events.push(event);
+      return events; };
+    if (mutation) {
+      await expect(run()).rejects.toThrow();
+      expect(f.sandbox.commands.run).not.toHaveBeenCalledWith('/tmp/run-opencode.sh', expect.anything());
+    } else {
+      expect((await run()).some((event) => event.type === 'task_complete')).toBe(true);
+      expect(f.sandbox.commands.run).toHaveBeenCalledWith('/tmp/run-opencode.sh', expect.anything());
+    }
+    expect(f.revoke).toHaveBeenCalled(); expect(f.dispatch).not.toHaveBeenCalled();
+    expect(f.backgroundKill).toHaveBeenCalled(); expect(f.disconnect).toHaveBeenCalled();
+    expect(f.sandbox.kill).toHaveBeenCalled();
+  });
+  it('rejects validation web authority before creating an OpenCode sandbox', async () => {
+    const f = owned(false, 'runtime_validation');
+    const create = vi.fn(async () => f.sandbox);
+    const web = { version: 1 as const, runtimeId: 'opencode' as const, providerAccountId: 'fixture', policyRevision: 'v1',
+      bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest('opencode'),
+      generation: '11111111-2222-4333-8444-555555555569' };
+    const forged = { ...f.task, webHost: { revoke: f.revoke, call: f.dispatch },
+      executionSnapshot: { ...f.task.executionSnapshot!, web } } as TaskInput & { webHost: { revoke: typeof f.revoke; call: typeof f.dispatch } };
+    const manager = new SandboxManager({ templateId: 'claude', taskTimeoutMs: 120000 }, { create }, logger,
+      { pre: async () => {}, guest: async () => {} });
+    await expect((async () => { for await (const _ of manager.createAndExecute(forged,
+      { apiKey: 'fm-secret-sentinel', model })) { /* drain */ } })()).rejects.toThrow('Web capability binding unavailable');
+    expect(create).not.toHaveBeenCalled(); expect(f.dispatch).not.toHaveBeenCalled();
   });
 });

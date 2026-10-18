@@ -40,6 +40,7 @@ describe('Hermes selected native source', () => {
     expect(script).toContain("'USER_VALUE=retained'");
     expect(script).toContain("'HERMES_EPHEMERAL_SYSTEM_PROMPT=managed instructions'");
     expect(script).toContain('chat -q "$(cat /tmp/prompt.txt)" --oneshot --format stream-json --toolsets terminal,file,skills');
+    expect(script).not.toContain('manus_web');
     expect(script).not.toContain('max_tokens');
   });
   it('audits recipe skills with no selected source or passive Markdown, including duplicates and links', async () => {

@@ -1,0 +1,36 @@
+# The immutable ready OCI is pre-patch. Check its lock/project, install the
+# locked extra, then restore the accepted final launcher/configurator/rg patch.
+ARG QUALIFIED_READY_PARENT
+FROM ${QUALIFIED_READY_PARENT}
+ARG LOCK_SHA256
+ARG PROJECT_SHA256
+ARG LAUNCHER_SHA256
+ARG CONFIGURATOR_SHA256
+ARG RG_SHA256
+RUN --mount=type=secret,id=software_proxy,required=true \
+    --mount=type=secret,id=build_ca,required=true \
+    test "$(sha256sum /opt/hermes/uv.lock | cut -d ' ' -f1)" = "$LOCK_SHA256" \
+ && test "$(sha256sum /opt/hermes/pyproject.toml | cut -d ' ' -f1)" = "$PROJECT_SHA256" \
+ && cd /opt/hermes \
+ && . /run/secrets/software_proxy \
+ && : "${HTTP_PROXY:?}" && : "${HTTPS_PROXY:?}" \
+ && export HTTP_PROXY HTTPS_PROXY \
+ && export http_proxy="$HTTP_PROXY" https_proxy="$HTTPS_PROXY" SSL_CERT_FILE=/run/secrets/build_ca \
+ && UV_PYTHON_DOWNLOADS=never uv sync --locked --no-dev --extra mcp
+COPY --chmod=755 patch/run-agent.py /opt/e2b-agent/run-agent.py
+COPY --chmod=644 patch/configure.py /opt/e2b-agent/configure.py
+COPY --chmod=755 patch/rg /usr/local/bin/rg
+RUN test "$(sha256sum /opt/e2b-agent/run-agent.py | cut -d ' ' -f1)" = "$LAUNCHER_SHA256" \
+ && test "$(sha256sum /opt/e2b-agent/configure.py | cut -d ' ' -f1)" = "$CONFIGURATOR_SHA256" \
+ && test "$(sha256sum /usr/local/bin/rg | cut -d ' ' -f1)" = "$RG_SHA256" \
+ && test -x /opt/hermes/.venv/bin/hermes \
+ && test -x /opt/harness/node_modules/.bin/dz \
+ && test -x /opt/harness/node_modules/.bin/skills-feature-adr \
+ && printf 'hermes\n' > /opt/e2b-agent/runtime \
+ && ln -sfn /opt/e2b-agent/run-agent.py /usr/local/bin/run-agent \
+ && ln -sfn /opt/hermes/.venv/bin/hermes /usr/local/bin/hermes \
+ && ln -sfn /opt/harness/node_modules/.bin/dz /usr/local/bin/dz \
+ && ln -sfn /opt/harness/node_modules/.bin/skills-feature-adr /usr/local/bin/skills-feature-adr \
+ && if test -x /opt/agent/node_modules/.bin/codex; then ln -sfn /opt/agent/node_modules/.bin/codex /usr/local/bin/codex; fi \
+ && if test -x /opt/agent/node_modules/.bin/claude; then ln -sfn /opt/agent/node_modules/.bin/claude /usr/local/bin/claude; fi \
+ && if test -x /opt/agent/node_modules/.bin/opencode; then ln -sfn /opt/agent/node_modules/.bin/opencode /usr/local/bin/opencode; fi

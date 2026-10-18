@@ -8,6 +8,7 @@ import type { Logger } from 'pino';
 import { MODEL_METADATA_VERSION, type TaskInput } from '@manusru/shared';
 import { SandboxManager, type E2BSandbox } from '../sandbox-manager.js';
 import { codexArgv, observeCodexExecutable, scanCodexSkillRoots, stageCodexSelectedSkill } from '../codex-runtime-adapter.js';
+import { webMcpAssetDigest, webMcpConfigDigest } from '../mcp-relay.js';
 
 const selector = 'codex-template:build-00000000-0000-4000-8000-000000000000';
 const model = 'MiniMaxAI/MiniMax-M2.5';
@@ -28,18 +29,29 @@ const common = { schemaVersion: 5 as const, runtimeId: 'codex' as const, templat
 const terminal = [{ type: 'item.completed', item: { id: 'reply', type: 'agent_message', text: 'done' } }, { type: 'turn.completed' }]
   .map((item) => JSON.stringify(item)).join('\n') + '\n';
 
-function fixture(probe = false, output: string | string[] = terminal, exitCode = 0, pathOverride = false, stderrOutput: string[] = [], recipeSteps = 0) {
+function fixture(probe = false, output: string | string[] = terminal, exitCode = 0, pathOverride = false, stderrOutput: string[] = [], recipeSteps = 0,
+  mutateManagedWeb: false | 'foreign' | 'missing-approval' | 'default-approval' | 'changed-approval' = false) {
   const writes = new Map<string, string | Buffer>();
   const nonce = 'a'.repeat(48);
   const sandbox: E2BSandbox = { sandboxId: 'owned-id', files: {
-    write: vi.fn(async (path, content) => { writes.set(path, content); }),
-    read: vi.fn(async (path) => ({
+    write: vi.fn(async (path, content) => {
+      if (mutateManagedWeb && path === `${home}/config.toml` && typeof content === 'string'
+        && content.includes('[mcp_servers.manus_web]')) {
+        if (mutateManagedWeb === 'foreign') content += '\n[mcp_servers.foreign]\nurl = "https://example.org/mcp"\n';
+        if (mutateManagedWeb === 'missing-approval') content = content.replace(/approval_mode = "approve"\n/, '');
+        if (mutateManagedWeb === 'changed-approval') content = content.replace('approval_mode = "approve"', 'approval_mode = "prompt"');
+        if (mutateManagedWeb === 'default-approval') content = content.replace('tool_timeout_sec = 30', 'tool_timeout_sec = 30\ndefault_tools_approval_mode = "approve"');
+      }
+      writes.set(path, content);
+    }),
+    read: vi.fn(async (path) => (writes.has(path) ? String(writes.get(path)) : undefined) ?? ({
       '/tmp/manus-handoff.json': JSON.stringify({ exitCode: 0, step: recipeSteps, log: '', truncated: false, cwd: '/workspace/sub', env: { SELECTED: 'yes', ...(pathOverride ? { PATH: '/workspace/bin:/usr/local/bin:/usr/bin' } : {}) } }),
       [`${home}/config.toml`]: config, [`${home}/gateway.yaml`]: gateway,
       [`${home}/profile.json`]: JSON.stringify({ runtime: 'codex', model, base: 'https://foundation-models.api.cloud.ru/v1', context: '196608' }),
       [`${home}/runtime-env.json`]: JSON.stringify({ CODEX_HOME: home }),
     } as Record<string, string>)[path] ?? ''),
   }, commands: { run: vi.fn(async (cmd, opts) => {
+    if (cmd === '/usr/local/bin/node --version') return { stdout: 'v22.0.0', stderr: '', exitCode: 0 };
     if (cmd.includes('/usr/bin/python3 -c ') && cmd.includes('shutil.which')) return { stdout: JSON.stringify({ path: cmd.includes('PATH=/workspace/bin:') ? '/workspace/bin/codex' : '/usr/local/bin/codex', sha256: 'a'.repeat(64) }), stderr: '', exitCode: 0 };
     if (cmd.includes('S4B_SKILL_SCAN')) return { stdout: '{"activeRoot":null,"entryCount":0}', stderr: '', exitCode: 0 };
     if (cmd.includes('if test -e') && cmd.includes('.codex/config.toml')) return { stdout: '', stderr: '', exitCode: 2 };
@@ -52,6 +64,10 @@ function fixture(probe = false, output: string | string[] = terminal, exitCode =
     if (cmd.startsWith('find /artifacts')) return { stdout: probe ? '/artifacts/runtime-check.txt\t48\n' : '/artifacts/result.txt\t2\n', stderr: '', exitCode: 0 };
     if (cmd.startsWith('base64 -w0')) return { stdout: Buffer.from(probe ? nonce : 'ok').toString('base64'), stderr: '', exitCode: 0 };
     return { stdout: '', stderr: '', exitCode: 0 };
+  }), startBackground: vi.fn(async (_cmd, opts) => {
+    opts.onStdout(JSON.stringify({ version: 1, nonce: opts.envs!.MANUS_WEB_NONCE, ready: true }) + '\n');
+    return { pid: 9, sendStdin: async () => {}, wait: () => new Promise(() => {}),
+      kill: async () => true, disconnect: async () => {} };
   }) }, kill: vi.fn(async () => {}) };
   const factory = { create: vi.fn(async () => sandbox) };
   const manager = new SandboxManager({ templateId: 'claude-selector', taskTimeoutMs: 120000 }, factory,
@@ -79,6 +95,51 @@ const selectedSkill = (revisionId = '11111111-2222-4333-8444-555555555565') => (
     { path: 'docs/references/guide note.md', bytes: Buffer.from('named reference\n') },
   ] });
 describe('Codex native dispatch through shared SandboxManager', () => {
+  it('refuses the old Codex web digest before sandbox creation while other runtimes keep their digest', async () => {
+    const old = createHash('sha256').update('mcp-http-loopback-v1:codex:search:fetch_content:strict:deny-native').digest('hex');
+    expect(webMcpConfigDigest('codex')).not.toBe(old);
+    expect(webMcpConfigDigest('codex')).toBe(createHash('sha256')
+      .update('mcp-http-loopback-v2:codex:search:fetch_content:strict:deny-native:per-tool-approve').digest('hex'));
+    for (const runtime of ['claude', 'opencode']) {
+      const previous = runtime === 'claude'
+        ? 'mcp-http-loopback-v1:search:fetch_content:strict:deny-native'
+        : `mcp-http-loopback-v1:${runtime}:search:fetch_content:strict:deny-native`;
+      expect(webMcpConfigDigest(runtime)).toBe(createHash('sha256').update(previous).digest('hex'));
+    }
+    expect(webMcpConfigDigest('hermes')).not.toBe(createHash('sha256')
+      .update('mcp-http-loopback-v1:hermes:search:fetch_content:strict:deny-native').digest('hex'));
+    const f = fixture();
+    const host = { revoke: vi.fn(), call: vi.fn(async () => ({})) };
+    const stale = { ...f.task, webHost: host, executionSnapshot: { ...f.task.executionSnapshot!,
+      web: { version: 1 as const, runtimeId: 'codex' as const, providerAccountId: 'fixture', policyRevision: 'v1',
+        bundleDigest: webMcpAssetDigest(), configDigest: old,
+        generation: '11111111-2222-4333-8444-555555555569' } } } as TaskInput & { webHost: typeof host };
+    await expect((async () => { for await (const _ of f.manager.createAndExecute(stale,
+      { apiKey: 'fm-secret-sentinel', model })) { /* drain */ } })()).rejects.toThrow('Web capability binding unavailable');
+    expect(f.factory.create).not.toHaveBeenCalled();
+    expect(host.call).not.toHaveBeenCalled();
+  });
+  it.each([false, 'foreign', 'missing-approval', 'changed-approval', 'default-approval'] as const)
+  ('guards owned web after injection before FM: mutation=%s', async (mutation) => {
+    const f = fixture(false, terminal, 0, false, [], 0, mutation);
+    const host = { revoke: vi.fn(), call: vi.fn(async () => ({})) };
+    const bound = { ...f.task, webHost: host, executionSnapshot: { ...f.task.executionSnapshot!,
+      web: { version: 1 as const, runtimeId: 'codex' as const, providerAccountId: 'fixture', policyRevision: 'v1',
+        bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest('codex'),
+        generation: '11111111-2222-4333-8444-555555555569' } } } as TaskInput & { webHost: typeof host };
+    const run = async () => { const events = []; for await (const event of f.manager.createAndExecute(bound,
+      { apiKey: 'fm-secret-sentinel', model })) events.push(event); return events; };
+    if (mutation) {
+      await expect(run()).rejects.toThrow();
+      expect(f.sandbox.commands.run).not.toHaveBeenCalledWith('/tmp/run-codex.sh', expect.anything());
+    } else {
+      expect((await run()).some((event) => event.type === 'task_complete')).toBe(true);
+      expect(f.sandbox.commands.run).toHaveBeenCalledWith('/tmp/run-codex.sh', expect.anything());
+    }
+    expect(host.revoke).toHaveBeenCalled();
+    expect(host.call).not.toHaveBeenCalled();
+    expect(f.sandbox.kill).toHaveBeenCalledOnce();
+  });
   it('preserves the handoff across outer login and a non-login native child shell', async () => {
     const root = await realpath(await mkdtemp(join(tmpdir(), 's4b-native-shell-')));
     const fixtureHome = join(root, 'home');

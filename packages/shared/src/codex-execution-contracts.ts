@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { HarnessRecipeSchema, RuntimeAssetSchema } from './harness-preparation-contracts.js';
+import { TaskWebBindingSchema } from './web-capability-contracts.js';
 
 // The material is deliberately runtime neutral. Legacy Claude plans are
 // normalized at the boundary; a Codex snapshot never contains a Claude plan.
@@ -25,10 +26,12 @@ export const ExecutionSnapshotV5Schema = z.object({
     configurationGeneration: z.string().uuid() }),
   material: HarnessExecutionMaterialSchema.nullable(), asset: RuntimeAssetSchema,
   nonce: z.string().regex(/^[a-f0-9]{48}$/).optional(),
+  web: TaskWebBindingSchema.optional(),
 }).superRefine((value, ctx) => {
   if (value.purpose === 'user' && (!value.material || value.nonce)) ctx.addIssue({ code: 'custom', message: 'User task needs material only' });
   if (value.purpose === 'runtime_validation' && (value.material || !value.nonce)) ctx.addIssue({ code: 'custom', message: 'Probe needs nonce only' });
   if (value.material && Boolean(value.material.recipe) !== Boolean(value.material.preparationFingerprint && value.material.preparationValidationId && value.material.preparationMaxMs))
     ctx.addIssue({ code: 'custom', message: 'Incomplete recipe authority' });
+  if (value.purpose !== 'user' && value.web) ctx.addIssue({ code: 'custom', message: 'Validation cannot have web capability' });
 });
 export type HarnessExecutionMaterial = z.infer<typeof HarnessExecutionMaterialSchema>;

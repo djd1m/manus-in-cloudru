@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
+import { createMcpProtocolAudit } from './mcp-protocol-audit.js';
 
 const nonce = process.env.MANUS_WEB_NONCE ?? '';
 if (!/^[a-f0-9]{48}$/.test(nonce)) process.exit(2);
@@ -40,6 +41,7 @@ process.stdin.on('data', (chunk: Buffer) => {
 process.stdin.on('end', () => { for (const resolve of pending.values()) resolve({ error: 'relay_disconnected' }); pending.clear();
   process.exit(1); });
 let activeHttp = 0;
+let audit: Awaited<ReturnType<typeof createMcpProtocolAudit>> | undefined;
 const http = createServer(async (req, res) => {
   if (activeHttp >= 8) { res.writeHead(503).end(); return; }
   activeHttp++;
@@ -62,6 +64,7 @@ const http = createServer(async (req, res) => {
   let body: unknown;
   try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
   catch { res.writeHead(400).end(); return; }
+  audit?.observe(body, res);
   const server = new McpServer({ name: 'manus-managed-web', version: '1.0.0' });
   server.registerTool('search', { description: 'Search public web pages. Returns source URLs and snippets.', inputSchema: z.object({ query: z.string() }).strict() },
     async ({ query }) => { const result = await ask('search', { query }); return { content: [{ type: 'text', text: JSON.stringify(result) }], isError: Boolean((result as { error?: unknown })?.error) }; });
@@ -73,4 +76,6 @@ const http = createServer(async (req, res) => {
   finally { await server.close(); }
   } finally { activeHttp--; }
 });
-http.listen(port, '127.0.0.1', () => process.stdout.write(JSON.stringify({ version: 1, nonce, ready: true }) + '\n'));
+void createMcpProtocolAudit({ onFailure: (reason) => process.stderr.write(`mcp_protocol_audit_unusable:${reason}\n`) })
+  .then((created) => { audit = created; }, () => { process.stderr.write('mcp_protocol_audit_unusable:init_failed\n'); })
+  .finally(() => http.listen(port, '127.0.0.1', () => process.stdout.write(JSON.stringify({ version: 1, nonce, ready: true }) + '\n')));

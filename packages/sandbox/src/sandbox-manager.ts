@@ -26,6 +26,7 @@ import { HERMES_ADAPTER_VERSION, HERMES_PARSER_VERSION } from '@manusru/shared';
 import { OPENCODE_OUTPUT_TOKEN_BUDGET } from '@manusru/shared';
 import { executionMaterialOf } from '@manusru/shared';
 import { startTaskMcpRelay, webMcpAssetDigest, webMcpConfigDigest, type WebRelayHost } from './mcp-relay.js';
+import { applyManagedWebProfile } from './managed-web-profile.js';
 
 async function boundedKill(sandbox: E2BSandbox) {
   await withinDeadline(() => sandbox.kill(), Date.now() + 10000);
@@ -149,9 +150,11 @@ export class SandboxManager {
     const opencode = task.executionSnapshot?.schemaVersion === 6;
     const hermes = task.executionSnapshot?.schemaVersion === 7;
     const native = codex || opencode || hermes;
-    const web = task.executionSnapshot?.schemaVersion === 4 ? task.executionSnapshot.web : undefined;
-    if (web && (!task.webHost || web.bundleDigest !== webMcpAssetDigest() || web.configDigest !== webMcpConfigDigest() ||
-      (task.executionSnapshot?.schemaVersion === 4 && task.executionSnapshot.purpose !== 'user')))
+    const snapshot = task.executionSnapshot;
+    const web = snapshot && 'web' in snapshot ? snapshot.web : undefined;
+    if (web && (!task.webHost || web.bundleDigest !== webMcpAssetDigest() || web.configDigest !== webMcpConfigDigest(snapshot?.runtimeId) ||
+      !snapshot || !('purpose' in snapshot) || snapshot.purpose !== 'user' || (snapshot.runtimeId === 'claude' ? web.runtimeId !== undefined : web.runtimeId !== snapshot.runtimeId)
+      || (snapshot.runtimeId === 'hermes' && !snapshot.asset.webMcpClientQualification)))
       throw new SandboxError('Web capability binding unavailable', 'SANDBOX_CREATE_FAILED', task.taskId);
     if (task.executionSnapshot?.schemaVersion === 4 && (
       task.executionSnapshot.modelId !== fm.model ||
@@ -182,7 +185,7 @@ export class SandboxManager {
       task.executionSnapshot!.adapterVersion !== HERMES_ADAPTER_VERSION || task.executionSnapshot!.parserVersion !== HERMES_PARSER_VERSION))
       throw new SandboxError('Hermes authorization snapshot changed', 'SANDBOX_CREATE_FAILED', task.taskId);
     let sandbox: E2BSandbox | undefined;
-    let relay: { configPath: string; stop(): Promise<void>; failed(): boolean } | undefined;
+    let relay: { configPath: string; endpoint: string; stop(): Promise<void>; failed(): boolean } | undefined;
     let knownId: string | undefined;
     let identityPersisted = false;
     const recordKnown = async (created: E2BSandbox) => {
@@ -438,16 +441,26 @@ export class SandboxManager {
         catch { throw new SandboxError('Managed web capability unavailable', 'WEB_CAPABILITY_FAILED', task.taskId); }
         this.relays.set(task.taskId, relay);
         beforeDispatch();
+        if (native) {
+          phase = 'profile-guard';
+          const cwd = handoff?.cwd ?? '/workspace';
+          const runtime = codex ? 'codex' : opencode ? 'opencode' : 'hermes';
+          await applyManagedWebProfile(sandbox, runtime, relay.endpoint, cwd, fm.model,
+            Number(fmEnv.FM_CONTEXT_LENGTH), deadlineAt);
+          if (codex) await guardCodexProfile(sandbox, cwd, fm.model, Number(fmEnv.FM_CONTEXT_LENGTH), deadlineAt, relay.endpoint);
+          if (opencode) await guardOpenCodeProfile(sandbox, cwd, fm.model, deadlineAt, relay.endpoint);
+          if (hermes) await guardHermesProfile(sandbox, cwd, fm.model, Number(fmEnv.FM_CONTEXT_LENGTH), deadlineAt, {}, relay.endpoint);
+        }
       }
       const runner = codex ? '/tmp/run-codex.sh' : opencode ? '/tmp/run-opencode.sh' : hermes ? '/tmp/run-hermes.sh' : '/tmp/run-claude.sh';
       phase = 'runner-write';
-      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : opencode ? opencodeArgv(handoff ?? {}, fm.model) : hermes ? hermesArgv(handoff ?? {}, fm.model, hermesNativePrompt + generateClaudeMd(task, this.config.taskTimeoutMs, fm.model, handoff?.cwd ?? '/workspace')) : claudeArgv(handoff, Boolean(web))), deadlineAt);
+      await withinDeadline(() => sandbox!.files.write(runner, codex ? codexArgv(handoff ?? {}, fm.model) : opencode ? opencodeArgv(handoff ?? {}, fm.model) : hermes ? hermesArgv(handoff ?? {}, fm.model, hermesNativePrompt + generateClaudeMd(task, this.config.taskTimeoutMs, fm.model, handoff?.cwd ?? '/workspace') + (web ? '\nUse manus_web search and fetch_content when needed and cite returned source URLs in reports saved to /artifacts/.\n' : ''), Boolean(web)) : claudeArgv(handoff, Boolean(web))), deadlineAt);
       phase = 'runner-chmod';
       const chmod = await withinDeadline(() => sandbox!.commands.run(`chmod 700 ${runner}`, { timeoutMs: remaining() }), deadlineAt);
       if (chmod.exitCode !== 0) throw new SandboxError('Could not start agent', 'STREAM_ERROR', task.taskId);
       if (this.cancelled.has(task.taskId)) throw new SandboxError('Task interrupted', 'STREAM_ERROR', task.taskId);
       if (hermes) await verifyHermesPathRestore(sandbox, handoff?.env?.PATH, fm.model, Number(fmEnv.FM_CONTEXT_LENGTH),
-        handoff?.cwd ?? '/workspace', deadlineAt);
+        handoff?.cwd ?? '/workspace', deadlineAt, web ? relay?.endpoint : undefined);
 
       let finished = false;
       phase = 'native-dispatch/wait';

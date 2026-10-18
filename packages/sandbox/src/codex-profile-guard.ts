@@ -12,7 +12,7 @@ function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Unsafe Codex configuration');
   return value as Record<string, unknown>;
 }
-function toml(raw: string): Record<string, unknown> {
+export function parseManagedCodexConfig(raw: string): Record<string, unknown> {
   if (Buffer.byteLength(raw) > 65536) throw new Error('Codex configuration too large');
   return object(parse(raw));
 }
@@ -32,14 +32,22 @@ function allowedAdditions(doc: Record<string, unknown>) {
 }
 
 export function validateCodexProfile(configToml: string, gatewayJson: string, markerJson: string,
-  runtimeEnvJson: string, model: string, context: number, activeLayers: string[] = []) {
-  const doc = toml(configToml);
+  runtimeEnvJson: string, model: string, context: number, activeLayers: string[] = [], endpoint?: string) {
+  const doc = parseManagedCodexConfig(configToml);
   if (doc.model !== 'fm-agent' || doc.model_provider !== 'cloudru_fm') throw new Error('Codex model changed');
   const providers = object(doc.model_providers);
   if (Object.keys(providers).length !== 1 || JSON.stringify(object(providers.cloudru_fm)) !== JSON.stringify(expectedProvider))
     throw new Error('Codex provider changed');
-  for (const key of Object.keys(doc)) if (!['model', 'model_provider', 'model_providers', 'skills'].includes(key))
+  for (const key of Object.keys(doc)) if (!['model', 'model_provider', 'model_providers', 'skills', ...(endpoint ? ['mcp_servers', 'web_search'] : [])].includes(key))
     throw new Error('Unsupported managed Codex override');
+  if (endpoint && doc.web_search !== 'disabled') throw new Error('Codex native web search changed');
+  if (endpoint && (Object.keys(object(doc.mcp_servers)).length !== 1
+    || !Object.hasOwn(object(doc.mcp_servers), 'manus_web')
+    || JSON.stringify(object(object(doc.mcp_servers).manus_web)) !== JSON.stringify({
+    url: endpoint, enabled: true, required: true, enabled_tools: ['search', 'fetch_content'],
+    startup_timeout_sec: 10, tool_timeout_sec: 30,
+    tools: { search: { approval_mode: 'approve' }, fetch_content: { approval_mode: 'approve' } },
+  }))) throw new Error('Codex managed web changed');
   if ('skills' in doc) allowedAdditions({ skills: doc.skills });
   const marker = object(JSON.parse(markerJson));
   if (JSON.stringify(marker) !== JSON.stringify({ runtime: 'codex', model,
@@ -55,10 +63,10 @@ export function validateCodexProfile(configToml: string, gatewayJson: string, ma
       api_base: 'https://foundation-models.api.cloud.ru/v1', api_key: 'os.environ/FM_API_KEY', use_chat_completions_api: true }) ||
     JSON.stringify(gateway.general_settings) !== JSON.stringify({ master_key: 'os.environ/FM_GATEWAY_KEY' }) || Object.keys(gateway).length !== 2)
     throw new Error('Codex gateway changed');
-  for (const layer of activeLayers) allowedAdditions(toml(layer));
+  for (const layer of activeLayers) allowedAdditions(parseManagedCodexConfig(layer));
 }
 
-export async function guardCodexProfile(sandbox: E2BSandbox, cwd: string, model: string, context: number, deadlineAt: number) {
+export async function guardCodexProfile(sandbox: E2BSandbox, cwd: string, model: string, context: number, deadlineAt: number, endpoint?: string) {
   if (cwd !== '/workspace' && !cwd.startsWith('/workspace/')) throw new Error('Invalid Codex cwd');
   const paths = ['/workspace', ...cwd.slice('/workspace/'.length).split('/').filter(Boolean)
     .reduce<string[]>((all, part) => [...all, `${all.at(-1) ?? '/workspace'}/${part}`], [])];
@@ -80,5 +88,5 @@ export async function guardCodexProfile(sandbox: E2BSandbox, cwd: string, model:
     if (check.exitCode !== 0) throw new Error('Unsafe managed Codex file');
     return withinDeadline(() => sandbox.files.read(path), deadlineAt);
   }));
-  validateCodexProfile(config, gateway, marker, env, model, context, layers);
+  validateCodexProfile(config, gateway, marker, env, model, context, layers, endpoint);
 }

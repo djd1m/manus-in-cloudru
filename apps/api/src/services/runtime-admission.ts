@@ -93,7 +93,7 @@ export async function authorizeRuntimeLaunch(db: PrismaClient, fmSettings: FmSet
       authorization: { checkId: check.id, settingsVersion: setting.settingsVersion,
         configurationGeneration: fm.configurationGeneration } };
     let webAvailable = false;
-    if (runtimeId === 'claude' && webPolicy.enabled && webPolicy.accountId) {
+    if (webPolicy.enabled && webPolicy.accountId && (runtimeId !== 'hermes' || config.asset.webMcpClientQualification)) {
       const account = await tx.webProviderAccountPolicy.findUnique({ where: { id: webPolicy.accountId } });
       if (account?.enabled && account.revision === webPolicy.revision) {
         const spent = await tx.webRequestReceipt.aggregate({ where: { accountId: webPolicy.accountId },
@@ -101,17 +101,19 @@ export async function authorizeRuntimeLaunch(db: PrismaClient, fmSettings: FmSet
         webAvailable = (spent._sum.searchUnits ?? 0) < account.searchCap && (spent._sum.fetchUnits ?? 0) < account.fetchCap;
       }
     }
+    const web = webAvailable ? { web: { version: 1 as const,
+      ...(runtimeId === 'claude' ? {} : { runtimeId: runtimeId as 'codex' | 'opencode' | 'hermes' }),
+      providerAccountId: webPolicy.accountId!, policyRevision: webPolicy.revision,
+      bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest(runtimeId), generation: randomUUID() } } : {};
     const snapshot: ExecutionSnapshot = runtimeId === 'hermes'
-      ? { ...common, schemaVersion: 7, runtimeId, adapterVersion: HERMES_ADAPTER_VERSION, parserVersion: HERMES_PARSER_VERSION, material }
+      ? { ...common, ...web, schemaVersion: 7, runtimeId, adapterVersion: HERMES_ADAPTER_VERSION, parserVersion: HERMES_PARSER_VERSION, material }
       : runtimeId === 'opencode'
-      ? { ...common, schemaVersion: 6, runtimeId, adapterVersion: OPENCODE_ADAPTER_VERSION,
+      ? { ...common, ...web, schemaVersion: 6, runtimeId, adapterVersion: OPENCODE_ADAPTER_VERSION,
         parserVersion: OPENCODE_PARSER_VERSION, outputTokenBudget: OPENCODE_OUTPUT_TOKEN_BUDGET, material }
       : runtimeId === 'codex'
-      ? { ...common, schemaVersion: 5, runtimeId, adapterVersion: 's4b-codex-shell-v2', parserVersion: 's4b-codex-json', material }
+      ? { ...common, ...web, schemaVersion: 5, runtimeId, adapterVersion: 's4b-codex-shell-v2', parserVersion: 's4b-codex-json', material }
       : { ...common, schemaVersion: 4, runtimeId, adapterVersion: CLAUDE_ADAPTER_VERSION, parserVersion: CLAUDE_PARSER_VERSION, executionPlan: plan!,
-        ...(webAvailable ? { web: { version: 1 as const,
-          providerAccountId: webPolicy.accountId!, policyRevision: webPolicy.revision,
-          bundleDigest: webMcpAssetDigest(), configDigest: webMcpConfigDigest(), generation: randomUUID() } } : {}) };
+        ...web };
     await tx.task.update({ where: { id: task.id }, data: { executionSnapshot: snapshot as Prisma.InputJsonValue } });
     return { task, snapshot, credential: { apiKey, model: fm.model } };
   });

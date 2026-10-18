@@ -33,6 +33,13 @@ describe('Hermes stream-json', () => {
     const result = parseHermesStreamJson(JSON.stringify({ type: 'tool_result', name: 'terminal', output: '{invalid' }), newHermesStreamState());
     expect(result[0]?.data).toMatchObject({ toolUseId: null, output: '{invalid' });
   });
+  it('latches malformed native stdout before a later successful result', () => {
+    const state = newHermesStreamState();
+    expect(parseHermesStreamJson('not JSON', state)[0]?.data.code).toBe('AGENT_EVENT_INVALID');
+    expect(state.terminal).toBe('failed');
+    expect(parseHermesStreamJson(JSON.stringify({ type: 'result', exit_code: 0, text: 'done' }), state)[0]?.type).toBe('error');
+    expect(state.terminal).toBe('failed');
+  });
   it('preserves a long Unicode final result inside the admitted native frame', () => {
     const resultText = 'отчёт🙂'.repeat(4000);
     const state = newHermesStreamState();

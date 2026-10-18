@@ -69,7 +69,7 @@ function compatibleCwd(value: unknown, cwd: string) {
   return value === undefined || value === '.' || value === cwd;
 }
 
-function activeAuthority(doc: Record<string, unknown>, model: string, cwd: string) {
+function activeAuthority(doc: Record<string, unknown>, model: string, cwd: string, endpoint?: string) {
   const provider = object(object(doc.providers).cloudru_fm);
   const identity = object(doc.model);
   const terminal = object(doc.terminal);
@@ -90,9 +90,12 @@ function activeAuthority(doc: Record<string, unknown>, model: string, cwd: strin
     || !Array.isArray(agent.disabled_toolsets) || !agent.disabled_toolsets.includes('web') || !agent.disabled_toolsets.includes('search')
       || agent.disabled_toolsets.some((item: unknown) => typeof item !== 'string')
     || ['mcp_servers', 'plugins', 'external_dirs', 'skills', 'toolsets'].some((key) => key in agent)
-    || ['mcp_servers', 'plugins', 'skills', 'external_dirs', 'toolsets', 'profile', 'config'].some((key) => key in doc)
+    || ['plugins', 'skills', 'external_dirs', 'toolsets', 'profile', 'config'].some((key) => key in doc)
     || (Array.isArray(doc.fallback_providers) ? doc.fallback_providers.length > 0 : doc.fallback_providers !== undefined && doc.fallback_providers !== null))
     throw new Error('Hermes profile authority changed');
+  if (endpoint ? !equal(doc.mcp_servers, { manus_web: { url: endpoint,
+    tools: { include: ['search', 'fetch_content'], resources: false, prompts: false } } }) : 'mcp_servers' in doc)
+    throw new Error('Hermes managed web changed');
   if ('system_prompt' in agent && (typeof agent.system_prompt !== 'string' || Buffer.byteLength(agent.system_prompt) > 20_000))
     throw new Error('Unsupported Hermes native prompt');
   const display = object(doc.display);
@@ -100,12 +103,12 @@ function activeAuthority(doc: Record<string, unknown>, model: string, cwd: strin
     throw new Error('Unsupported Hermes personality override');
 }
 
-export function validateHermesProfile(config: string, marker: string, runtimeEnv: string, model: string, context: number, cwd = '/workspace'): string {
+export function validateHermesProfile(config: string, marker: string, runtimeEnv: string, model: string, context: number, cwd = '/workspace', endpoint?: string): string {
   if (context !== 196608) throw new Error('Hermes context unavailable');
   const doc = data(config);
   const agent = object(doc.agent);
   const nativePrompt = agent.system_prompt;
-  activeAuthority(doc, model, cwd);
+  activeAuthority(doc, model, cwd, endpoint);
   if (!equal(object(JSON.parse(marker)), { runtime: 'hermes', model, base, context: String(context) })
     || !equal(object(JSON.parse(runtimeEnv)), { HERMES_HOME: HERMES_PROFILE_ROOT }))
     throw new Error('Hermes profile identity changed');
@@ -114,12 +117,12 @@ export function validateHermesProfile(config: string, marker: string, runtimeEnv
 
 /** Refuse known native override layers and dotenv authority before passing the FM key. */
 export async function guardHermesProfile(sandbox: E2BSandbox, cwd: string, model: string, context: number, deadlineAt: number,
-  handoffEnv: Record<string, string> = {}) {
+  handoffEnv: Record<string, string> = {}, endpoint?: string) {
   if (!compatibleCwd(handoffEnv.TERMINAL_CWD, cwd)) throw new Error('Hermes terminal cwd redirected by preparation');
   const paths = [configPath, `${HERMES_PROFILE_ROOT}/profile.json`, `${HERMES_PROFILE_ROOT}/runtime-env.json`];
   const optionalPaths = [`${HERMES_PROFILE_ROOT}/.env`, '/etc/hermes/config.yaml', '/etc/hermes/.env'];
   const [config, marker, runtimeEnv] = await Promise.all(paths.map((path) => withinDeadline(() => sandbox.files.read(path), deadlineAt)));
-  const nativePrompt = validateHermesProfile(config, marker, runtimeEnv, model, context, cwd);
+  const nativePrompt = validateHermesProfile(config, marker, runtimeEnv, model, context, cwd, endpoint);
   const code = `import os,sys,stat
 home=${JSON.stringify(HERMES_PROFILE_ROOT)}
 cwd=os.path.realpath(${JSON.stringify(cwd)})
@@ -164,7 +167,7 @@ print(chr(10).join(path for path in paths if os.path.lexists(path)))`;
   }
   const effective = mergeConfig(data(config), managed);
   const prompt = Object.keys(managed).length
-    ? validateHermesProfile(JSON.stringify(effective), marker, runtimeEnv, model, context, cwd) : nativePrompt;
+    ? validateHermesProfile(JSON.stringify(effective), marker, runtimeEnv, model, context, cwd, endpoint) : nativePrompt;
   if (handoffEnv.PATH !== undefined) {
     if ('shell_init_files' in object(managed.terminal)) throw new Error('Unsupported Hermes managed shell init override');
     const configured = effectiveShellInitFiles(object(effective.terminal));
@@ -180,14 +183,14 @@ sys.exit(1) if os.path.lexists(p) else None`)}`, { timeoutMs: Math.max(1, deadli
     if (check.exitCode !== 0) throw new Error('Hermes PATH hook target already exists');
     await withinDeadline(() => sandbox.files.write(pathHook, hook), deadlineAt);
     await withinDeadline(() => sandbox.files.write(configPath, serialized), deadlineAt);
-    await verifyHermesPathRestore(sandbox, handoffEnv.PATH, model, context, cwd, deadlineAt);
+    await verifyHermesPathRestore(sandbox, handoffEnv.PATH, model, context, cwd, deadlineAt, endpoint);
   }
   return prompt;
 }
 
 /** Recheck the managed hook at the native launch boundary, after all staging writes. */
 export async function verifyHermesPathRestore(sandbox: E2BSandbox, path: string | undefined, model: string, context: number,
-  cwd: string, deadlineAt: number) {
+  cwd: string, deadlineAt: number, endpoint?: string) {
   if (path === undefined) return;
   const code = `import os,stat,sys
 for p in (${JSON.stringify(pathHook)},${JSON.stringify(configPath)}):
@@ -208,7 +211,7 @@ if os.path.lexists(p):
   if (hook !== pathHookBytes(path)) throw new Error('Hermes PATH hook changed');
   const managed = data(managedText);
   if ('shell_init_files' in object(managed.terminal)) throw new Error('Unsupported Hermes managed shell init override');
-  validateHermesProfile(JSON.stringify(mergeConfig(data(config), managed)), marker, runtimeEnv, model, context, cwd);
+  validateHermesProfile(JSON.stringify(mergeConfig(data(config), managed)), marker, runtimeEnv, model, context, cwd, endpoint);
   const files = shellInitFiles(object(data(config).terminal).shell_init_files);
   if (files.at(-1) !== pathHook || files.slice(0, -1).includes(pathHook)) throw new Error('Hermes PATH hook order changed');
 }

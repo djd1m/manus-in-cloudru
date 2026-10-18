@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { PrismaClient } from '@manusru/db';
 import { readFileSync } from 'node:fs';
+import type { RuntimeAsset } from '@manusru/shared';
 
 const schema = z.object({
   WEB_PROVIDER_ACCOUNT_ID: z.string().min(1).max(128).optional(),
@@ -34,8 +35,10 @@ export async function syncWebPolicy(db: PrismaClient, policy: ReturnType<typeof 
       searchCap: policy.searchCap, fetchCap: policy.fetchCap } });
 }
 
-export async function getWebAvailability(db: PrismaClient, runtimeId: string, policy = loadWebCapabilityPolicy()) {
-  if (runtimeId !== 'claude') return { available: false, reason: 'Веб-доступ для этой среды пока недоступен' };
+export async function getWebAvailability(db: PrismaClient, runtimeId: string, policy = loadWebCapabilityPolicy(), asset?: RuntimeAsset | null) {
+  if (!['claude', 'codex', 'opencode', 'hermes'].includes(runtimeId)) return { available: false, reason: 'Веб-доступ для этой среды пока недоступен' };
+  if (runtimeId === 'hermes' && !asset?.webMcpClientQualification)
+    return { available: false, reason: 'Hermes MCP client не подтверждён для наблюдаемой сборки' };
   if (!policy.enabled || !policy.accountId) return { available: false, reason: 'Веб-доступ не настроен оператором' };
   const account = await db.webProviderAccountPolicy.findUnique({ where: { id: policy.accountId } });
   if (!account?.enabled || account.revision !== policy.revision) return { available: false, reason: 'Веб-доступ отключён оператором' };

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const TaskWebBindingSchema = z.object({
   version: z.literal(1), providerAccountId: z.string().min(1).max(128),
+  runtimeId: z.enum(['codex', 'opencode', 'hermes']).optional(),
   policyRevision: z.string().min(1).max(128), bundleDigest: z.string().regex(/^[a-f0-9]{64}$/),
   configDigest: z.string().regex(/^[a-f0-9]{64}$/),
   generation: z.string().uuid(),

@@ -7,7 +7,13 @@ const colocated = new URL('./assets/web-mcp-server.cjs', import.meta.url);
 const asset = existsSync(colocated) ? colocated : new URL('../dist/assets/web-mcp-server.cjs', import.meta.url);
 export const webMcpAssetBytes = () => readFileSync(asset);
 export const webMcpAssetDigest = () => createHash('sha256').update(webMcpAssetBytes()).digest('hex');
-export const webMcpConfigDigest = () => createHash('sha256').update('mcp-http-loopback-v1:search:fetch_content:strict:deny-native').digest('hex');
+export const webMcpConfigDigest = (runtimeId = 'claude') => createHash('sha256').update(runtimeId === 'claude'
+  ? 'mcp-http-loopback-v1:search:fetch_content:strict:deny-native'
+  : runtimeId === 'codex'
+    ? 'mcp-http-loopback-v2:codex:search:fetch_content:strict:deny-native:per-tool-approve'
+    : runtimeId === 'hermes'
+      ? 'mcp-http-loopback-v2:hermes:search:fetch_content:strict:deny-native:cli-configured-server-key'
+    : `mcp-http-loopback-v1:${runtimeId}:search:fetch_content:strict:deny-native`).digest('hex');
 export interface WebRelayHost { call(frame: { id: string; tool: string; args: unknown }): Promise<unknown>; revoke(): void }
 
 export async function startTaskMcpRelay(sandbox: E2BSandbox, host: WebRelayHost, deadlineAt: number) {
@@ -105,6 +111,6 @@ export async function startTaskMcpRelay(sandbox: E2BSandbox, host: WebRelayHost,
     void handle.wait().then(() => { if (!terminated) fail(); }, () => { if (!terminated) fail(); });
     await withinDeadline(() => readyPromise, startupCutoff);
     if (terminated) throw new Error('relay_stopped');
-    return { configPath: '/tmp/manus-web-mcp.json', stop, failed: () => failed };
+    return { configPath: '/tmp/manus-web-mcp.json', endpoint: `http://127.0.0.1:${port}/mcp`, stop, failed: () => failed };
   } catch (error) { await stop(); throw error; }
 }

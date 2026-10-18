@@ -6,6 +6,18 @@ const fixture = JSON.parse(readFileSync(new URL('./fixtures/codex-s4b-derived.js
   provenance: string; success: object[]; failure: object[];
 };
 describe('Codex native event parser (reconstructed synthetic shape)', () => {
+  it('maps native MCP calls and errors using only emitted IDs', () => {
+    const state = newCodexStreamState();
+    const start = { type: 'item.started', item: { type: 'mcp_tool_call', id: 'native-7', server: 'manus_web', tool: 'search',
+      arguments: { query: 'fixture' } } };
+    const done = { type: 'item.completed', item: { ...start.item, status: 'completed',
+      result: { content: [{ text: JSON.stringify({ results: [{ url: 'https://example.org/' }] }) }] } } };
+    expect(parseCodexStreamJson(JSON.stringify(start), state)[0]?.data).toMatchObject({ id: 'native-7', tool: 'mcp__manus_web__search' });
+    expect(parseCodexStreamJson(JSON.stringify(done), state)[0]?.data).toMatchObject({ toolUseId: 'native-7', toolError: false });
+    const noId = { type: 'item.completed', item: { type: 'mcp_tool_call', server: 'manus_web', tool: 'fetch_content',
+      status: 'failed', error: { message: 'invalid_arguments' } } };
+    expect(parseCodexStreamJson(JSON.stringify(noId), state)[0]?.data).toMatchObject({ toolUseId: null, unpaired: true, toolError: true });
+  });
   it('keeps native IDs, recovered command result, diagnostic and terminal success', () => {
     expect(fixture.provenance).toContain('Reconstructed synthetic');
     const state = newCodexStreamState();

@@ -19,6 +19,12 @@ export const RuntimeAssetSchema = z.object({
   profileSchemaVersion: z.literal(1), launcherSha256: z.string().regex(/^[a-f0-9]{64}$/),
   configuratorSha256: z.string().regex(/^[a-f0-9]{64}$/), helperSha256: z.string().regex(/^[a-f0-9]{64}$/),
   imageDigest: z.null(),
+  webMcpClientQualification: z.object({
+    lockSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    projectSha256: z.string().regex(/^[a-f0-9]{64}$/),
+    parentImageDigest: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+    patchSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }).strict().optional(),
 });
 export type RuntimeAsset = z.infer<typeof RuntimeAssetSchema>;
 

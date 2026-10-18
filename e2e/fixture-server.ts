@@ -9,6 +9,7 @@ import type { E2BSandboxFactory } from '../packages/sandbox/src/sandbox-manager.
 import { ExternalSourceFetch } from '../apps/api/src/services/external-source-fetch.js';
 import yazl from 'yazl';
 import { helperDigest } from '../packages/sandbox/src/harness-preparation.js';
+import { PrismaClient } from '@manusru/db';
 
 if (process.env.NODE_ENV !== 'test' || process.env.SANDBOX_MODE !== 'demo') {
   throw new Error('Browser fixture requires explicit NODE_ENV=test and SANDBOX_MODE=demo');
@@ -42,8 +43,12 @@ async function main() {
     selector: 'fixture-codex:build-00000000-0000-4000-8000-000000000000', cliVersion: '0.162.1' };
   const opencodeAsset = { ...s3Asset, expectedTemplateId: 'fixture-opencode',
     selector: 'fixture-opencode:build-00000000-0000-4000-8000-000000000000', cliVersion: '1.18.35' };
+  // Synthetic local browser fixture only; this marker never qualifies a native E2B image.
   const hermesAsset = { ...s3Asset, expectedTemplateId: 'fixture-hermes',
-    selector: 'fixture-hermes:build-00000000-0000-4000-8000-000000000000', cliVersion: 'Hermes Agent vunknown (2026.9.24)' };
+    selector: 'fixture-hermes:build-00000000-0000-4000-8000-000000000000', cliVersion: 'Hermes Agent vunknown (2026.9.24)',
+    ...(process.env.S5B_MCP_E2E === '1' ? { webMcpClientQualification: { lockSha256: '1'.repeat(64),
+      projectSha256: '2'.repeat(64), parentImageDigest: `sha256:${'3'.repeat(64)}`, patchSha256: '4'.repeat(64) } } : {}) };
+  const hermesQualification = hermesAsset.webMcpClientQualification;
   const s3Stats = { creates: 0, kills: 0, preparationRuns: 0, agentRuns: 0, codexAgentRuns: 0, opencodeAgentRuns: 0, hermesAgentRuns: 0, claudeAgentRuns: 0, codexSkillStages: 0, opencodeSkillStages: 0, hermesSkillStages: 0 };
   const scanOpenCodeSkills = (command: string, written: Map<string, string>) => {
     const args = / '(\[[^\n]*\])' '([^']+)'$/.exec(command);
@@ -86,6 +91,73 @@ async function main() {
       if (nativeAsset === hermesAsset && path.includes('/hermes/skills/') && path.endsWith('/SKILL.md')) s3Stats.hermesSkillStages++;
       await sandbox.files.write(path, content);
     }, read: sandbox.files.read };
+    const nativeWeb = async (runtime: 'codex' | 'opencode' | 'hermes', prompt: string,
+      options: { onStdout?: (value: string) => void } | undefined) => {
+      const relay = JSON.parse(written.get('/tmp/manus-web-mcp.json') ?? '{}') as { mcpServers?: { manus_web?: { url: string } } };
+      if (!relay.mcpServers?.manus_web?.url) throw new Error('Owned MCP endpoint missing');
+      const client = new Client({ name: `local-${runtime}-substitute`, version: '1' });
+      try {
+        await client.connect(new StreamableHTTPClientTransport(new URL(relay.mcpServers.manus_web.url)));
+        if ((await client.listTools()).tools.map((tool) => tool.name).sort().join(',') !== 'fetch_content,search') throw new Error('Managed tools changed');
+        const emit = (record: object) => options?.onStdout?.(JSON.stringify(record) + '\n');
+        if (prompt.startsWith('S5B_WEB_ERROR')) {
+          const invalid = await client.callTool({ name: 'fetch_content', arguments: { urls: ['https://example.org:444/'] } });
+          if (!invalid.isError) throw new Error('Expected local invalid argument response');
+          if (!JSON.stringify(invalid).includes('invalid_arguments')) throw new Error('Host policy callback was not observed');
+          if (runtime === 'codex') {
+            emit({ type: 'item.completed', item: { type: 'mcp_tool_call', server: 'manus_web', tool: 'fetch_content',
+              status: 'failed', error: invalid } }); emit({ type: 'turn.completed' });
+          } else if (runtime === 'opencode') {
+            emit({ type: 'tool_use', part: { type: 'tool', tool: 'manus_web_fetch_content', callID: 'opencode-error-1',
+              state: { status: 'error', output: JSON.stringify(invalid) } } });
+            emit({ type: 'step_finish', part: { type: 'step-finish', reason: 'stop' } });
+          } else {
+            emit({ type: 'tool_result', name: 'mcp-manus_web-fetch_content', output: JSON.stringify(invalid), is_error: true });
+            emit({ type: 'result', exit_code: 0, text: 'local fixture recovered' });
+          }
+          return;
+        }
+        if (prompt.startsWith('S5B_WEB_STALE') && runtime === 'codex') {
+          await new Promise<void>((resolve) => { heldWeb = resolve; pending.add(resolve); });
+          if (heldWeb) pending.delete(heldWeb);
+          heldWeb = null;
+          if (killed) return;
+          const stale = await client.callTool({ name: 'search', arguments: { query: 'fixture source' } });
+          if (!stale.isError || !JSON.stringify(stale).includes('unavailable'))
+            throw new Error('Stale captured host capability was not refused');
+          emit({ type: 'item.completed', item: { type: 'mcp_tool_call', server: 'manus_web', tool: 'search',
+            status: 'failed', error: stale } });
+          emit({ type: 'turn.completed' });
+          return;
+        }
+        const search = await client.callTool({ name: 'search', arguments: { query: 'fixture source' } });
+        const fetched = await client.callTool({ name: 'fetch_content', arguments: { urls: ['https://example.com/'] } });
+        if (search.isError || fetched.isError) throw new Error('Local MCP call failed');
+        await files.write('/artifacts/web-report.md', '# Local native fixture\n\nhttps://example.com/\n');
+        if (prompt.startsWith('S5B_WEB_HOLD')) {
+          await new Promise<void>((resolve) => { heldWeb = resolve; pending.add(resolve); });
+          if (heldWeb) pending.delete(heldWeb);
+          heldWeb = null;
+          if (killed) return;
+        }
+        if (runtime === 'codex') {
+          emit({ type: 'item.started', item: { type: 'mcp_tool_call', id: 'codex-search-1', server: 'manus_web', tool: 'search', arguments: { query: 'fixture source' } } });
+          emit({ type: 'item.completed', item: { type: 'mcp_tool_call', id: 'codex-search-1', server: 'manus_web', tool: 'search', status: 'completed', result: search } });
+          emit({ type: 'item.completed', item: { type: 'mcp_tool_call', id: 'codex-fetch-1', server: 'manus_web', tool: 'fetch_content', status: 'completed', result: fetched } });
+          emit({ type: 'turn.completed' });
+        } else if (runtime === 'opencode') {
+          emit({ type: 'tool_use', part: { type: 'tool', tool: 'manus_web_search', callID: 'opencode-search-1', state: { status: 'completed', output: JSON.stringify(search) } } });
+          emit({ type: 'tool_use', part: { type: 'tool', tool: 'manus_web_fetch_content', callID: 'opencode-fetch-1', state: { status: 'completed', output: JSON.stringify(fetched) } } });
+          emit({ type: 'step_finish', part: { type: 'step-finish', reason: 'stop' } });
+        } else {
+          emit({ type: 'tool_use', name: 'mcp-manus_web-search', tool_call_id: 'hermes-search-1', input: { query: 'fixture source' } });
+          emit({ type: 'tool_result', name: 'mcp-manus_web-search', tool_call_id: 'hermes-search-1', output: JSON.stringify(search) });
+          emit({ type: 'tool_use', name: 'mcp-manus_web-fetch_content', tool_call_id: 'hermes-fetch-1', input: { urls: ['https://example.com/'] } });
+          emit({ type: 'tool_result', name: 'mcp-manus_web-fetch_content', tool_call_id: 'hermes-fetch-1', output: JSON.stringify(fetched) });
+          emit({ type: 'result', exit_code: 0, text: 'local fixture done' });
+        }
+      } finally { await client.close(); }
+    };
     return { ...sandbox, sandboxId: `fixture-s3-${s3Stats.creates}`,
       getInfo: async () => ({ templateId: nativeAsset.expectedTemplateId }),
       files,
@@ -181,6 +253,9 @@ async function main() {
           if (!(written.get('/tmp/run-codex.sh') ?? '').includes('exec -c approval_policy=never -c model_context_window=196608 -c allow_login_shell=false -c features.shell_snapshot=false -c features.shell_snapshot_v2=false'))
             throw new Error('Codex native context override missing');
           const prompt = await files.read('/tmp/prompt.txt');
+          if (process.env.S5B_MCP_E2E === '1' && prompt.startsWith('S5B_WEB_')) {
+            await nativeWeb('codex', prompt, options); return { exitCode: 0, stdout: '', stderr: '' };
+          }
           if (prompt.includes('S4B_HOLD')) {
             await new Promise<void>((resolve) => { heldCodex = resolve; pending.add(resolve); });
             if (heldCodex) pending.delete(heldCodex);
@@ -217,6 +292,9 @@ async function main() {
           if (!options?.envs?.FM_API_KEY || options.envs.FM_CONTEXT_LENGTH !== '196608') throw new Error('OpenCode credential phase mismatch');
           if (!(written.get('/tmp/run-opencode.sh') ?? '').includes('run --format json --model')) throw new Error('OpenCode native argv missing');
           const prompt = await files.read('/tmp/prompt.txt');
+          if (process.env.S5B_MCP_E2E === '1' && prompt.startsWith('S5B_WEB_')) {
+            await nativeWeb('opencode', prompt, options); return { exitCode: 0, stdout: '', stderr: '' };
+          }
           if (prompt.includes('S4C_HOLD')) {
             await new Promise<void>((resolve) => { heldOpenCode = resolve; pending.add(resolve); });
             if (heldOpenCode) pending.delete(heldOpenCode);
@@ -244,6 +322,9 @@ async function main() {
           if (!runner.includes('chat -q "$(cat /tmp/prompt.txt)" --oneshot --format stream-json --toolsets terminal,file,skills')
             || !runner.includes('HERMES_EPHEMERAL_SYSTEM_PROMPT=') || runner.includes('max_tokens')) throw new Error('Hermes native argv missing');
           const prompt = await files.read('/tmp/prompt.txt');
+          if (process.env.S5B_MCP_E2E === '1' && prompt.startsWith('S5B_WEB_')) {
+            await nativeWeb('hermes', prompt, options); return { exitCode: 0, stdout: '', stderr: '' };
+          }
           if (prompt === 'Use your terminal tool to run /bin/bash /tmp/manus-personal-runtime-probe.sh. Then reply briefly.' && failNextHermesCheck) {
             failNextHermesCheck = false;
             options.onStdout?.('{"type":"result","exit_code":1,"error":"synthetic check failure"}\n');
@@ -380,6 +461,28 @@ async function main() {
     },
   }) });
   app.get('/__e2e/s3-stats', async () => s3Stats);
+  if (process.env.S5B_MCP_E2E === '1') {
+    const controlDb = new PrismaClient();
+    app.addHook('onClose', async () => controlDb.$disconnect());
+    app.post('/__e2e/s5b-web-account', async (request) => {
+      const value = request.body as { enabled?: unknown; searchCap?: unknown; fetchCap?: unknown };
+      if (typeof value?.enabled !== 'boolean' || (value.searchCap !== undefined && (typeof value.searchCap !== 'number' || !Number.isInteger(value.searchCap) || value.searchCap < 0))
+        || (value.fetchCap !== undefined && (typeof value.fetchCap !== 'number' || !Number.isInteger(value.fetchCap) || value.fetchCap < 0)))
+        throw new Error('Invalid local web control');
+      const account = await controlDb.webProviderAccountPolicy.update({ where: { id: process.env.WEB_PROVIDER_ACCOUNT_ID! },
+        data: { enabled: value.enabled, ...(value.searchCap === undefined ? {} : { searchCap: Number(value.searchCap) }),
+          ...(value.fetchCap === undefined ? {} : { fetchCap: Number(value.fetchCap) }) } });
+      return { enabled: account.enabled, searchCap: account.searchCap, fetchCap: account.fetchCap,
+        receipts: await controlDb.webRequestReceipt.count({ where: { accountId: account.id } }) };
+    });
+    app.post('/__e2e/s5b-hermes-qualification', async (request) => {
+      const value = request.body as { qualified?: unknown };
+      if (typeof value?.qualified !== 'boolean' || !hermesQualification) throw new Error('Invalid local Hermes control');
+      if (value.qualified) Object.assign(hermesAsset, { webMcpClientQualification: hermesQualification });
+      else Reflect.deleteProperty(hermesAsset, 'webMcpClientQualification');
+      return { qualified: Boolean(hermesAsset.webMcpClientQualification) };
+    });
+  }
   app.post('/__e2e/fail-next-hermes-check', async () => { failNextHermesCheck = true; return { armed: true }; });
   app.get('/__e2e/pending', async () => ({ count: pending.size }));
   app.post('/__e2e/release', async () => {

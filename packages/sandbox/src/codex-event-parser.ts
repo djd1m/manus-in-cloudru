@@ -3,6 +3,7 @@ import type { SandboxEvent } from '@manusru/shared';
 export interface CodexStreamState { started: Set<string>; completed: Set<string>; terminal: 'completed' | 'failed' | null }
 export function newCodexStreamState(): CodexStreamState { return { started: new Set(), completed: new Set(), terminal: null }; }
 const bounded = (value: unknown) => String(value ?? '').slice(0, 10_000);
+const output = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value ?? null)).slice(0, 10_000);
 
 /** One native Codex `exec --json` NDJSON record. State is scoped to one CLI process. */
 export function parseCodexStreamJson(rawLine: string, state: CodexStreamState): SandboxEvent[] {
@@ -30,6 +31,19 @@ export function parseCodexStreamJson(rawLine: string, state: CodexStreamState): 
     state.completed.add(id);
     return [emit('tool_result', { toolUseId: id, output: bounded(item.aggregated_output),
       exitCode: typeof item.exit_code === 'number' ? item.exit_code : null, status: bounded(item.status) })];
+  }
+  if ((record.type === 'item.started' || record.type === 'item.completed') && item?.type === 'mcp_tool_call'
+    && item.server === 'manus_web' && ['search', 'fetch_content'].includes(String(item.tool))) {
+    const tool = `mcp__manus_web__${item.tool}`;
+    if (record.type === 'item.started') {
+      if (id && state.started.has(id)) return [];
+      if (id) state.started.add(id);
+      return [emit('tool_call', { id, tool, input: output(item.arguments), unpaired: id === null })];
+    }
+    if (id && state.completed.has(id)) return [];
+    if (id) state.completed.add(id);
+    return [emit('tool_result', { toolUseId: id, tool, output: output(item.result ?? item.error),
+      toolError: Boolean(item.error) || item.status === 'failed', unpaired: id === null })];
   }
   if (record.type === 'item.completed' && item?.type === 'agent_message' && typeof item.text === 'string')
     return [emit('agent_message', { text: bounded(item.text), id })];

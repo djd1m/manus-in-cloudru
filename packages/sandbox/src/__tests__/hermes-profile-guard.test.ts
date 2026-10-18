@@ -14,6 +14,18 @@ const marker = JSON.stringify({ runtime: 'hermes', model, base, context: '196608
 const env = JSON.stringify({ HERMES_HOME: '/home/user/.local/share/e2b-agent/hermes' });
 
 describe('Hermes managed profile', () => {
+  it('admits only the managed Hermes MCP toolset', () => {
+    const endpoint = 'http://127.0.0.1:23456/mcp';
+    const doc = { ...profile, mcp_servers: { manus_web: { url: endpoint,
+      tools: { include: ['search', 'fetch_content'], resources: false, prompts: false } } } };
+    const validate = (value: unknown) => validateHermesProfile(JSON.stringify(value), marker, env, model, 196608, '/workspace', endpoint);
+    expect(() => validate(doc)).not.toThrow();
+    expect(() => validate({ ...doc, mcp_servers: { manus_web: { ...doc.mcp_servers.manus_web,
+      tools: { ...doc.mcp_servers.manus_web.tools, resources: true } } } })).toThrow();
+    expect(() => validate({ ...doc, mcp_servers: { manus_web: { ...doc.mcp_servers.manus_web,
+      tools: { include: ['search', 'fetch_content', 'browser'] } } } })).toThrow();
+    expect(() => validate({ ...doc, mcp_servers: { manus_web: { ...doc.mcp_servers.manus_web, url: 'http://127.0.0.1:23457/mcp' } } })).toThrow();
+  });
   it('accepts the keyless fixed provider and native web denial', () => {
     expect(() => validateHermesProfile(JSON.stringify(profile), marker, env, model, 196608)).not.toThrow();
     expect(validateHermesProfile(JSON.stringify({ ...profile, agent: { ...profile.agent, system_prompt: 'recipe instructions' } }), marker, env, model, 196608))

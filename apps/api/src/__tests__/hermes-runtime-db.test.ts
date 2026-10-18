@@ -5,11 +5,14 @@ import { ExecutionSnapshotSchema, MODEL_METADATA_VERSION, HERMES_ADAPTER_VERSION
   HERMES_PARSER_VERSION, OPENCODE_ADAPTER_VERSION, OPENCODE_PARSER_VERSION, OPENCODE_OUTPUT_TOKEN_BUDGET,
   type ExecutionSnapshot } from '@manusru/shared';
 import { FmSettingsService } from '../services/fm-settings.js';
+import { TaskRepository } from '../services/task-repository.js';
 import { HarnessLibrary } from '../services/harness-library.js';
 import { preparationFingerprint } from '../services/harness-preparation-state.js';
 import { registryVersion } from '../services/harness-selection.js';
 import { authorizeRuntimeLaunch, ownerRuntimeSetting, requirePersonalReady, settlePersonalCheck } from '../services/runtime-admission.js';
 import { testProbeSnapshot, testRuntimeAsset, testRuntimeConfig } from './personal-runtime-fixture.js';
+import { getWebAvailability } from '../services/web-policy.js';
+import { webMcpConfigDigest } from '@manusru/sandbox';
 
 const db = new PrismaClient();
 const fm = new FmSettingsService(db, '44'.repeat(32));
@@ -22,11 +25,14 @@ const opencodeAsset = { ...testRuntimeAsset, expectedTemplateId: 'opencode-templ
   selector: 'opencode-template:build-00000000-0000-4000-8000-000000000000', cliVersion: '1.18.35' };
 const configs = { claude: testRuntimeConfig, codex: { asset: codexAsset, maxMs: 120000, reason: null },
   opencode: { asset: opencodeAsset, maxMs: 120000, reason: null }, hermes: hermesConfig };
+const qualifiedHermesAsset = { ...hermesAsset, webMcpClientQualification: { lockSha256: '1'.repeat(64),
+  projectSha256: '2'.repeat(64), parentImageDigest: `sha256:${'3'.repeat(64)}`, patchSha256: '4'.repeat(64) } };
+const qualifiedConfigs = { ...configs, hermes: { ...hermesConfig, asset: qualifiedHermesAsset } };
 const library = new HarnessLibrary(db, testRuntimeAsset.selector, true, testRuntimeConfig, configs);
 const users: string[] = [];
 
 /** Synthetic receipt reconstruction for DB authority only; not a native CLI success. */
-async function recordedPass(userId: string) {
+async function recordedPass(userId: string, asset = hermesAsset) {
   const setting = await db.$transaction((tx) => ownerRuntimeSetting(tx, userId, 'hermes'));
   const credential = await db.fmSettings.findUniqueOrThrow({ where: { userId } });
   const checkId = randomUUID();
@@ -35,7 +41,7 @@ async function recordedPass(userId: string) {
     registryVersion: registryVersion(hermesAsset.selector), modelId: credential.model, contextLength: 196608,
     modelMetadataVersion: MODEL_METADATA_VERSION,
     adapterVersion: HERMES_ADAPTER_VERSION, parserVersion: HERMES_PARSER_VERSION,
-    asset: hermesAsset, material: null, nonce: 'a'.repeat(48), authorization: {
+    asset, material: null, nonce: 'a'.repeat(48), authorization: {
       checkId, settingsVersion: setting.settingsVersion, configurationGeneration: credential.configurationGeneration },
   };
   const task = await db.task.create({ data: { userId, purpose: 'runtime_validation', inputText: 'synthetic DB receipt',
@@ -77,6 +83,131 @@ describe.skipIf(process.env.RUN_DB_TESTS !== '1')('Hermes owner authority with P
     await db.harnessValidation.deleteMany({ where: { userId: { in: users } } });
     await db.user.deleteMany({ where: { id: { in: users } } });
     await db.$disconnect();
+  });
+  it('preserves offline launch across unavailable web policies', async () => {
+    const qualifiedLibrary = new HarnessLibrary(db, testRuntimeAsset.selector, true, testRuntimeConfig, qualifiedConfigs);
+    const accountId = `s5b-policy-matrix-${randomUUID()}`;
+    await db.webProviderAccountPolicy.create({ data: { id: accountId, revision: 'v1', enabled: true, searchCap: 4, fetchCap: 4 } });
+    try {
+      for (const runtimeId of ['claude', 'codex', 'opencode', 'hermes'] as const) {
+        const user = await db.user.create({ data: { email: `${randomUUID()}@test.example`, name: 'Web policy matrix' } });
+        users.push(user.id);
+        await qualifiedLibrary.list(user.id);
+        await fm.put(user.id, 'synthetic-fm-only', 'MiniMaxAI/MiniMax-M2.5');
+        const setting = await db.$transaction((tx) => ownerRuntimeSetting(tx, user.id, runtimeId));
+        if (!setting.enabled) await db.userRuntimeSetting.update({ where: { userId_runtimeId: { userId: user.id, runtimeId } },
+          data: { enabled: true, settingsVersion: { increment: 1 } } });
+        if (runtimeId === 'hermes') await recordedPass(user.id, qualifiedHermesAsset);
+        else await recordedOtherPass(user.id, runtimeId);
+        const harness = await qualifiedLibrary.create(user.id, `${runtimeId} matrix`, 'Use the selected reference.');
+        const version = (await qualifiedLibrary.list(user.id)).preference.version;
+        await qualifiedLibrary.setDefault(user.id, harness.id, version, runtimeId, true);
+        const asset = runtimeId === 'hermes' ? qualifiedHermesAsset : runtimeId === 'codex' ? codexAsset
+          : runtimeId === 'opencode' ? opencodeAsset : testRuntimeAsset;
+        const templateReference = asset.selector;
+        for (const explicit of [false, true]) {
+          const offlineIds: string[] = [];
+          const selection = explicit ? { runtimeId, harnessRevisionId: harness.currentRevisionId! } : {};
+          const input = { userId: user.id, text: 'offline matrix', template: null, executionMode: 'live' as const,
+            selection, templateReference, modelId: '' };
+          const policy = { enabled: true, accountId, revision: 'v1', apiKey: 'host-only-test-sentinel', searchCap: 4, fetchCap: 4 };
+          const cases = [
+            { name: 'operator disabled', policy: { ...policy, enabled: false }, reason: 'Веб-доступ не настроен оператором' },
+            { name: 'missing account', policy: { ...policy, accountId: undefined }, reason: 'Веб-доступ не настроен оператором' },
+            { name: 'configured account row absent', policy: { ...policy, accountId: `absent-${randomUUID()}` }, reason: 'Веб-доступ отключён оператором' },
+            { name: 'revision stale', policy: { ...policy, revision: 'stale' }, reason: 'Веб-доступ отключён оператором' },
+          ];
+          for (const state of cases) {
+            expect(await getWebAvailability(db, runtimeId, state.policy, asset)).toEqual({ available: false, reason: state.reason });
+            const launched = await authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs, state.policy);
+            expect('web' in launched.snapshot, `${runtimeId}/${explicit}/${state.name}`).toBe(false);
+            offlineIds.push(launched.task.id);
+          }
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { enabled: false } });
+          expect(await getWebAvailability(db, runtimeId, policy, asset)).toEqual({ available: false, reason: 'Веб-доступ отключён оператором' });
+          const accountDisabled = await authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs, policy);
+          expect('web' in accountDisabled.snapshot).toBe(false);
+          offlineIds.push(accountDisabled.task.id);
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { enabled: true, searchCap: 0 } });
+          expect(await getWebAvailability(db, runtimeId, policy, asset)).toEqual({ available: false, reason: 'Лимит веб-доступа исчерпан' });
+          const searchExhausted = await authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs, policy);
+          expect('web' in searchExhausted.snapshot).toBe(false);
+          offlineIds.push(searchExhausted.task.id);
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { searchCap: 4, fetchCap: 0 } });
+          expect(await getWebAvailability(db, runtimeId, policy, asset)).toEqual({ available: false, reason: 'Лимит веб-доступа исчерпан' });
+          const fetchExhausted = await authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs, policy);
+          expect('web' in fetchExhausted.snapshot).toBe(false);
+          offlineIds.push(fetchExhausted.task.id);
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { searchCap: 0 } });
+          const bothExhausted = await authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs, policy);
+          expect('web' in bothExhausted.snapshot).toBe(false);
+          offlineIds.push(bothExhausted.task.id);
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { searchCap: 4, fetchCap: 4 } });
+          expect(await getWebAvailability(db, runtimeId, policy, asset)).toEqual({ available: true, reason: null });
+          const launched = await authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs, policy);
+          expect(ExecutionSnapshotSchema.parse(launched.snapshot)).toMatchObject({ runtimeId, purpose: 'user',
+            web: { providerAccountId: accountId, configDigest: webMcpConfigDigest(runtimeId) } });
+          expect('web' in launched.snapshot).toBe(true);
+          const historical = await db.task.findUniqueOrThrow({ where: { id: launched.task.id } });
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { enabled: false } });
+          expect(historical.executionSnapshot).toMatchObject({ web: { providerAccountId: accountId } });
+          expect((await db.task.findUniqueOrThrow({ where: { id: launched.task.id } })).executionSnapshot)
+            .toEqual(historical.executionSnapshot);
+          await db.webProviderAccountPolicy.update({ where: { id: accountId }, data: { enabled: true } });
+          for (const id of offlineIds) {
+            const read = await db.task.findUniqueOrThrow({ where: { id } });
+            expect(ExecutionSnapshotSchema.parse(read.executionSnapshot)).not.toHaveProperty('web');
+          }
+          const legacyRead = await new TaskRepository(db).getById(offlineIds[0]!);
+          expect(legacyRead?.executionSnapshot).not.toHaveProperty('web');
+          expect(legacyRead?.executionSnapshot).toMatchObject({ runtimeId, purpose: 'user' });
+        }
+        const current = await db.userRuntimeSetting.findUniqueOrThrow({ where: { userId_runtimeId: { userId: user.id, runtimeId } } });
+        const taskCount = await db.task.count({ where: { userId: user.id } });
+        for (const explicit of [false, true]) {
+          const input = { userId: user.id, text: 'must refuse without current readiness', template: null,
+            executionMode: 'live' as const,
+            selection: explicit ? { runtimeId, harnessRevisionId: harness.currentRevisionId! } : {},
+            templateReference: asset.selector, modelId: '' };
+          await db.userRuntimeSetting.update({ where: { userId_runtimeId: { userId: user.id, runtimeId } }, data: { latestCheckId: null } });
+          await expect(authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs)).rejects.toThrow(`Проверьте личную среду ${runtimeId}`);
+          await db.userRuntimeSetting.update({ where: { userId_runtimeId: { userId: user.id, runtimeId } }, data: { latestCheckId: current.latestCheckId } });
+          await db.personalRuntimeValidation.update({ where: { id: current.latestCheckId! }, data: { status: 'failed' } });
+          await expect(authorizeRuntimeLaunch(db, fm, input, qualifiedConfigs)).rejects.toThrow(`Последняя личная проверка ${runtimeId}`);
+          await db.personalRuntimeValidation.update({ where: { id: current.latestCheckId! }, data: { status: 'succeeded' } });
+          const changedAssetConfigs = { ...qualifiedConfigs, [runtimeId]: { ...qualifiedConfigs[runtimeId],
+            asset: { ...asset, operatorAssetRevision: 'changed-observed-build' } } };
+          await expect(authorizeRuntimeLaunch(db, fm, input, changedAssetConfigs))
+            .rejects.toThrow(`Последняя личная проверка ${runtimeId}`);
+        }
+        expect(await db.task.count({ where: { userId: user.id } })).toBe(taskCount);
+        expect(await db.webRequestReceipt.count({ where: { accountId } })).toBe(0);
+      }
+      expect(await db.webRequestReceipt.count({ where: { accountId } })).toBe(0);
+    } finally { await db.webProviderAccountPolicy.delete({ where: { id: accountId } }); }
+  });
+  it('refuses unqualified Hermes web while preserving offline launch', async () => {
+    const user = await db.user.create({ data: { email: `${randomUUID()}@test.example`, name: 'Offline Hermes web' } });
+    users.push(user.id);
+    await library.list(user.id);
+    await fm.put(user.id, 'synthetic-key', 'MiniMaxAI/MiniMax-M2.5');
+    await db.$transaction((tx) => ownerRuntimeSetting(tx, user.id, 'hermes'));
+    await db.userRuntimeSetting.update({ where: { userId_runtimeId: { userId: user.id, runtimeId: 'hermes' } },
+      data: { enabled: true, settingsVersion: { increment: 1 } } });
+    await recordedPass(user.id);
+    const selected = await library.create(user.id, 'Offline', 'Original instructions');
+    const accountId = `hermes-unqualified-${randomUUID()}`;
+    const policy = { enabled: true, accountId, revision: 'v1', apiKey: 'synthetic-host-only', searchCap: 10, fetchCap: 10 };
+    await db.webProviderAccountPolicy.create({ data: { id: accountId, enabled: true, revision: 'v1', searchCap: 10, fetchCap: 10 } });
+    try {
+      expect(await getWebAvailability(db, 'hermes', policy, hermesAsset)).toEqual({ available: false,
+        reason: 'Hermes MCP client не подтверждён для наблюдаемой сборки' });
+      const launched = await authorizeRuntimeLaunch(db, fm, { userId: user.id, text: 'work', template: null,
+        executionMode: 'live', selection: { runtimeId: 'hermes', harnessRevisionId: selected.currentRevisionId! },
+        templateReference: hermesAsset.selector, modelId: '' }, configs, policy);
+      expect('web' in launched.snapshot).toBe(false);
+      expect(await db.webRequestReceipt.count({ where: { accountId } })).toBe(0);
+    } finally { await db.webProviderAccountPolicy.delete({ where: { id: accountId } }); }
   });
   it('keeps four populated runtime defaults independent when the global runtime changes', async () => {
     const user = await db.user.create({ data: { email: `${randomUUID()}@test.example`, name: 'Four runtime defaults' } });

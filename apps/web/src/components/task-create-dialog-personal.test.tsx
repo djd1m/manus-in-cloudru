@@ -14,6 +14,19 @@ vi.mock('next/link', () => ({ default: ({ href, children }: { href: string; chil
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetAllMocks(); });
 describe('TaskCreateDialog personal state recovery', () => {
+  it.each(['codex', 'opencode', 'hermes'])('reports web availability for the selected native runtime: %s', async (runtimeId) => {
+    vi.stubGlobal('window', { location: { href: 'http://localhost/tasks' }, history: { state: null, replaceState: vi.fn() } });
+    vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    remote.fm.mockResolvedValue({ configured: true });
+    remote.harnesses.mockResolvedValue({ preference: { runtimeId, harnessId: 'base', version: 1 }, harnesses: [
+      { id: 'base', name: 'Base', currentRevision: { id: 'base-rev', instructions: '' } },
+    ] });
+    remote.personal.mockResolvedValue({ runtimes: [{ runtimeId, ready: true, web: { available: true, reason: null } }] });
+    let renderer!: ReactTestRenderer;
+    await act(async () => { renderer = create(<TaskCreateDialog />); });
+    expect(renderer.root.findAllByType('p').some((item) => item.children.join('') === 'Веб-доступ: доступен')).toBe(true);
+    await act(async () => { renderer.unmount(); });
+  });
   it('keeps a stale OpenCode global default unavailable even while Claude is ready', async () => {
     vi.stubGlobal('window', { location: { href: 'http://localhost/tasks' }, history: { state: null, replaceState: vi.fn() } });
     vi.stubGlobal('document', { visibilityState: 'visible', addEventListener: vi.fn(), removeEventListener: vi.fn() });

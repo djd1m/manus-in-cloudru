@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { PrismaClient } from '@manusru/db';
-import { TaskWebBindingSchema, type WebToolInput } from '@manusru/shared';
+import { ExecutionSnapshotSchema, TaskWebBindingSchema, type WebToolInput } from '@manusru/shared';
+import { webMcpAssetDigest, webMcpConfigDigest } from '@manusru/sandbox';
 
 export class WebBudgetError extends Error { constructor(public readonly category: string) { super(category); } }
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -20,11 +21,15 @@ export async function reserveWebRequest(db: PrismaClient, input: {
     if (!account?.enabled || account.revision !== binding.policyRevision) throw new WebBudgetError('unavailable');
     const task = await tx.task.findFirst({ where: { id: input.taskId, userId: input.ownerId }, select: {
       status: true, purpose: true, executionSnapshot: true, executionDeadlineAt: true, cancelRequestedAt: true } });
-    const current = task?.executionSnapshot && typeof task.executionSnapshot === 'object' ? task.executionSnapshot as Record<string, unknown> : null;
-    const stored = TaskWebBindingSchema.safeParse(current?.web);
+    const current = ExecutionSnapshotSchema.safeParse(task?.executionSnapshot);
+    const snapshot = current.success ? current.data : null;
+    const stored = TaskWebBindingSchema.safeParse(snapshot && 'web' in snapshot ? snapshot.web : undefined);
     if (!task || task.status !== 'executing' || task.purpose !== 'user' || task.cancelRequestedAt
-      || !current || !stored.success || Object.keys(binding).some((key) =>
-        stored.data[key as keyof typeof binding] !== binding[key as keyof typeof binding]) || current.runtimeId !== 'claude'
+      || !snapshot || ![4, 5, 6, 7].includes(snapshot.schemaVersion) || !stored.success || Object.keys(binding).some((key) =>
+        stored.data[key as keyof typeof binding] !== binding[key as keyof typeof binding])
+      || (snapshot.runtimeId === 'claude' ? binding.runtimeId !== undefined : binding.runtimeId !== snapshot.runtimeId)
+      || binding.bundleDigest !== webMcpAssetDigest() || binding.configDigest !== webMcpConfigDigest(snapshot.runtimeId)
+      || !('purpose' in snapshot) || snapshot.purpose !== 'user'
       || !task.executionDeadlineAt || task.executionDeadlineAt.getTime() - Date.now() <= 1000)
       throw new WebBudgetError('stale_task');
     const argumentDigest = digest(input.args);

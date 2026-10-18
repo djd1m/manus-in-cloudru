@@ -20,6 +20,19 @@ const env = JSON.stringify({ OPENCODE_CONFIG: '/home/user/.local/share/e2b-agent
   OPENCODE_DISABLE_EXTERNAL_SKILLS: '1', OPENCODE_DISABLE_DEFAULT_PLUGINS: '1', OPENCODE_DISABLE_MODELS_FETCH: '1' });
 
 describe('OpenCode supported active profile', () => {
+  it('rejects changed managed configuration before FM delivery', () => {
+    const endpoint = 'http://127.0.0.1:23456/mcp';
+    const doc = JSON.parse(config);
+    doc.mcp = { manus_web: { type: 'remote', url: endpoint, enabled: true, oauth: false, timeout: 30000 } };
+    doc.permission.manus_web_search = 'allow';
+    doc.permission.manus_web_fetch_content = 'allow';
+    const validate = (value: unknown) => validateOpenCodeProfile(JSON.stringify(value), marker, env, model, [],
+      '/home/user/.local/share/e2b-agent/opencode', endpoint);
+    expect(() => validate(doc)).not.toThrow();
+    expect(() => validate({ ...doc, mcp: { manus_web: { ...doc.mcp.manus_web, url: 'http://127.0.0.1:23457/mcp' } } })).toThrow();
+    expect(() => validate({ ...doc, permission: { ...doc.permission, manus_web_browser: 'allow' } })).toThrow();
+    expect(() => validate({ ...doc, mcp: { manus_web: { ...doc.mcp.manus_web, oauth: true } } })).toThrow();
+  });
   it('augments the real image configurator keylessly before a benign recipe and preserves its env', async () => {
     const root = await realpath(await mkdtemp(join(tmpdir(), 's4c-helper-')));
     try {

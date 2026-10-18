@@ -57,7 +57,7 @@ export async function personalRuntimeRoutes(app: FastifyInstance, opts: {
       && check.runtimeId === id && runtimeIdentityMatches(check.task.executionSnapshot, fm.model, referenceOf(id), configOf(id),
         { checkId: check.id, settingsVersion: check.settingsVersion, configurationGeneration: check.configurationGeneration }, id)),
       Boolean(fm), fm && modelContextLength(fm.model) === null ? 'Контекст выбранной модели неизвестен' : null, id);
-    return { ...state, web: await getWebAvailability(opts.db, id, opts.webPolicy) };
+    return { ...state, web: await getWebAvailability(opts.db, id, opts.webPolicy, configOf(id).asset) };
   };
   app.get('/runtime-settings', { preHandler: [app.authenticate] }, async (req) => ({ runtimes: [await status(req.user!.id), await status(req.user!.id, 'codex'),
     await status(req.user!.id, 'opencode'), await status(req.user!.id, 'hermes')] }));

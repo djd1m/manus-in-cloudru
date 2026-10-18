@@ -21,11 +21,11 @@ export async function observeHermesExecutable(sandbox: E2BSandbox, deadlineAt: n
   return { path: parsed.path, sha256: parsed.sha256 };
 }
 
-export function hermesArgv(handoff: { cwd?: string; env?: Record<string, string> }, modelId: string, prompt: string): string {
+export function hermesArgv(handoff: { cwd?: string; env?: Record<string, string> }, modelId: string, prompt: string, web = false): string {
   if (modelContextLength(modelId) !== 196608) throw new Error('Hermes model context unavailable');
   const env = handoff.env ?? {};
   return ['#!/bin/bash', 'set -euo pipefail', `cd ${quote(handoff.cwd ?? '/workspace')}`,
-    `exec /usr/bin/env -- ${Object.entries(env).map(([key, value]) => quote(`${key}=${value}`)).join(' ')} ${quote(`HERMES_EPHEMERAL_SYSTEM_PROMPT=${prompt}`)} /usr/bin/python3 /opt/e2b-agent/run-agent.py chat -q "$(cat /tmp/prompt.txt)" --oneshot --format stream-json --toolsets terminal,file,skills`,
+    `exec /usr/bin/env -- ${Object.entries(env).map(([key, value]) => quote(`${key}=${value}`)).join(' ')} ${quote(`HERMES_EPHEMERAL_SYSTEM_PROMPT=${prompt}`)} /usr/bin/python3 /opt/e2b-agent/run-agent.py chat -q "$(cat /tmp/prompt.txt)" --oneshot --format stream-json --toolsets terminal,file,skills${web ? ',manus_web' : ''}`,
   ].join('\n');
 }
 

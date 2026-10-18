@@ -8,6 +8,15 @@ beforeEach(async () => { ctx = await createTestApp(); });
 afterEach(async () => { await ctx.teardown(); });
 
 describe('S1 task selection HTTP validation', () => {
+  it('preserves unsupported web metadata validation semantics', async () => {
+    const cookie = createAuthHeaders(ctx.lucia, userId);
+    const res = await ctx.app.inject({ method: 'POST', url: '/api/tasks', headers: { cookie },
+      payload: { text: 'Обычная задача', runtimeId: 'codex', harnessRevisionId: revisionId, requiresWeb: true } });
+    expect(res.statusCode).toBe(201);
+    expect(ctx.taskRepo.createWithSelection).toHaveBeenCalledWith(expect.objectContaining({
+      selection: expect.not.objectContaining({ requiresWeb: expect.anything() }),
+    }));
+  });
   it.each([
     { runtimeId: 'claude' },
     { harnessRevisionId: revisionId },

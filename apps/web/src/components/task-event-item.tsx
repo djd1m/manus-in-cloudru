@@ -73,7 +73,7 @@ function sourceLinks(event: TaskEvent): string[] {
   };
   if (Array.isArray(event.data.sources)) event.data.sources.slice(0, 10).forEach(add);
   const inspect = (value: unknown, depth = 0): void => {
-    if (depth > 3 || !value || typeof value !== 'object') return;
+    if (depth > 6 || !value || typeof value !== 'object') return;
     if (Array.isArray(value)) { value.slice(0, 10).forEach((item) => inspect(item, depth + 1)); return; }
     const row = value as Record<string, unknown>;
     for (const candidate of [row.url, row.final_url]) add(candidate);
@@ -91,7 +91,7 @@ function sourceLinks(event: TaskEvent): string[] {
 
 export function TaskEventItem({ event }: TaskEventItemProps) {
   const time = new Date(event.timestamp).toLocaleTimeString('ru-RU');
-  const isError = event.type === 'error';
+  const isError = event.type === 'error' || (event.type === 'tool_result' && event.data.toolError === true);
   const isComplete = event.type === 'task_complete';
   const hasResult = isComplete && Boolean(event.data.result);
   const isMarkdown = MARKDOWN_EVENT_TYPES.has(event.type);
@@ -107,7 +107,7 @@ export function TaskEventItem({ event }: TaskEventItemProps) {
         'mt-0.5 shrink-0',
         isError ? 'text-destructive' : isComplete ? 'text-green-600' : 'text-muted-foreground',
       )}>
-        {EVENT_ICONS[event.type] ?? <MessageSquare className="h-4 w-4" />}
+        {isError ? <AlertCircle className="h-4 w-4" /> : EVENT_ICONS[event.type] ?? <MessageSquare className="h-4 w-4" />}
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
