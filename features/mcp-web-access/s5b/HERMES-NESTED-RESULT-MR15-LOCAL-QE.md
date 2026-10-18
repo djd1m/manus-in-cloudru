@@ -1,0 +1,7 @@
+# MR !15 nested source links — local verification
+
+2026-10-18. Autopilot GPT-6 Sol delivered [MR !15](https://git.sbercloud.tech/devplatform/idp/cloudru-manus-mvp/-/merge_requests/15), head `a907a31a27c2ef9356c10a87689260ec4f9e0d95`, directly on MR !14 head `7a5687be412f64070dbfe68889ed82a5e9dd7915`. Remote MR head and branch both resolved to that SHA. The committed diff changes only `task-event-item.tsx` and its component test. `git diff --check` passed.
+
+In an isolated worktree at the parent commit, the new focused tests failed **3/11** as expected: the nested-result anchor, object/array result wrapper and depth-six result wrapper had no links. In a separate worktree at MR !15 head, focused tests passed **11/11**, the full web suite passed **43/43** across eight files, and web typecheck passed. The tests used the existing installed dependency tree; no E2B, FM, TinyFish or task request was made.
+
+The independently reviewed change is a source-level fix only. It does not establish browser navigation, report/audit download, current owner access or the deleted sandbox's missing wrapper witness. R8C N2 remains NO-GO; the retained QA account is at search/fetch 4/4. OpenSpec acceptance/evidence must be reconciled only after the intended tested behavior is accepted, and no live task is authorized by this note. Remote CI was still pending at the observation time; no CI success is claimed.

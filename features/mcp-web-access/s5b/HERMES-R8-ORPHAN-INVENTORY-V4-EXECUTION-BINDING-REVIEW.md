@@ -1,0 +1,15 @@
+# Independent exact inventory v4 one-GET binding review
+
+2026-10-18. **GO for one GET-only inventory invocation with this exact draft, after immediate local rechecks. No admission GO.** Execution may be deferred until admission preparation is ready; no network/private-key read by reviewer. dz recall consulted.
+
+Draft `/tmp/manus-s5b-hermes-r8-current-orphan-v4-binding-draft-20261018.json` SHA **ecb08eca3334546f0a362f723588abc1f27e13039954b50df74dcfefbbdcc104**, closed basee4696a191ba53cac07d27a9d084c6d0f085906b0ee0df8baf292cdd99e5ee835, source15c9421d6996f269c28a69dfbe63440c30b8764d0ddc4bec6c0b958075d84b7b and source manifest4afa26ab3fc84acbb988b235715c2cfe91549bfae116526ab7cc692653da9eb9 independently reproduced. All manifest files match. Only go/reviewed/executionAuthorized change false→true; no keys or immutable input fields change.
+
+maxPages remains1, limit100, fixed SDK-compatible comma-separated state query/window/control origin unchanged. Exact canonical `/private/tmp/...inventory-v4-20261018/receipt.json` matches module output location; lstat confirms absent output. Package directory is owner0700/nonlink; draft/base/manifest regular owner0600; source regular0644 inside the private root. Fixed QA config identity is regular nonlink owner0600 within64KiB; contents/key were not read. Failed r6 receipt hash matches. Current local process inspection found no matching absolute or relative/cwd inventory invocation.
+
+Root may preserve the closed binding, install only exact draft bytes and invoke inventory once after rechecking source/binding identity, config permissions, output absence and no concurrent process. These conditions are point-in-time and must be repeated immediately before deferred execution. There is no interprocess lock, so launch only one instance. Source performs O_NOFOLLOW/fstat config checks and refuses existing output before key/network; final wx prevents overwrite.
+
+Authorize exactly one GET /v2/sandboxes on loopback4300 with startedAfter2026-10-18T13:55:12Z and running+paused, at most100rows/64KiB,3s/page within10s total. A pagination token fails PAGE_CAP without a second GET. No redirect following, automatic retry, wider window/state, credential replacement, output deletion, sandbox creation/kill, provider/task/personal POST or service change is allowed. Errors/visible rows/incomplete scope stop; receipt absence is not permission to repeat.
+
+Keep V3 failed observation and HTTP400 evidence intact. A V4 zero result must retain authenticatedE2BAccountIdentity=UNVERIFIED and historicalCreateHttpCount=UNKNOWN, and establishes only visibility under the retained credential/control/window/state scope. Independent actual-result and credential-provenance review remain required before any later use; no account-wide or historical absence claim follows.
+
+For the proposed five-minute admission freshness policy, measure age from actual observedAt, not this review or binding installation. If the result expires before the separate admission gate, stop; this authorization does not permit a second GET to refresh it. No actual result or runtime/task acceptance is claimed here.

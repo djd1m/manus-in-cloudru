@@ -1,0 +1,5 @@
+# Correction: R8 admission source review inventory linkage
+
+2026-10-18. This corrects the future-binding sentence in `HERMES-R8-ADMISSION-PREP-INDEPENDENT-EXACT-SOURCE-REVIEW.md` that required linkage to the failed task/receipt/log. **No whole QA API log hash is required or authorized.** Logs can contain private or secret-derived content. Inventory v3 deliberately binds the immutable failed receipt/task and observation window without hashing the whole log; historical create HTTP count remains UNKNOWN. Separately recorded bounded public phase evidence is a distinct artifact and is not a raw-log hash substitute.
+
+The original source review described frozen R8's v1 consumer. Its code still enforces the obsolete log-hash/v1 contract, so this prose correction does not make that code compatible with v3. `HERMES-R8-ADMISSION-PREBINDING-DRAFT-INDEPENDENT-REVIEW.md` records the activation NO-GO and the requirement for a separately reviewed admission successor. Frozen source, original review and closed bindings remain unchanged.
