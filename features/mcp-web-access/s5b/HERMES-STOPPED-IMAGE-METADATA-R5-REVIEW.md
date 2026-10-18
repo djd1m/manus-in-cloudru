@@ -1,0 +1,11 @@
+# Independent focused review: stopped-image metadata r5
+
+2026-10-18, Astra. **Conditional scoped SOURCE GO for one root-bound never-started container extraction after the separate diagnostic-r2 confirms required context/identity.** No automatic second attempt or remote/E2B/provider/paid action by reviewer.
+
+Verified SHA256: host2520c17cf15fbc27741b5c3b8b7630bbc82e6e4940607c2ca7f526a159532df7; remote743d40a5ffe2eefc62317fa8fa6e714b21f153e4fcb62b6c74eee437c8e37d1a; package4f38187b5a8b78cbc84ce4f6f974b3efb46523c72d3d8370a9c23739bed436c7; bindingf77633789053a2eb8886dd7799b1aa84583caaddf76d866b51abe340ec1d48cb. Independently reran26 offline tests: PASS, including previous unknown-create, typed absence, deadlines, ownership, stages, tar and secret-sentinel cases.
+
+Compared final r4 source: host changes only fixed root; remote adds exact stdout whitelist {empty,one LF} to typed exit1/matching-ID notfound classification. It does not strip arbitrary stdout whitespace or accept generic stderr. Thus the installed Docker compatibility issue is corrected without weakening UNKNOWN on daemon/permission/transient/other output. Root's exact observed Docker29.9 shape supports this exception; historical r3 UNKNOWN and incomplete diagnostic are not reclassified.
+
+All previous r4 safety remains: exact split image inspection, no declared volumes, one immutable pullnever create, no start/exec/build/push, private bounded public-file/symlink/tar extraction, safe stage/create/ID categories, owned stopped-container rm, three typed ID/name absence rounds and failclosed unknown-create reconciliation. No post-cutoff Docker spawn or automatic retry is introduced. New receiptPath and binding reviewed-package hash match, receipt absent and all GO flagsfalse; no stale earlier output destination.
+
+No remaining blocker in this focused delta. Actual diagnostic success and a separate root execution binding remain prerequisites; actual metadata/public modes/identity, template lineage and independent container absence must be reviewed before interpreter binding. The old unknown outcome retains its private ownership follow-up obligation. This is not guest execution, F2 or paid N2 acceptance. Only this note written; dz recall consulted.
