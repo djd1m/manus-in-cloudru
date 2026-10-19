@@ -1,0 +1,343 @@
+import fs from 'node:fs';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {verifySelected,verifyDist,verifyWorkspace,verifyUiEnvSources,verifyAcceptedDescriptor} from './startup-runtime.mjs';
+import {verifyLoginCache} from './startup-trees.mjs';
+import {validateCandidateManifest,withDatabaseIdentity,exactPrivate} from './readonly-v2.mjs';
+import {PINS} from './startup-v1.mjs';
+import {STARTUP_SHA} from './admission-v1.mjs';
+const require=createRequire(import.meta.url);
+const collector=require('./collector.cjs');
+const projector=require('./safe-projection.cjs');
+const {captureGroup,validateTransition}=require('./owned-process-identity.cjs');
+const {dependencyTree}=require('./dependency-tree.cjs');
+const QA={database:'manusru_e2e',schema:'s5a_liveqa_20261015'};
+const MAIN={database:'manusru',schema:'public'};
+const API='http://127.0.0.1:4234',UI='http://127.0.0.1:3234';
+const deny=(code)=>{throw Object.assign(new Error(code),{code});};
+const ID=/^[A-Za-z0-9_-]{1,128}$/;
+const DISCOVER=String.raw`import json,os,stat
+names=[x for x in os.listdir('/tmp') if x.startswith('manus-mcp-protocol-')]
+if len(names)!=1: print('{"present":false}')
+else:
+ d='/tmp/'+names[0]; s=os.lstat(d); p=d+'/audit.json'
+ if not stat.S_ISDIR(s.st_mode) or s.st_mode&0o777!=0o700 or s.st_uid!=os.getuid(): raise ValueError('directory')
+ if os.path.lexists(p) and os.listdir(d)==['audit.json']:
+  f=os.lstat(p)
+  if not stat.S_ISREG(f.st_mode) or f.st_mode&0o777!=0o600 or f.st_uid!=os.getuid() or f.st_size>262144: raise ValueError('file')
+  print(json.dumps({'present':True,'path':p,'bytes':f.st_size}))
+ else: print('{"present":false}')`;
+const shellQuote=(x)=>`'${x.replaceAll("'", "'\\''")}'`;
+const bounded=(ms)=>Math.max(1,Math.min(5000,Math.floor(ms)));
+const sha=(bytes)=>createHash('sha256').update(bytes).digest('hex');
+const exactHealth=async(url,fetcher,now)=>{
+  const end=now()+3000;
+  const response=await fetcher(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(3000)});
+  if(now()>=end||response?.status!==200||response.redirected||response.url!==url)deny('QaHealthUnknown');
+};
+async function verifyCurrentArtifacts(B,inputs,moduleSha) {
+  const root=fs.realpathSync(B.candidateRoot);
+  if(root!==B.candidateRoot||
+     execFileSync('/usr/bin/git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim()!==B.candidateCommit||
+     execFileSync('/usr/bin/git',['-C',root,'rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim()!==B.candidateTree)
+    deny('CurrentSourceMismatch');
+  const source=validateCandidateManifest(JSON.parse(inputs.source),{
+    candidateRoot:root,candidateTree:B.candidateTree,files:{buildManifest:{sha256:PINS.build}}});
+  await verifySelected(root,source.sourceFiles);
+  await verifySelected(root,source.moduleDependencyHashes);
+  if(JSON.stringify(dependencyTree(root))!==JSON.stringify(source.dependencyTree))
+    deny('DependencyTreeChanged');
+  const next=JSON.parse(inputs.build),api=JSON.parse(inputs.api),workspace=JSON.parse(inputs.workspace);
+  if(api.entries?.filter((x)=>x.path==='services/runtime-admission.js'&&x.type==='file'&&
+      x.sha256===moduleSha).length!==1)deny('ProductModuleManifestMismatch');
+  if(!/^[a-f0-9]{64}$/.test(B.loginSupplementSha256??'')||
+     sha(inputs.loginSupplement)!==B.loginSupplementSha256)
+    deny('LoginCacheBindingMissing');
+  verifyLoginCache(path.join(root,'apps/web/.next-s5b-hermes-r9'),next,
+    JSON.parse(inputs.loginSupplement));
+  verifyDist(path.join(root,'apps/api/dist'),api,{files:274,dirs:11,bytes:1526120,
+    treeSha256:'f8f8e01d2bf63329a3f573d9574bd3f614214727d1c44226128a305aa8f7c5f0'});
+  verifyWorkspace(root,workspace);verifyUiEnvSources(root);verifyAcceptedDescriptor(inputs.descriptor);
+  if(source.buildManifestSha256!==PINS.build||next.apiOrigin!=='http://127.0.0.1:4234'||
+     next.wsOrigin!=='ws://127.0.0.1:4234'||next.expectedUiOrigin!==UI)
+    deny('NextRoutingChanged');
+  return {sourceCommit:B.candidateCommit,sourceTree:B.candidateTree};
+}
+function listenerIds(port) {
+  const bin=process.platform==='darwin'?'/usr/sbin/lsof':'/usr/bin/lsof';
+  const result=spawnSync(bin,['-nP','-t',`-iTCP:${port}`,'-sTCP:LISTEN'],
+    {encoding:'utf8',timeout:3000,maxBuffer:8192});
+  if(result.status===1)return [];
+  if(result.status!==0)deny('OwnedListenerUnknown');
+  const ids=[...new Set(result.stdout.trim().split(/\s+/).filter(Boolean).map(Number))];
+  if(!ids.length||ids.some(x=>!Number.isSafeInteger(x)||x<=1))deny('OwnedListenerUnknown');
+  return ids;
+}
+async function stopSavedGroup(kind,saved,now) {
+  const pid=kind==='api'?87319:kind==='ui'?87355:null;
+  const port=kind==='api'?4234:kind==='ui'?3234:null;
+  if(!pid||saved?.leader?.pid!==pid||saved.pgid!==pid)deny('OwnedShutdownBinding');
+  let current=captureGroup(pid);
+  let retained=validateTransition(saved,current);
+  const members=new Set(current.members.map(x=>x.pid));
+  if(listenerIds(port).some(x=>!members.has(x)))deny('ForeignListenerBeforeStop');
+  process.kill(-pid,'SIGTERM');
+  const end=now()+10000;
+  while(now()<end){
+    await new Promise(resolve=>setTimeout(resolve,300));
+    current=captureGroup(pid,true);
+    retained=validateTransition(retained,current,{allowLeaderAbsent:true});
+    if(current.members.length===0&&listenerIds(port).length===0)return true;
+  }
+  deny('OwnedShutdownUnknown');
+}
+function privateStageWriter(file) {
+  if(typeof file!=='string'||!path.isAbsolute(file))deny('StagePathUnbound');
+  const dir=path.dirname(file),parent=fs.lstatSync(dir);
+  if(!parent.isDirectory()||parent.isSymbolicLink()||parent.uid!==process.getuid()||
+     (parent.mode&0o077)!==0||fs.realpathSync(dir)!==dir)deny('StageParentInvalid');
+  return async(row)=>{
+    let fd;
+    try{fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_APPEND|
+      fs.constants.O_CREAT|fs.constants.O_NOFOLLOW,0o600);
+      const stat=fs.fstatSync(fd);
+      if(!stat.isFile()||stat.uid!==process.getuid()||(stat.mode&0o777)!==0o600||
+         stat.size>65536)deny('StageFileInvalid');
+      fs.writeSync(fd,JSON.stringify(row)+'\n');fs.fsyncSync(fd);
+    } finally {if(fd!==undefined)fs.closeSync(fd);}
+    const parentFd=fs.openSync(dir,fs.constants.O_RDONLY);
+    try{fs.fsyncSync(parentFd);}finally{fs.closeSync(parentFd);}
+  };
+}
+
+// Requires already constructed, target-checked Prisma clients, accepted private
+// startup/source inputs, and a connector that attaches only to an existing SID.
+// No method creates a sandbox, session, validation or provider request directly.
+export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startupReceipt,
+  known28ReceiptRef,ownerId,accountId,assetSchema,runtimeConfig,expectedAsset,
+  templateReference,model,sourceModuleSha256,chromium,connectOwned,prompt,
+  reportName='report.md',auditName='mcp-protocol-audit.json',stageWriter,stagePath,
+  stopOwned=stopSavedGroup,fetcher=fetch,now=Date.now}) {
+  stageWriter??=privateStageWriter(stagePath);
+  if(!qaDb?.$transaction||!mainDb?.$transaction||!chromium?.launch||
+     typeof connectOwned!=='function'||typeof stopOwned!=='function'||
+     typeof prompt!=='string'||!prompt||typeof stageWriter!=='function'||
+     !ID.test(ownerId??'')||!ID.test(accountId??'')||
+     !/^[a-f0-9]{64}$/.test(sourceModuleSha256??''))deny('OperatorAdapterUnbound');
+  let browser,context,page,ownedSid=null,auditPath=null;
+  const readOnly=async(work)=>collector.readOnlyTransaction(
+    withDatabaseIdentity(qaDb,QA),work);
+  const owned=async(taskId,sid,deadlineMs,operation)=>{
+    if(!ID.test(taskId)||!ID.test(sid)||ownedSid&&ownedSid!==sid||deadlineMs<=0)
+      deny('OwnedHandleMismatch');
+    const row=await qaDb.task.findFirst({where:{id:taskId,userId:ownerId},
+      select:{sandboxId:true,status:true,executionDeadlineAt:true}});
+    if(row?.status!=='executing'||row.sandboxId!==sid||
+       !row.executionDeadlineAt||row.executionDeadlineAt.getTime()<=now())deny('OwnedHandleMismatch');
+    const cutoff=Math.min(now()+deadlineMs,row.executionDeadlineAt.getTime());
+    const remaining=()=>{
+      const left=cutoff-now();
+      if(left<=0)deny('ProductDeadlineElapsed');
+      return bounded(left);
+    };
+    ownedSid=sid;
+    const handle=await connectOwned(sid);
+    remaining();
+    const result=await operation(handle,remaining);
+    remaining();
+    return result;
+  };
+  const readDownload=async(link)=>{
+    const [download]=await Promise.all([page.waitForEvent('download',{timeout:15000}),link.click()]);
+    try {const bytes=await readFile(await download.path());
+      if(bytes.length<20||bytes.length>1048576)deny('UiDownloadBound');
+      return bytes;
+    } finally {await download.delete();}
+  };
+  const auth=()=>{if(!page)deny('OwnerPageMissing');return page;};
+  const getTask=async(id)=>qaDb.task.findFirst({where:{id,userId:ownerId},
+    select:{id:true,userId:true,purpose:true,status:true,sandboxId:true,cleanupState:true,
+      executionDeadlineAt:true,executionSnapshot:true}});
+  return {
+    async verifySource(){
+      const results=await verifyCurrentArtifacts(sourceBinding,sourceInputs,sourceModuleSha256);
+      if(results.sourceCommit!==sourceBinding.candidateCommit||
+         results.sourceTree!==sourceBinding.candidateTree||
+         startupReceipt?.apiPid!==87319||startupReceipt?.uiPid!==87355)
+        deny('CurrentSourceMismatch');
+      for(const [kind,pid] of [['api',87319],['ui',87355]]) {
+        validateTransition(startupReceipt.ownedGroups?.[kind],captureGroup(pid));
+      }
+      await exactHealth(API+'/api/health',fetcher,now);
+      await exactHealth(UI+'/login',fetcher,now);
+      return {commit:results.sourceCommit,tree:results.sourceTree,apiPid:87319,uiPid:87355,
+        startupReceiptSha256:STARTUP_SHA,ownedHealth:true,buildAndCacheMatch:true,
+        candidateRoot:sourceBinding.candidateRoot,runtimeIdentityModuleSha256:sourceModuleSha256};
+    },
+    async observeSafe(){
+      const qa=await collector.collectQa(withDatabaseIdentity(qaDb,QA),{ownerId,accountId,now:new Date(now())});
+      const main=await collector.collectMain(withDatabaseIdentity(mainDb,MAIN));
+      const result=projector.project(qa,main);
+      return {...result.projection,sha256:result.sha256};
+    },
+    async owner(){
+      const sessions=await readOnly(tx=>tx.session.findMany({where:{userId:ownerId,
+        expiresAt:{gt:new Date(now())}},select:{id:true,expiresAt:true},take:2}));
+      if(sessions.length!==1)deny('UniqueOwnerSessionRequired');
+      browser=await chromium.launch({headless:true});
+      context=await browser.newContext({baseURL:UI,acceptDownloads:true});
+      await context.addCookies([API,UI].map(url=>({name:'manusru_session',value:sessions[0].id,url,
+        httpOnly:true,sameSite:'Lax',expires:Math.floor(sessions[0].expiresAt.getTime()/1000)})));
+      page=await context.newPage();page.setDefaultTimeout(25000);
+      for(const url of [API+'/api/auth/me',UI+'/api/auth/me']) {
+        const response=await page.request.get(url,{maxRedirects:0,timeout:5000});
+        if(response.status()!==200||(await response.json()).id!==ownerId)
+          deny('OwnerAuthMismatch');
+      }
+      return {id:ownerId,sessionOwnerId:ownerId,sessionCount:1};
+    },
+    async readiness(id){
+      if(id!==ownerId)deny('OwnerMismatch');
+      const data=await readOnly(async(tx)=>{
+        const setting=await tx.userRuntimeSetting.findUnique({where:{userId_runtimeId:{userId:id,runtimeId:'hermes'}}});
+        const check=setting?.latestCheckId?await tx.personalRuntimeValidation.findFirst({
+          where:{id:setting.latestCheckId,userId:id,runtimeId:'hermes'},include:{task:true}}):null;
+        const fm=await tx.fmSettings.findUnique({where:{userId:id},select:{model:true,configurationGeneration:true}});
+        const harnesses=await tx.harness.findMany({where:{userId:id,name:'Базовый',deletedAt:null},
+          select:{id:true,name:true,userId:true,deletedAt:true,currentRevisionId:true},take:2});
+        return {setting,check,task:check?.task,fm,harnesses};
+      });
+      if(data.harnesses.length!==1||!data.harnesses[0].currentRevisionId)deny('ReadinessHarnessMissing');
+      const h=data.harnesses[0];
+      return {setting:data.setting,check:data.check,task:data.task&&{...data.task,ownerId:data.task.userId},
+        fm:{model:data.fm?.model,generation:data.fm?.configurationGeneration},model,generation:data.fm?.configurationGeneration,
+        asset:runtimeConfig?.asset,expectedAsset,assetSchema,runtimeConfig,templateReference,
+        selectedHarness:{id:h.id,ownerId:h.userId,name:h.name,deletedAt:h.deletedAt,
+          currentRevisionId:h.currentRevisionId}};
+    },
+    async known28(){return JSON.parse((await exactPrivate(known28ReceiptRef,65536)).toString('utf8'));},
+    async navigateAndSelect(){
+      await auth().goto('/tasks');
+      const select=page.getByLabel('Среда и инструкции для задачи');
+      const values=await select.locator('option').evaluateAll(xs=>xs.map(x=>({value:x.value,label:x.textContent?.trim()})));
+      const found=values.filter(x=>x.value.startsWith('hermes:')&&x.label==='Hermes · Базовый');
+      if(found.length!==1)deny('ExactRuntimeHarnessSelectionRequired');
+      await select.selectOption(found[0].value);
+      await page.getByLabel('Что нужно сделать?').fill(prompt);
+      return found[0].value.slice('hermes:'.length);
+    },
+    async harnesses(id){
+      if(id!==ownerId)deny('OwnerMismatch');
+      const rows=await readOnly(tx=>tx.harness.findMany({where:{userId:id,deletedAt:null},
+        select:{id:true,userId:true,name:true,deletedAt:true,currentRevisionId:true},take:10}));
+      return rows.map(x=>({id:x.id,ownerId:x.userId,name:x.name,deletedAt:x.deletedAt,
+        currentRevision:{id:x.currentRevisionId}}));
+    },
+    async clickOnce(){
+      const wait=page.waitForResponse(r=>r.request().method()==='POST'&&
+        new URL(r.url()).origin===UI&&new URL(r.url()).pathname==='/api/tasks',{timeout:30000});
+      const [response]=await Promise.all([wait,page.getByRole('button',{name:'Запустить',exact:true}).click()]);
+      if(response.status()!==201)return {status:response.status()};
+      return {status:201,taskId:(await response.json()).taskId};
+    },
+    async newRows(){return readOnly(tx=>tx.task.findMany({where:{userId:ownerId},
+      select:{id:true,userId:true,purpose:true,status:true,cleanupState:true,executionSnapshot:true},take:64,
+      orderBy:{createdAt:'asc'}})).then(xs=>xs.map(x=>({...x,ownerId:x.userId})));},
+    async task(id){const row=await getTask(id);return row&&{...row,ownerId:row.userId};},
+    async sampleWitness(id,sid,ms){
+      const script=await readFile(new URL('./witness/wrapper-witness.diagnostic.py',import.meta.url),'utf8');
+      const command='/usr/bin/python3 -c '+shellQuote(script)+
+        ' /proc /opt/e2b-agent/run-agent.py /tmp/run-hermes.sh /usr/local/bin/hermes /opt/hermes/.venv/bin/hermes';
+      return owned(id,sid,ms,async(h,remaining)=>{
+        const limit=remaining();
+        try{return await h.commands.run(command,{timeoutMs:limit,requestTimeoutMs:limit});}
+        catch(e){if(Number.isInteger(e?.exitCode))return {exitCode:e.exitCode,stdout:e.stdout??'',stderr:e.stderr??''};throw e;}
+      });
+    },
+    async readAudit(id,sid,ms){
+      return owned(id,sid,ms,async(h,remaining)=>{
+        const limit=remaining();
+        const found=await h.commands.run('/usr/bin/python3 -c '+shellQuote(DISCOVER),
+          {timeoutMs:limit,requestTimeoutMs:limit});
+        remaining();
+        if(found.exitCode!==0||Buffer.byteLength(found.stdout??'')>1024||found.stderr)
+          deny('AuditDiscoveryUnknown');
+        const location=JSON.parse(found.stdout);
+        if(!location.present)return null;
+        if(!/^\/tmp\/manus-mcp-protocol-[A-Za-z0-9_-]+\/audit\.json$/.test(location.path)||
+           !Number.isInteger(location.bytes)||location.bytes<64||location.bytes>262144)
+          deny('AuditPathMismatch');
+        auditPath=location.path;
+        return Buffer.from(await h.files.read(auditPath,{format:'bytes',requestTimeoutMs:remaining()}));
+      });
+    },
+    async copyAudit(id,sid,original,ms){
+      if(!auditPath||!Buffer.isBuffer(original))deny('AuditCopyUnbound');
+      return owned(id,sid,ms,async(h,remaining)=>{
+        const bytes=Buffer.from(await h.files.read(auditPath,{format:'bytes',requestTimeoutMs:remaining()}));
+        remaining();
+        if(!bytes.equals(original))deny('AuditCopyChanged');
+        const target='/artifacts/'+auditName;
+        await h.files.write(target,bytes,{requestTimeoutMs:remaining()});
+        remaining();
+        return Buffer.from(await h.files.read(target,{format:'bytes',requestTimeoutMs:remaining()}));
+      });
+    },
+    async pause(ms){await new Promise(resolve=>setTimeout(resolve,Math.min(3000,ms)));},
+    async waitTerminal(id){
+      const first=await getTask(id);
+      const end=first?.executionDeadlineAt?.getTime();
+      if(!Number.isFinite(end)||end<=now())deny('TaskTerminalDeadline');
+      while(now()<end){const row=await getTask(id);
+        if(row&&['completed','failed','interrupted'].includes(row.status))
+          return {...row,ownerId:row.userId};
+        await new Promise(resolve=>setTimeout(resolve,1000));
+      }
+      deny('TaskTerminalDeadline');
+    },
+    async owned404(sid){
+      if(sid!==ownedSid)deny('OwnedSidMismatch');
+      // This read is separately scoped to the admitted SID and occurs after cleanup.
+      const url=new URL('/sandboxes/'+encodeURIComponent(sid),'http://127.0.0.1:4300');
+      const key=sourceInputs?.controlKey;
+      if(typeof key!=='string'||key.length<8)deny('OwnedControlKeyMissing');
+      const end=now()+4000;
+      const response=await fetcher(url,{method:'GET',redirect:'manual',
+        headers:{'X-API-Key':key},signal:AbortSignal.timeout(4000)});
+      if(now()>=end)deny('OwnedControlDeadline');
+      return {status:response.status,exactUrl:response.url===url.href&&response.redirected===false};
+    },
+    async events(id){const rows=await readOnly(tx=>tx.taskEvent.findMany({where:{taskId:id},
+      select:{taskId:true,type:true,data:true,sequence:true},orderBy:{sequence:'asc'},take:1001}));
+      if(rows.length>1000)deny('TaskEventReadBound');return rows;},
+    async paidReceipts(id){return readOnly(tx=>tx.webRequestReceipt.findMany({where:{taskId:id,accountId},
+      select:{taskId:true,accountId:true,tool:true,status:true,searchUnits:true,fetchUnits:true,outcome:true},take:3}));},
+    async reportOriginal(id){
+      const rows=await readOnly(tx=>tx.storedArtifact.findMany({where:{taskId:id},
+        select:{path:true,size:true,content:true},take:10}));
+      const found=rows.filter(x=>x.path==='/artifacts/'+reportName);
+      if(found.length!==1||found[0].size<20||found[0].size>1048576)deny('ReportOriginalMissing');
+      return Buffer.from(found[0].content);
+    },
+    async uiDetail(id){await auth().goto('/tasks/'+id);await page.getByRole('heading').first().waitFor();return true;},
+    async uiAnchor(){const link=auth().getByRole('link',{name:'https://www.iana.org/help/example-domains',exact:true}).first();
+      await link.waitFor();return link.getAttribute('href');},
+    async uiPopup(source){const link=auth().getByRole('link',{name:source,exact:true}).first();
+      const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:15000}),link.click()]);
+      try{await popup.waitForURL(source,{timeout:15000});return popup.url();}finally{await popup.close();}},
+    async uiReportDownload(){return readDownload(auth().getByRole('link',{name:new RegExp('Скачать '+reportName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).first());},
+    async uiAuditDownload(){return readDownload(auth().getByRole('link',{name:/Скачать .*mcp-protocol-audit\.json/}).first());},
+    async persistStage(row){return stageWriter({stage:row.stage,state:row.state,
+      class:row.class??null,at:row.at});},
+    async shutdown(source){
+      if(source.apiPid!==87319||source.uiPid!==87355)deny('OwnedShutdownBinding');
+      const api=await stopOwned('api',startupReceipt.ownedGroups.api,now);
+      const ui=await stopOwned('ui',startupReceipt.ownedGroups.ui,now);
+      await context?.close();await browser?.close();
+      return {api:api===true?'CONFIRMED':'UNKNOWN',ui:ui===true?'CONFIRMED':'UNKNOWN'};
+    }
+  };
+}

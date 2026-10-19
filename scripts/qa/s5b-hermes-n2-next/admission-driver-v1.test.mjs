@@ -1,0 +1,186 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,chmod,readFile,mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {runOneAdmission} from './admission-driver-v1.mjs';
+import {VERSION,BASELINE_SHA,STARTUP_SHA,checkPrestate} from './admission-v1.mjs';
+import {VERSION as KNOWN28_VERSION} from './known28-v1.mjs';
+
+const digest='a'.repeat(64),url='https://www.iana.org/help/example-domains';
+const active={tasks:0,reconciliation:0,preparation:0,checks:0,harness:0,openReceipts:0};
+function fixture() {
+  const ownerId='owner',model='MiniMaxAI/MiniMax-M2.5';
+  const tasks=Array.from({length:22},(_,i)=>({id:`old${i}`,ownerId,purpose:i<15?'user':'runtime_validation'}));
+  const receipts=Array.from({length:8},(_,i)=>({id:`receipt${i}`,taskId:tasks[i].id,
+    status:'completed',searchUnits:i<4?1:0,fetchUnits:i>=4?1:0}));
+  const first={sha256:BASELINE_SHA,tasks,checks:Array.from({length:5},(_,i)=>({id:`check${i}`})),
+    receipts,events:[],artifacts:[],settings:[],fm:{model,generation:'gen'},migrations:[],
+    account:{id:'web',enabled:true,revision:'s5b-hermes-n2-one-20261020-v1',searchCap:5,fetchCap:5},
+    active,main:{openReceipts:0},schemaReceiptCount:8};
+  const selected={id:'harness',name:'Базовый',ownerId,deletedAt:null,currentRevision:{id:'revision'}};
+  const check={id:'check',userId:ownerId,runtimeId:'hermes',status:'succeeded',
+    settingsVersion:3,configurationGeneration:'gen',modelId:model,
+    taskId:'validation',checkedAt:'2026-10-19T00:00:00Z'};
+  const ready={setting:{runtimeId:'hermes',userId:ownerId,enabled:true,latestCheckId:'check',settingsVersion:3},
+    check,task:{id:'validation',ownerId,purpose:'runtime_validation',status:'completed',
+      cleanupState:'confirmed',executionSnapshot:{schemaVersion:7}},fm:{model,generation:'gen'},
+    model,generation:'gen',runtimeIdentityMatches:()=>true,
+    asset:{selector:'pinned'},expectedAsset:{selector:'pinned'},assetSchema:{parse:x=>x},
+    runtimeConfig:{asset:{selector:'pinned'}},templateReference:'pinned',selectedHarness:selected};
+  const owned={id:'new',ownerId,purpose:'user',status:'completed',cleanupState:'confirmed',
+    executionSnapshot:{schemaVersion:7,purpose:'user',runtimeId:'hermes',
+      adapterVersion:'s4d-hermes-native-1',parserVersion:'s4d-hermes-stream-json-1',
+      modelId:model,authorization:{checkId:'check',settingsVersion:3,configurationGeneration:'gen'},
+      material:{harnessId:'harness',harnessName:'Базовый',harnessRevisionId:'revision'},
+      web:{providerAccountId:'web',policyRevision:'s5b-hermes-n2-one-20261020-v1',
+        bundleDigest:digest,configDigest:digest},templateReference:'pinned',asset:{selector:'pinned'}}};
+  const final={...first,tasks:[...tasks,owned],schemaReceiptCount:10,
+    receipts:[...receipts,{id:'newSearch',taskId:'new',status:'completed',searchUnits:1,fetchUnits:0},
+      {id:'newFetch',taskId:'new',status:'completed',searchUnits:0,fetchUnits:1}]};
+  const audit=Buffer.from(JSON.stringify({version:1,scope:'first-completed-handshake',state:'complete',
+    records:[{method:'initialize',status:200,jsonrpc:'2.0',result:{protocolVersion:'2025-03-26',
+      serverInfo:{name:'manus-managed-web'},capabilities:{tools:{}}}},
+      {method:'tools/list',status:200,jsonrpc:'2.0',result:{tools:[{name:'search'},{name:'fetch_content'}]}}]}));
+  const report=Buffer.from(`cited ${url}`);
+  const events=[
+    {type:'tool_call',sequence:1,taskId:'new',data:{tool:'mcp__manus_web__search',id:'s',input:JSON.stringify({query:'IANA Example Domains'})}},
+    {type:'tool_result',sequence:2,taskId:'new',data:{tool:'mcp__manus_web__search',toolUseId:'s',toolError:false}},
+    {type:'tool_call',sequence:3,taskId:'new',data:{tool:'mcp__manus_web__fetch_content',id:'f',input:JSON.stringify({urls:[url]})}},
+    {type:'tool_result',sequence:4,taskId:'new',data:{tool:'mcp__manus_web__fetch_content',toolUseId:'f',toolError:false,
+      output:JSON.stringify({results:[{url,text:'example.com example.org'}]})}},
+    {type:'tool_call',sequence:5,taskId:'new',data:{tool:'terminal',id:'t'}},
+    {type:'tool_result',sequence:6,taskId:'new',data:{tool:'terminal',toolUseId:'t',toolError:false}}];
+  const trace=[],markers=[];
+  let safeReads=0;
+  const io={
+    verifySource:async()=>{trace.push('source');return {commit:'413552ee3ed6e6ba51668d6c83e59fa360438fee',
+      tree:'54ad2ff68b10e027bf754ce7a292a41bb46965dd',apiPid:87319,uiPid:87355,
+      startupReceiptSha256:STARTUP_SHA,ownedHealth:true,buildAndCacheMatch:true,
+      candidateRoot:io.moduleInfo?.root,runtimeIdentityModuleSha256:io.moduleInfo?.sha};},
+    observeSafe:async()=>{trace.push('safe');return ++safeReads<3?first:final;},
+    owner:async()=>{trace.push('owner');return {id:ownerId,sessionOwnerId:ownerId,sessionCount:1};},
+    readiness:async()=>{trace.push('ready');return ready;},
+    known28:async()=>{trace.push('known28');return {version:KNOWN28_VERSION,operationId:'one',
+      status:'EXACT_28_404',attempted:28,confirmed:28,
+      accountWideOrphansProven:false,startupReceiptSha256:STARTUP_SHA,listSha256:digest,
+      observedAt:'1970-01-01T00:00:01.000Z'};},
+    navigateAndSelect:async()=>{trace.push('select');return 'revision';},
+    harnesses:async()=>[selected],
+    clickOnce:async()=>{trace.push('click');return {status:201,taskId:'new'};},
+    newRows:async()=>[owned],
+    task:async()=>({id:'new',status:'executing',sandboxId:'sid_new',executionDeadlineAt:'1970-01-01T00:02:00.000Z'}),
+    sampleWitness:async()=>{trace.push('witness');return {exitCode:0,stderr:'',stdout:JSON.stringify({
+      state:'complete',runnerDispatchClass:'product-hermes-wrapper',nativeFlagsAndBareSelector:true,
+      parentageAndSession:true,wrapperSha256:digest,cliSha256:digest,interpreterSha256:digest,
+      wrapperPid:101,childPid:102,wrapperStartTicks:100,childStartTicks:101})};},
+    readAudit:async()=>{trace.push('audit');return audit;},
+    copyAudit:async()=>Buffer.from(audit),
+    pause:async()=>{},
+    waitTerminal:async()=>({id:'new',ownerId,status:'completed',cleanupState:'confirmed',sandboxId:'sid_new'}),
+    owned404:async()=>({status:404,exactUrl:true}),
+    events:async()=>events,
+    paidReceipts:async()=>[
+      {taskId:'new',accountId:'web',tool:'search',status:'completed',searchUnits:1,fetchUnits:0},
+      {taskId:'new',accountId:'web',tool:'fetch_content',status:'completed',searchUnits:0,fetchUnits:1,
+        outcome:{sourceUrls:[url]}}],
+    reportOriginal:async()=>report,
+    uiDetail:async()=>{trace.push('detail');return true;},uiAnchor:async()=>url,
+    uiPopup:async()=>url,uiReportDownload:async()=>report,uiAuditDownload:async()=>audit,
+    persistStage:async(x)=>{markers.push(x.state);},
+    shutdown:async()=>({api:'CONFIRMED',ui:'CONFIRMED'})};
+  return {first,io,trace,markers};
+}
+async function binding(first,io) {
+  const dir=await mkdtemp(path.join(tmpdir(),'hermes-driver-'));await chmod(dir,0o700);
+  const root=await mkdtemp(path.join(tmpdir(),'hermes-product-module-'));
+  const moduleDir=path.join(root,'apps/api/dist/services');
+  await mkdir(moduleDir,{recursive:true});
+  await writeFile(path.join(root,'package.json'),'{"type":"module"}\n');
+  const code="export function runtimeIdentityMatches(snapshot,model,selector,config,authority,runtime){return snapshot?.schemaVersion===7 && model==='MiniMaxAI/MiniMax-M2.5' && selector==='pinned' && config?.asset?.selector==='pinned' && authority?.checkId==='check' && runtime==='hermes'}\n";
+  const modulePath=path.join(moduleDir,'runtime-admission.js');
+  await writeFile(modulePath,code);
+  io.moduleInfo={root,sha:createHash('sha256').update(code).digest('hex')};
+  return {version:VERSION,go:true,reviewedExecution:true,intentPath:path.join(dir,'intent.json'),
+    known28ListSha256:digest,operationId:'one',old22:first,main:first.main,
+    auditServerBundleSha256:digest,webConfigDigest:digest,webAccountId:'web',
+    witnessHashes:{wrapper:digest,cli:digest,interpreter:digest}};
+}
+test('synthetic ordered one-task driver uses one click, early witness, audit, UI and conservation',async()=>{
+  const {first,io,trace,markers}=fixture(),B=await binding(first,io);
+  assert.equal(checkPrestate(first,B.old22,B.main).taskIds.length,22);
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.accepted,true,`${result.reason} ${trace.join(',')}`);
+  assert.equal(result.taskAttempted,1);
+  assert.equal(trace.filter(x=>x==='click').length,1);
+  assert.ok(trace.indexOf('witness')>trace.indexOf('click'));
+  assert.ok(trace.indexOf('witness')<trace.indexOf('detail'));
+  assert.equal(markers.join(','),'START,PASS,START,PASS,START,PASS,START,PASS,START,PASS');
+  assert.equal(JSON.parse(await readFile(B.intentPath,'utf8')).attempt,1);
+});
+test('closed binding and stale readiness refuse before a click',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  assert.equal((await runOneAdmission({...B,go:false},io,()=>1000)).reason,'AdmissionBindingClosed');
+  assert.equal(trace.length,0);
+  io.readiness=async()=>({});
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.accepted,false);
+  assert.equal(trace.includes('click'),false);
+});
+test('changed product identity module refuses before a click',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  io.moduleInfo.sha='b'.repeat(64);
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.accepted,false);
+  assert.equal(result.taskAttempted,0);
+  assert.equal(trace.includes('click'),false);
+});
+test('uncertain POST consumes attempt and never clicks again',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  io.clickOnce=async()=>{trace.push('click');throw Error('transport');};
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.accepted,false);
+  assert.equal(result.taskAttempted,1);
+  assert.equal(trace.filter(x=>x==='click').length,1);
+  assert.equal(result.reason,'TaskPostOutcomeUncertain');
+  assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION');
+});
+test('delayed or missing row after uncertain POST retains API for reconciliation',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  io.clickOnce=async()=>{trace.push('click');throw Error('transport');};
+  let reads=0;
+  io.newRows=async()=>{reads++;return [];};
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.accepted,false);
+  assert.equal(result.reason,'PostOutcomeUnknown');
+  assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION');
+  assert.equal(reads,5);assert.equal(trace.filter(x=>x==='click').length,1);
+});
+test('foreign known28 receipt refuses before intent and click',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  io.known28=async()=>({version:KNOWN28_VERSION,operationId:'foreign',status:'EXACT_28_404',
+    attempted:28,confirmed:28,accountWideOrphansProven:false,startupReceiptSha256:STARTUP_SHA,
+    listSha256:digest,observedAt:'1970-01-01T00:00:01.000Z'});
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'Known28ReadbackNotFresh');
+  assert.equal(trace.includes('click'),false);
+});
+test('paid source mismatch and audit download mismatch refuse with stage FAIL',async()=>{
+  {
+    const {first,io,trace}=fixture(),B=await binding(first,io);
+    io.paidReceipts=async()=>[{taskId:'new',accountId:'web',tool:'search',status:'completed',searchUnits:1,fetchUnits:0},
+      {taskId:'new',accountId:'web',tool:'fetch_content',status:'completed',searchUnits:0,fetchUnits:1,
+        outcome:{sourceUrls:['https://other.example/']}}];
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.reason,'PaidNativeSourceMismatch');
+    assert.equal(trace.includes('detail'),false);
+  }
+  {
+    const {first,io,markers}=fixture(),B=await binding(first,io);
+    io.uiAuditDownload=async()=>Buffer.from('wrong bytes');
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.reason,'UiAuditMismatch');
+    assert.deepEqual(markers.slice(-2),['START','FAIL']);
+  }
+});
