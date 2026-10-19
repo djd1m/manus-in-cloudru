@@ -22,7 +22,9 @@ const shape = () => ({
   ownerId: 'owner-id', accountId: 'retained-qa', reviewedAccountId: 'retained-qa',
   targets: { qa: { ...qa }, main: { ...main } },
   files: {
-    source: ref(), collector: ref(), projection: ref(),
+    source: ref(),
+    collector: ref('d0ce41aa8ad345f4c3e5a50f8186d01548fe4ec826dffc10015e0134d7caca8b'),
+    projection: ref('5612b46fc524da8422b608b462832d56d4ab94f43fa9dc2f6260cd3f85934810'),
     reference: ref('b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a'),
     manifest: ref('63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9'),
     review: ref()
@@ -45,6 +47,7 @@ test('exact QA/main DB targets and separate read-only GO are required', () => {
     assert.equal(checkReadonlyShape(candidate, urls, '1'), false);
   }
   assert.equal(checkTarget(urls.qa.replace('manusru_e2e', 'foreign'), qa), false);
+  assert.equal(checkTarget(urls.qa.replace('55433', '55432'), { ...qa, port: 55432 }), false);
   assert.equal(checkTarget(urls.qa.replace('s5a_liveqa_20261015', 'public'), qa), false);
   assert.equal(checkTarget(`${urls.qa}&schema=s5a_liveqa_20261015`, qa), false);
   assert.equal(checkTarget(`${urls.main}?schema=public`, main), true);

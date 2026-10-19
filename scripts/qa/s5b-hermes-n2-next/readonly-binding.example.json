@@ -7,13 +7,13 @@
   "accountId": "",
   "reviewedAccountId": "",
   "targets": {
-    "qa": { "host": "127.0.0.1", "port": 0, "database": "manusru_e2e", "schema": "s5a_liveqa_20261015" },
-    "main": { "host": "127.0.0.1", "port": 0, "database": "manusru", "schema": "public" }
+    "qa": { "host": "127.0.0.1", "port": 55433, "database": "manusru_e2e", "schema": "s5a_liveqa_20261015" },
+    "main": { "host": "127.0.0.1", "port": 55433, "database": "manusru", "schema": "public" }
   },
   "files": {
     "source": { "path": "/absolute/operator-private/source-manifest.json", "sha256": "" },
-    "collector": { "path": "/absolute/operator-private/collector.cjs", "sha256": "" },
-    "projection": { "path": "/absolute/operator-private/safe-projection.cjs", "sha256": "" },
+    "collector": { "path": "/absolute/operator-private/collector.cjs", "sha256": "d0ce41aa8ad345f4c3e5a50f8186d01548fe4ec826dffc10015e0134d7caca8b" },
+    "projection": { "path": "/absolute/operator-private/safe-projection.cjs", "sha256": "5612b46fc524da8422b608b462832d56d4ab94f43fa9dc2f6260cd3f85934810" },
     "reference": { "path": "/absolute/operator-private/safe-projection.json", "sha256": "b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a" },
     "manifest": { "path": "/absolute/operator-private/reference-manifest.json", "sha256": "63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9" },
     "review": { "path": "/absolute/operator-private/independent-review.md", "sha256": "" }

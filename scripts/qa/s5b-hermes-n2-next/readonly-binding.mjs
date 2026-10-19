@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 const CHECKOUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const REFERENCE = 'b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a';
 const MANIFEST = '63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9';
+const COLLECTOR = 'd0ce41aa8ad345f4c3e5a50f8186d01548fe4ec826dffc10015e0134d7caca8b';
+const PROJECTION = '5612b46fc524da8422b608b462832d56d4ab94f43fa9dc2f6260cd3f85934810';
 const HEX = /^[0-9a-f]{64}$/;
 const ID = /^[a-zA-Z0-9_-]{1,128}$/;
 const exact = (x, keys) => x && typeof x === 'object' && !Array.isArray(x) &&
@@ -18,7 +20,7 @@ const outside = (root, candidate) => {
 
 export function checkTarget(raw, target) {
   if (!exact(target, ['host', 'port', 'database', 'schema']) || target.host !== '127.0.0.1' ||
-      !Number.isInteger(target.port) || target.port < 1 || target.port > 65535 ||
+      target.port !== 55433 ||
       !['manusru_e2e', 'manusru'].includes(target.database) ||
       (target.database === 'manusru_e2e' ? target.schema !== 's5a_liveqa_20261015' : target.schema !== 'public')) return false;
   try {
@@ -67,6 +69,7 @@ export function checkReadonlyShape(binding, urls, go) {
     Object.values(binding.files).every((ref) => exact(ref, ['path', 'sha256']) &&
       typeof ref.path === 'string' && path.isAbsolute(ref.path) && ref.path.length <= 1024 && HEX.test(ref.sha256)) &&
     binding.files.reference?.sha256 === REFERENCE && binding.files.manifest?.sha256 === MANIFEST &&
+    binding.files.collector?.sha256 === COLLECTOR && binding.files.projection?.sha256 === PROJECTION &&
     checkTarget(urls?.qa, binding.targets.qa) && checkTarget(urls?.main, binding.targets.main);
 }
 
