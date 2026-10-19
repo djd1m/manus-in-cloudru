@@ -29,7 +29,8 @@ const PINS = Object.freeze({
   projection: '5612b46fc524da8422b608b462832d56d4ab94f43fa9dc2f6260cd3f85934810',
   evaluator: '975f5b046ee1465a8f2f9082b967ef873bb9a5f607882b37b69b13bcc44bcb96',
   dependency: '8ff63482fd1637f82eeebc3e6d149cd9db299146080e64aa264090d9002eeab7',
-  v2: 'df489ce2e3ddcc3dfec1f5e8f173e20ef9f6f09da3a728608b57696e45d8989a'
+  v2: 'df489ce2e3ddcc3dfec1f5e8f173e20ef9f6f09da3a728608b57696e45d8989a',
+  v2Binding: 'e87b69b895805d738d3332d814993dd50d9587d8eebeca1542bfaecfc5ef8b95'
 });
 const QA = Object.freeze({ host: '127.0.0.1', port: 55433, database: 'manusru_e2e', schema: 's5a_liveqa_20261015' });
 const MAIN = Object.freeze({ host: '127.0.0.1', port: 55433, database: 'manusru', schema: 'public' });
@@ -85,13 +86,13 @@ export function validateBinding(B) {
   return B;
 }
 
-export async function loadInputs(B, reader = exactPrivate) {
+export async function loadInputs(B, reader = exactPrivate, helperReader = readFile) {
   validateBinding(B);
   for (const [name,digest] of [['owned-process-identity.cjs',PINS.process],
     ['collector.cjs',PINS.collector],['safe-projection.cjs',PINS.projection],
     ['full22-eval.cjs',PINS.evaluator],['dependency-tree.cjs',PINS.dependency],
-    ['readonly-v2.mjs',PINS.v2]])
-    if (sha(await readFile(path.join(HERE,name))) !== digest) fail('ReviewedHelperChanged');
+    ['readonly-v2.mjs',PINS.v2],['readonly-binding.mjs',PINS.v2Binding]])
+    if (sha(await helperReader(path.join(HERE,name))) !== digest) fail('ReviewedHelperChanged');
   const out = {};
   for (const [name, ref] of Object.entries(B.files))
     out[name] = await reader(ref, name === 'config' ? 65536 : 4 * 1024 * 1024);
@@ -101,7 +102,9 @@ export async function loadInputs(B, reader = exactPrivate) {
 export async function checkConfig(bytes, accountId, assetPath, keyReader = readPrivateKey) {
   let env;
   try { env = parseEnv(bytes.toString('utf8')); } catch { fail('QaConfigInvalid'); }
-  if (Object.keys(env).some((name)=>/^(NODE_OPTIONS|NODE_PATH|DOTENV_CONFIG_|NEXT_DIST_DIR|TINYFISH_API_KEY)$/.test(name)))
+  if (Object.keys(env).some((name)=>name.startsWith('DOTENV_CONFIG_') ||
+      /^(NODE_OPTIONS|NODE_PATH|NODE_PRESERVE_SYMLINKS|NODE_PRESERVE_SYMLINKS_MAIN|NEXT_DIST_DIR|TINYFISH_API_KEY)$/.test(name) ||
+      /^PRISMA_(QUERY_ENGINE_(BINARY|LIBRARY)|SCHEMA_ENGINE_BINARY|MIGRATION_ENGINE_BINARY|FMT_BINARY|CLIENT_ENGINE_TYPE)$/.test(name)))
     fail('QaConfigUnsafeOverride');
   if (env.PORT !== '4234' || env.HOST !== '127.0.0.1' ||
       env.API_URL !== 'http://127.0.0.1:4234' || env.WEB_ENABLED !== '1' ||
@@ -200,6 +203,7 @@ export async function runStartupCore(B, io, pins) {
     intentPersisted = true;
     await io.persistReceipt(B.receiptPath, receipt);
     for (const kind of ['api','ui']) {
+      if(kind==='ui') await io.verifyUiEnvSources(B);
       const owned = await spawnOwned(kind, kind === 'api' ? qaEnv : publicUiEnv(), B, io, children, receipt);
       receipt[`${kind}ListenerPids`] = await io.verifyHealth(kind, owned, B);
       await io.persistReceipt(B.receiptPath, receipt);
@@ -208,9 +212,11 @@ export async function runStartupCore(B, io, pins) {
     receipt.policyObservation = {state:'NEW_POLICY_OBSERVED',
       ...compareProjection(actual, inputs.post, pins.post, 'post')};
     receipt.runtimeBuild = await io.verifyRuntimeBuild(B, inputs.build, BUILD_ID);
+    if(children.some((owned)=>typeof owned.child?.unref!=='function'))fail('OwnedChildUnrefUnavailable');
     receipt.status = 'READY_FOR_INDEPENDENT_STARTUP_REVIEW';
     receipt.ownedGroups = Object.fromEntries(children.map((x)=>[x.kind,x.group]));
     await io.persistReceipt(B.receiptPath, receipt);
+    for(const owned of children)owned.child.unref();
     return receipt;
   } catch (error) {
     receipt.status = intentPersisted ? 'STARTUP_FAILED' : 'REFUSED';
@@ -232,7 +238,7 @@ export async function runStartupCore(B, io, pins) {
         try {
           if (!owned.group) { shutdown.push([owned.kind,'UNKNOWN_IDENTITY']); continue; }
           const current = await io.captureGroup(owned.pid, true);
-          validateTransition(owned.group,current,{allowLeaderAbsent:true});
+          owned.group=validateTransition(owned.group,current,{allowLeaderAbsent:true});
           await io.stopOwned(owned, current);
           shutdown.push([owned.kind,'CONFIRMED']);
         } catch { shutdown.push([owned.kind,'UNKNOWN']); }

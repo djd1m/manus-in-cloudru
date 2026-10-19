@@ -26,11 +26,14 @@ const command = (bin,args) => execFileSync(bin,args,{encoding:'utf8',timeout:300
 export async function verifySelected(root, entries) {
   if (!entries || typeof entries !== 'object' || Array.isArray(entries) ||
       !Object.keys(entries).length || Object.keys(entries).length > 256) fail('SelectedSourceShape');
+  const rootStat=await lstat(root);
+  if(!rootStat.isDirectory()||rootStat.isSymbolicLink())fail('SelectedSourceRootIdentity');
+  const canonicalRoot=await realpath(root);
   for (const [name,digest] of Object.entries(entries)) {
     if (!safeRel(name) || !/^[a-f0-9]{64}$/.test(digest)) fail('SelectedSourceShape');
     const filename=path.join(root,name), st=await lstat(filename);
     if (!st.isFile() || st.isSymbolicLink() || st.size>16*1024*1024 ||
-        outside(root,await realpath(filename)) || sha(await readFile(filename))!==digest) fail('SelectedSourceChanged');
+        outside(canonicalRoot,await realpath(filename)) || sha(await readFile(filename))!==digest) fail('SelectedSourceChanged');
   }
   return Object.keys(entries).length;
 }
@@ -78,24 +81,32 @@ function workspaceRoot(candidate,entry) {
   if (!m) fail('WorkspaceEntryPath');
   return path.join(candidate,entry.path);
 }
+export function verifyWorkspaceRoots(candidate) {
+  const candidateStat=fs.lstatSync(candidate);
+  if(!candidateStat.isDirectory()||candidateStat.isSymbolicLink())fail('WorkspaceRootIdentity');
+  const canonicalCandidate=fs.realpathSync(candidate);
+  for(const name of ['db','shared','sandbox']) {
+    const root=path.join(candidate,'packages',name,'dist');
+    const st=fs.lstatSync(root);
+    if(!st.isDirectory()||st.isSymbolicLink()||outside(canonicalCandidate,fs.realpathSync(root)))
+      fail('WorkspaceRootIdentity');
+  }
+  return canonicalCandidate;
+}
 export function verifyWorkspace(candidate,manifest) {
   if (!Array.isArray(manifest?.entries) || manifest.entries.length!==279 ||
       manifest.fileCount!==275 || manifest.dirCount!==4 ||
       manifest.totalFileBytes!==2302114 ||
       manifest.treeSha256!=='ac508584d4d2f475a61cf77d12208b8f974399f8535e0aaecb921a83d8035f2f' ||
       sha(Buffer.from(JSON.stringify(manifest.entries)))!==manifest.treeSha256) fail('WorkspaceManifestShape');
-  for(const name of ['db','shared','sandbox']) {
-    const root=path.join(candidate,'packages',name,'dist');
-    const st=fs.lstatSync(root);
-    if(!st.isDirectory()||st.isSymbolicLink()||outside(candidate,fs.realpathSync(root)))
-      fail('WorkspaceRootIdentity');
-  }
+  const canonicalCandidate=verifyWorkspaceRoots(candidate);
   const paths=new Set();let files=0,dirs=0,bytes=0;
   for(const row of manifest.entries) {
     const filename=workspaceRoot(candidate,row);
     if(paths.has(row.path))fail('WorkspaceDuplicatePath');paths.add(row.path);
     const st=fs.lstatSync(filename);
     if(st.isSymbolicLink())fail('WorkspaceSymlink');
+    if(outside(canonicalCandidate,fs.realpathSync(filename)))fail('WorkspaceEntryPath');
     if(row.type==='file') {
       if(!st.isFile()||row.mode!==(st.mode&0o777)||row.bytes!==st.size||
          row.sha256!==sha(fs.readFileSync(filename)))fail('WorkspaceChanged');
@@ -111,6 +122,22 @@ export function verifyWorkspace(candidate,manifest) {
       if(!paths.has(`packages/${name}/dist/${row.path}`))fail('WorkspaceExtraPath');
   }
   return {files,dirs,bytes,treeSha256:manifest.treeSha256};
+}
+
+export function verifyUiEnvSources(candidate) {
+  const candidateStat=fs.lstatSync(candidate);
+  if(!candidateStat.isDirectory()||candidateStat.isSymbolicLink())fail('UiEnvRootIdentity');
+  const root=fs.realpathSync(candidate);
+  for(const rel of ['.','apps/web']) {
+    const dir=path.join(candidate,rel), st=fs.lstatSync(dir);
+    if(!st.isDirectory()||st.isSymbolicLink()||outside(root,fs.realpathSync(dir)))
+      fail('UiEnvRootIdentity');
+    const names=fs.readdirSync(dir);
+    if(names.some((name)=>rel==='.'
+      ? ['.env','.env.local','.env.production','.env.production.local','.env.development','.env.development.local','.env.test','.env.test.local'].includes(name)
+      : name.startsWith('.env')))fail('UiEnvSourcePresent');
+  }
+  return true;
 }
 
 export function verifyLineage(B,inputs,pre) {
@@ -142,6 +169,7 @@ export async function verifyArtifacts(B,inputs) {
   verifyDist(path.join(root,'apps/api/dist'),api,{files:274,dirs:11,bytes:1526120,
     treeSha256:'f8f8e01d2bf63329a3f573d9574bd3f614214727d1c44226128a305aa8f7c5f0'});
   verifyWorkspace(root,workspace);
+  verifyUiEnvSources(root);
   if (source.buildManifestSha256!==PINS.build || next.apiOrigin!=='http://127.0.0.1:4234' ||
       next.wsOrigin!=='ws://127.0.0.1:4234' ||
       next.expectedUiOrigin!=='http://127.0.0.1:3234') fail('NextRoutingChanged');
@@ -168,16 +196,18 @@ function listeners(port) {
   if(!ids.length||ids.some((x)=>!Number.isSafeInteger(x)||x<=1))fail('PortProbeUnknown');
   return ids;
 }
-async function direct200(url,fetcher=fetch) {
+async function direct200(url,fetcher=fetch,now=Date.now) {
+  const end=now()+3000;
   const response=await fetcher(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(3000)});
+  if(now()>=end)fail('HealthReadDeadline');
   if(response?.status!==200||response.redirected||response.url!==url)fail('HealthNot200');
   return 200;
 }
-export async function preflightPorts(probe=listeners,fetcher=fetch) {
+export async function preflightPorts(probe=listeners,fetcher=fetch,now=Date.now) {
   const qa4234=probe(4234),qa3234=probe(3234);
   if(qa4234.length||qa3234.length||!probe(4210).length||!probe(3210).length)fail('PortStateMismatch');
-  const main4210=await direct200('http://127.0.0.1:4210/api/health',fetcher);
-  const main3210=await direct200('http://127.0.0.1:3210/login',fetcher);
+  const main4210=await direct200('http://127.0.0.1:4210/api/health',fetcher,now);
+  const main3210=await direct200('http://127.0.0.1:3210/login',fetcher,now);
   return {qa4234,qa3234,main4210,main3210};
 }
 function descendant(pid,ancestor) {
@@ -238,11 +268,12 @@ export function createRuntime(B,{fetcher=fetch,probe=listeners,spawnProcess=spaw
     verifyLineage:(b,inputs,pre)=>verifyLineage(b,inputs,pre),
     config:(bytes,accountId,assetPath)=>checkConfig(bytes,accountId,assetPath),
     verifyArtifacts:(b,inputs)=>verifyArtifacts(b,inputs),
+    verifyUiEnvSources:(b)=>verifyUiEnvSources(b.candidateRoot),
     preflightOutputs:async(b)=>{
       for(const name of ['intentPath','receiptPath','apiLogPath','uiLogPath'])await privateOutput(b[name]);
       return true;
     },
-    preflightPorts:()=>preflightPorts(probe,fetcher),
+    preflightPorts:()=>preflightPorts(probe,fetcher,now),
     observe:async(id)=>{identity=id;return collectSafe(makeDb(),id);},
     observePolicy:async()=>identity?collectSafe(makeDb(),identity):null,
     persistIntent:(pathname,body)=>writeNew(pathname,body),
@@ -259,6 +290,7 @@ export function createRuntime(B,{fetcher=fetch,probe=listeners,spawnProcess=spaw
           [path.join(b.candidateRoot,'node_modules/next/dist/bin/next'),'start','--port','3234','--hostname','127.0.0.1'];
         child=spawnProcess(process.execPath,args,{cwd:kind==='api'?b.candidateRoot:path.join(b.candidateRoot,'apps/web'),
           env,detached:true,stdio:['ignore',fd,fd]});
+        child.on?.('error',(error)=>{child.spawnError=error?.name??'SpawnError';});
         logFds.set(child,fd);
         return child;
       } catch(e){try{fs.closeSync(fd);}catch{}throw e;}
@@ -266,7 +298,6 @@ export function createRuntime(B,{fetcher=fetch,probe=listeners,spawnProcess=spaw
     afterSpawn:(child)=>{
       const fd=logFds.get(child);logFds.delete(child);
       if(fd!==undefined)fs.closeSync(fd);
-      child.on?.('error',(error)=>{child.spawnError=error?.name??'SpawnError';});
     },
     captureGroup:capture,
     verifyHealth:async(kind,owned,b)=>{
@@ -275,13 +306,22 @@ export function createRuntime(B,{fetcher=fetch,probe=listeners,spawnProcess=spaw
       const end=now()+30000;
       while(now()<end){
         if(owned.child.exitCode!==null||owned.child.signalCode!==null||owned.child.spawnError)fail('OwnedChildExited');
-        try { await direct200(url,fetcher);
+        try { await direct200(url,fetcher,now);
+          if(now()>=end)fail('OwnedHealthDeadline');
+          if(owned.child.exitCode!==null||owned.child.signalCode!==null||owned.child.spawnError)fail('OwnedChildExited');
           const ids=listenerCheck(port,owned,kind==='api'?b.candidateRoot:path.join(b.candidateRoot,'apps/web'),probe);
           const current=capture(owned.pid);
-          validateTransition(owned.group,current);
+          const nextGroup=validateTransition(owned.group,current);
           if(ids.some((pid)=>!current.members.some((m)=>m.pid===pid)))fail('ListenerOutsideOwnedGroup');
+          owned.group=nextGroup;
+          if(now()>=end)fail('OwnedHealthDeadline');
+          if(owned.child.exitCode!==null||owned.child.signalCode!==null||owned.child.spawnError)fail('OwnedChildExited');
           return ids;
-        } catch(e){if(['ForeignListener','OwnedCwdChanged','OwnedLeaderIdentityChanged','OwnedMemberPidReused','ListenerOutsideOwnedGroup'].includes(e?.name))throw e;}
+        } catch(e){
+          if(now()>=end)fail('OwnedHealthDeadline');
+          if(owned.child.exitCode!==null||owned.child.signalCode!==null||owned.child.spawnError)fail('OwnedChildExited');
+          if(['ForeignListener','OwnedCwdChanged','OwnedLeaderIdentityChanged','OwnedMemberPidReused','ListenerOutsideOwnedGroup','OwnedChildExited','OwnedHealthDeadline'].includes(e?.name))throw e;
+        }
         await new Promise((resolve)=>setTimeout(resolve,300));
       }
       fail('OwnedHealthDeadline');
@@ -303,12 +343,12 @@ export function createRuntime(B,{fetcher=fetch,probe=listeners,spawnProcess=spaw
       const port=owned.kind==='api'?4234:3234;
       const ids=probe(port);
       if(ids.some((pid)=>!isDescendant(pid,owned.pid)))fail('ForeignListenerBeforeStop');
-      validateTransition(owned.group,current,{allowLeaderAbsent:true});
+      owned.group=validateTransition(owned.group,current,{allowLeaderAbsent:true});
       if(current.members.length)kill(-owned.pid,'SIGTERM');
       const end=now()+10000;
       while(now()<end){
         const observed=capture(owned.pid,true);
-        validateTransition(owned.group,observed,{allowLeaderAbsent:true});
+        owned.group=validateTransition(owned.group,observed,{allowLeaderAbsent:true});
         if(!probe(port).length&&!observed.members.length)return;
         await new Promise((resolve)=>setTimeout(resolve,300));
       }
