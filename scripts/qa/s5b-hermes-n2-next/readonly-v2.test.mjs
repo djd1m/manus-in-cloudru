@@ -27,6 +27,8 @@ const binding = () => ({ version: 2, admissionGo: false, adapterSha256: hex,
   receiptPath: '/private/operator/receipt.json', files: structuredClone(files) });
 const urls = { qa: 'postgresql://u:p@127.0.0.1:55433/manusru_e2e?schema=s5a_liveqa_20261015',
   main: 'postgresql://u:p@127.0.0.1:55433/manusru?schema=public' };
+const passwordlessUrls = { qa: 'postgresql://operator_qa@127.0.0.1:55433/manusru_e2e?schema=s5a_liveqa_20261015',
+  main: 'postgresql://operator_main@127.0.0.1:55433/manusru?schema=public' };
 
 test('all transferred reviewed helper bytes retain exact SHA-256', async () => {
   for (const [name, expected] of Object.entries({
@@ -38,6 +40,7 @@ test('all transferred reviewed helper bytes retain exact SHA-256', async () => {
 
 test('v2 requires exact GO, candidate, DB targets and accepted reference/helper digests', () => {
   assert.equal(checkV2Shape(binding(), urls, '1', hex, hex), true);
+  assert.equal(checkV2Shape(binding(), passwordlessUrls, '1', hex, hex), true);
   assert.equal(checkV2Shape(binding(), urls, undefined, hex, hex), false);
   assert.equal(checkV2Shape(binding(), urls, '1', '', hex), false);
   assert.equal(checkV2Shape(binding(), urls, '1', hex, ''), false);
@@ -63,6 +66,20 @@ test('v2 requires exact GO, candidate, DB targets and accepted reference/helper 
     `${urls.qa}&application_name=ambiguous`,
     urls.qa.replace('/manusru_e2e?', '/manusru?')
   ]) assert.equal(checkV2Shape(binding(), { ...urls, qa: wrongQa }, '1', hex, hex), false);
+  for (const wrongQa of [
+    passwordlessUrls.qa.replace('operator_qa@', '@'),
+    passwordlessUrls.qa.replace('operator_qa@', 'operator_qa:@'),
+    passwordlessUrls.qa.replace('operator_qa@', 'operator%5Fqa@'),
+    passwordlessUrls.qa.replace('operator_qa@', 'operator_qa@evil@'),
+    passwordlessUrls.qa.replace('127.0.0.1', 'localhost'),
+    passwordlessUrls.qa.replace(':55433', ''),
+    passwordlessUrls.qa.replace('/manusru_e2e?', '/foreign?'),
+    passwordlessUrls.qa.replace('s5a_liveqa_20261015', 'public'),
+    `${passwordlessUrls.qa}&schema=s5a_liveqa_20261015`,
+    `${passwordlessUrls.qa}&host=foreign`,
+    `${passwordlessUrls.qa}#fragment`,
+    `${passwordlessUrls.qa}#`
+  ]) assert.equal(checkV2Shape(binding(), { ...passwordlessUrls, qa: wrongQa }, '1', hex, hex), false);
   for (const wrongMain of [
     urls.main.replace('127.0.0.1', 'localhost'),
     urls.main.replace('127.0.0.1', '[::1]'),
@@ -161,6 +178,17 @@ test('whole runV2 rejects wrong reviewed manifest before constructing any DB cli
   await assert.rejects(runV2(B, urls, { go: '1', reviewedBindingSha: sha(bindingBytes),
     reviewedReviewSha: hex, bindingBytes, prismaFactory: () => { constructors++; return {}; } }),
   { name: 'ReadOnlyGoRequired' });
+  assert.equal(constructors, 0);
+});
+
+test('whole runV2 passes passwordless shape and stops at absent private fixture before DB construction', async () => {
+  const B = binding();
+  B.adapterSha256 = sha(await readFile(path.join(here, 'readonly-v2.mjs')));
+  const bindingBytes = Buffer.from(JSON.stringify(B));
+  let constructors = 0;
+  await assert.rejects(runV2(B, passwordlessUrls, { go: '1', reviewedBindingSha: sha(bindingBytes),
+    reviewedReviewSha: hex, bindingBytes, prismaFactory: () => { constructors++; return {}; } }),
+  { name: 'PrivateFileIdentity' });
   assert.equal(constructors, 0);
 });
 

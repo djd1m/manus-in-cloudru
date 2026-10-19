@@ -53,6 +53,8 @@ test('exact QA/main DB targets and separate read-only GO are required', () => {
   assert.equal(checkTarget(`${urls.main}?schema=public`, main), true);
   assert.equal(checkTarget(`${urls.main}?schema=other`, main), false);
   assert.equal(checkTarget(urls.main.replace('127.0.0.1', 'example.invalid'), main), false);
+  assert.equal(checkTarget(urls.qa.replace('user:synthetic@', 'user@'), qa), false);
+  assert.equal(checkReadonlyShape(shape(), { ...urls, qa: urls.qa.replace('user:synthetic@', 'user@') }, '1'), false);
 });
 
 test('external helper bytes must be private, owned, outside checkout and hash matched', async () => {

@@ -5,7 +5,7 @@ import { constants } from 'node:fs';
 import { lstat, open, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkTarget, sameSafeProjection } from './readonly-binding.mjs';
+import { sameSafeProjection } from './readonly-binding.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHECKOUT = path.resolve(HERE, '../../..');
@@ -37,6 +37,27 @@ const outside = (root, file) => { const rel = path.relative(root, file); return 
 const ref = (x) => keys(x, ['path', 'sha256']) && typeof x.path === 'string' &&
   path.isAbsolute(x.path) && x.path.length <= 1024 && HEX.test(x.sha256);
 
+// V2 permits the reviewed local PostgreSQL passwordless role. V1 keeps its
+// separate password-required contract in readonly-binding.mjs.
+export function checkV2Target(raw, target) {
+  if (typeof raw !== 'string' || raw.length > 2048 || raw.includes('#')) return false;
+  try {
+    const authority = raw.match(/^(?:postgresql|postgres):\/\/([^/?#]+)(?:[/?#]|$)/)?.[1];
+    const credentials = authority?.match(/^([A-Za-z_][A-Za-z0-9_.-]{0,127})(?::([A-Za-z0-9._~-]{1,256}))?@127\.0\.0\.1:55433$/);
+    if (!credentials) return false;
+    const url = new URL(raw);
+    if (!['postgresql:', 'postgres:'].includes(url.protocol) ||
+        url.username !== credentials[1] || url.password !== (credentials[2] ?? '') ||
+        url.hostname !== target.host || url.port !== String(target.port) ||
+        url.pathname !== `/${target.database}` || url.hash) return false;
+    const schemas = url.searchParams.getAll('schema');
+    if (url.searchParams.size !== schemas.length || schemas.length > 1) return false;
+    return target.database === 'manusru_e2e'
+      ? schemas.length === 1 && schemas[0] === target.schema
+      : schemas.length === 0 || schemas[0] === target.schema;
+  } catch { return false; }
+}
+
 // A separate, versioned execution binding. Its SHA is supplied through a separate exact GO gate.
 export function checkV2Shape(B, urls, go, reviewedBindingSha, reviewedReviewSha) {
   if (go !== '1' || !HEX.test(reviewedBindingSha ?? '') || !HEX.test(reviewedReviewSha ?? '') ||
@@ -57,7 +78,7 @@ export function checkV2Shape(B, urls, go, reviewedBindingSha, reviewedReviewSha)
       B.files.reference.sha256 !== REFERENCE || B.files.manifest.sha256 !== MANIFEST ||
       B.files.candidate.sha256 !== CANDIDATE_MANIFEST ||
       B.files.review.sha256 !== reviewedReviewSha ||
-      !checkTarget(urls?.qa, QA) || !checkTarget(urls?.main, MAIN)) return false;
+      !checkV2Target(urls?.qa, QA) || !checkV2Target(urls?.main, MAIN)) return false;
   return true;
 }
 
