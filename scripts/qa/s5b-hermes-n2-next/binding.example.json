@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "go": false,
+  "privateRoot": "/absolute/operator-owned/private-directory",
+  "artifacts": {
+    "source": { "path": "/absolute/operator-owned/private-directory/source.manifest.json", "sha256": "" },
+    "build": { "path": "/absolute/operator-owned/private-directory/build.manifest.json", "sha256": "" },
+    "image": { "path": "/absolute/operator-owned/private-directory/image.manifest.json", "sha256": "" },
+    "asset": { "path": "/absolute/operator-owned/private-directory/asset.manifest.json", "sha256": "" },
+    "witness": { "path": "/absolute/operator-owned/private-directory/frozen-guest-witness.mjs", "sha256": "" },
+    "package": { "path": "/absolute/operator-owned/private-directory/package.manifest.json", "sha256": "" }
+  },
+  "reviewed": {
+    "source": false, "build": false, "image": false, "asset": false,
+    "witness": false, "package": false, "stable22": false,
+    "startup": false, "readiness": false, "policyTransition": false,
+    "absence": false, "admission": false
+  },
+  "stable22": {
+    "referenceManifestSha256": "63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9",
+    "projectionSha256": "b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a",
+    "tasks": 22, "checks": 5, "receipts": 8, "userAttempts": 15,
+    "searchSpent": 4, "fetchSpent": 4
+  },
+  "policy": {
+    "sameAccount": false, "beforeAccountId": "", "afterAccountId": "", "oldRevision": "", "newRevision": "",
+    "oldSearchCap": 4, "oldFetchCap": 4,
+    "newSearchCap": 5, "newFetchCap": 5,
+    "beforeSearchSpent": 4, "beforeFetchSpent": 4,
+    "afterSearchSpent": 4, "afterFetchSpent": 4,
+    "oldHistoryUnchanged": false
+  }
+}

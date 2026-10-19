@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hermes N2 next private offline binding v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "go", "privateRoot", "artifacts", "reviewed", "stable22", "policy"],
+  "properties": {
+    "version": { "const": 1 },
+    "go": { "const": false },
+    "privateRoot": { "type": "string", "maxLength": 1024 },
+    "artifacts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "build", "image", "asset", "witness", "package"],
+      "properties": {
+        "source": { "$ref": "#/$defs/file" }, "build": { "$ref": "#/$defs/file" },
+        "image": { "$ref": "#/$defs/file" }, "asset": { "$ref": "#/$defs/file" },
+        "witness": { "$ref": "#/$defs/file" }, "package": { "$ref": "#/$defs/file" }
+      }
+    },
+    "reviewed": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "build", "image", "asset", "witness", "package", "stable22", "startup", "readiness", "policyTransition", "absence", "admission"],
+      "properties": {
+        "source": { "type": "boolean" }, "build": { "type": "boolean" },
+        "image": { "type": "boolean" }, "asset": { "type": "boolean" },
+        "witness": { "type": "boolean" }, "package": { "type": "boolean" },
+        "stable22": { "type": "boolean" }, "startup": { "type": "boolean" },
+        "readiness": { "type": "boolean" }, "policyTransition": { "type": "boolean" },
+        "absence": { "type": "boolean" }, "admission": { "type": "boolean" }
+      }
+    },
+    "stable22": {
+      "type": "object", "additionalProperties": false,
+      "required": ["referenceManifestSha256", "projectionSha256", "tasks", "checks", "receipts", "userAttempts", "searchSpent", "fetchSpent"],
+      "properties": {
+        "referenceManifestSha256": { "const": "63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9" },
+        "projectionSha256": { "const": "b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a" },
+        "tasks": { "const": 22 }, "checks": { "const": 5 }, "receipts": { "const": 8 },
+        "userAttempts": { "const": 15 }, "searchSpent": { "const": 4 }, "fetchSpent": { "const": 4 }
+      }
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sameAccount", "beforeAccountId", "afterAccountId", "oldRevision", "newRevision", "oldSearchCap", "oldFetchCap", "newSearchCap", "newFetchCap", "beforeSearchSpent", "beforeFetchSpent", "afterSearchSpent", "afterFetchSpent", "oldHistoryUnchanged"],
+      "properties": {
+        "sameAccount": { "const": true }, "oldHistoryUnchanged": { "const": true },
+        "beforeAccountId": { "$ref": "#/$defs/revision" }, "afterAccountId": { "$ref": "#/$defs/revision" },
+        "oldRevision": { "$ref": "#/$defs/revision" }, "newRevision": { "$ref": "#/$defs/revision" },
+        "oldSearchCap": { "const": 4 }, "oldFetchCap": { "const": 4 },
+        "newSearchCap": { "const": 5 }, "newFetchCap": { "const": 5 },
+        "beforeSearchSpent": { "const": 4 }, "beforeFetchSpent": { "const": 4 },
+        "afterSearchSpent": { "const": 4 }, "afterFetchSpent": { "const": 4 }
+      }
+    }
+  },
+  "$defs": {
+    "revision": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{1,96}$" },
+    "file": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "maxLength": 1024 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
