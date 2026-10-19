@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readFile, lstat, realpath } from 'node:fs/promises';
+import { lstat, realpath, open } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,16 +43,24 @@ export async function checkBinding(binding, { admissionBase = BASE } = {}) {
       !checkPolicy(binding.policy)) return false;
   try {
     const root = await lstat(binding.privateRoot);
-    if (!root.isDirectory() || root.isSymbolicLink() || (root.mode & 0o077) !== 0 ||
-        await realpath(binding.privateRoot) !== path.resolve(binding.privateRoot) ||
-        binding.privateRoot === CHECKOUT || binding.privateRoot.startsWith(`${CHECKOUT}${path.sep}`)) return false;
+    const canonicalRoot = await realpath(binding.privateRoot);
+    const canonicalCheckout = await realpath(CHECKOUT);
+    const withinCheckout = path.relative(canonicalCheckout, canonicalRoot);
+    if (!root.isDirectory() || root.isSymbolicLink() || root.uid !== process.getuid() ||
+        (root.mode & 0o077) !== 0 ||
+        (withinCheckout !== '..' && !withinCheckout.startsWith(`..${path.sep}`) && !path.isAbsolute(withinCheckout))) return false;
     for (const name of ARTIFACTS) {
       const file = binding.artifacts[name];
       if (!exact(file, ['path', 'sha256']) || !path.isAbsolute(file.path) || file.path.length > 1024 ||
-          path.dirname(file.path) !== binding.privateRoot || !HEX.test(file.sha256)) return false;
+          !HEX.test(file.sha256) || path.dirname(await realpath(file.path)) !== canonicalRoot) return false;
       const stat = await lstat(file.path);
-      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 1024 * 1024 || (stat.mode & 0o077) !== 0) return false;
-      if (digest(await readFile(file.path)) !== file.sha256) return false;
+      if (!stat.isFile() || stat.isSymbolicLink()) return false;
+      const handle = await open(file.path, constants.O_RDONLY | constants.O_NOFOLLOW);
+      try {
+        const opened = await handle.stat();
+        if (!opened.isFile() || opened.uid !== process.getuid() || opened.size > 1024 * 1024 ||
+            (opened.mode & 0o077) !== 0 || digest(await handle.readFile()) !== file.sha256) return false;
+      } finally { await handle.close(); }
     }
   } catch { return false; }
   return true;

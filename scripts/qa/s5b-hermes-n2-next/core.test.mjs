@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, chmod, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, chmod, rm, mkdir, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { BASE, checkBinding, checkPolicy, evaluate, marker } from './core.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const checkout = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const fixture = () => ({
   startup: { owned: true, apiUiReceipt: true, exactBuild: true },
   readiness: { owner: true, current: true, hermesQualified: true, webAvailable: true, exactAsset: true, exactModel: true, exactAuthority: true },
@@ -89,10 +91,71 @@ test('private bytes, SHA, exact base and reviewed identities are required', asyn
     binding.artifacts.source.sha256 = '0'.repeat(64);
     assert.equal(await checkBinding(binding), false);
     binding.artifacts.source.sha256 = hash('reviewed-source');
+    await chmod(binding.artifacts.source.path, 0o644);
+    assert.equal(await checkBinding(binding), false);
+    await chmod(binding.artifacts.source.path, 0o600);
+    const originalSource = binding.artifacts.source.path;
+    const linkedSource = path.join(root, 'source-link.bin');
+    await symlink(originalSource, linkedSource);
+    binding.artifacts.source.path = linkedSource;
+    assert.equal(await checkBinding(binding), false);
+    binding.artifacts.source.path = originalSource;
     binding.reviewed.witness = false;
     assert.equal(await checkBinding(binding), false);
     binding.reviewed.witness = true;
     binding.go = true;
     assert.equal(await checkBinding(binding), false);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('canonical parent alias is accepted but parent escape is rejected', async () => {
+  const parent = await mkdtemp(path.join(tmpdir(), 'n2-alias-'));
+  const realParent = path.join(parent, 'real');
+  const aliasParent = path.join(parent, 'alias');
+  await mkdir(realParent, { mode: 0o700 });
+  await symlink(realParent, aliasParent, 'dir');
+  const root = path.join(realParent, 'private');
+  const aliasRoot = path.join(aliasParent, 'private');
+  await mkdir(root, { mode: 0o700 });
+  try {
+    const artifacts = {};
+    for (const name of ['source', 'build', 'image', 'asset', 'witness', 'package']) {
+      const bytes = Buffer.from(name);
+      await writeFile(path.join(root, `${name}.bin`), bytes, { mode: 0o600 });
+      artifacts[name] = { path: path.join(aliasRoot, `${name}.bin`), sha256: hash(bytes) };
+    }
+    const binding = {
+      version: 1, go: false, privateRoot: aliasRoot, artifacts,
+      reviewed: Object.fromEntries(['source', 'build', 'image', 'asset', 'witness', 'package', 'stable22', 'startup', 'readiness', 'policyTransition', 'absence', 'admission'].map((name) => [name, true])),
+      stable22: { referenceManifestSha256: '63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9', projectionSha256: 'b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a', tasks: 22, checks: 5, receipts: 8, userAttempts: 15, searchSpent: 4, fetchSpent: 4 },
+      policy: fixture().policy
+    };
+    assert.equal(await checkBinding(binding), true);
+    const escaped = path.join(parent, 'escaped');
+    await mkdir(escaped, { mode: 0o700 });
+    await writeFile(path.join(escaped, 'source.bin'), 'source', { mode: 0o600 });
+    await symlink(escaped, path.join(root, 'escape'), 'dir');
+    binding.artifacts.source.path = path.join(aliasRoot, 'escape', 'source.bin');
+    assert.equal(await checkBinding(binding), false);
+
+    const inside = await mkdtemp(path.join(checkout, 'n2-inside-'));
+    try {
+      await chmod(inside, 0o700);
+      for (const name of ['source', 'build', 'image', 'asset', 'witness', 'package']) {
+        const bytes = Buffer.from(name);
+        await writeFile(path.join(inside, `${name}.bin`), bytes, { mode: 0o600 });
+        binding.artifacts[name] = { path: path.join(inside, `${name}.bin`), sha256: hash(bytes) };
+      }
+      const checkoutAlias = path.join(parent, 'checkout-alias');
+      await symlink(checkout, checkoutAlias, 'dir');
+      binding.privateRoot = inside;
+      assert.equal(await checkBinding(binding), false);
+      binding.privateRoot = path.join(checkoutAlias, path.basename(inside));
+      assert.equal(await checkBinding(binding), false);
+      binding.privateRoot = `${checkoutAlias}/./${path.basename(inside)}`;
+      assert.equal(await checkBinding(binding), false);
+      binding.privateRoot = `${checkoutAlias}/${path.basename(inside)}/../${path.basename(inside)}`;
+      assert.equal(await checkBinding(binding), false);
+    } finally { await rm(inside, { recursive: true, force: true }); }
+  } finally { await rm(parent, { recursive: true, force: true }); }
 });
