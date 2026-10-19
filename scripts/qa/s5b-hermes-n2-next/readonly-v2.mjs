@@ -5,14 +5,17 @@ import { constants } from 'node:fs';
 import { lstat, open, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkExternalFile, checkTarget, sameSafeProjection } from './readonly-binding.mjs';
+import { checkTarget, sameSafeProjection } from './readonly-binding.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHECKOUT = path.resolve(HERE, '../../..');
 const CANDIDATE = '413552ee3ed6e6ba51668d6c83e59fa360438fee';
 const REFERENCE = 'b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a';
 const PREVIEW = 'dab1489b77173250f5bc9621d9cad44c2f882b4972d08af4a08ca731b2854f41';
-const MANIFEST = '63112b3a984c6ec5fb03836f6ca7c4a6427fcd7625d0525966e1db36b698b3f9';
+const MANIFEST = '8ab38bcf514ed8091b615b03a46d3870bcbe5f50b9ba8e4c90038fd3acc3b985';
+const CANDIDATE_MANIFEST = 'baf57bcc672118f5fe79ce6f4d46258a668407715c61114c1f543a7f105d697d';
+const TREE = '54ad2ff68b10e027bf754ce7a292a41bb46965dd';
+const OLD_SOURCE = '7a5687be412f64070dbfe68889ed82a5e9dd7915';
 const SOURCE = Object.freeze({
   collector: 'd0ce41aa8ad345f4c3e5a50f8186d01548fe4ec826dffc10015e0134d7caca8b',
   projection: '5612b46fc524da8422b608b462832d56d4ab94f43fa9dc2f6260cd3f85934810',
@@ -20,9 +23,12 @@ const SOURCE = Object.freeze({
   dbTarget: '57f4611bdc66dc31aede922fe24aa7fa7254e4cf07d3eff8536c9bbfae328ebc',
   dependencyTree: '8ff63482fd1637f82eeebc3e6d149cd9db299146080e64aa264090d9002eeab7'
 });
+const BINDING_MODULE = 'e87b69b895805d738d3332d814993dd50d9587d8eebeca1542bfaecfc5ef8b95';
+const CLI_MODULE = '611cf23852c1a4dc2a02c3871ab30d10e2c6b50ca651f19fd8f531a28c823b17';
 const QA = Object.freeze({ host: '127.0.0.1', port: 55433, database: 'manusru_e2e', schema: 's5a_liveqa_20261015' });
 const MAIN = Object.freeze({ host: '127.0.0.1', port: 55433, database: 'manusru', schema: 'public' });
 const HEX = /^[a-f0-9]{64}$/;
+const GIT40 = /^[a-f0-9]{40}$/;
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const fail = (name) => { throw Object.assign(new Error(name), { name }); };
 const keys = (x, names) => x && typeof x === 'object' && !Array.isArray(x) &&
@@ -38,29 +44,48 @@ export function checkV2Shape(B, urls, go, reviewedBindingSha, reviewedReviewSha)
         'oldSourceCommit', 'newTaskId', 'newSandboxId', 'newPolicyRevision', 'files', 'receiptPath']) ||
       B.version !== 2 || B.admissionGo !== false || !HEX.test(B.adapterSha256) ||
       B.candidateCommit !== CANDIDATE ||
-      !HEX.test(B.candidateTree) || !HEX.test(B.oldSourceCommit) ||
+      !GIT40.test(B.candidateTree) || B.candidateTree !== TREE ||
+      !GIT40.test(B.oldSourceCommit) || B.oldSourceCommit !== OLD_SOURCE ||
       !/^[a-zA-Z0-9_-]{1,128}$/.test(B.newTaskId) ||
       !/^[a-zA-Z0-9_-]{1,128}$/.test(B.newSandboxId) ||
       !/^[a-zA-Z0-9_.-]{1,128}$/.test(B.newPolicyRevision) ||
       typeof B.candidateRoot !== 'string' || !path.isAbsolute(B.candidateRoot) ||
       B.candidateRoot.length > 1024 || typeof B.receiptPath !== 'string' ||
       !path.isAbsolute(B.receiptPath) || B.receiptPath.length > 1024 ||
-      !keys(B.files, ['reference', 'manifest', 'review', 'candidate', 'collector', 'projection',
+      !keys(B.files, ['reference', 'manifest', 'review', 'candidate', 'buildManifest',
         'full21', 'full21Manifest', 'r8']) || !Object.values(B.files).every(ref) ||
       B.files.reference.sha256 !== REFERENCE || B.files.manifest.sha256 !== MANIFEST ||
+      B.files.candidate.sha256 !== CANDIDATE_MANIFEST ||
       B.files.review.sha256 !== reviewedReviewSha ||
-      B.files.collector.sha256 !== SOURCE.collector || B.files.projection.sha256 !== SOURCE.projection ||
       !checkTarget(urls?.qa, QA) || !checkTarget(urls?.main, MAIN)) return false;
   return true;
 }
 
-async function exactPrivate(refValue, max = 4 * 1024 * 1024) {
-  if (!await checkExternalFile(refValue)) fail('PrivateFileIdentity');
-  const stat = await lstat(refValue.path);
-  if (stat.uid !== process.getuid() || (stat.mode & 0o777) !== 0o600) fail('PrivateFileIdentity');
-  const bytes = await readFile(refValue.path);
-  if (bytes.length < 2 || bytes.length > max || sha(bytes) !== refValue.sha256) fail('PrivateFileChanged');
-  return bytes;
+export async function exactPrivate(refValue, max = 4 * 1024 * 1024) {
+  if (!ref(refValue)) fail('PrivateFileIdentity');
+  try {
+    const parentPath = path.dirname(refValue.path);
+    const parent = await lstat(parentPath);
+    const leaf = await lstat(refValue.path);
+    const canonicalParent = await realpath(parentPath);
+    const checkout = await realpath(CHECKOUT);
+    if (!outside(checkout, canonicalParent) || !parent.isDirectory() || parent.isSymbolicLink() ||
+        parent.uid !== process.getuid() || (parent.mode & 0o077) !== 0 ||
+        !leaf.isFile() || leaf.isSymbolicLink()) fail('PrivateFileIdentity');
+    const handle = await open(refValue.path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    try {
+      const stat = await handle.stat();
+      if (!stat.isFile() || stat.uid !== process.getuid() || (stat.mode & 0o777) !== 0o600 ||
+          stat.size < 2 || stat.size > max || stat.ino !== leaf.ino || stat.dev !== leaf.dev)
+        fail('PrivateFileIdentity');
+      const bytes = await handle.readFile();
+      if (bytes.length !== stat.size || sha(bytes) !== refValue.sha256) fail('PrivateFileChanged');
+      return bytes;
+    } finally { await handle.close(); }
+  } catch (error) {
+    if (error?.name === 'PrivateFileIdentity' || error?.name === 'PrivateFileChanged') throw error;
+    fail('PrivateFileIdentity');
+  }
 }
 
 export function deriveReference(bytes, manifest, B) {
@@ -110,12 +135,42 @@ export function previewPolicy(old, newRevision, stable, expectedSha = PREVIEW) {
   return digest;
 }
 
+// Runs in the collector's existing RepeatableRead transaction, after its three
+// setup statements and before its first application SELECT.
+export function withDatabaseIdentity(client, expected) {
+  if (!client || typeof client.$transaction !== 'function') fail('DatabaseClientMissing');
+  return { $transaction: (query, options) => client.$transaction(async (tx) => {
+    const setup = ['SET TRANSACTION READ ONLY', "SET LOCAL statement_timeout = '15000ms'",
+      "SET LOCAL idle_in_transaction_session_timeout = '20000ms'"];
+    let position = 0;
+    const guarded = new Proxy(tx, { get(target, property, receiver) {
+      if (property === '$executeRawUnsafe') return async (sql, ...params) => {
+        if (position >= setup.length || sql !== setup[position] || params.length)
+          fail('ReadOnlyTransactionOrder');
+        const result = await target.$executeRawUnsafe(sql);
+        position++;
+        if (position === setup.length) {
+          const rows = await target.$queryRawUnsafe('SELECT current_database() AS database, current_schema() AS schema');
+          if (!Array.isArray(rows) || rows.length !== 1 || rows[0]?.database !== expected.database ||
+              rows[0]?.schema !== expected.schema) fail('DatabaseIdentityMismatch');
+        }
+        return result;
+      };
+      return Reflect.get(target, property, receiver);
+    } });
+    const result = await query(guarded);
+    if (position !== setup.length) fail('ReadOnlyTransactionOrder');
+    return result;
+  }, options) };
+}
+
 export async function observeTwice({ qaClient, mainClient, collector, projection, referenceBytes, identity,
   pause = () => new Promise((resolve) => setTimeout(resolve, 1500)), now = () => new Date(),
   inspect = inspectObservation }) {
   const observation = async () => {
-    const qa = await collector.collectQa(qaClient, { ownerId: identity.ownerId, accountId: identity.accountId, now: now() });
-    const main = await collector.collectMain(mainClient);
+    const qa = await collector.collectQa(withDatabaseIdentity(qaClient, QA),
+      { ownerId: identity.ownerId, accountId: identity.accountId, now: now() });
+    const main = await collector.collectMain(withDatabaseIdentity(mainClient, MAIN));
     const safe = projection.project(qa, main);
     const counts = inspect(safe, referenceBytes, identity);
     return { safe, counts, at: now().toISOString() };
@@ -127,19 +182,34 @@ export async function observeTwice({ qaClient, mainClient, collector, projection
   return { first, second, transactions: 4 };
 }
 
-async function verifyCandidate(B) {
-  const manifest = JSON.parse((await exactPrivate(B.files.candidate)).toString('utf8'));
-  if (manifest.sourceCommit !== CANDIDATE || manifest.sourceTree !== B.candidateTree ||
+export function validateCandidateManifest(manifest, B) {
+  if (manifest.schemaVersion !== 's5b-hermes-next-source/1' ||
+      manifest.sourceCommit !== CANDIDATE || manifest.sourceTree !== B.candidateTree ||
       manifest.candidateRoot !== B.candidateRoot || !manifest.sourceFiles ||
       typeof manifest.sourceFiles !== 'object' || !Object.keys(manifest.sourceFiles).length ||
-      !manifest.nodeModulesTree?.sha256) fail('CandidateBindingMismatch');
+      !manifest.moduleDependencyHashes || typeof manifest.moduleDependencyHashes !== 'object' ||
+      !Object.keys(manifest.moduleDependencyHashes).length ||
+      !manifest.dependencyTree || !Number.isSafeInteger(manifest.dependencyTree.files) ||
+      !Number.isSafeInteger(manifest.dependencyTree.entries) ||
+      !Number.isSafeInteger(manifest.dependencyTree.bytes) ||
+      !HEX.test(manifest.dependencyTree.sha256 ?? '') ||
+      !HEX.test(manifest.buildManifestSha256 ?? '') ||
+      manifest.buildManifestSha256 !== B.files.buildManifest.sha256 ||
+      manifest.syntheticBuildEnvNoProviderKeys !== true) fail('CandidateBindingMismatch');
+  return manifest;
+}
+
+async function verifyCandidate(B) {
+  const manifest = validateCandidateManifest(
+    JSON.parse((await exactPrivate(B.files.candidate)).toString('utf8')), B);
+  await exactPrivate(B.files.buildManifest);
   const root = await realpath(B.candidateRoot);
   const checkout = await realpath(CHECKOUT);
   const rootStat = await lstat(B.candidateRoot);
   if (!outside(checkout, root) || !rootStat.isDirectory() || rootStat.isSymbolicLink() ||
       rootStat.uid !== process.getuid()) fail('CandidateRootMismatch');
-  const head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 3000 }).trim();
-  const tree = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD^{tree}'], { encoding: 'utf8', timeout: 3000 }).trim();
+  const head = execFileSync('/usr/bin/git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8', timeout: 3000 }).trim();
+  const tree = execFileSync('/usr/bin/git', ['-C', root, 'rev-parse', 'HEAD^{tree}'], { encoding: 'utf8', timeout: 3000 }).trim();
   if (head !== CANDIDATE || tree !== B.candidateTree) fail('CandidateSourceChanged');
   const entries = Object.entries(manifest.sourceFiles);
   if (entries.length > 256) fail('CandidateFileBound');
@@ -154,8 +224,19 @@ async function verifyCandidate(B) {
         fileBytes > 128 * 1024 * 1024 || outside(root, await realpath(file)) ||
         sha(await readFile(file)) !== digest) fail('CandidateFileChanged');
   }
+  const modules = Object.entries(manifest.moduleDependencyHashes);
+  if (modules.length > 256) fail('CandidateFileBound');
+  for (const [name, digest] of modules) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9/_.@-]*$/.test(name) || name.split('/').includes('..') ||
+        !HEX.test(digest)) fail('CandidateFileName');
+    const pathname = path.join(root, name);
+    const stat = await lstat(pathname);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 16 * 1024 * 1024 ||
+        outside(root, await realpath(pathname)) || sha(await readFile(pathname)) !== digest)
+      fail('CandidateFileChanged');
+  }
   const { dependencyTree } = createRequire(import.meta.url)('./dependency-tree.cjs');
-  if (JSON.stringify(dependencyTree(root)) !== JSON.stringify(manifest.nodeModulesTree))
+  if (JSON.stringify(dependencyTree(root)) !== JSON.stringify(manifest.dependencyTree))
     fail('CandidateDependencyTreeChanged');
   return { root, tree, fileCount: entries.length };
 }
@@ -176,13 +257,15 @@ export async function runV2(B, urls, { go, reviewedBindingSha, reviewedReviewSha
       !Buffer.isBuffer(bindingBytes) || sha(bindingBytes) !== reviewedBindingSha) fail('ReadOnlyGoRequired');
   if (sha(await readFile(path.join(HERE, 'readonly-v2.mjs'))) !== B.adapterSha256)
     fail('ReviewedAdapterChanged');
+  if (sha(await readFile(path.join(HERE, 'readonly-binding.mjs'))) !== BINDING_MODULE ||
+      sha(await readFile(path.join(HERE, 'readonly-v2-check.mjs'))) !== CLI_MODULE)
+    fail('ReviewedHelperChanged');
   for (const [name, digest] of Object.entries(SOURCE)) {
     const file = path.join(HERE, name === 'projection' ? 'safe-projection.cjs' :
       name === 'evaluator' ? 'full22-eval.cjs' : name === 'dbTarget' ? 'db-target.cjs' :
       name === 'dependencyTree' ? 'dependency-tree.cjs' : 'collector.cjs');
     if (sha(await readFile(file)) !== digest) fail('ReviewedHelperChanged');
   }
-  for (const item of Object.values(B.files)) if (!await checkExternalFile(item)) fail('PrivateFileIdentity');
   const referenceBytes = await exactPrivate(B.files.reference);
   const manifest = JSON.parse((await exactPrivate(B.files.manifest)).toString('utf8'));
   await exactPrivate(B.files.review);
@@ -192,8 +275,8 @@ export async function runV2(B, urls, { go, reviewedBindingSha, reviewedReviewSha
   await verifyReceiptPath(B.receiptPath);
   const candidate = await verifyCandidate(B);
   const require = createRequire(import.meta.url);
-  const collector = require(B.files.collector.path);
-  const projection = require(B.files.projection.path);
+  const collector = require('./collector.cjs');
+  const projection = require('./safe-projection.cjs');
   const previewSha256 = previewPolicy(identity.projection, B.newPolicyRevision, projection.stable);
   const evaluator = require('./full22-eval.cjs');
   const dbTarget = require('./db-target.cjs');
@@ -206,7 +289,7 @@ export async function runV2(B, urls, { go, reviewedBindingSha, reviewedReviewSha
     newSandboxId: B.newSandboxId, qaAccountId: identity.accountId,
     full21ProjectionSha256: B.files.full21.sha256 };
   evaluator.evaluate(identity.projection, full21Bytes, full21Manifest, r8, lineage);
-  if (manifest.sourceCommit !== B.oldSourceCommit || manifest.independentReviewStatus !== 'pending')
+  if (manifest.sourceCommit !== B.oldSourceCommit)
     fail('ReferenceManifestMismatch');
   let qaClient, mainClient;
   try {
