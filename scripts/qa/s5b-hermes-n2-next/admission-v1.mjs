@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, open, realpath } from 'node:fs/promises';
+import { lstat, open } from 'node:fs/promises';
+import {canonicalOperatorPath} from './operator-path-v1.mjs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -140,9 +141,12 @@ export async function durableIntent(file, body) {
   if (body?.version!==VERSION || body?.attempt!==1 || !body?.operationId ||
       !Array.isArray(body.beforeTaskIds) || body.beforeTaskIds.length!==22 ||
       body.startupReceiptSha256!==STARTUP_SHA || body.prestateSha256!==BASELINE_SHA) deny('IntentShape');
-  const dir=path.dirname(file), st=await lstat(dir), canonical=await realpath(dir);
+  const dir=path.dirname(file), st=await lstat(dir);
+  let canonical;
+  try{canonical=canonicalOperatorPath(dir,{outsideCheckout:true});}
+  catch{deny('IntentParentIdentity');}
   if (!st.isDirectory() || st.isSymbolicLink() || st.uid!==process.getuid() ||
-      (st.mode&0o077)!==0 || canonical!==dir) deny('IntentParentIdentity');
+      (st.mode&0o077)!==0 || !canonical) deny('IntentParentIdentity');
   const fd=await open(file, constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
   try { await fd.writeFile(JSON.stringify(body)+'\n'); await fd.sync(); }
   finally { await fd.close(); }
@@ -185,7 +189,9 @@ export function managedNativeEvents(events, taskId, searchName, fetchName) {
   const results=events.filter((e)=>e.type==='tool_result');
   const managed=calls.filter((e)=>[searchName,fetchName].includes(e.data?.tool));
   if (managed.length!==2 || managed[0].data?.tool!==searchName || managed[1].data?.tool!==fetchName ||
-      calls.some((e)=>['WebSearch','WebFetch'].includes(e.data?.tool))) deny('NativeAuditMismatch');
+      calls.some((e)=>['WebSearch','WebFetch'].includes(e.data?.tool)||
+        (typeof e.data?.tool==='string'&&e.data.tool.startsWith('mcp__manus_web__')&&
+          ![searchName,fetchName].includes(e.data.tool)))) deny('NativeAuditMismatch');
   let search,fetchResult;
   try {
     search=matchManagedResult(results,managed[0],managed[1],searchName);
@@ -208,9 +214,10 @@ export function auditCopy(original, copy, sealedAt, copiedAt, deadlineAt) {
 }
 
 export async function uiStage(name, persist, action, deadlineAt, now=Date.now) {
-  if (!UI_STAGES.includes(name) || now()>=deadlineAt) deny('UiStageDeadline');
+  if (!UI_STAGES.includes(name)) deny('UiStageInvalid');
   await persist({stage:name,state:'START',at:now()});
   try {
+    if (now()>=deadlineAt) deny('UiStageDeadline');
     const value=await action();
     if (now()>=deadlineAt) deny('UiStageDeadline');
     await persist({stage:name,state:'PASS',at:now()});

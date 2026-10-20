@@ -7,6 +7,7 @@ import path from 'node:path';
 import {runOneAdmission} from './admission-driver-v1.mjs';
 import {VERSION,BASELINE_SHA,STARTUP_SHA,checkPrestate} from './admission-v1.mjs';
 import {VERSION as KNOWN28_VERSION} from './known28-v1.mjs';
+import {OPERATOR_FILES} from './operator-closure-v1.mjs';
 
 const digest='a'.repeat(64),url='https://www.iana.org/help/example-domains';
 const active={tasks:0,reconciliation:0,preparation:0,checks:0,harness:0,openReceipts:0};
@@ -42,8 +43,10 @@ function fixture() {
   const audit=Buffer.from(JSON.stringify({version:1,scope:'first-completed-handshake',state:'complete',
     records:[{method:'initialize',status:200,jsonrpc:'2.0',result:{protocolVersion:'2025-03-26',
       serverInfo:{name:'manus-managed-web'},capabilities:{tools:{}}}},
-      {method:'tools/list',status:200,jsonrpc:'2.0',result:{tools:[{name:'search'},{name:'fetch_content'}]}}]}));
-  const report=Buffer.from(`cited ${url}`);
+      {method:'tools/list',status:200,jsonrpc:'2.0',result:{tools:[
+        {name:'search',inputSchema:{type:'object',properties:{query:{type:'string'}}}},
+        {name:'fetch_content',inputSchema:{type:'object',properties:{urls:{type:'array'}}}}]}}]}));
+  const report=Buffer.from(`IANA Example Domains documentation explains example.com and example.org. Source: ${url}`);
   const events=[
     {type:'tool_call',sequence:1,taskId:'new',data:{tool:'mcp__manus_web__search',id:'s',input:JSON.stringify({query:'IANA Example Domains'})}},
     {type:'tool_result',sequence:2,taskId:'new',data:{tool:'mcp__manus_web__search',toolUseId:'s',toolError:false}},
@@ -58,6 +61,8 @@ function fixture() {
     verifySource:async()=>{trace.push('source');return {commit:'413552ee3ed6e6ba51668d6c83e59fa360438fee',
       tree:'54ad2ff68b10e027bf754ce7a292a41bb46965dd',apiPid:87319,uiPid:87355,
       startupReceiptSha256:STARTUP_SHA,ownedHealth:true,buildAndCacheMatch:true,
+      ownedGroups:{api:{leader:{pid:87319},members:[{pid:87319}]},
+        ui:{leader:{pid:87355},members:[{pid:87355}]}},
       candidateRoot:io.moduleInfo?.root,runtimeIdentityModuleSha256:io.moduleInfo?.sha};},
     observeSafe:async()=>{trace.push('safe');return ++safeReads<3?first:final;},
     owner:async()=>{trace.push('owner');return {id:ownerId,sessionOwnerId:ownerId,sessionCount:1};},
@@ -102,7 +107,11 @@ async function binding(first,io) {
   const modulePath=path.join(moduleDir,'runtime-admission.js');
   await writeFile(modulePath,code);
   io.moduleInfo={root,sha:createHash('sha256').update(code).digest('hex')};
+  const sourceHashes=Object.fromEntries(await Promise.all(OPERATOR_FILES.map(async(name)=>
+    [name,createHash('sha256').update(await readFile(new URL(name,import.meta.url))).digest('hex')])));
   return {version:VERSION,go:true,reviewedExecution:true,intentPath:path.join(dir,'intent.json'),
+    receiptPath:path.join(dir,'receipt.json'),
+    sourceHashes,
     known28ListSha256:digest,operationId:'one',old22:first,main:first.main,
     auditServerBundleSha256:digest,webConfigDigest:digest,webAccountId:'web',
     witnessHashes:{wrapper:digest,cli:digest,interpreter:digest}};
@@ -118,6 +127,11 @@ test('synthetic ordered one-task driver uses one click, early witness, audit, UI
   assert.ok(trace.indexOf('witness')<trace.indexOf('detail'));
   assert.equal(markers.join(','),'START,PASS,START,PASS,START,PASS,START,PASS,START,PASS');
   assert.equal(JSON.parse(await readFile(B.intentPath,'utf8')).attempt,1);
+  const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+  assert.equal(receipt.status,'ACCEPTED');
+  assert.equal(receipt.ownedTaskId,'new');
+  assert.equal(receipt.ownedSid,'sid_new');
+  assert.equal(receipt.audit.originalEqualsCopy,true);
 });
 test('closed binding and stale readiness refuse before a click',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);
@@ -127,6 +141,13 @@ test('closed binding and stale readiness refuse before a click',async()=>{
   const result=await runOneAdmission(B,io,()=>1000);
   assert.equal(result.accepted,false);
   assert.equal(trace.includes('click'),false);
+});
+test('changed operator closure refuses before the first external adapter effect',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  B.sourceHashes['operator-io-v1.mjs']='0'.repeat(64);
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'OperatorClosureChanged');
+  assert.deepEqual(trace,[]);
 });
 test('changed product identity module refuses before a click',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);
@@ -156,6 +177,76 @@ test('delayed or missing row after uncertain POST retains API for reconciliation
   assert.equal(result.reason,'PostOutcomeUnknown');
   assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION');
   assert.equal(reads,5);assert.equal(trace.filter(x=>x==='click').length,1);
+});
+test('POST 201 with zero, multiple, foreign or mismatched rows never shuts down QA API',async()=>{
+  for(const scenario of ['zero','multiple','foreign','mismatch']) {
+    const {first,io,trace}=fixture(),B=await binding(first,io);
+    let stops=0;
+    io.shutdown=async()=>{stops++;return {api:'CONFIRMED',ui:'CONFIRMED'};};
+    if(scenario==='zero')io.newRows=async()=>[];
+    if(scenario==='multiple')io.newRows=async()=>[
+      {id:'new',ownerId:'owner',purpose:'user'},
+      {id:'another',ownerId:'owner',purpose:'user'}];
+    if(scenario==='foreign')io.newRows=async()=>[{id:'new',ownerId:'foreign',purpose:'user'}];
+    if(scenario==='mismatch')io.clickOnce=async()=>{trace.push('click');return {status:201,taskId:'other'};};
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.accepted,false,scenario);
+    assert.equal(result.postOutcome,'UNKNOWN',scenario);
+    assert.equal(result.ownedCleanup,'UNKNOWN',scenario);
+    assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION',scenario);
+    assert.equal(trace.filter(x=>x==='click').length,1,scenario);
+    assert.equal(stops,0,scenario);
+    const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+    assert.equal(receipt.postOutcome,'UNKNOWN',scenario);
+    assert.equal(receipt.ownedShutdown,'UNKNOWN',scenario);
+  }
+});
+test('executing witness failure, terminal before cleanup and unknown 404 retain QA API',async()=>{
+  for(const scenario of ['witness','cleanup-pending','cleanup-unknown','404-unknown']) {
+    const {first,io}=fixture(),B=await binding(first,io);
+    let stops=0;
+    io.shutdown=async()=>{stops++;return {api:'CONFIRMED',ui:'CONFIRMED'};};
+    if(scenario==='witness')io.sampleWitness=async()=>{throw Object.assign(Error('witness'),{code:'WitnessUnavailable'});};
+    if(scenario==='cleanup-pending')io.waitTerminal=async()=>({id:'new',ownerId:'owner',status:'completed',cleanupState:'pending',sandboxId:'sid_new'});
+    if(scenario==='cleanup-unknown')io.waitTerminal=async()=>({id:'new',ownerId:'owner',status:'completed',cleanupState:'unknown',sandboxId:'sid_new'});
+    if(scenario==='404-unknown')io.owned404=async()=>({status:500,exactUrl:true});
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.accepted,false,scenario);
+    assert.equal(result.postOutcome,'KNOWN',scenario);
+    assert.equal(result.ownedCleanup,'UNKNOWN',scenario);
+    assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION',scenario);
+    assert.equal(stops,0,scenario);
+    const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+    assert.equal(receipt.ownedTaskId,'new');
+    assert.equal(receipt.ownedCleanup,'UNKNOWN');
+  }
+});
+test('fixed witness refusal is retained before a later successful probe',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  let clock=1000;io.pause=async(ms)=>{clock+=ms;};
+  const original=io.sampleWitness;let count=0;
+  io.sampleWitness=async(...args)=>++count===1?
+    {exitCode:2,stderr:'',stdout:'{"state":"unavailable","reason":"process_cardinality"}'}:
+    original(...args);
+  const result=await runOneAdmission(B,io,()=>clock);
+  assert.equal(result.accepted,true,result.reason);
+  const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+  assert.deepEqual(receipt.refusals,['process_cardinality']);
+  assert.equal(receipt.witnessProbes,2);
+});
+test('incomplete catalogue schema refuses native audit while task is executing',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  let stops=0;io.shutdown=async()=>{stops++;return {api:'CONFIRMED',ui:'CONFIRMED'};};
+  const original=io.readAudit;
+  io.readAudit=async(...args)=>{
+    const data=JSON.parse((await original(...args)).toString('utf8'));
+    delete data.records[1].result.tools[0].inputSchema;
+    return Buffer.from(JSON.stringify(data));
+  };
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'AuditProtocolMismatch');
+  assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION');
+  assert.equal(stops,0);
 });
 test('foreign known28 receipt refuses before intent and click',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);

@@ -1,13 +1,14 @@
 import fs from 'node:fs';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {verifySelected,verifyDist,verifyWorkspace,verifyUiEnvSources,verifyAcceptedDescriptor} from './startup-runtime.mjs';
+import {verifySelected,verifyDist,verifyWorkspace,verifyUiEnvSources,verifyAcceptedDescriptor,assertOwnedListener} from './startup-runtime.mjs';
 import {verifyLoginCache} from './startup-trees.mjs';
 import {validateCandidateManifest,withDatabaseIdentity,exactPrivate} from './readonly-v2.mjs';
 import {PINS} from './startup-v1.mjs';
+import {canonicalOperatorPath} from './operator-path-v1.mjs';
 import {STARTUP_SHA} from './admission-v1.mjs';
 const require=createRequire(import.meta.url);
 const collector=require('./collector.cjs');
@@ -39,13 +40,21 @@ const exactHealth=async(url,fetcher,now)=>{
   if(now()>=end||response?.status!==200||response.redirected||response.url!==url)deny('QaHealthUnknown');
 };
 async function verifyCurrentArtifacts(B,inputs,moduleSha) {
-  const root=fs.realpathSync(B.candidateRoot);
-  if(root!==B.candidateRoot||
+  for(const [name,digest] of [['source',PINS.source],['build',PINS.build],
+    ['api',PINS.api],['workspace',PINS.workspace],['descriptor',PINS.descriptor]]) {
+    const bytes=inputs?.[name];
+    if(!(Buffer.isBuffer(bytes)||typeof bytes==='string')||
+       sha(Buffer.from(bytes))!==digest)deny('CurrentInputBytesMismatch');
+  }
+  let root;
+  try{root=canonicalOperatorPath(B.candidateRoot,{outsideCheckout:true});}
+  catch{deny('CurrentSourceMismatch');}
+  if(
      execFileSync('/usr/bin/git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim()!==B.candidateCommit||
      execFileSync('/usr/bin/git',['-C',root,'rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim()!==B.candidateTree)
     deny('CurrentSourceMismatch');
   const source=validateCandidateManifest(JSON.parse(inputs.source),{
-    candidateRoot:root,candidateTree:B.candidateTree,files:{buildManifest:{sha256:PINS.build}}});
+    candidateRoot:B.candidateRoot,candidateTree:B.candidateTree,files:{buildManifest:{sha256:PINS.build}}});
   await verifySelected(root,source.sourceFiles);
   await verifySelected(root,source.moduleDependencyHashes);
   if(JSON.stringify(dependencyTree(root))!==JSON.stringify(source.dependencyTree))
@@ -94,19 +103,24 @@ async function stopSavedGroup(kind,saved,now) {
   }
   deny('OwnedShutdownUnknown');
 }
-function privateStageWriter(file) {
-  if(typeof file!=='string'||!path.isAbsolute(file))deny('StagePathUnbound');
+export function privateStageWriter(file) {
+  if(typeof file!=='string'||!path.isAbsolute(file)||path.resolve(file)!==file)
+    deny('StagePathUnbound');
   const dir=path.dirname(file),parent=fs.lstatSync(dir);
+  try{canonicalOperatorPath(dir,{outsideCheckout:true});}
+  catch{deny('StageParentInvalid');}
   if(!parent.isDirectory()||parent.isSymbolicLink()||parent.uid!==process.getuid()||
-     (parent.mode&0o077)!==0||fs.realpathSync(dir)!==dir)deny('StageParentInvalid');
+     (parent.mode&0o077)!==0)deny('StageParentInvalid');
+  if(fs.existsSync(file))deny('ExistingStageFile');
+  let created=false;
   return async(row)=>{
     let fd;
     try{fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_APPEND|
-      fs.constants.O_CREAT|fs.constants.O_NOFOLLOW,0o600);
+      (created?0:fs.constants.O_CREAT|fs.constants.O_EXCL)|fs.constants.O_NOFOLLOW,0o600);
       const stat=fs.fstatSync(fd);
       if(!stat.isFile()||stat.uid!==process.getuid()||(stat.mode&0o777)!==0o600||
          stat.size>65536)deny('StageFileInvalid');
-      fs.writeSync(fd,JSON.stringify(row)+'\n');fs.fsyncSync(fd);
+      fs.writeSync(fd,JSON.stringify(row)+'\n');fs.fsyncSync(fd);created=true;
     } finally {if(fd!==undefined)fs.closeSync(fd);}
     const parentFd=fs.openSync(dir,fs.constants.O_RDONLY);
     try{fs.fsyncSync(parentFd);}finally{fs.closeSync(parentFd);}
@@ -119,32 +133,43 @@ function privateStageWriter(file) {
 export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startupReceipt,
   known28ReceiptRef,ownerId,accountId,assetSchema,runtimeConfig,expectedAsset,
   templateReference,model,sourceModuleSha256,chromium,connectOwned,prompt,
-  reportName='report.md',auditName='mcp-protocol-audit.json',stageWriter,stagePath,
+  reportName='report.md',auditName='mcp-protocol-audit.json',stageWriter,stagePath,CommandExitError,
   stopOwned=stopSavedGroup,fetcher=fetch,now=Date.now}) {
   stageWriter??=privateStageWriter(stagePath);
   if(!qaDb?.$transaction||!mainDb?.$transaction||!chromium?.launch||
      typeof connectOwned!=='function'||typeof stopOwned!=='function'||
      typeof prompt!=='string'||!prompt||typeof stageWriter!=='function'||
+     reportName!=='report.md'||auditName!=='mcp-protocol-audit.json'||
+     typeof CommandExitError!=='function'||
      !ID.test(ownerId??'')||!ID.test(accountId??'')||
      !/^[a-f0-9]{64}$/.test(sourceModuleSha256??''))deny('OperatorAdapterUnbound');
   let browser,context,page,ownedSid=null,auditPath=null;
   const readOnly=async(work)=>collector.readOnlyTransaction(
     withDatabaseIdentity(qaDb,QA),work);
+  const withDeadline=async(operation,ms)=>{
+    if(!Number.isFinite(ms)||ms<=0)deny('ProductDeadlineElapsed');
+    let timer;
+    try{return await Promise.race([operation(),new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Object.assign(new Error('ProductDeadlineElapsed'),
+        {code:'ProductDeadlineElapsed'})),bounded(ms));
+    })]);}finally{clearTimeout(timer);}
+  };
   const owned=async(taskId,sid,deadlineMs,operation)=>{
     if(!ID.test(taskId)||!ID.test(sid)||ownedSid&&ownedSid!==sid||deadlineMs<=0)
       deny('OwnedHandleMismatch');
-    const row=await qaDb.task.findFirst({where:{id:taskId,userId:ownerId},
-      select:{sandboxId:true,status:true,executionDeadlineAt:true}});
+    const absoluteCutoff=now()+deadlineMs;
+    const row=await withDeadline(()=>readOnly(tx=>tx.task.findFirst({where:{id:taskId,userId:ownerId},
+      select:{sandboxId:true,status:true,executionDeadlineAt:true}})),deadlineMs);
     if(row?.status!=='executing'||row.sandboxId!==sid||
        !row.executionDeadlineAt||row.executionDeadlineAt.getTime()<=now())deny('OwnedHandleMismatch');
-    const cutoff=Math.min(now()+deadlineMs,row.executionDeadlineAt.getTime());
+    const cutoff=Math.min(absoluteCutoff,row.executionDeadlineAt.getTime());
     const remaining=()=>{
       const left=cutoff-now();
       if(left<=0)deny('ProductDeadlineElapsed');
       return bounded(left);
     };
     ownedSid=sid;
-    const handle=await connectOwned(sid);
+    const handle=await withDeadline(()=>connectOwned(sid),remaining());
     remaining();
     const result=await operation(handle,remaining);
     remaining();
@@ -152,29 +177,41 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
   };
   const readDownload=async(link)=>{
     const [download]=await Promise.all([page.waitForEvent('download',{timeout:15000}),link.click()]);
-    try {const bytes=await readFile(await download.path());
+    try {const file=await download.path();const info=await stat(file);
+      if(!info.isFile()||info.size<20||info.size>1048576)deny('UiDownloadBound');
+      const bytes=await readFile(file);
       if(bytes.length<20||bytes.length>1048576)deny('UiDownloadBound');
       return bytes;
     } finally {await download.delete();}
   };
   const auth=()=>{if(!page)deny('OwnerPageMissing');return page;};
-  const getTask=async(id)=>qaDb.task.findFirst({where:{id,userId:ownerId},
+  const getTask=async(id)=>readOnly(tx=>tx.task.findFirst({where:{id,userId:ownerId},
     select:{id:true,userId:true,purpose:true,status:true,sandboxId:true,cleanupState:true,
-      executionDeadlineAt:true,executionSnapshot:true}});
+      executionDeadlineAt:true,executionSnapshot:true}}));
   return {
     async verifySource(){
+      if(!Buffer.isBuffer(sourceInputs?.startupBytes)||
+         sha(sourceInputs.startupBytes)!==STARTUP_SHA||
+         JSON.stringify(JSON.parse(sourceInputs.startupBytes.toString('utf8')))!==
+           JSON.stringify(startupReceipt))deny('StartupReceiptBytesMismatch');
       const results=await verifyCurrentArtifacts(sourceBinding,sourceInputs,sourceModuleSha256);
       if(results.sourceCommit!==sourceBinding.candidateCommit||
          results.sourceTree!==sourceBinding.candidateTree||
          startupReceipt?.apiPid!==87319||startupReceipt?.uiPid!==87355)
         deny('CurrentSourceMismatch');
+      const ownedGroups={};
       for(const [kind,pid] of [['api',87319],['ui',87355]]) {
-        validateTransition(startupReceipt.ownedGroups?.[kind],captureGroup(pid));
+        ownedGroups[kind]=validateTransition(startupReceipt.ownedGroups?.[kind],captureGroup(pid));
+        assertOwnedListener(kind==='api'?4234:3234,{pid},
+          kind==='api'?sourceBinding.candidateRoot:path.join(sourceBinding.candidateRoot,'apps/web'));
       }
       await exactHealth(API+'/api/health',fetcher,now);
       await exactHealth(UI+'/login',fetcher,now);
+      await exactHealth('http://127.0.0.1:4210/api/health',fetcher,now);
+      await exactHealth('http://127.0.0.1:3210/login',fetcher,now);
       return {commit:results.sourceCommit,tree:results.sourceTree,apiPid:87319,uiPid:87355,
         startupReceiptSha256:STARTUP_SHA,ownedHealth:true,buildAndCacheMatch:true,
+        ownedGroups,
         candidateRoot:sourceBinding.candidateRoot,runtimeIdentityModuleSha256:sourceModuleSha256};
     },
     async observeSafe(){
@@ -243,10 +280,11 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       if(response.status()!==201)return {status:response.status()};
       return {status:201,taskId:(await response.json()).taskId};
     },
-    async newRows(){return readOnly(tx=>tx.task.findMany({where:{userId:ownerId},
+    async newRows(){return withDeadline(()=>readOnly(tx=>tx.task.findMany({where:{userId:ownerId},
       select:{id:true,userId:true,purpose:true,status:true,cleanupState:true,executionSnapshot:true},take:64,
-      orderBy:{createdAt:'asc'}})).then(xs=>xs.map(x=>({...x,ownerId:x.userId})));},
-    async task(id){const row=await getTask(id);return row&&{...row,ownerId:row.userId};},
+      orderBy:{createdAt:'asc'}})),5000).then(xs=>xs.map(x=>({...x,ownerId:x.userId})));},
+    async task(id){const row=await withDeadline(()=>getTask(id),5000);
+      return row&&{...row,ownerId:row.userId};},
     async sampleWitness(id,sid,ms){
       const script=await readFile(new URL('./witness/wrapper-witness.diagnostic.py',import.meta.url),'utf8');
       const command='/usr/bin/python3 -c '+shellQuote(script)+
@@ -254,7 +292,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       return owned(id,sid,ms,async(h,remaining)=>{
         const limit=remaining();
         try{return await h.commands.run(command,{timeoutMs:limit,requestTimeoutMs:limit});}
-        catch(e){if(Number.isInteger(e?.exitCode))return {exitCode:e.exitCode,stdout:e.stdout??'',stderr:e.stderr??''};throw e;}
+        catch(e){if(e instanceof CommandExitError)return {exitCode:e.exitCode,stdout:e.stdout??'',stderr:e.stderr??''};throw e;}
       });
     },
     async readAudit(id,sid,ms){
@@ -288,15 +326,18 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     },
     async pause(ms){await new Promise(resolve=>setTimeout(resolve,Math.min(3000,ms)));},
     async waitTerminal(id){
-      const first=await getTask(id);
+      const first=await withDeadline(()=>getTask(id),5000);
       const end=first?.executionDeadlineAt?.getTime();
       if(!Number.isFinite(end)||end<=now())deny('TaskTerminalDeadline');
-      while(now()<end){const row=await getTask(id);
-        if(row&&['completed','failed','interrupted'].includes(row.status))
-          return {...row,ownerId:row.userId};
+      let cleanupEnd=null;
+      while(now()<(cleanupEnd??end)){const row=await withDeadline(()=>getTask(id),5000);
+        if(row&&['completed','failed','interrupted'].includes(row.status)) {
+          cleanupEnd??=Math.min(end+30000,now()+30000);
+          if(row.cleanupState==='confirmed')return {...row,ownerId:row.userId};
+        }
         await new Promise(resolve=>setTimeout(resolve,1000));
       }
-      deny('TaskTerminalDeadline');
+      deny(cleanupEnd?'TaskCleanupUnknown':'TaskTerminalDeadline');
     },
     async owned404(sid){
       if(sid!==ownedSid)deny('OwnedSidMismatch');
@@ -316,11 +357,17 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     async paidReceipts(id){return readOnly(tx=>tx.webRequestReceipt.findMany({where:{taskId:id,accountId},
       select:{taskId:true,accountId:true,tool:true,status:true,searchUnits:true,fetchUnits:true,outcome:true},take:3}));},
     async reportOriginal(id){
-      const rows=await readOnly(tx=>tx.storedArtifact.findMany({where:{taskId:id},
-        select:{path:true,size:true,content:true},take:10}));
-      const found=rows.filter(x=>x.path==='/artifacts/'+reportName);
-      if(found.length!==1||found[0].size<20||found[0].size>1048576)deny('ReportOriginalMissing');
-      return Buffer.from(found[0].content);
+      const where={taskId:id,path:'/artifacts/'+reportName};
+      const metadata=await readOnly(tx=>tx.storedArtifact.findMany({where,
+        select:{id:true,size:true},take:2}));
+      if(metadata.length!==1||metadata[0].size<20||metadata[0].size>1048576)
+        deny('ReportOriginalMissing');
+      const found=await readOnly(tx=>tx.storedArtifact.findFirst({where:{id:metadata[0].id,
+        taskId:id,path:'/artifacts/'+reportName,size:{gte:20,lte:1048576}},
+        select:{content:true,size:true}}));
+      if(found?.size!==metadata[0].size||!(found.content instanceof Uint8Array)||
+         found.content.length!==found.size)deny('ReportOriginalChanged');
+      return Buffer.from(found.content);
     },
     async uiDetail(id){await auth().goto('/tasks/'+id);await page.getByRole('heading').first().waitFor();return true;},
     async uiAnchor(){const link=auth().getByRole('link',{name:'https://www.iana.org/help/example-domains',exact:true}).first();
@@ -338,6 +385,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       const ui=await stopOwned('ui',startupReceipt.ownedGroups.ui,now);
       await context?.close();await browser?.close();
       return {api:api===true?'CONFIRMED':'UNKNOWN',ui:ui===true?'CONFIRMED':'UNKNOWN'};
-    }
+    },
+    async dispose(){await context?.close();await browser?.close();}
   };
 }

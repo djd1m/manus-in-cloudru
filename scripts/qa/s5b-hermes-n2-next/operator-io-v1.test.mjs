@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile} from 'node:fs/promises';
+import {mkdtemp,writeFile,chmod,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {createOperatorIo} from './operator-io-v1.mjs';
+import {createOperatorIo,privateStageWriter} from './operator-io-v1.mjs';
 
-function fixture({clock={value:Date.now()},run}={}){
+function fixture({clock={value:Date.now()},run,connect}={}){
   const trace=[];let connectorCalls=0,clicks=0;
   const tx={
     $executeRawUnsafe:async()=>0,
@@ -25,14 +25,15 @@ function fixture({clock={value:Date.now()},run}={}){
       assert.equal(cookies.length,2);assert.ok(cookies.every(x=>x.value==='private-session'));},
     newPage:async()=>page};
   const chromium={launch:async()=>({newContext:async()=>context})};
-  const io=createOperatorIo({qaDb,mainDb,chromium,connectOwned:async(sid)=>{
+  const io=createOperatorIo({qaDb,mainDb,chromium,connectOwned:connect??(async(sid)=>{
     connectorCalls++;assert.equal(sid,'sid_12345');return {commands:{run:async(command,options)=>{
       assert.match(command,/wrapper-witness\.diagnostic|safe_stage/);
       assert.equal(options.requestTimeoutMs<=5000,true);
       if(run)return run();
-      return {exitCode:2,stdout:'{"state":"unavailable","reason":"observation_bound"}',stderr:''};}}};},
+      return {exitCode:2,stdout:'{"state":"unavailable","reason":"observation_bound"}',stderr:''};}}};}),
     sourceBinding:{},sourceInputs:{},startupReceipt:{},known28ReceiptRef:{},ownerId:'owner_12345',
     accountId:'account_12345',sourceModuleSha256:'a'.repeat(64),prompt:'private prompt',
+    CommandExitError:class CommandExitError extends Error{},
     stageWriter:async()=>{},stopOwned:async()=>true,now:()=>clock.value});
   return {io,tx,page,clock,trace,get connectorCalls(){return connectorCalls;},get clicks(){return clicks;}};
 }
@@ -50,6 +51,27 @@ test('guest adapter attaches only to owned executing SID and runs fixed bounded 
   await assert.rejects(f.io.sampleWitness('task_12345','foreign_sid',6000),{code:'OwnedHandleMismatch'});
   assert.equal(f.connectorCalls,1);
 });
+test('foreign exitCode-shaped errors are not treated as pinned SDK guest refusals',async()=>{
+  const f=fixture({run:()=>{throw Object.assign(new Error('transport'),{exitCode:2,
+    stdout:'{"state":"unavailable","reason":"observation_bound"}'});}});
+  await assert.rejects(f.io.sampleWitness('task_12345','sid_12345',6000),/transport/);
+});
+test('owned connection is bounded even if existing-SID attachment never resolves',async()=>{
+  const f=fixture({connect:async()=>new Promise(()=>{})});
+  await assert.rejects(f.io.sampleWitness('task_12345','sid_12345',10),
+    {code:'ProductDeadlineElapsed'});
+});
+test('stage history requires an absent leaf and refuses a nested symlink parent',async()=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'hermes-stage-'));await chmod(dir,0o700);
+  const file=path.join(dir,'stages.jsonl');
+  const persist=privateStageWriter(file);
+  await persist({stage:'detail',state:'START'});
+  await persist({stage:'detail',state:'PASS'});
+  assert.throws(()=>privateStageWriter(file),{code:'ExistingStageFile'});
+  const link=path.join(dir,'link');await symlink(dir,link);
+  assert.throws(()=>privateStageWriter(path.join(link,'other.jsonl')),
+    {code:'StageParentInvalid'});
+});
 test('owned guest call refuses a result returned after the original absolute deadline',async()=>{
   const clock={value:1000};
   const f=fixture({clock,run:()=>{clock.value=7001;return {exitCode:0,stdout:'{}',stderr:''};}});
@@ -65,14 +87,18 @@ test('paid receipts and report originals use read-only owner-scoped Prisma reads
     return [{taskId:'task_12345',accountId:'account_12345',tool:'search'}];
   }};
   f.tx.storedArtifact={findMany:async(query)=>{
-    assert.deepEqual(query.where,{taskId:'task_12345'});
-    return [{path:'/artifacts/report.md',size:24,content:Buffer.alloc(24)}];
-  }};
+    assert.deepEqual(query.where,{taskId:'task_12345',path:'/artifacts/report.md'});
+    return [{id:'artifact_1',size:24}];
+  },findFirst:async(query)=>{assert.deepEqual(query.where,{id:'artifact_1',taskId:'task_12345',
+      path:'/artifacts/report.md',size:{gte:20,lte:1048576}});
+    return {size:24,content:Buffer.alloc(24)};}};
   const statements=[];
   f.tx.$executeRawUnsafe=async(sql)=>{statements.push(sql);return 0;};
   assert.equal((await f.io.paidReceipts('task_12345')).length,1);
   assert.equal((await f.io.reportOriginal('task_12345')).length,24);
   assert.deepEqual(statements,[
+    'SET TRANSACTION READ ONLY',"SET LOCAL statement_timeout = '15000ms'",
+    "SET LOCAL idle_in_transaction_session_timeout = '20000ms'",
     'SET TRANSACTION READ ONLY',"SET LOCAL statement_timeout = '15000ms'",
     "SET LOCAL idle_in_transaction_session_timeout = '20000ms'",
     'SET TRANSACTION READ ONLY',"SET LOCAL statement_timeout = '15000ms'",

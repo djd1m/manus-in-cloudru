@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {VERSION,validateKnown28Set,preflightKnown28} from './known28-v1.mjs';
+import {VERSION,validateKnown28Set,validateKnown28Manifest,preflightKnown28} from './known28-v1.mjs';
 const require=createRequire(import.meta.url);
 const {directGet404}=require('./full20-readonly-io.cjs');
 
@@ -27,6 +27,45 @@ test('GO-false source-controlled binding refuses before readback',()=>{
   assert.throws(()=>preflightKnown28(B,{inventory,helperBytes:Buffer.from('unreviewed'),
     manifestBytes:Buffer.from('unreviewed'),startupBytes:Buffer.from('unreviewed')}),
   {code:'Known28BindingInvalid'});
+});
+test('even a synthetic GO binding rejects mutated helper bytes before manifest parsing or GET',()=>{
+  const {B,inventory}=fixture();
+  assert.throws(()=>preflightKnown28({...B,go:true,independentlyReviewed:true},
+    {inventory,helperBytes:Buffer.from('mutated'),manifestBytes:Buffer.from('{}'),
+      startupBytes:Buffer.from('{}')}),{code:'Known28BindingInvalid'});
+});
+test('hashed manifest metadata and SID list bind the independently derived union',()=>{
+  const {B,inventory}=fixture();
+  const safeProjectionBytes=Buffer.from(JSON.stringify({tasks:inventory.tasks}));
+  const r8ReceiptBytes=Buffer.from(JSON.stringify({sandboxId:inventory.r8cSid}));
+  const receiptFiles=inventory.receipts.map((row,i)=>({path:`/tmp/receipt-${i}.json`,
+    bytes:Buffer.from(JSON.stringify(row))}));
+  const sourceBytes={safeProjectionBytes,r8ReceiptBytes,receiptFiles,r8cSid:inventory.r8cSid};
+  const manifest={schemaVersion:'s5b-hermes-n2-historical-sid-inventory/1',
+    status:'PREPARED_NOT_READBACK',
+    safeProjectionSha256:'b7565a247fadf1c99d9434e09958f3d9860fc7bcbce0b9874d713004bbf5132a',
+    r8ReceiptSha256:sha(r8ReceiptBytes),priorCount:27,newCount:28,
+    priorListSha256:'0'.repeat(64),newListSha256:B.listSha256,
+    receiptFiles:receiptFiles.map(x=>({path:x.path,sha256:sha(x.bytes)})),
+    sids:B.sids,controlReadbacksPerformed:0};
+  const validate=(candidate,bytes=sourceBytes)=>validateKnown28Manifest(candidate,B,bytes,
+    B.listSha256,sha(safeProjectionBytes),'');
+  assert.deepEqual(validate(manifest),B.sids);
+  for(const changed of [
+    {...manifest,sids:[...B.sids.slice(1),'sid_extra']},
+    {...manifest,newListSha256:'f'.repeat(64)},
+    {...manifest,controlReadbacksPerformed:1},
+    {...manifest,receiptFiles:manifest.receiptFiles.slice(1)},
+    {...manifest,safeProjectionSha256:'f'.repeat(64)},
+  ])assert.throws(()=>validate(changed),
+    {code:'Known28ManifestMismatch'});
+  assert.throws(()=>validate(manifest,{...sourceBytes,
+    safeProjectionBytes:Buffer.from('{"tasks":[]}')}),{code:'Known28LineageBytesMismatch'});
+  assert.throws(()=>validate(manifest,{...sourceBytes,
+    receiptFiles:[...receiptFiles.slice(0,8),{...receiptFiles[8],bytes:Buffer.from('{}')}]}),
+  {code:'Known28LineageBytesMismatch'});
+  assert.throws(()=>validate(manifest,{...sourceBytes,r8cSid:'sid_other'}),
+    {code:'Known28LineageBytesMismatch'});
 });
 test('transferred directGet404 makes exactly 28 manual fixed URL reads and refuses redirect/late 404',async()=>{
   const {B}=fixture();let calls=0;
