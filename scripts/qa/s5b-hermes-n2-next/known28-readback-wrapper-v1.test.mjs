@@ -7,7 +7,7 @@ import {realpathSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {runKnown28Readback,expectedKnown28Canonical,outsideKnown28Checkout} from './known28-readback-wrapper-v1.mjs';
+import {runKnown28Readback,known28CliExitCode,expectedKnown28Canonical,outsideKnown28Checkout} from './known28-readback-wrapper-v1.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
 // This test process is offline; its inherited proxy variables are irrelevant.
@@ -25,7 +25,7 @@ async function fixture(t) {
   const sids=Array.from({length:28},(_,i)=>`sid_${String(i).padStart(2,'0')}`);
   const listSha256=hash(Buffer.from(JSON.stringify(sids)));
   const safeProjection=await privateFile('safe.json',JSON.stringify({tasks:sids.slice(0,22).map(sandboxId=>({sandboxId}))}));
-  const r8Receipt=await privateFile('r8.json',JSON.stringify({ownedSandboxIds:[sids[27]],ownedSandboxCleanup:[{sid:sids[27]}]}));
+  const r8Receipt=await privateFile('r8.json',JSON.stringify({ownedSandboxIds:[sids[27]],ownedSandboxCleanup:[{sid:sids[27]}],ownedTasks:[{id:'synthetic-task',runtime:'hermes',kind:'user'}]}));
   const receiptFiles=[];
   const historical=path.join(dir,'historical');await mkdir(historical,{mode:0o755});
   for(let i=0;i<9;i++) {
@@ -92,6 +92,12 @@ test('pin, binding, file identity, origin and env ambiguity refuse before effect
     async f=>{await chmod(path.join(f.dir,'historical'),0o775)},
     async f=>{await chmod(f.dir,0o755)},
     async f=>{const bytes=JSON.stringify({ownedSandboxIds:['sid_27'],ownedSandboxCleanup:[{sid:'sid_26'}]});
+      await writeFile(f.pins.inputs.r8Receipt.path,bytes);f.pins.inputs.r8Receipt.sha256=hash(Buffer.from(bytes));
+      const manifest=JSON.parse(await readFile(f.pins.inputs.manifest.path,'utf8'));
+      manifest.r8ReceiptSha256=f.pins.inputs.r8Receipt.sha256;const encoded=JSON.stringify(manifest);
+      await writeFile(f.pins.inputs.manifest.path,encoded);f.pins.inputs.manifest.sha256=hash(Buffer.from(encoded))},
+    async f=>{const bytes=JSON.stringify({ownedSandboxIds:['sid_27'],ownedSandboxCleanup:[{sid:'sid_27'}],
+      ownedTasks:[{id:'synthetic-task',runtime:'hermes',kind:'user',sandboxId:'sid_26'}]});
       await writeFile(f.pins.inputs.r8Receipt.path,bytes);f.pins.inputs.r8Receipt.sha256=hash(Buffer.from(bytes));
       const manifest=JSON.parse(await readFile(f.pins.inputs.manifest.path,'utf8'));
       manifest.r8ReceiptSha256=f.pins.inputs.r8Receipt.sha256;const encoded=JSON.stringify(manifest);
@@ -221,4 +227,16 @@ test('separately pinned producer directory supplies the exact four-file closure'
   assert.equal(result.status,'EXACT_28_404');
   assert.equal(trace.calls,1);
   assert.deepEqual(trace.args.inputs.helperBytes,await readFile(path.join(producer,'full20-readonly-io.cjs')));
+});
+
+
+test('CLI exit code is zero only for exact 28 confirmed 404 result',()=>{
+  assert.equal(known28CliExitCode({status:'EXACT_28_404',attempted:28,confirmed:28}),0);
+  for(const result of [
+    {status:'UNKNOWN',attempted:0,confirmed:0},
+    {status:'HistoricalOwnedSandboxStillPresent',attempted:1,confirmed:0},
+    {status:'OwnedSidReadbackDeadline',attempted:10,confirmed:9},
+    {status:'EXACT_28_404',attempted:27,confirmed:27},
+    {status:'EXACT_28_404',attempted:28,confirmed:27},
+  ])assert.equal(known28CliExitCode(result),1);
 });

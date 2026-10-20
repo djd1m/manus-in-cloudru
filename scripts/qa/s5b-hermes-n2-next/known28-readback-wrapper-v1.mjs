@@ -130,7 +130,7 @@ function r8Sid(receipt,B) {
   const candidate=receipt.ownedSandboxIds[0];
   if(typeof candidate!=='string'||candidate!==receipt.ownedSandboxCleanup[0]?.sid||
      !B.sids.includes(candidate)||
-     (receipt.ownedTasks??[]).some(x=>x?.sandboxId!==candidate))deny();
+     (receipt.ownedTasks??[]).some(x=>x?.sandboxId!==undefined&&x.sandboxId!==candidate))deny();
   return candidate;
 }
 
@@ -203,6 +203,10 @@ export async function runKnown28Readback(bindingRef,pins,dependencies={}) {
   } catch {deny();}
 }
 
+export function known28CliExitCode(result) {
+  return result?.status==='EXACT_28_404'&&result.attempted===28&&result.confirmed===28?0:1;
+}
+
 // Operator launch: env -i PATH=/usr/bin:/bin HOME=<reviewed-home> \
 //   node --disable-proto=throw <reviewed-wrapper> <private-pins.json> <pins-sha256>
 // The caller must pin the wrapper digest independently before starting Node.
@@ -216,6 +220,7 @@ if(process.argv[1]&&realpathSync(process.argv[1])===realpathSync(WRAPPER)) {
     const result=await runKnown28Readback(
       {path:pins.bindingPath,sha256:pins.bindingSha256},pins);
     process.stdout.write(JSON.stringify(result)+'\n');
+    process.exitCode=known28CliExitCode(result);
   } catch {
     process.stderr.write('Known28WrapperRefused\n');
     process.exitCode=1;
