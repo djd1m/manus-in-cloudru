@@ -60,6 +60,13 @@ async function verifyCurrentArtifacts(B,inputs,moduleSha) {
   if(JSON.stringify(dependencyTree(root))!==JSON.stringify(source.dependencyTree))
     deny('DependencyTreeChanged');
   const next=JSON.parse(inputs.build),api=JSON.parse(inputs.api),workspace=JSON.parse(inputs.workspace);
+  const manifestStatic=next.entries?.filter(row=>row?.type==='file'&&
+    typeof row.path==='string'&&row.path.startsWith('static/'));
+  if(manifestStatic?.length!==28||new Set(manifestStatic.map(row=>row.path)).size!==28||
+     manifestStatic.some(row=>row.mode!=='0o644'||row.path.length>512||
+       row.path.includes('\\')||row.path.includes('%')||
+       row.path.split('/').some(segment=>!segment||segment==='.'||segment==='..')))
+    deny('NextStaticManifestChanged');
   if(api.entries?.filter((x)=>x.path==='services/runtime-admission.js'&&x.type==='file'&&
       x.sha256===moduleSha).length!==1)deny('ProductModuleManifestMismatch');
   if(!/^[a-f0-9]{64}$/.test(B.loginSupplementSha256??'')||
@@ -147,9 +154,33 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     harnessBefore=null,preferenceBefore=null,clickArmed=false,popupArmed=false,
     detailTaskId=null,requestViolation=false,pendingPostId=null,resolvePostId=null,
     wsPhase='prepost';
-  const requestCounts={GET:0,POST:0,WS:0,settingsFm:0,harnesses:0,runtimeSettings:0};
+  const requestCounts={GET:0,POST:0,WS:0,settingsFm:0,harnesses:0,
+    runtimeSettings:0,blockedPrefetch:0};
   const wsStates=[];
   const wsForwarded={running:0,terminal:0};
+  let staticPaths=new Set();
+  try {
+    const rows=JSON.parse(sourceInputs.build).entries;
+    if(Array.isArray(rows))staticPaths=new Set(rows.filter(row=>row?.type==='file'&&
+      row.mode==='0o644'&&typeof row.path==='string'&&row.path.startsWith('static/')&&
+      row.path.length<=512&&!row.path.includes('\\')&&
+      !row.path.split('/').some(segment=>!segment||segment==='.'||segment==='..'))
+      .map(row=>'/_next/'+row.path));
+  } catch { /* A missing or changed manifest admits no static request. */ }
+  const blockedPassivePrefetch=(request)=>{
+    if(request.method()!=='GET'||request.resourceType?.()!=='fetch'||
+       wsPhase!=='prepost'||requestCounts.POST!==0)return false;
+    let url;
+    try{url=new URL(request.url());}catch{return false;}
+    const headers=request.headers?.()??{};
+    if(url.origin!==UI||url.username||url.password||url.hash||
+       headers['next-router-prefetch']!=='1'||headers.rsc!=='1'||
+       !/^\/(?:settings(?:\/[A-Za-z0-9_-]{1,64})?|tasks\/[A-Za-z0-9_-]{1,128})$/.test(url.pathname)||
+       !(url.search===''||/^\?_rsc=[A-Za-z0-9_-]{1,64}$/.test(url.search)))return false;
+    requestCounts.blockedPrefetch++;
+    if(requestCounts.blockedPrefetch>20)requestViolation=true;
+    return true;
+  };
   const recordRequest=(request)=>{
     let url;
     try{url=new URL(request.url());}catch{requestViolation=true;return false;}
@@ -160,14 +191,16 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
         '/api/harnesses','/api/runtime-settings','/favicon.ico'];
       const ownedDetail=detailTaskId&&p===`/tasks/${detailTaskId}`;
       const ownedApi=detailTaskId&&new RegExp(`^/api/tasks/${detailTaskId}(?:/artifacts/[0-9]+)?$`).test(p);
-      const staticAsset=url.origin===UI&&url.search===''&&
-        /^\/_next\/static\/[A-Za-z0-9_./()~-]+\.(?:js|css|woff2?|ttf|otf|svg|png|jpe?g|webp)$/.test(p)&&
-        !p.split('/').includes('..')&&!p.split('/').includes('.');
+      const normalized=p.replace(/%5B/ig,'[').replace(/%5D/ig,']');
+      const staticAsset=url.origin===UI&&url.search===''&&url.hash===''&&
+        !/%/.test(normalized)&&staticPaths.has(normalized);
       const taskListQuery=p==='/api/tasks'&&
         (url.search===''||/^\?status=(?:queued|preparing|executing|completed|failed|interrupted)$/.test(url.search));
+      const rscQuery=url.origin===UI&&(p==='/tasks'||ownedDetail)&&
+        /^\?_rsc=[A-Za-z0-9_-]{1,64}$/.test(url.search);
       if(url.username||url.password||url.hash||
          !(exact.includes(p)||ownedDetail||ownedApi||staticAsset)||
-         (url.search!==''&&!taskListQuery)){
+         (url.search!==''&&!taskListQuery&&!rscQuery)){
         requestViolation=true;return false;
       }
       requestCounts.GET++;
@@ -305,6 +338,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       browser=await chromium.launch({headless:true});
       context=await browser.newContext({baseURL:UI,acceptDownloads:true,serviceWorkers:'block'});
       await context.route('**/*',async route=>{
+        if(blockedPassivePrefetch(route.request())){await route.abort();return;}
         const target=new URL(route.request().url());
         if(!detailTaskId&&pendingPostId&&
            /^\/(?:api\/)?tasks\/[A-Za-z0-9_-]{5,200}(?:\/artifacts\/[0-9]+)?$/.test(target.pathname))
@@ -530,17 +564,19 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     async persistStage(row){
       if(row.stage==='preflight'){
         if(!['PASS','REFUSED'].includes(row.state)||!Number.isFinite(row.at)||
-           row.state==='REFUSED'&&!/^[A-Za-z][A-Za-z0-9]{0,100}$/.test(row.class??''))
+           row.state==='REFUSED'&&(!/^[A-Za-z][A-Za-z0-9]{0,100}$/.test(row.class??'')||
+             !['RECORDED','UNKNOWN','NOT_CREATED'].includes(row.intentState)))
           deny('PreflightStageInvalid');
         if(row.state==='REFUSED')return stageWriter({stage:'preflight',state:'REFUSED',
-          class:row.class,at:row.at});
+          class:row.class,intentState:row.intentState,at:row.at});
         const counts=row.requests,additions=row.cacheAdditions;
         if(!/^[a-f0-9]{64}$/.test(row.baselineSha256??'')||
            !counts||
            Object.keys(counts).sort().join(',')!==
-             'GET,POST,WS,harnesses,runtimeSettings,settingsFm'||
+             'GET,POST,WS,blockedPrefetch,harnesses,runtimeSettings,settingsFm'||
            Object.values(counts).some(n=>!Number.isSafeInteger(n)||n<0||n>1000)||
-           counts.POST!==0||counts.WS!==0||!Array.isArray(additions)||additions.length>40||
+           counts.POST!==0||counts.WS!==0||counts.blockedPrefetch>20||
+           !Array.isArray(additions)||additions.length>40||
            additions.some(x=>Object.keys(x).sort().join(',')!=='bytes,mode,path,type'||
              typeof x.path!=='string'||x.path.length>512||
              !/^server\/route-cache\/APP_PAGE\/[A-Za-z0-9_./$-]+$/.test(x.path)||

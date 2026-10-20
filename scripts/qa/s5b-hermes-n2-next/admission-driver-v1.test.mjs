@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {runOneAdmission} from './admission-driver-v1.mjs';
+import {privateStageWriter} from './operator-io-v1.mjs';
 import {VERSION,BASELINE_SHA,STARTUP_SHA,checkPrestate} from './admission-v1.mjs';
 import {VERSION as KNOWN28_VERSION} from './known28-v1.mjs';
 import {OPERATOR_FILES} from './operator-closure-v1.mjs';
@@ -57,7 +58,7 @@ function fixture() {
     {type:'tool_result',sequence:6,taskId:'new',data:{tool:'write_file',toolUseId:'w',toolError:false,output:'{}'}},
     {type:'tool_call',sequence:7,taskId:'new',data:{tool:'terminal',id:'t',input:JSON.stringify({command:'sleep 20'})}},
     {type:'tool_result',sequence:8,taskId:'new',data:{tool:'terminal',toolUseId:'t',toolError:false,output:'{}'}}];
-  const trace=[],markers=[];
+  const trace=[],markers=[],stageRows=[];
   let safeReads=0;
   const io={auditInfo:audit,
     verifySource:async()=>{trace.push('source');return {commit:'413552ee3ed6e6ba51668d6c83e59fa360438fee',
@@ -97,9 +98,9 @@ function fixture() {
     reportOriginal:async()=>report,
     uiDetail:async()=>{trace.push('detail');return true;},uiAnchor:async()=>url,
     uiPopup:async()=>url,uiReportDownload:async()=>report,uiAuditDownload:async()=>audit,
-    persistStage:async(x)=>{markers.push(x.state);},
+    persistStage:async(x)=>{markers.push(x.state);stageRows.push(x);},
     shutdown:async()=>({api:'CONFIRMED',ui:'CONFIRMED'})};
-  return {first,io,trace,markers};
+  return {first,io,trace,markers,stageRows};
 }
 async function binding(first,io) {
   const dir=await mkdtemp(path.join(tmpdir(),'hermes-driver-'));await chmod(dir,0o700);
@@ -166,6 +167,34 @@ test('pre-POST navigation refusal records a safe stage without intent or task',a
   assert.deepEqual(markers,['REFUSED']);
   assert.equal(trace.includes('click'),false);
   await assert.rejects(readFile(B.intentPath),{code:'ENOENT'});
+});
+test('intent or receipt failure after preflight PASS appends terminal REFUSED without POST',async()=>{
+  {
+    const {first,io,trace,stageRows}=fixture(),B=await binding(first,io);
+    await writeFile(B.intentPath,'existing intent');
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.taskAttempted,0);
+    assert.equal(result.intentState,'UNKNOWN');
+    assert.equal(result.receiptStatus,'NOT_CREATED');
+    assert.deepEqual(stageRows.map(x=>x.state),['PASS','REFUSED']);
+    assert.equal(stageRows[1].intentState,'UNKNOWN');
+    assert.equal(trace.includes('click'),false);
+  }
+  {
+    const {first,io,trace,stageRows}=fixture(),B=await binding(first,io);
+    await writeFile(B.receiptPath,'existing receipt');
+    const stagePath=path.join(path.dirname(B.intentPath),'preflight.jsonl');
+    io.persistStage=privateStageWriter(stagePath);
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.taskAttempted,0);
+    assert.equal(result.intentState,'RECORDED');
+    assert.equal(result.receiptStatus,'UNKNOWN');
+    assert.deepEqual(stageRows,[]);
+    const persisted=(await readFile(stagePath,'utf8')).trim().split('\n').map(JSON.parse);
+    assert.deepEqual(persisted.map(x=>x.state),['PASS','REFUSED']);
+    assert.equal(persisted[1].intentState,'RECORDED');
+    assert.equal(trace.includes('click'),false);
+  }
 });
 test('changed operator closure refuses before the first external adapter effect',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);

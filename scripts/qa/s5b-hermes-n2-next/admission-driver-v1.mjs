@@ -218,7 +218,8 @@ async function sameTaskObservation(io,id,admittedAt,hashes,auditResultsSha256,no
 // the injected product/UI effects; every effect has a single named boundary.
 export async function runOneAdmission(binding,io,now=Date.now) {
   let attempted=false,ownedId=null,postUncertain=false,ownedCleanupConfirmed=false;
-  let record=null,receiptWriteFailed=false,shutdownAttempted=false,baseline=null,preflightRecorded=false;
+  let record=null,receiptWriteFailed=false,shutdownAttempted=false,baseline=null;
+  let intentStarted=false,intentRecorded=false,receiptStarted=false;
   const save=async(patch)=>{
     try{await record?.(patch);}catch{receiptWriteFailed=true;deny('ReceiptWriteUnknown');}
   };
@@ -272,13 +273,16 @@ export async function runOneAdmission(binding,io,now=Date.now) {
       deny('PreflightNavigationUnknown');
     await io.persistStage({stage:'preflight',state:'PASS',at:now(),
       baselineSha256:second.sha256,
-      requests:Object.fromEntries(['GET','POST','WS','settingsFm','harnesses','runtimeSettings']
+      requests:Object.fromEntries(['GET','POST','WS','settingsFm','harnesses','runtimeSettings',
+        'blockedPrefetch']
         .map(key=>[key,counts[key]??0])),
       cacheAdditions:additions.map(({path,type,mode,bytes})=>({path,type,mode,bytes}))});
-    preflightRecorded=true;
+    intentStarted=true;
     await durableIntent(binding.intentPath,{version:VERSION,attempt:1,operationId:binding.operationId,
       beforeTaskIds:before.taskIds,startupReceiptSha256:STARTUP_SHA,prestateSha256:BASELINE_SHA,
       selectedRevisionId:revision,at:new Date(now()).toISOString()});
+    intentRecorded=true;
+    receiptStarted=true;
     record=await privateAdmissionReceipt(binding.receiptPath,{operationId:binding.operationId,
       status:'INTENT_RECORDED',sourceCommit:runtimeSource.commit,sourceTree:runtimeSource.tree,
       sourceClosureSha256:sha(Buffer.from(JSON.stringify(Object.entries(binding.sourceHashes).sort()))),
@@ -390,9 +394,11 @@ export async function runOneAdmission(binding,io,now=Date.now) {
     return {version:VERSION,accepted:true,go:false,taskAttempted:1,
       witnessProbes:observed.attempts,ownedShutdown:'CONFIRMED'};
   } catch(error) {
-    if(!attempted&&!preflightRecorded&&typeof io?.persistStage==='function')
-      try{await io.persistStage({stage:'preflight',state:'REFUSED',class:safe(error),at:now()});}
-      catch{/* Preserve the original pre-POST refusal; no intent or task was created. */}
+    const intentState=intentRecorded?'RECORDED':intentStarted?'UNKNOWN':'NOT_CREATED';
+    if(!attempted&&typeof io?.persistStage==='function')
+      try{await io.persistStage({stage:'preflight',state:'REFUSED',class:safe(error),
+        intentState,at:now()});}
+      catch{/* Preserve the original pre-POST refusal and uncertain intent state. */}
     let ownedShutdown='UNKNOWN';
     let failureConservation=null;
     if(attempted&&typeof io?.observeSafe==='function') {
@@ -442,9 +448,10 @@ export async function runOneAdmission(binding,io,now=Date.now) {
       ownedCleanup:ownedCleanupConfirmed?'CONFIRMED':'UNKNOWN',ownedShutdown,
       failureConservation});}catch{receiptWriteFailed=true;}
     return {version:VERSION,accepted:false,go:false,taskAttempted:Number(attempted),
+      intentState,
       ownedTaskObserved:ownedId!==null,postOutcome:postUncertain?'UNKNOWN':'KNOWN',
       ownedCleanup:ownedCleanupConfirmed?'CONFIRMED':'UNKNOWN',reason:safe(error),
-      receiptStatus:receiptWriteFailed?'UNKNOWN':record?'RECORDED':'NOT_CREATED',
+      receiptStatus:receiptWriteFailed||receiptStarted&&!record?'UNKNOWN':record?'RECORDED':'NOT_CREATED',
       ownedShutdown:attempted&&!ownedCleanupConfirmed?'RETAINED_FOR_RECONCILIATION':ownedShutdown};
   } finally {
     try{await io?.dispose?.();}catch{ /* Browser disposal cannot change task outcome. */ }

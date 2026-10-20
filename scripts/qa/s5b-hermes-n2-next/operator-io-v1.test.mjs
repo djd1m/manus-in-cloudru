@@ -6,7 +6,12 @@ import path from 'node:path';
 import {createOperatorIo,privateStageWriter} from './operator-io-v1.mjs';
 import {walkNext} from './startup-trees.mjs';
 
-function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceInputs={},
+const staticManifest={entries:[
+  {path:'static/chunks/app/tasks/page-a1.js',type:'file',mode:'0o644'},
+  {path:'static/chunks/app/(dashboard)/tasks/[id]/page-e2b24acc1947be28.js',
+    type:'file',mode:'0o644'}]};
+function fixture({clock={value:Date.now()},run,connect,sourceBinding={},
+  sourceInputs={build:JSON.stringify(staticManifest)},
   redirectDuringClick=false,stageWriter=async()=>{}}={}){
   const trace=[];let connectorCalls=0,clicks=0;
   const tx={
@@ -24,9 +29,10 @@ function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceIn
   let routeHttp=()=>{},routeWs=()=>{},onWebSocket=()=>{};
   let resolveResponse;
   const openWs=[];
-  const dispatch=async(method,url)=>{
+  const dispatch=async(method,url,headers={},resourceType='fetch')=>{
     let sent=false,aborted=false;
-    await routeHttp({request:()=>({method:()=>method,url:()=>url}),
+    await routeHttp({request:()=>({method:()=>method,url:()=>url,
+      headers:()=>headers,resourceType:()=>resourceType}),
       continue:async()=>{sent=true;},abort:async()=>{aborted=true;}});
     return {sent,aborted};
   };
@@ -39,7 +45,7 @@ function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceIn
       click:async()=>{if(name==='button'){
         clicks++;await dispatch('POST','http://127.0.0.1:3234/api/tasks');
         if(redirectDuringClick){resolveResponse(response);
-          const route=await dispatch('GET','http://127.0.0.1:3234/tasks/task_12345');
+          const route=await dispatch('GET','http://127.0.0.1:3234/tasks/task_12345?_rsc=abc123');
           assert.equal(route.sent,true);
           let connected=false;
           await routeWs({url:()=> 'ws://127.0.0.1:4234/api/tasks/task_12345/stream',
@@ -83,7 +89,7 @@ test('pre-POST stage records only bounded cache metadata and safe request counts
   const recorded=[],f=fixture({stageWriter:async row=>recorded.push(row)});
   await f.io.persistStage({stage:'preflight',state:'PASS',at:1000,
     baselineSha256:'a'.repeat(64),requests:{GET:3,POST:0,WS:0,
-      settingsFm:1,harnesses:1,runtimeSettings:1},
+      settingsFm:1,harnesses:1,runtimeSettings:1,blockedPrefetch:1},
     cacheAdditions:[{path:'server/route-cache/APP_PAGE/'+'b'.repeat(64),
       type:'dir',mode:'0o755',bytes:4096}]});
   assert.equal(recorded.length,1);
@@ -91,11 +97,12 @@ test('pre-POST stage records only bounded cache metadata and safe request counts
     ['at','baselineSha256','cacheAdditions','requests','stage','state']);
   await assert.rejects(f.io.persistStage({stage:'preflight',state:'PASS',at:1001,
     baselineSha256:'a'.repeat(64),requests:{GET:3,POST:1,WS:0,
-      settingsFm:1,harnesses:1,runtimeSettings:1},cacheAdditions:[]}),
+      settingsFm:1,harnesses:1,runtimeSettings:1,blockedPrefetch:1},cacheAdditions:[]}),
     {code:'PreflightStageInvalid'});
-  await f.io.persistStage({stage:'preflight',state:'REFUSED',class:'NavigationCacheUnknownPath',at:1002});
+  await f.io.persistStage({stage:'preflight',state:'REFUSED',class:'NavigationCacheUnknownPath',
+    intentState:'NOT_CREATED',at:1002});
   assert.deepEqual(recorded[1],{stage:'preflight',state:'REFUSED',
-    class:'NavigationCacheUnknownPath',at:1002});
+    class:'NavigationCacheUnknownPath',intentState:'NOT_CREATED',at:1002});
 });
 test('browser route aborts foreign and extra POST before network dispatch',async()=>{
   const f=fixture();await f.io.owner();
@@ -110,14 +117,49 @@ test('browser route aborts foreign and extra POST before network dispatch',async
 });
 test('browser GET gate admits static assets and blocks local Next image/proxy paths',async()=>{
   const f=fixture();await f.io.owner();
-  assert.deepEqual(await f.dispatch('GET','http://127.0.0.1:3234/_next/static/chunks/app/tasks/page-a1.js'),
+  for(const route of [
+    '/_next/static/chunks/app/tasks/page-a1.js',
+    '/_next/static/chunks/app/(dashboard)/tasks/[id]/page-e2b24acc1947be28.js',
+    '/_next/static/chunks/app/(dashboard)/tasks/%5Bid%5D/page-e2b24acc1947be28.js'
+  ])assert.deepEqual(await f.dispatch('GET','http://127.0.0.1:3234'+route),
     {sent:true,aborted:false});
   for(const url of [
     'http://127.0.0.1:3234/_next/image?url=https%3A%2F%2Fforeign.example%2Fsecret',
     'http://127.0.0.1:3234/_next/proxy?url=https://foreign.example',
+    'http://127.0.0.1:3234/_next/static/chunks/app/unmanifested.js',
+    'http://127.0.0.1:3234/_next/static/chunks/app/(dashboard)/tasks/%2Fid/page-e2b24acc1947be28.js',
     'http://127.0.0.1:3234/_next/static/chunks/app/page.js?redirect=https://foreign.example',
     'http://127.0.0.1:3234/_next/static/%2e%2e/image.png'
   ])assert.deepEqual(await f.dispatch('GET',url),{sent:false,aborted:true});
+});
+test('only bounded RSC query on tasks documents reaches the UI',async()=>{
+  const f=fixture();await f.io.owner();
+  assert.deepEqual(await f.dispatch('GET','http://127.0.0.1:3234/tasks?_rsc=abc_123'),
+    {sent:true,aborted:false});
+  assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
+  assert.deepEqual(await f.dispatch('GET','http://127.0.0.1:3234/tasks/task_12345?_rsc=abc-123'),
+    {sent:true,aborted:false});
+  for(const url of [
+    'http://127.0.0.1:3234/tasks?next=https://foreign.example',
+    'http://127.0.0.1:3234/tasks?_rsc=one&_rsc=two',
+    'http://127.0.0.1:3234/tasks/foreign_12345?_rsc=abc',
+    'http://127.0.0.1:3234/_next/image?_rsc=abc'
+  ])assert.deepEqual(await f.dispatch('GET',url),{sent:false,aborted:true});
+});
+test('passive Next prefetch is bounded, aborted and distinct from navigation',async()=>{
+  const headers={'next-router-prefetch':'1',rsc:'1'};
+  const f=fixture();await f.io.owner();
+  for(const route of ['/settings?_rsc=abc','/tasks/old_12345?_rsc=def'])
+    assert.deepEqual(await f.dispatch('GET','http://127.0.0.1:3234'+route,headers),
+      {sent:false,aborted:true});
+  assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
+  const g=fixture();await g.io.owner();
+  assert.deepEqual(await g.dispatch('GET','http://127.0.0.1:3234/tasks/old_12345?_rsc=def'),
+    {sent:false,aborted:true});
+  await assert.rejects(g.io.clickOnce(),{code:'UiRequestScopeMismatch'});
+  const h=fixture();await h.io.owner();
+  for(let i=0;i<21;i++)await h.dispatch('GET','http://127.0.0.1:3234/settings?_rsc=abc',headers);
+  await assert.rejects(h.io.clickOnce(),{code:'UiRequestScopeMismatch'});
 });
 test('201 task redirect admits only the owned running WebSocket',async()=>{
   const f=fixture({redirectDuringClick:true});await f.io.owner();
