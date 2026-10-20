@@ -20,10 +20,15 @@ const deny=(code)=>{throw Object.assign(new Error(code),{code});};
 const sha=(bytes)=>createHash('sha256').update(bytes).digest('hex');
 const safe=(error)=>/^[A-Za-z][A-Za-z0-9]{0,100}$/.test(error?.code??'')
   ? error.code:'AdmissionUnknown';
+const unknownConservation=()=>Object.fromEntries([
+  'sha256','taskCount','receiptCount','checkCount','spent','active','schemaReceiptCount',
+  'oldTasksUnchanged','oldChecksUnchanged','oldEventsUnchanged','oldArtifactsUnchanged',
+  'oldReceiptsUnchanged','settingsUnchanged','fmUnchanged','migrationsUnchanged',
+  'accountUnchanged','mainUnchanged'].map(name=>[name,'UNKNOWN']));
 const expectedSource={commit:'413552ee3ed6e6ba51668d6c83e59fa360438fee',
   tree:'54ad2ff68b10e027bf754ce7a292a41bb46965dd',apiPid:87319,uiPid:87355};
 const ioMethods=['verifySource','observeSafe','owner','readiness','known28','navigateAndSelect',
-  'harnesses','clickOnce','newRows','task','sampleWitness','readAudit','copyAudit',
+  'harnesses','navigationEvidence','clickOnce','newRows','task','sampleWitness','readAudit','copyAudit',
   'waitTerminal','owned404','events','paidReceipts','reportOriginal','uiDetail','uiAnchor','uiPopup',
   'uiReportDownload','uiAuditDownload','persistStage','shutdown'];
 
@@ -99,7 +104,7 @@ function requireWitness(output,hashes) {
   return {state:'complete',wrapperPid:data.wrapperPid,childPid:data.childPid,
     wrapperStartTicks:data.wrapperStartTicks,childStartTicks:data.childStartTicks};
 }
-function requireAudit(bytes) {
+function requireAudit(bytes,expectedResultsSha256) {
   if(!Buffer.isBuffer(bytes)||bytes.length<64||bytes.length>262144)deny('AuditBytesInvalid');
   let audit;
   try{audit=JSON.parse(bytes.toString('utf8'));}catch{deny('AuditBytesInvalid');}
@@ -122,7 +127,9 @@ function requireAudit(bytes) {
        '["fetch_content","search"]'||
      audit.records[1].result.tools.some((tool)=>tool?.inputSchema?.type!=='object')||
      !audit.records[1].result.tools.find((x)=>x.name==='search')?.inputSchema?.properties?.query||
-     !audit.records[1].result.tools.find((x)=>x.name==='fetch_content')?.inputSchema?.properties?.urls)
+     !audit.records[1].result.tools.find((x)=>x.name==='fetch_content')?.inputSchema?.properties?.urls||
+     !/^[a-f0-9]{64}$/.test(expectedResultsSha256??'')||
+     sha(Buffer.from(JSON.stringify(audit.records.map((r)=>r.result))))!==expectedResultsSha256)
     deny('AuditProtocolMismatch');
   return true;
 }
@@ -148,7 +155,7 @@ function admittedSnapshot(row,ready,selected,binding) {
   semanticAsset(snap.asset,ready.expectedAsset,ready.assetSchema);
 }
 
-async function sameTaskObservation(io,id,admittedAt,hashes,now,record) {
+async function sameTaskObservation(io,id,admittedAt,hashes,auditResultsSha256,now,record) {
   const first=await io.task(id);
   const deadline=Date.parse(first?.executionDeadlineAt);
   if(!Number.isFinite(deadline)||deadline<=admittedAt)deny('ProductDeadlineMissing');
@@ -186,7 +193,7 @@ async function sameTaskObservation(io,id,admittedAt,hashes,now,record) {
       const bytes=await io.readAudit(id,sid,window.remainingMs());
       window.ensureWithin();
       if(bytes!=null) {
-        requireAudit(bytes);
+        requireAudit(bytes,auditResultsSha256);
         reserve(2);
         const again=await io.readAudit(id,sid,window.remainingMs());
         if(!Buffer.isBuffer(again)||!again.equals(bytes))deny('AuditChangedAfterSeal');
@@ -220,7 +227,7 @@ export async function runOneAdmission(binding,io,now=Date.now) {
        binding?.reviewedExecution!==true||typeof binding?.intentPath!=='string'||
        typeof binding?.receiptPath!=='string'||binding.receiptPath===binding.intentPath||
        !hex(binding?.known28ListSha256)||!hex(binding?.auditServerBundleSha256)||
-       !hex(binding?.webConfigDigest)||!hex(binding?.witnessHashes?.wrapper)||
+       !hex(binding?.webConfigDigest)||!hex(binding?.auditResultsSha256)||!hex(binding?.witnessHashes?.wrapper)||
        !hex(binding?.witnessHashes?.cli)||!hex(binding?.witnessHashes?.interpreter)||
        typeof binding?.webAccountId!=='string'||!binding.webAccountId||
        !binding?.operationId||ioMethods.some((name)=>typeof io?.[name]!=='function')||
@@ -243,6 +250,7 @@ export async function runOneAdmission(binding,io,now=Date.now) {
       sessionCount:owner.sessionCount});
     exactKnown28(await io.known28(),binding,now());
     const revision=await io.navigateAndSelect();
+    const beforeNavigation=await io.navigationEvidence();
     const selected=selectHarness(revision,before.ownerId,await io.harnesses(before.ownerId));
     if(selected.id!==ready.selectedHarness?.id)deny('HarnessSelectionChanged');
     const second=await io.observeSafe();
@@ -262,6 +270,7 @@ export async function runOneAdmission(binding,io,now=Date.now) {
       ownedGroups:runtimeSource.ownedGroups,
       startupReceiptSha256:STARTUP_SHA,baselineSha256:BASELINE_SHA,
       known28ListSha256:binding.known28ListSha256,selectedRevisionId:revision,
+      prePostNavigation:beforeNavigation,
       attempted:0,ownedCleanup:'UNKNOWN',ownedShutdown:'RETAINED_FOR_RECONCILIATION'});
     attempted=true;
     const admittedAt=now();
@@ -287,7 +296,8 @@ export async function runOneAdmission(binding,io,now=Date.now) {
     admittedSnapshot(owned,ready,selected,binding);
     await save({status:'POST_CORRELATED',postOutcome:'KNOWN',snapshotMatched:true});
     postUncertain=false;
-    const observed=await sameTaskObservation(io,ownedId,admittedAt,binding.witnessHashes,now,save);
+    const observed=await sameTaskObservation(io,ownedId,admittedAt,binding.witnessHashes,
+      binding.auditResultsSha256,now,save);
     const terminal=await io.waitTerminal(ownedId);
     if(terminal?.id!==ownedId||terminal?.ownerId!==before.ownerId||
        terminal?.status!=='completed'||terminal?.cleanupState!=='confirmed'||
@@ -299,11 +309,13 @@ export async function runOneAdmission(binding,io,now=Date.now) {
     const native=managedNativeEvents(await io.events(ownedId),ownedId,SEARCH_NAME,FETCH_NAME);
     const returnedSource=paidNativeEvidence(native,await io.paidReceipts(ownedId),ownedId,binding.webAccountId);
     await save({native:{searchCorrelation:native.searchCorrelation,
-      fetchCorrelation:native.fetchCorrelation,sourceUrl:returnedSource,
-      settledReceiptCount:2,managedCallCount:2}});
+      fetchCorrelation:native.fetchCorrelation,writeCorrelation:native.writeCorrelation,
+      holdCorrelation:native.holdCorrelation,reportContentSha256:native.reportContentSha256,
+      sourceUrl:returnedSource,settledReceiptCount:2,managedCallCount:2,observedToolCallCount:4}});
     const originalReport=await io.reportOriginal(ownedId);
     if(!Buffer.isBuffer(originalReport)||originalReport.length<50||
        originalReport.length>1048576||!originalReport.includes(Buffer.from(returnedSource))||
+       sha(originalReport)!==native.reportContentSha256||
        !/example\.com/i.test(originalReport.toString('utf8'))||
        !/example\.org/i.test(originalReport.toString('utf8'))||
        !/documentation|example domains|reserved/i.test(originalReport.toString('utf8')))
@@ -343,6 +355,8 @@ export async function runOneAdmission(binding,io,now=Date.now) {
         originalEqualsCopy:true,uiDownloadedSha256:sha(audit),byteExact:true,
         transportOperationUpperBound:observed.window.handleOps}});
     },deadline,now);
+    const afterNavigation=await io.navigationEvidence();
+    await save({postDetailNavigation:afterNavigation});
     const final=io.observeSafe&&await io.observeSafe();
     finalConservation(first,final,ownedId,before.ownerId);
     await save({status:'EVIDENCE_COMPLETE',uiStages:'PASS',
@@ -366,12 +380,29 @@ export async function runOneAdmission(binding,io,now=Date.now) {
           active:final?.active??null,schemaReceiptCount:final?.schemaReceiptCount??null,
           oldTasksUnchanged:baseline&&Array.isArray(final?.tasks)?
             JSON.stringify(final.tasks.filter((x)=>baseline.tasks.some((b)=>b.id===x.id)))===
-            JSON.stringify(baseline.tasks):null,
+            JSON.stringify(baseline.tasks):'UNKNOWN',
           oldChecksUnchanged:baseline&&Array.isArray(final?.checks)?
-            JSON.stringify(final.checks)===JSON.stringify(baseline.checks):null,
+            JSON.stringify(final.checks)===JSON.stringify(baseline.checks):'UNKNOWN',
+          oldEventsUnchanged:baseline&&Array.isArray(final?.events)?
+            JSON.stringify(final.events.filter(x=>baseline.tasks.some(t=>t.id===x.taskId)))===
+              JSON.stringify(baseline.events):'UNKNOWN',
+          oldArtifactsUnchanged:baseline&&Array.isArray(final?.artifacts)?
+            JSON.stringify(final.artifacts.filter(x=>baseline.tasks.some(t=>t.id===x.taskId)))===
+              JSON.stringify(baseline.artifacts):'UNKNOWN',
+          oldReceiptsUnchanged:baseline&&Array.isArray(final?.receipts)?
+            JSON.stringify(final.receipts.filter(x=>baseline.tasks.some(t=>t.id===x.taskId)))===
+              JSON.stringify(baseline.receipts):'UNKNOWN',
+          settingsUnchanged:baseline&&final?.settings?
+            JSON.stringify(final.settings)===JSON.stringify(baseline.settings):'UNKNOWN',
+          fmUnchanged:baseline&&final?.fm?
+            JSON.stringify(final.fm)===JSON.stringify(baseline.fm):'UNKNOWN',
+          migrationsUnchanged:baseline&&final?.migrations?
+            JSON.stringify(final.migrations)===JSON.stringify(baseline.migrations):'UNKNOWN',
+          accountUnchanged:baseline&&final?.account?
+            JSON.stringify(final.account)===JSON.stringify(baseline.account):'UNKNOWN',
           mainUnchanged:baseline&&final?.main?
-            JSON.stringify(final.main)===JSON.stringify(baseline.main):null};
-      }catch{failureConservation={status:'UNKNOWN'};}
+            JSON.stringify(final.main)===JSON.stringify(baseline.main):'UNKNOWN'};
+      }catch{failureConservation=unknownConservation();}
     }
     if(attempted&&!postUncertain&&ownedCleanupConfirmed&&!receiptWriteFailed&&
        !shutdownAttempted&&
@@ -389,7 +420,7 @@ export async function runOneAdmission(binding,io,now=Date.now) {
     return {version:VERSION,accepted:false,go:false,taskAttempted:Number(attempted),
       ownedTaskObserved:ownedId!==null,postOutcome:postUncertain?'UNKNOWN':'KNOWN',
       ownedCleanup:ownedCleanupConfirmed?'CONFIRMED':'UNKNOWN',reason:safe(error),
-      receiptStatus:receiptWriteFailed?'UNKNOWN':'RECORDED',
+      receiptStatus:receiptWriteFailed?'UNKNOWN':record?'RECORDED':'NOT_CREATED',
       ownedShutdown:attempted&&!ownedCleanupConfirmed?'RETAINED_FOR_RECONCILIATION':ownedShutdown};
   } finally {
     try{await io?.dispose?.();}catch{ /* Browser disposal cannot change task outcome. */ }

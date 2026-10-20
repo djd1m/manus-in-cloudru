@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 const ROOT=path.dirname(fileURLToPath(import.meta.url));
 const deny=(code)=>{throw Object.assign(new Error(code),{code});};
 export const OPERATOR_FILES=Object.freeze([
+  'admission-entry-v1.mjs','admission-live-v1.mjs',
   'admission-driver-v1.mjs','admission-v1.mjs','admission-receipt-v1.mjs',
   'operator-path-v1.mjs','operator-closure-v1.mjs','operator-io-v1.mjs',
   'product-readiness-v1.mjs','known28-v1.mjs','startup-runtime.mjs',
@@ -15,7 +16,8 @@ export const OPERATOR_FILES=Object.freeze([
   'dependency-tree.cjs','full22-eval.cjs','db-target.cjs',
   'audit-window.cjs','admitted-identity.cjs','native-result-match.cjs',
   'audit-copy-contract.cjs','full20-readonly-io.cjs',
-  'witness/wrapper-witness.diagnostic.py','witness/wrapper-witness.reference.py'
+  'witness/wrapper-witness.diagnostic.py','witness/wrapper-witness.reference.py',
+  'witness/build.py','witness/test_offline.py'
 ]);
 
 // The digests must arrive in a separately reviewed private binding. This

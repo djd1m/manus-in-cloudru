@@ -187,23 +187,38 @@ export function managedNativeEvents(events, taskId, searchName, fetchName) {
       events.some((e)=>e.type==='error' || e.data?.code==='AGENT_EVENT_INVALID')) deny('NativeAuditMismatch');
   const calls=events.filter((e)=>e.type==='tool_call');
   const results=events.filter((e)=>e.type==='tool_result');
-  const managed=calls.filter((e)=>[searchName,fetchName].includes(e.data?.tool));
-  if (managed.length!==2 || managed[0].data?.tool!==searchName || managed[1].data?.tool!==fetchName ||
-      calls.some((e)=>['WebSearch','WebFetch'].includes(e.data?.tool)||
-        (typeof e.data?.tool==='string'&&e.data.tool.startsWith('mcp__manus_web__')&&
-          ![searchName,fetchName].includes(e.data.tool)))) deny('NativeAuditMismatch');
-  let search,fetchResult;
-  try {
-    search=matchManagedResult(results,managed[0],managed[1],searchName);
-    fetchResult=matchManagedResult(results,managed[1],null,fetchName);
-  } catch { deny('NativeAuditMismatch'); }
-  if (!(managed[0].sequence<search.event.sequence && search.event.sequence<managed[1].sequence &&
-      managed[1].sequence<fetchResult.event.sequence) ||
-      search.event.data?.toolError!==false || fetchResult.event.data?.toolError!==false ||
-      results.filter((e)=>[searchName,fetchName].includes(e.data?.tool)).length!==2)
+  const expected=[searchName,fetchName,'write_file','terminal'];
+  if(calls.length!==4||results.length!==4||
+     calls.some((e,i)=>e.data?.tool!==expected[i])||
+     results.some((e,i)=>e.data?.tool!==expected[i]||e.data?.toolError!==false))
     deny('NativeAuditMismatch');
-  return {searchCall:managed[0],searchResult:search.event,fetchCall:managed[1],fetchResult:fetchResult.event,
-    searchCorrelation:search.correlation,fetchCorrelation:fetchResult.correlation};
+  const parse=(value)=>{
+    if(typeof value!=='string'||Buffer.byteLength(value)>1049600)deny('NativeAuditMismatch');
+    try{return JSON.parse(value);}catch{deny('NativeAuditMismatch');}
+  };
+  const write=parse(calls[2].data?.input),hold=parse(calls[3].data?.input);
+  if(!write||Object.keys(write).sort().join(',')!=='content,path'||
+     write.path!=='/artifacts/report.md'||typeof write.content!=='string'||
+     Buffer.byteLength(write.content)<50||Buffer.byteLength(write.content)>1048576||
+     !write.content.includes('https://www.iana.org/help/example-domains')||
+     !hold||Object.keys(hold).join(',')!=='command'||hold.command!=='sleep 20')
+    deny('NativeAuditMismatch');
+  let search,fetchResult,writeResult,holdResult;
+  try {
+    search=matchManagedResult(results,calls[0],calls[1],searchName);
+    fetchResult=matchManagedResult(results,calls[1],calls[2],fetchName);
+    writeResult=matchManagedResult(results,calls[2],calls[3],'write_file');
+    holdResult=matchManagedResult(results,calls[3],null,'terminal');
+  } catch { deny('NativeAuditMismatch'); }
+  if (!(calls[0].sequence<search.event.sequence && search.event.sequence<calls[1].sequence &&
+      calls[1].sequence<fetchResult.event.sequence && fetchResult.event.sequence<calls[2].sequence &&
+      calls[2].sequence<writeResult.event.sequence && writeResult.event.sequence<calls[3].sequence &&
+      calls[3].sequence<holdResult.event.sequence))
+    deny('NativeAuditMismatch');
+  return {searchCall:calls[0],searchResult:search.event,fetchCall:calls[1],fetchResult:fetchResult.event,
+    searchCorrelation:search.correlation,fetchCorrelation:fetchResult.correlation,
+    writeCorrelation:writeResult.correlation,holdCorrelation:holdResult.correlation,
+    reportContentSha256:sha(Buffer.from(write.content))};
 }
 
 export function auditCopy(original, copy, sealedAt, copiedAt, deadlineAt) {

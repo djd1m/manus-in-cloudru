@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {verifySelected,verifyDist,verifyWorkspace,verifyUiEnvSources,verifyAcceptedDescriptor,assertOwnedListener} from './startup-runtime.mjs';
-import {verifyLoginCache} from './startup-trees.mjs';
+import {verifyLoginCache,verifyTaskNavigationCache} from './startup-trees.mjs';
 import {validateCandidateManifest,withDatabaseIdentity,exactPrivate} from './readonly-v2.mjs';
 import {PINS} from './startup-v1.mjs';
 import {canonicalOperatorPath} from './operator-path-v1.mjs';
@@ -143,7 +143,45 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
      typeof CommandExitError!=='function'||
      !ID.test(ownerId??'')||!ID.test(accountId??'')||
      !/^[a-f0-9]{64}$/.test(sourceModuleSha256??''))deny('OperatorAdapterUnbound');
-  let browser,context,page,ownedSid=null,auditPath=null;
+  let browser,context,page,ownedSid=null,auditPath=null,sessionBefore=null,
+    harnessBefore=null,preferenceBefore=null,clickArmed=false,popupArmed=false,
+    detailTaskId=null,requestViolation=false;
+  const requestCounts={GET:0,POST:0,WS:0,settingsFm:0,harnesses:0,runtimeSettings:0};
+  const wsStates=[];
+  const recordRequest=(request)=>{
+    let url;
+    try{url=new URL(request.url());}catch{requestViolation=true;return;}
+    const method=request.method();
+    if(method==='GET'&&(url.origin===UI||url.origin===API)) {
+      requestCounts.GET++;
+      if(url.pathname==='/api/settings/fm')requestCounts.settingsFm++;
+      if(url.pathname==='/api/harnesses')requestCounts.harnesses++;
+      if(url.pathname==='/api/runtime-settings')requestCounts.runtimeSettings++;
+      return;
+    }
+    if(method==='POST'&&clickArmed&&url.origin===UI&&url.pathname==='/api/tasks'){
+      requestCounts.POST++;if(requestCounts.POST!==1)requestViolation=true;return;
+    }
+    if(method==='GET'&&popupArmed&&request.url()==='https://www.iana.org/help/example-domains')return;
+    requestViolation=true;
+  };
+  const attachWs=(opened)=>{
+    opened.on('websocket',socket=>{
+      requestCounts.WS++;
+      if(!detailTaskId||socket.url()!==`ws://127.0.0.1:4234/api/tasks/${detailTaskId}/stream`)
+        requestViolation=true;
+      const row={urlClass:'owned-task-stream',closed:false};wsStates.push(row);
+      socket.on('close',()=>{row.closed=true;});
+    });
+  };
+  const scope=()=>{
+    if(requestViolation||requestCounts.POST>1)
+      deny('UiRequestScopeMismatch');
+    return {...requestCounts,ownedWsClosed:wsStates.filter(x=>x.closed).length};
+  };
+  const cache=()=>verifyTaskNavigationCache(
+    path.join(sourceBinding.candidateRoot,'apps/web/.next-s5b-hermes-r9'),
+    JSON.parse(sourceInputs.build),JSON.parse(sourceInputs.loginSupplement),detailTaskId);
   const readOnly=async(work)=>collector.readOnlyTransaction(
     withDatabaseIdentity(qaDb,QA),work);
   const withDeadline=async(operation,ms)=>{
@@ -169,7 +207,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       return bounded(left);
     };
     ownedSid=sid;
-    const handle=await withDeadline(()=>connectOwned(sid),remaining());
+    const handle=await withDeadline(()=>connectOwned(sid,remaining()),remaining());
     remaining();
     const result=await operation(handle,remaining);
     remaining();
@@ -224,8 +262,22 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       const sessions=await readOnly(tx=>tx.session.findMany({where:{userId:ownerId,
         expiresAt:{gt:new Date(now())}},select:{id:true,expiresAt:true},take:2}));
       if(sessions.length!==1)deny('UniqueOwnerSessionRequired');
+      sessionBefore=sessions[0];
+      harnessBefore=await readOnly(tx=>tx.harness.findMany({where:{userId:ownerId},
+        select:{id:true,name:true,deletedAt:true,currentRevisionId:true},orderBy:{id:'asc'},take:100}));
+      preferenceBefore=await readOnly(tx=>tx.runtimePreference.findUnique({where:{userId:ownerId}}));
       browser=await chromium.launch({headless:true});
       context=await browser.newContext({baseURL:UI,acceptDownloads:true});
+      context.on('request',recordRequest);
+      context.on('page',attachWs);
+      await context.addInitScript(() => {
+        const native=window.WebSocket;
+        window.__n2WsCloseCodes=[];
+        window.WebSocket=class extends native {
+          constructor(...args){super(...args);
+            this.addEventListener('close',event=>window.__n2WsCloseCodes.push(event.code));}
+        };
+      });
       await context.addCookies([API,UI].map(url=>({name:'manusru_session',value:sessions[0].id,url,
         httpOnly:true,sameSite:'Lax',expires:Math.floor(sessions[0].expiresAt.getTime()/1000)})));
       page=await context.newPage();page.setDefaultTimeout(25000);
@@ -266,6 +318,25 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       await page.getByLabel('Что нужно сделать?').fill(prompt);
       return found[0].value.slice('hermes:'.length);
     },
+    async navigationEvidence(){
+      const current=await readOnly(async tx=>({
+        sessions:await tx.session.findMany({where:{userId:ownerId,
+          expiresAt:{gt:new Date(now())}},select:{id:true,expiresAt:true},take:2}),
+        harnesses:await tx.harness.findMany({where:{userId:ownerId},
+          select:{id:true,name:true,deletedAt:true,currentRevisionId:true},orderBy:{id:'asc'},take:100}),
+        preference:await tx.runtimePreference.findUnique({where:{userId:ownerId}})}));
+      const renewed=current.sessions[0]?.expiresAt?.getTime();
+      if(current.sessions.length!==1||current.sessions[0].id!==sessionBefore?.id||
+         renewed<sessionBefore.expiresAt.getTime()||renewed>now()+30*86400000||
+         JSON.stringify(current.harnesses)!==JSON.stringify(harnessBefore)||
+         JSON.stringify(current.preference)!==JSON.stringify(preferenceBefore))
+        deny('UiSupplementalStateDrift');
+      const codes=detailTaskId?await auth().evaluate(()=>window.__n2WsCloseCodes??[]):[];
+      if(detailTaskId&&(requestCounts.WS!==1||codes.length!==1||codes[0]!==1000))
+        deny('UiOwnedReplayUnknown');
+      return {requests:{...scope(),ownedWsCloseCodes:codes},cache:cache(),sessionExpiryOnly:true,
+        harnessUnchanged:true,preferenceUnchanged:true};
+    },
     async harnesses(id){
       if(id!==ownerId)deny('OwnerMismatch');
       const rows=await readOnly(tx=>tx.harness.findMany({where:{userId:id,deletedAt:null},
@@ -274,9 +345,14 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
         currentRevision:{id:x.currentRevisionId}}));
     },
     async clickOnce(){
-      const wait=page.waitForResponse(r=>r.request().method()==='POST'&&
-        new URL(r.url()).origin===UI&&new URL(r.url()).pathname==='/api/tasks',{timeout:30000});
-      const [response]=await Promise.all([wait,page.getByRole('button',{name:'Запустить',exact:true}).click()]);
+      clickArmed=true;
+      let response;
+      try {
+        const wait=page.waitForResponse(r=>r.request().method()==='POST'&&
+          new URL(r.url()).origin===UI&&new URL(r.url()).pathname==='/api/tasks',{timeout:30000});
+        [response]=await Promise.all([wait,page.getByRole('button',{name:'Запустить',exact:true}).click()]);
+      } finally {clickArmed=false;}
+      scope();if(requestCounts.POST!==1)deny('UiPostScopeUnknown');
       if(response.status()!==201)return {status:response.status()};
       return {status:201,taskId:(await response.json()).taskId};
     },
@@ -369,12 +445,15 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
          found.content.length!==found.size)deny('ReportOriginalChanged');
       return Buffer.from(found.content);
     },
-    async uiDetail(id){await auth().goto('/tasks/'+id);await page.getByRole('heading').first().waitFor();return true;},
+    async uiDetail(id){detailTaskId=id;await auth().goto('/tasks/'+id);
+      await page.getByRole('heading').first().waitFor();scope();return true;},
     async uiAnchor(){const link=auth().getByRole('link',{name:'https://www.iana.org/help/example-domains',exact:true}).first();
       await link.waitFor();return link.getAttribute('href');},
     async uiPopup(source){const link=auth().getByRole('link',{name:source,exact:true}).first();
+      popupArmed=true;
       const [popup]=await Promise.all([page.waitForEvent('popup',{timeout:15000}),link.click()]);
-      try{await popup.waitForURL(source,{timeout:15000});return popup.url();}finally{await popup.close();}},
+      try{await popup.waitForURL(source,{timeout:15000});scope();return popup.url();}
+      finally{await popup.close();popupArmed=false;}},
     async uiReportDownload(){return readDownload(auth().getByRole('link',{name:new RegExp('Скачать '+reportName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).first());},
     async uiAuditDownload(){return readDownload(auth().getByRole('link',{name:/Скачать .*mcp-protocol-audit\.json/}).first());},
     async persistStage(row){return stageWriter({stage:row.stage,state:row.state,

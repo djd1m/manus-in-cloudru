@@ -84,14 +84,18 @@ test('native causal result adapter rejects interleaving, wrong id and errors', (
     {type:'tool_result',sequence:2,taskId,data:{tool:'search',toolUseId:'a',toolError:false}},
     {type:'tool_call',sequence:3,taskId,data:{tool:'fetch_content',id:'b'}},
     {type:'tool_result',sequence:4,taskId,data:{tool:'fetch_content',toolUseId:'b',toolError:false}},
+    {type:'tool_call',sequence:5,taskId,data:{tool:'write_file',id:'c',input:JSON.stringify({path:'/artifacts/report.md',content:`IANA Example Domains documentation: example.com and example.org https://www.iana.org/help/example-domains`})}},
+    {type:'tool_result',sequence:6,taskId,data:{tool:'write_file',toolUseId:'c',toolError:false}},
+    {type:'tool_call',sequence:7,taskId,data:{tool:'terminal',id:'d',input:JSON.stringify({command:'sleep 20'})}},
+    {type:'tool_result',sequence:8,taskId,data:{tool:'terminal',toolUseId:'d',toolError:false}},
   ];
   assert.equal(managedNativeEvents(rows,taskId,'search','fetch_content').fetchCorrelation,'native_id');
-  const foreign=[{type:'tool_call',sequence:5,taskId,data:{tool:'terminal',id:'c'}},
-    {type:'tool_result',sequence:6,taskId,data:{tool:'terminal',toolUseId:'c'}}];
-  assert.equal(managedNativeEvents([...rows,...foreign],taskId,'search','fetch_content').searchCorrelation,'native_id');
-  deny(()=>managedNativeEvents([...rows,{type:'tool_result',sequence:5,taskId,data:{tool:'fetch_content',toolUseId:'b'}}],taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents([...rows,{type:'tool_call',sequence:9,taskId,data:{tool:'WebSearch'}}],taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents(rows.map((x,i)=>i===6?{...x,data:{...x.data,input:JSON.stringify({command:'curl https://example.com'})}}:x),taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents(rows.map((x,i)=>i===4?{...x,data:{...x.data,input:JSON.stringify({path:'../report.md',content:'bad'})}}:x),taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents([...rows,{type:'tool_result',sequence:9,taskId,data:{tool:'fetch_content',toolUseId:'b'}}],taskId,'search','fetch_content'),'NativeAuditMismatch');
   deny(()=>managedNativeEvents(rows.map((x,i)=>i===1?{...x,data:{...x.data,toolUseId:'wrong'}}:x),taskId,'search','fetch_content'),'NativeAuditMismatch');
-  deny(()=>managedNativeEvents([...rows,{type:'error',sequence:5,taskId}],taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents([...rows,{type:'error',sequence:9,taskId}],taskId,'search','fetch_content'),'NativeAuditMismatch');
 });
 test('audit exact copy, fixed witness refusal and UI markers/bytes', async () => {
   const original=Buffer.from('audit original bytes for exact copy');

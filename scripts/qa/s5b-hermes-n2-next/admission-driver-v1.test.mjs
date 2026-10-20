@@ -53,11 +53,13 @@ function fixture() {
     {type:'tool_call',sequence:3,taskId:'new',data:{tool:'mcp__manus_web__fetch_content',id:'f',input:JSON.stringify({urls:[url]})}},
     {type:'tool_result',sequence:4,taskId:'new',data:{tool:'mcp__manus_web__fetch_content',toolUseId:'f',toolError:false,
       output:JSON.stringify({results:[{url,text:'example.com example.org'}]})}},
-    {type:'tool_call',sequence:5,taskId:'new',data:{tool:'terminal',id:'t'}},
-    {type:'tool_result',sequence:6,taskId:'new',data:{tool:'terminal',toolUseId:'t',toolError:false}}];
+    {type:'tool_call',sequence:5,taskId:'new',data:{tool:'write_file',id:'w',input:JSON.stringify({path:'/artifacts/report.md',content:report.toString('utf8')})}},
+    {type:'tool_result',sequence:6,taskId:'new',data:{tool:'write_file',toolUseId:'w',toolError:false}},
+    {type:'tool_call',sequence:7,taskId:'new',data:{tool:'terminal',id:'t',input:JSON.stringify({command:'sleep 20'})}},
+    {type:'tool_result',sequence:8,taskId:'new',data:{tool:'terminal',toolUseId:'t',toolError:false}}];
   const trace=[],markers=[];
   let safeReads=0;
-  const io={
+  const io={auditInfo:audit,
     verifySource:async()=>{trace.push('source');return {commit:'413552ee3ed6e6ba51668d6c83e59fa360438fee',
       tree:'54ad2ff68b10e027bf754ce7a292a41bb46965dd',apiPid:87319,uiPid:87355,
       startupReceiptSha256:STARTUP_SHA,ownedHealth:true,buildAndCacheMatch:true,
@@ -72,6 +74,7 @@ function fixture() {
       accountWideOrphansProven:false,startupReceiptSha256:STARTUP_SHA,listSha256:digest,
       observedAt:'1970-01-01T00:00:01.000Z'};},
     navigateAndSelect:async()=>{trace.push('select');return 'revision';},
+    navigationEvidence:async()=>({requests:{GET:1,POST:0,WS:0},cache:{originalConserved:true,loginConserved:true,additions:[]}}),
     harnesses:async()=>[selected],
     clickOnce:async()=>{trace.push('click');return {status:201,taskId:'new'};},
     newRows:async()=>[owned],
@@ -113,6 +116,7 @@ async function binding(first,io) {
     receiptPath:path.join(dir,'receipt.json'),
     sourceHashes,
     known28ListSha256:digest,operationId:'one',old22:first,main:first.main,
+    auditResultsSha256:createHash('sha256').update(JSON.stringify(JSON.parse(io.auditInfo).records.map(x=>x.result))).digest('hex'),
     auditServerBundleSha256:digest,webConfigDigest:digest,webAccountId:'web',
     witnessHashes:{wrapper:digest,cli:digest,interpreter:digest}};
 }
@@ -135,7 +139,9 @@ test('synthetic ordered one-task driver uses one click, early witness, audit, UI
 });
 test('closed binding and stale readiness refuse before a click',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);
-  assert.equal((await runOneAdmission({...B,go:false},io,()=>1000)).reason,'AdmissionBindingClosed');
+  const closed=await runOneAdmission({...B,go:false},io,()=>1000);
+  assert.equal(closed.reason,'AdmissionBindingClosed');
+  assert.equal(closed.receiptStatus,'NOT_CREATED');
   assert.equal(trace.length,0);
   io.readiness=async()=>({});
   const result=await runOneAdmission(B,io,()=>1000);
@@ -219,6 +225,8 @@ test('executing witness failure, terminal before cleanup and unknown 404 retain 
     const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
     assert.equal(receipt.ownedTaskId,'new');
     assert.equal(receipt.ownedCleanup,'UNKNOWN');
+    assert.equal(typeof receipt.failureConservation.oldEventsUnchanged,'boolean');
+    assert.equal(typeof receipt.failureConservation.oldReceiptsUnchanged,'boolean');
   }
 });
 test('fixed witness refusal is retained before a later successful probe',async()=>{

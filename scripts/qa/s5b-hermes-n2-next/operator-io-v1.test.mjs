@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile,chmod,symlink} from 'node:fs/promises';
+import {mkdtemp,writeFile,chmod,symlink,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createOperatorIo,privateStageWriter} from './operator-io-v1.mjs';
+import {walkNext} from './startup-trees.mjs';
 
-function fixture({clock={value:Date.now()},run,connect}={}){
+function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceInputs={}}={}){
   const trace=[];let connectorCalls=0,clicks=0;
   const tx={
     $executeRawUnsafe:async()=>0,
     $queryRawUnsafe:async()=>[{database:'manusru_e2e',schema:'s5a_liveqa_20261015'}],
     session:{findMany:async()=>[{id:'private-session',expiresAt:new Date(Date.now()+60000)}]},
+    harness:{findMany:async()=>[]},runtimePreference:{findUnique:async()=>null},
     task:{findFirst:async()=>({sandboxId:'sid_12345',status:'executing',
       executionDeadlineAt:new Date(clock.value+60000)})},
   };
@@ -18,11 +20,13 @@ function fixture({clock={value:Date.now()},run,connect}={}){
   const mainDb={$transaction:async(fn)=>fn(tx)};
   const response={status:()=>201,json:async()=>({taskId:'task_12345'}),
     request:()=>({method:()=> 'POST'}),url:()=> 'http://127.0.0.1:3234/api/tasks'};
+  let onRequest=()=>{};
   const page={setDefaultTimeout:()=>{},request:{get:async()=>({status:()=>200,json:async()=>({id:'owner_12345'})})},
     waitForResponse:async(predicate)=>{assert.equal(predicate(response),true);return response;},
-    getByRole:()=>({click:async()=>{clicks++;}})};
+    getByRole:()=>({click:async()=>{clicks++;onRequest({method:()=> 'POST',url:()=> 'http://127.0.0.1:3234/api/tasks'});}})};
   const context={addCookies:async(cookies)=>{trace.push('cookies');
       assert.equal(cookies.length,2);assert.ok(cookies.every(x=>x.value==='private-session'));},
+    addInitScript:async()=>{},on:(name,listener)=>{if(name==='request')onRequest=listener;},
     newPage:async()=>page};
   const chromium={launch:async()=>({newContext:async()=>context})};
   const io=createOperatorIo({qaDb,mainDb,chromium,connectOwned:connect??(async(sid)=>{
@@ -31,11 +35,12 @@ function fixture({clock={value:Date.now()},run,connect}={}){
       assert.equal(options.requestTimeoutMs<=5000,true);
       if(run)return run();
       return {exitCode:2,stdout:'{"state":"unavailable","reason":"observation_bound"}',stderr:''};}}};}),
-    sourceBinding:{},sourceInputs:{},startupReceipt:{},known28ReceiptRef:{},ownerId:'owner_12345',
+    sourceBinding,sourceInputs,startupReceipt:{},known28ReceiptRef:{},ownerId:'owner_12345',
     accountId:'account_12345',sourceModuleSha256:'a'.repeat(64),prompt:'private prompt',
     CommandExitError:class CommandExitError extends Error{},
     stageWriter:async()=>{},stopOwned:async()=>true,now:()=>clock.value});
-  return {io,tx,page,clock,trace,get connectorCalls(){return connectorCalls;},get clicks(){return clicks;}};
+  return {io,tx,page,clock,trace,emitRequest:(request)=>onRequest(request),
+    get connectorCalls(){return connectorCalls;},get clicks(){return clicks;}};
 }
 
 test('real browser adapter restores one existing session and clicks the exact UI POST once',async()=>{
@@ -43,6 +48,27 @@ test('real browser adapter restores one existing session and clicks the exact UI
   assert.deepEqual(await f.io.owner(),{id:'owner_12345',sessionOwnerId:'owner_12345',sessionCount:1});
   assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
   assert.deepEqual(f.trace,['cookies']);assert.equal(f.clicks,1);
+});
+test('browser request scope refuses a foreign or extra POST after a single click',async()=>{
+  const f=fixture();await f.io.owner();
+  f.emitRequest({method:()=> 'POST',url:()=> 'http://127.0.0.1:3234/api/harnesses'});
+  await assert.rejects(f.io.clickOnce(),{code:'UiRequestScopeMismatch'});
+  assert.equal(f.clicks,1);
+});
+test('navigation evidence checks supplemental state and cache after browser GETs',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'n2-navigation-'));
+  const next=path.join(root,'apps/web/.next-s5b-hermes-r9');
+  await mkdir(next,{recursive:true});
+  await writeFile(path.join(next,'BUILD_ID'),'mFcDMiUOoeOt5eExOVCwD\n');
+  const f=fixture({sourceBinding:{candidateRoot:root},sourceInputs:{
+    build:Buffer.from(JSON.stringify({entries:walkNext(next).rows})),
+    loginSupplement:Buffer.from(JSON.stringify({entries:[]}))}});
+  await f.io.owner();
+  const observed=await f.io.navigationEvidence();
+  assert.equal(observed.cache.originalConserved,true);
+  assert.equal(observed.harnessUnchanged,true);
+  f.tx.harness.findMany=async()=>[{id:'foreign-harness'}];
+  await assert.rejects(f.io.navigationEvidence(),{code:'UiSupplementalStateDrift'});
 });
 test('guest adapter attaches only to owned executing SID and runs fixed bounded witness',async()=>{
   const f=fixture();

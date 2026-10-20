@@ -6,10 +6,17 @@ fresh known28 receipt, explicit current owned `Базовый` revision, exclusi
 fsynced intent, one UI click/POST, unique owned-row reconciliation, same-task
 witness and audit, terminal cleanup, native search/fetch evidence, authenticated
 UI stages and byte-equal downloads, final conservation, and owned API/UI
-shutdown. `operator-io-v1.mjs` supplies the bounded Prisma, Playwright,
-source/process and owned-SID effect adapters; it takes target-checked clients,
-the existing-SID connector and private operation inputs at construction. It
-has no live CLI or checked-in GO binding. Offline tests cover ordering,
+shutdown. `admission-entry-v1.mjs` is a builtins-only, default-closed entry.
+It checks its own independently supplied digest, one-FD private review,
+binding and input bytes, the accepted API/workspace manifests, and the entire
+installed dependency tree against a separate private review digest before
+dynamically importing `admission-live-v1.mjs`. The live adapter constructs
+target-checked QA/main Prisma clients, compiled asset validation, Playwright
+and an E2B 2.46.1 existing-SID handle from one exact bounded GET. It does
+not call SDK `connect` (which changes sandbox lifetime), `create`, or
+`setTimeout`. Clients and browser resources close independently of the
+decision to retain QA services. The checked-in example has GO=false and is
+not an execution binding. Offline tests cover ordering,
 effect boundaries and refusals. Uncertain POST consumes the attempt and is
 never retried; QA API remains available if the outcome or owned cleanup is
 unknown. A private exclusive receipt retains the task/SID association,
@@ -21,10 +28,13 @@ The driver imports the current product `runtimeIdentityMatches` from the
 SHA-bound built API module, then applies it to the owned completed personal
 validation task snapshot, current model, asset/config and check authority.
 The selected revision must belong to the current owner's undeleted `Базовый`
-harness. The driver does not explicitly request `/settings` or
-`/api/runtime-settings`, which may settle checks. Normal `/tasks` browser
-navigation can issue route requests; the driver repeats safe projection and
-readiness checks after navigation. The adapter composes MR17/MR18 read-only projections and
+harness. `/tasks` browser navigation can issue GETs that mutate session
+expiry, harness state or runtime checks. The adapter counts normal UI HTTP
+and owned WebSocket traffic, refuses unexpected methods/origins and compares
+session, harnesses and preference after navigation. The driver repeats safe
+QA/main projection and readiness checks before POST. It conserves original
+r9 and accepted login cache rows and privately records bounded tasks/detail
+route-cache additions; unexpected files refuse acceptance. The adapter composes MR17/MR18 read-only projections and
 source/process verification. Its live behavior cannot be exercised against
 private current state in this checkout.
 
@@ -58,10 +68,17 @@ No credentials, session, prompt, SID list or private projection is stored in
 this package. Live admission, provider spend, downloads, 404 and conservation
 remain unobserved.
 
-The package remains CLOSED. A separately reviewed private binding and entry
-surface must pin the full executable closure before module import, load exact
-private inputs, and classify any route-cache additions after task navigation.
-No checked-in flag or synthetic fixture authorizes live admission.
+Native acceptance requires exactly four observed causal call/result pairs:
+managed search, managed fetch, one `write_file` to `/artifacts/report.md`,
+and one terminal input containing only `sleep 20`. The report write bytes
+must equal the retained report original. Complete initialize and catalogue
+result definitions must match an independently pinned private digest. Extra
+browser, file, terminal, native web or managed calls refuse.
+
+The package remains CLOSED. No actual private review/binding/input set is
+present here; exact current catalogue digest, post-navigation cache metadata
+and live task evidence are still required before executable or live GO. No
+checked-in flag or synthetic fixture authorizes paid admission.
 
 Offline checks:
 

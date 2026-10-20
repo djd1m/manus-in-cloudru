@@ -76,3 +76,41 @@ export function verifyLoginCache(root, manifest, supplement) {
     fail('LoginCacheChanged');
   return { originalFiles: 122, originalDirs: 38, cacheFiles: 3, cacheDirs: 4 };
 }
+
+// Only route-cache files produced by the two admitted UI routes may appear.
+// The measured rows remain private; this does not assert their content was
+// independently reviewed or that a login-only cache check is sufficient.
+export function verifyTaskNavigationCache(root,manifest,login,taskId=null) {
+  if(!Array.isArray(manifest?.entries)||!Array.isArray(login?.entries))
+    fail('NavigationCacheBindingMissing');
+  const actual=walkNext(root);
+  const pinned=new Map([...manifest.entries,...login.entries].map(x=>[x.path,x]));
+  if(pinned.size!==manifest.entries.length+login.entries.length)
+    fail('NavigationCacheBindingDuplicate');
+  const additions=[];
+  for(const row of actual.rows){
+    const old=pinned.get(row.path);
+    if(old){
+      if(old.type!==row.type||old.mode!==row.mode||
+         (row.type==='file'&&(old.bytes!==row.bytes||old.sha256!==row.sha256)))
+        fail('NavigationOriginalChanged');
+      pinned.delete(row.path);continue;
+    }
+    additions.push(row);
+  }
+  if(pinned.size||additions.length>40)fail('NavigationCacheUnbounded');
+  let size=0;
+  for(const row of additions){
+    const rel=row.path;
+    const prefix=/^server\/route-cache\/APP_PAGE\/[a-f0-9]{64}(?:\/\$)?$/;
+    const route=/^server\/route-cache\/APP_PAGE\/[a-f0-9]{64}\/\$\/tasks(?:\/[A-Za-z0-9_-]{1,128})?(?:\.(?:html|meta|rsc))?$/;
+    const detail=taskId&&rel.includes(`/tasks/${taskId}`);
+    if(!(prefix.test(rel)||route.test(rel))||
+       (rel.includes('/tasks/')&&!detail)||
+       row.mode!==(row.type==='dir'?'0o755':'0o644')||
+       row.bytes>1048576)fail('NavigationCacheUnknownPath');
+    if(row.type==='file')size+=row.bytes;
+  }
+  if(size>4*1024*1024)fail('NavigationCacheUnbounded');
+  return {originalConserved:true,loginConserved:true,additions};
+}
