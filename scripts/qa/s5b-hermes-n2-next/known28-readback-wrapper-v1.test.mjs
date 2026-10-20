@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {realpathSync} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {runKnown28Readback,known28CliExitCode,expectedKnown28Canonical,outsideKnown28Checkout} from './known28-readback-wrapper-v1.mjs';
 
 const root=path.dirname(fileURLToPath(import.meta.url));
@@ -184,11 +184,33 @@ test('direct CLI refuses CLOSED pins with nonzero sanitized result and no output
   const f=await fixture(t);
   const record=await f.privateFile('pins.json',JSON.stringify(f.pins));
   const env={PATH:process.env.PATH??'/usr/bin',HOME:process.env.HOME??'/tmp'};
-  const result=spawnSync(process.execPath,[path.relative(process.cwd(),path.join(root,'known28-readback-wrapper-v1.mjs')),
-    record.path,record.sha256],{env,encoding:'utf8',timeout:5000});
-  assert.equal(result.status,1);
-  assert.equal(result.stdout,'');
-  assert.equal(result.stderr,'Known28WrapperRefused\n');
+  const wrapper=path.join(root,'known28-readback-wrapper-v1.mjs');
+  const link=path.join(f.dir,'reviewed-wrapper.mjs');
+  await symlink(wrapper,link);
+  for(const entry of [path.relative(process.cwd(),wrapper),link]) {
+    const result=spawnSync(process.execPath,[entry,record.path,record.sha256],
+      {env,encoding:'utf8',timeout:5000});
+    assert.equal(result.status,1);
+    assert.equal(result.stdout,'');
+    assert.equal(result.stderr,'Known28WrapperRefused\n');
+  }
+  await assert.rejects(readFile(f.B.intentPath),{code:'ENOENT'});
+  await assert.rejects(readFile(f.B.receiptPath),{code:'ENOENT'});
+});
+
+test('stdin import with dash or missing argv entry has no output or side effect',async t=>{
+  const f=await fixture(t);
+  const moduleUrl=pathToFileURL(path.join(root,'known28-readback-wrapper-v1.mjs')).href;
+  const env={PATH:process.env.PATH??'/usr/bin',HOME:process.env.HOME??'/tmp'};
+  for(const prefix of ['',`process.argv[1]=${JSON.stringify(path.join(f.dir,'missing-entry.mjs'))};\n`]) {
+    const input=prefix+`const {runKnown28Readback}=await import(${JSON.stringify(moduleUrl)});\n`+
+      `if(typeof runKnown28Readback!=='function')process.exitCode=2;\n`;
+    const result=spawnSync(process.execPath,['--input-type=module','-'],
+      {input,env,encoding:'utf8',timeout:5000});
+    assert.equal(result.status,0);
+    assert.equal(result.stdout,'');
+    assert.equal(result.stderr,'');
+  }
   await assert.rejects(readFile(f.B.intentPath),{code:'ENOENT'});
   await assert.rejects(readFile(f.B.receiptPath),{code:'ENOENT'});
 });

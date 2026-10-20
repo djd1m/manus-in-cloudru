@@ -212,7 +212,12 @@ export function known28CliExitCode(result) {
 // The caller must pin the wrapper digest independently before starting Node.
 // The pins file remains 0600 in an owner 0700 directory; CLI never accepts
 // dependency injection or turns either binding GO flag on.
-if(process.argv[1]&&realpathSync(process.argv[1])===realpathSync(WRAPPER)) {
+function isDirectEntry() {
+  if(!process.argv[1]||process.argv[1]==='-')return false;
+  try {return realpathSync(process.argv[1])===realpathSync(WRAPPER);}
+  catch {return false;}
+}
+if(isDirectEntry()) {
   try {
     cleanEnv(process.env);
     if(process.argv.length!==4||!HEX.test(process.argv[3]))deny();
