@@ -7,7 +7,7 @@ const TREE = 'fad6cd68347b2b07bda0f4f54a6806fa260d768a58e68397ca6ce4c5be25bc73';
 const BUILD = 'mFcDMiUOoeOt5eExOVCwD';
 
 // Matches the independently reviewed r9 serializer, including root and key order.
-export function walkNext(root) {
+export function walkNext(root,{hashPaths=null}={}) {
   const rows = []; let files = 0; let bytes = 0;
   function visit(name, rel) {
     const st = fs.lstatSync(name);
@@ -20,7 +20,8 @@ export function walkNext(root) {
       files++; bytes += st.size;
       if (files > 2000 || bytes > 256 * 1024 * 1024) fail('NextBuildBound');
       rows.push({ path: rel, type: 'file', mode: `0o${(st.mode & 0o777).toString(8)}`,
-        bytes: st.size, sha256: sha(fs.readFileSync(name)) });
+        bytes: st.size, sha256: hashPaths===null||hashPaths.has(rel)
+          ? sha(fs.readFileSync(name)):null });
     } else fail('NextBuildNonregular');
     if (rows.length > 300) fail('NextBuildEntryBound');
   }
@@ -75,4 +76,47 @@ export function verifyLoginCache(root, manifest, supplement) {
       JSON.stringify(extra) !== JSON.stringify([...supplement.entries].sort((a,b)=>a.path.localeCompare(b.path))))
     fail('LoginCacheChanged');
   return { originalFiles: 122, originalDirs: 38, cacheFiles: 3, cacheDirs: 4 };
+}
+
+// Only route-cache files produced by the two admitted UI routes may appear.
+// The measured rows remain private; this does not assert their content was
+// independently reviewed or that a login-only cache check is sufficient.
+export function verifyTaskNavigationCache(root,manifest,login,taskId=null) {
+  if(!Array.isArray(manifest?.entries)||!Array.isArray(login?.entries))
+    fail('NavigationCacheBindingMissing');
+  const pinned=new Map([...manifest.entries,...login.entries].map(x=>[x.path,x]));
+  if(pinned.size!==manifest.entries.length+login.entries.length)
+    fail('NavigationCacheBindingDuplicate');
+  const actual=walkNext(root,{hashPaths:new Set([...pinned.values()]
+    .filter(row=>row.type==='file').map(row=>row.path))});
+  const additions=[];
+  for(const row of actual.rows){
+    const old=pinned.get(row.path);
+    if(old){
+      if(old.type!==row.type||old.mode!==row.mode||
+         (row.type==='file'&&(old.bytes!==row.bytes||old.sha256!==row.sha256)))
+        fail('NavigationOriginalChanged');
+      pinned.delete(row.path);continue;
+    }
+    additions.push(row);
+  }
+  if(pinned.size||additions.length>40)fail('NavigationCacheUnbounded');
+  let size=0;
+  const routeFiles=new Set(additions.filter(row=>row.type==='file').map(row=>row.path));
+  for(const row of additions){
+    const rel=row.path;
+    const prefix=rel.match(/^server\/route-cache\/APP_PAGE\/([a-f0-9]{64})(?:\/\$)?$/);
+    const route=rel.match(/^server\/route-cache\/APP_PAGE\/([a-f0-9]{64})\/\$\/tasks(?:\/([A-Za-z0-9_-]{1,128}))?(?:\.(html|meta|rsc))?$/);
+    const hasRoute=prefix&&[...routeFiles].some(file=>
+      file.startsWith(`server/route-cache/APP_PAGE/${prefix[1]}/$/tasks`)&&
+      /^server\/route-cache\/APP_PAGE\/[a-f0-9]{64}\/\$\/tasks(?:\/[A-Za-z0-9_-]{1,128})?\.(?:html|meta|rsc)$/.test(file));
+    if(!((prefix&&row.type==='dir'&&hasRoute)||
+         (route&&row.type===(route[3]?'file':'dir')))||
+       (route?.[2]!==undefined&&route[2]!==taskId)||
+       row.mode!==(row.type==='dir'?'0o755':'0o644')||
+       row.bytes>1048576||row.sha256!==null)fail('NavigationCacheUnknownPath');
+    if(row.type==='file')size+=row.bytes;
+  }
+  if(size>4*1024*1024)fail('NavigationCacheUnbounded');
+  return {originalConserved:true,loginConserved:true,additions};
 }
