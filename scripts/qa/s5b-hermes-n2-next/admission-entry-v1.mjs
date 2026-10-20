@@ -23,8 +23,17 @@ export const ENTRY_SOURCE_FILES=Object.freeze([
 ]);
 const INPUTS=[
   'startup','source','build','api','workspace','descriptor','loginSupplement',
-  'old22','main','known28Receipt','config','prompt'
+  'old22','main','config','prompt'
 ];
+const LATE_RECEIPT='known28Receipt';
+const KNOWN28_LIST='9269952b01c1b0d326fb036ca31fe1f10003cee7d9fdd8341ab235e8746a199e';
+export const ACCEPTED_INPUT_SHA=Object.freeze({
+  source:'baf57bcc672118f5fe79ce6f4d46258a668407715c61114c1f543a7f105d697d',
+  build:'a4cf343add52be82bbdd0d4f7731c81dc64150a8a59ed0d4c9bb51f3d66f6755',
+  api:'0cee8eca37791a2a1c5b799c8bf3443fcd540e46acd5b56cc36c964d00b7dad4',
+  workspace:'c73d0e36de2a0de279351eee3e7c4c81080bc2f6f55678bfa4b66685a478098a',
+  descriptor:'b7846bf65df8756f0e9d4f58197cd9c7b455a83c690e9744716bd447507d64af'
+});
 function keys(value,expected) {
   return value&&typeof value==='object'&&!Array.isArray(value)&&
     JSON.stringify(Object.keys(value).sort())===JSON.stringify([...expected].sort());
@@ -61,6 +70,42 @@ function checkedFile(name,digest,limit,{privateMode=false}={}) {
        sha(bytes)!==digest)deny('EntryFileChanged');
     return bytes;
   }finally{fs.closeSync(fd);}
+}
+export function checkedLateReceipt(ref,binding,now=Date.now) {
+  if(!keys(ref,['path','operationId','listSha256'])||
+     ref.operationId!==binding.operationId||ref.listSha256!==binding.known28ListSha256||
+     typeof ref.path!=='string'||!path.isAbsolute(ref.path)||path.resolve(ref.path)!==ref.path)
+    deny('EntryLateReceiptBinding');
+  const parent=canonical(path.dirname(ref.path));
+  if(parent===CHECKOUT||parent.startsWith(CHECKOUT+path.sep))deny('EntryPrivateCheckout');
+  const dir=fs.lstatSync(path.dirname(ref.path));
+  if(!dir.isDirectory()||dir.isSymbolicLink()||dir.uid!==process.getuid()||
+     (dir.mode&0o077)!==0)deny('EntryPrivateParent');
+  const leaf=fs.lstatSync(ref.path);
+  if(!leaf.isFile()||leaf.isSymbolicLink()||leaf.uid!==process.getuid()||
+     (leaf.mode&0o777)!==0o600||leaf.size<1||leaf.size>65536)
+    deny('EntryLateReceiptIdentity');
+  const fd=fs.openSync(ref.path,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);
+  let bytes;
+  try{const current=fs.fstatSync(fd);bytes=fs.readFileSync(fd);
+    if(!current.isFile()||current.uid!==process.getuid()||
+       (current.mode&0o777)!==0o600||current.dev!==leaf.dev||
+       current.ino!==leaf.ino||current.size!==bytes.length)
+      deny('EntryLateReceiptChanged');
+  }finally{fs.closeSync(fd);}
+  const receipt=json(bytes,'EntryLateReceiptInvalid');
+  const observed=Date.parse(receipt?.observedAt??'');
+  if(!keys(receipt,['version','operationId','status','attempted','confirmed',
+      'startupReceiptSha256','listSha256','accountWideOrphansProven','observedAt'])||
+     receipt.version!=='s5b-hermes-n2-known28-readback/1'||
+     receipt.operationId!==binding.operationId||receipt.status!=='EXACT_28_404'||
+     receipt.attempted!==28||receipt.confirmed!==28||
+     receipt.startupReceiptSha256!==binding.startupReceiptSha256||
+     receipt.listSha256!==binding.known28ListSha256||
+     receipt.accountWideOrphansProven!==false||!Number.isFinite(observed)||
+     observed>now()||now()-observed>=90000)
+    deny('EntryLateReceiptInvalid');
+  return bytes;
 }
 function json(bytes,code) {try{return JSON.parse(bytes.toString('utf8'));}catch{deny(code);}}
 function cleanEnvironment(env) {
@@ -135,7 +180,9 @@ export function runtimeTreeDigest(root) {
         visit(path.join(file,child),relative+'/'+child);
       return;
     }
-    if(!st.isFile()||st.size>32*1024*1024)deny('EntryRuntimeTreeBound');
+    const swcBinary=relative==='node_modules/@next/swc-darwin-arm64/next-swc.darwin-arm64.node';
+    if(!st.isFile()||st.size>(swcBinary?160:32)*1024*1024)
+      deny('EntryRuntimeTreeBound');
     total+=st.size;if(total>4*1024*1024*1024)deny('EntryRuntimeTreeBound');
     rows.push([relative,'file',st.mode&0o777,sha(fs.readFileSync(file))]);
   }
@@ -160,7 +207,9 @@ export function prepareAdmissionEntry({reviewPath,bindingPath,reviewSha256,entry
      binding.productTree!=='54ad2ff68b10e027bf754ce7a292a41bb46965dd'||
      binding.apiPid!==87319||binding.uiPid!==87355||
      binding.postPolicySha256!=='dab1489b77173250f5bc9621d9cad44c2f882b4972d08af4a08ca731b2854f41'||
-     !keys(binding.inputRefs,INPUTS))deny('EntryBindingInvalid');
+     typeof binding.operationId!=='string'||!binding.operationId||
+     binding.known28ListSha256!==KNOWN28_LIST||
+     !keys(binding.inputRefs,[...INPUTS,LATE_RECEIPT]))deny('EntryBindingInvalid');
   verifiedSources(review,binding);
   const inputs={};
   for(const name of INPUTS){const ref=binding.inputRefs[name];
@@ -169,17 +218,13 @@ export function prepareAdmissionEntry({reviewPath,bindingPath,reviewSha256,entry
       {privateMode:true});
   }
   if(sha(inputs.startup)!==binding.startupReceiptSha256)deny('EntryStartupChanged');
-  const accepted={source:'baf57bcc672118f5fe79ce6f4d46258a668407715c61114c1f543a7f105d697d',
-    build:'a4cf343add52be82bbdd0d4c9bb51f3d66f6755',
-    api:'0cee8eca37791a2a1c5b799c8bf3443fcd540e46acd5b56cc36c964d00b7dad4',
-    workspace:'c73d0e36de2a0de279351eee3e7c4c81080bc2f6f55678bfa4b66685a478098a',
-    descriptor:'b7846bf65df8756f0e9d4c7b455a83c690e9744716bd447507d64af'};
-  if(Object.entries(accepted).some(([name,digest])=>sha(inputs[name])!==digest))
+  if(Object.entries(ACCEPTED_INPUT_SHA).some(([name,digest])=>sha(inputs[name])!==digest))
     deny('EntryAcceptedInputChanged');
   const source=json(inputs.source,'EntrySourceInvalid');
   verifiedProduct(review,source,binding,inputs);
   if(binding.go!==true||review.go!==true)deny('EntryClosed');
-  return {binding,review,inputs};
+  const late=checkedLateReceipt(binding.inputRefs.known28Receipt,binding);
+  return {binding,review,inputs,lateReceiptSha256:sha(late)};
 }
 
 export async function runAdmissionEntry(spec) {
@@ -187,6 +232,7 @@ export async function runAdmissionEntry(spec) {
   const {runReviewedAdmission}=await import('./admission-live-v1.mjs');
   return runReviewedAdmission(prepared);
 }
+export const admissionExitCode=(result)=>result?.accepted===true?0:2;
 
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
   const env=process.env;
@@ -196,8 +242,8 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     runAdmissionEntry({reviewPath:process.argv[2],bindingPath:process.argv[3],
       reviewSha256:env.S5B_HERMES_N2_REVIEW_SHA256,
       entrySha256:env.S5B_HERMES_N2_ENTRY_SHA256,env})
-      .then(result=>process.stdout.write(JSON.stringify({status:result.accepted?'ACCEPTED':'REFUSED',
-        reason:result.reason??null})+'\n'))
+      .then(result=>{process.stdout.write(JSON.stringify({status:result.accepted?'ACCEPTED':'REFUSED',
+        reason:result.reason??null})+'\n');process.exitCode=admissionExitCode(result);})
       .catch(error=>{process.stdout.write(JSON.stringify({status:'REFUSED',
         reason:/^[A-Za-z][A-Za-z0-9]{0,100}$/.test(error?.code??'')?error.code:'EntryUnknown'})+'\n');
         process.exitCode=2;});

@@ -12,7 +12,7 @@ binding and input bytes, the accepted API/workspace manifests, and the entire
 installed dependency tree against a separate private review digest before
 dynamically importing `admission-live-v1.mjs`. The live adapter constructs
 target-checked QA/main Prisma clients, compiled asset validation, Playwright
-and an E2B 2.46.1 existing-SID handle from one exact bounded GET. It does
+and an E2B 2.46.1 existing-SID handle bracketed by two exact bounded GETs. It does
 not call SDK `connect` (which changes sandbox lifetime), `create`, or
 `setTimeout`. Clients and browser resources close independently of the
 decision to retain QA services. The checked-in example has GO=false and is
@@ -30,11 +30,12 @@ validation task snapshot, current model, asset/config and check authority.
 The selected revision must belong to the current owner's undeleted `Базовый`
 harness. `/tasks` browser navigation can issue GETs that mutate session
 expiry, harness state or runtime checks. The adapter counts normal UI HTTP
-and owned WebSocket traffic, refuses unexpected methods/origins and compares
+and owned WebSocket traffic, blocks unexpected HTTP before dispatch and compares
 session, harnesses and preference after navigation. The driver repeats safe
 QA/main projection and readiness checks before POST. It conserves original
 r9 and accepted login cache rows and privately records bounded tasks/detail
-route-cache additions; unexpected files refuse acceptance. The adapter composes MR17/MR18 read-only projections and
+route-cache path/type/mode/size metadata without hashing new authenticated
+content; unexpected files refuse acceptance. The adapter composes MR17/MR18 read-only projections and
 source/process verification. Its live behavior cannot be exercised against
 private current state in this checkout.
 
@@ -58,6 +59,15 @@ counts. A successful receipt proves exact 404 only for those 28 known IDs in
 that interval. The full private manifest/list, startup bytes and control key
 are absent here; no live GET was issued.
 
+Static independent review binds the known28 producer, operation ID, exact
+private output path, startup and list identities before the one-shot readback.
+The future receipt has no predeclared content digest. After separately
+authorized readback, the entry reads one private FD, requires the exact
+successful 28/28 schema within the original 90-second window, and passes its
+observed digest to the operator adapter. The driver rechecks freshness before
+the fsynced intent. Review that exceeds the window results in refusal; the
+readback is not retried or reused after expiry.
+
 The startup receipt SHA is
 `099d75a268d4a3cfe87fa090a80b36fb10d8bb481238f743aaa5410da0f8e30b`;
 the safe baseline SHA is
@@ -77,7 +87,9 @@ browser, file, terminal, native web or managed calls refuse.
 
 The package remains CLOSED. No actual private review/binding/input set is
 present here; exact current catalogue digest, post-navigation cache metadata
-and live task evidence are still required before executable or live GO. No
+and live task evidence are still required before executable or live GO. An
+actual private-input whole-entry pre-import check and the existing-task cache
+diagnostic remain unperformed here. No
 checked-in flag or synthetic fixture authorizes paid admission.
 
 Offline checks:

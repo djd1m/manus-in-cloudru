@@ -145,39 +145,63 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
      !/^[a-f0-9]{64}$/.test(sourceModuleSha256??''))deny('OperatorAdapterUnbound');
   let browser,context,page,ownedSid=null,auditPath=null,sessionBefore=null,
     harnessBefore=null,preferenceBefore=null,clickArmed=false,popupArmed=false,
-    detailTaskId=null,requestViolation=false;
+    detailTaskId=null,requestViolation=false,pendingPostId=null,resolvePostId=null,
+    wsPhase='prepost';
   const requestCounts={GET:0,POST:0,WS:0,settingsFm:0,harnesses:0,runtimeSettings:0};
   const wsStates=[];
   const recordRequest=(request)=>{
     let url;
-    try{url=new URL(request.url());}catch{requestViolation=true;return;}
+    try{url=new URL(request.url());}catch{requestViolation=true;return false;}
     const method=request.method();
     if(method==='GET'&&(url.origin===UI||url.origin===API)) {
+      const p=url.pathname;
+      const exact=['/tasks','/api/tasks','/api/auth/me','/api/settings/fm',
+        '/api/harnesses','/api/runtime-settings','/favicon.ico'];
+      const ownedDetail=detailTaskId&&p===`/tasks/${detailTaskId}`;
+      const ownedApi=detailTaskId&&new RegExp(`^/api/tasks/${detailTaskId}(?:/artifacts/[0-9]+)?$`).test(p);
+      if(!(exact.includes(p)||ownedDetail||ownedApi||p.startsWith('/_next/'))){
+        requestViolation=true;return false;
+      }
       requestCounts.GET++;
       if(url.pathname==='/api/settings/fm')requestCounts.settingsFm++;
       if(url.pathname==='/api/harnesses')requestCounts.harnesses++;
       if(url.pathname==='/api/runtime-settings')requestCounts.runtimeSettings++;
-      return;
+      return true;
     }
     if(method==='POST'&&clickArmed&&url.origin===UI&&url.pathname==='/api/tasks'){
-      requestCounts.POST++;if(requestCounts.POST!==1)requestViolation=true;return;
+      requestCounts.POST++;if(requestCounts.POST!==1)requestViolation=true;
+      return requestCounts.POST===1;
     }
-    if(method==='GET'&&popupArmed&&request.url()==='https://www.iana.org/help/example-domains')return;
-    requestViolation=true;
+    if(method==='GET'&&popupArmed){
+      // The exact source document may load; unrelated popup resources are
+      // deliberately aborted before dispatch without becoming task requests.
+      if(request.url()==='https://www.iana.org/help/example-domains')return true;
+      return false;
+    }
+    requestViolation=true;return false;
   };
   const attachWs=(opened)=>{
     opened.on('websocket',socket=>{
       requestCounts.WS++;
       if(!detailTaskId||socket.url()!==`ws://127.0.0.1:4234/api/tasks/${detailTaskId}/stream`)
         requestViolation=true;
-      const row={urlClass:'owned-task-stream',closed:false};wsStates.push(row);
+      if(wsPhase==='prepost'||wsStates.some(x=>x.phase===wsPhase))requestViolation=true;
+      const row={urlClass:'owned-task-stream',phase:wsPhase,closed:false};wsStates.push(row);
       socket.on('close',()=>{row.closed=true;});
     });
   };
   const scope=()=>{
-    if(requestViolation||requestCounts.POST>1)
+    if(requestViolation||requestCounts.POST>1||requestCounts.WS>2)
       deny('UiRequestScopeMismatch');
     return {...requestCounts,ownedWsClosed:wsStates.filter(x=>x.closed).length};
+  };
+  const pendingOwnedId=async()=>{
+    if(detailTaskId)return detailTaskId;
+    if(!pendingPostId)return null;
+    let timer;
+    try{return await Promise.race([pendingPostId,new Promise(resolve=>{
+      timer=setTimeout(()=>resolve(null),5000);
+    })]);}finally{clearTimeout(timer);}
   };
   const cache=()=>verifyTaskNavigationCache(
     path.join(sourceBinding.candidateRoot,'apps/web/.next-s5b-hermes-r9'),
@@ -197,7 +221,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       deny('OwnedHandleMismatch');
     const absoluteCutoff=now()+deadlineMs;
     const row=await withDeadline(()=>readOnly(tx=>tx.task.findFirst({where:{id:taskId,userId:ownerId},
-      select:{sandboxId:true,status:true,executionDeadlineAt:true}})),deadlineMs);
+      select:{sandboxId:true,status:true,executionDeadlineAt:true,executionSnapshot:true}})),deadlineMs);
     if(row?.status!=='executing'||row.sandboxId!==sid||
        !row.executionDeadlineAt||row.executionDeadlineAt.getTime()<=now())deny('OwnedHandleMismatch');
     const cutoff=Math.min(absoluteCutoff,row.executionDeadlineAt.getTime());
@@ -207,7 +231,11 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       return bounded(left);
     };
     ownedSid=sid;
-    const handle=await withDeadline(()=>connectOwned(sid,remaining()),remaining());
+    const handle=await withDeadline(()=>connectOwned(sid,remaining(),{
+      taskId,row,templateReference,cutoff,readTask:async(id,end)=>
+        withDeadline(()=>readOnly(tx=>tx.task.findFirst({where:{id,userId:ownerId},
+          select:{sandboxId:true,status:true,executionDeadlineAt:true,executionSnapshot:true}})),end-now())
+    }),remaining());
     remaining();
     const result=await operation(handle,remaining);
     remaining();
@@ -267,8 +295,23 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
         select:{id:true,name:true,deletedAt:true,currentRevisionId:true},orderBy:{id:'asc'},take:100}));
       preferenceBefore=await readOnly(tx=>tx.runtimePreference.findUnique({where:{userId:ownerId}}));
       browser=await chromium.launch({headless:true});
-      context=await browser.newContext({baseURL:UI,acceptDownloads:true});
-      context.on('request',recordRequest);
+      context=await browser.newContext({baseURL:UI,acceptDownloads:true,serviceWorkers:'block'});
+      await context.route('**/*',async route=>{
+        const target=new URL(route.request().url());
+        if(!detailTaskId&&pendingPostId&&
+           /^\/(?:api\/)?tasks\/[A-Za-z0-9_-]{5,200}(?:\/artifacts\/[0-9]+)?$/.test(target.pathname))
+          await pendingOwnedId();
+        if(recordRequest(route.request()))await route.continue();
+        else await route.abort();
+      });
+      if(typeof context.routeWebSocket!=='function')deny('UiWebSocketGuardMissing');
+      await context.routeWebSocket('**/*',async route=>{
+        const id=await pendingOwnedId();
+        if(!ID.test(id??'')||route.url()!==`ws://127.0.0.1:4234/api/tasks/${id}/stream`){
+          requestViolation=true;return;
+        }
+        route.connectToServer();
+      });
       context.on('page',attachWs);
       await context.addInitScript(() => {
         const native=window.WebSocket;
@@ -332,7 +375,11 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
          JSON.stringify(current.preference)!==JSON.stringify(preferenceBefore))
         deny('UiSupplementalStateDrift');
       const codes=detailTaskId?await auth().evaluate(()=>window.__n2WsCloseCodes??[]):[];
-      if(detailTaskId&&(requestCounts.WS!==1||codes.length!==1||codes[0]!==1000))
+      if(wsPhase==='terminal'&&
+         (requestCounts.WS!==2||codes.length!==1||codes[0]!==1000||
+          wsStates.some(x=>!x.closed)||
+          !wsStates.some(x=>x.phase==='running')||
+          !wsStates.some(x=>x.phase==='terminal')))
         deny('UiOwnedReplayUnknown');
       return {requests:{...scope(),ownedWsCloseCodes:codes},cache:cache(),sessionExpiryOnly:true,
         harnessUnchanged:true,preferenceUnchanged:true};
@@ -346,15 +393,24 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     },
     async clickOnce(){
       clickArmed=true;
-      let response;
+      wsPhase='running';
+      pendingPostId=new Promise(resolve=>{resolvePostId=resolve;});
+      let result;
       try {
         const wait=page.waitForResponse(r=>r.request().method()==='POST'&&
-          new URL(r.url()).origin===UI&&new URL(r.url()).pathname==='/api/tasks',{timeout:30000});
-        [response]=await Promise.all([wait,page.getByRole('button',{name:'Запустить',exact:true}).click()]);
-      } finally {clickArmed=false;}
+          new URL(r.url()).origin===UI&&new URL(r.url()).pathname==='/api/tasks',
+          {timeout:30000}).then(async response=>{
+            if(response.status()!==201){resolvePostId(null);return {status:response.status()};}
+            const taskId=(await response.json()).taskId;
+            if(!ID.test(taskId??'')){resolvePostId(null);deny('UiPostTaskIdInvalid');}
+            detailTaskId=taskId;resolvePostId(taskId);
+            return {status:201,taskId};
+          });
+        [result]=await Promise.all([wait,page.getByRole('button',{name:'Запустить',exact:true}).click()]);
+      } catch(error){resolvePostId(null);throw error;}
+      finally {clickArmed=false;}
       scope();if(requestCounts.POST!==1)deny('UiPostScopeUnknown');
-      if(response.status()!==201)return {status:response.status()};
-      return {status:201,taskId:(await response.json()).taskId};
+      return result;
     },
     async newRows(){return withDeadline(()=>readOnly(tx=>tx.task.findMany({where:{userId:ownerId},
       select:{id:true,userId:true,purpose:true,status:true,cleanupState:true,executionSnapshot:true},take:64,
@@ -445,7 +501,9 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
          found.content.length!==found.size)deny('ReportOriginalChanged');
       return Buffer.from(found.content);
     },
-    async uiDetail(id){detailTaskId=id;await auth().goto('/tasks/'+id);
+    async uiDetail(id){
+      if(detailTaskId!==id)deny('UiOwnedTaskMismatch');
+      wsPhase='terminal';await auth().goto('/tasks/'+id);
       await page.getByRole('heading').first().waitFor();scope();return true;},
     async uiAnchor(){const link=auth().getByRole('link',{name:'https://www.iana.org/help/example-domains',exact:true}).first();
       await link.waitFor();return link.getAttribute('href');},

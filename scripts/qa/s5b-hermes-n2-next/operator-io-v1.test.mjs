@@ -6,7 +6,8 @@ import path from 'node:path';
 import {createOperatorIo,privateStageWriter} from './operator-io-v1.mjs';
 import {walkNext} from './startup-trees.mjs';
 
-function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceInputs={}}={}){
+function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceInputs={},
+  redirectDuringClick=false}={}){
   const trace=[];let connectorCalls=0,clicks=0;
   const tx={
     $executeRawUnsafe:async()=>0,
@@ -20,13 +21,39 @@ function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceIn
   const mainDb={$transaction:async(fn)=>fn(tx)};
   const response={status:()=>201,json:async()=>({taskId:'task_12345'}),
     request:()=>({method:()=> 'POST'}),url:()=> 'http://127.0.0.1:3234/api/tasks'};
-  let onRequest=()=>{};
+  let routeHttp=()=>{},routeWs=()=>{},onWebSocket=()=>{};
+  let resolveResponse;
+  const openWs=[];
+  const dispatch=async(method,url)=>{
+    let sent=false,aborted=false;
+    await routeHttp({request:()=>({method:()=>method,url:()=>url}),
+      continue:async()=>{sent=true;},abort:async()=>{aborted=true;}});
+    return {sent,aborted};
+  };
   const page={setDefaultTimeout:()=>{},request:{get:async()=>({status:()=>200,json:async()=>({id:'owner_12345'})})},
-    waitForResponse:async(predicate)=>{assert.equal(predicate(response),true);return response;},
-    getByRole:()=>({click:async()=>{clicks++;onRequest({method:()=> 'POST',url:()=> 'http://127.0.0.1:3234/api/tasks'});}})};
+    waitForResponse:async(predicate)=>{assert.equal(predicate(response),true);
+      return redirectDuringClick?new Promise(resolve=>{resolveResponse=resolve;}):response;},
+    on:(name,listener)=>{if(name==='websocket')onWebSocket=listener;},
+    goto:async()=>{},evaluate:async()=>[1000],
+    getByRole:(name)=>({first:()=>({waitFor:async()=>{}}),
+      click:async()=>{if(name==='button'){
+        clicks++;await dispatch('POST','http://127.0.0.1:3234/api/tasks');
+        if(redirectDuringClick){resolveResponse(response);
+          const route=await dispatch('GET','http://127.0.0.1:3234/tasks/task_12345');
+          assert.equal(route.sent,true);
+          let connected=false;
+          await routeWs({url:()=> 'ws://127.0.0.1:4234/api/tasks/task_12345/stream',
+            connectToServer:()=>{connected=true;}});
+          assert.equal(connected,true);
+          onWebSocket({url:()=> 'ws://127.0.0.1:4234/api/tasks/task_12345/stream',
+            on:(event,fn)=>{if(event==='close')openWs.push(fn);}});
+        }
+      }}})};
   const context={addCookies:async(cookies)=>{trace.push('cookies');
       assert.equal(cookies.length,2);assert.ok(cookies.every(x=>x.value==='private-session'));},
-    addInitScript:async()=>{},on:(name,listener)=>{if(name==='request')onRequest=listener;},
+    addInitScript:async()=>{},on:(name,listener)=>{if(name==='page')listener(page);},
+    route:async(_pattern,handler)=>{routeHttp=handler;},
+    routeWebSocket:async(_pattern,handler)=>{routeWs=handler;},
     newPage:async()=>page};
   const chromium={launch:async()=>({newContext:async()=>context})};
   const io=createOperatorIo({qaDb,mainDb,chromium,connectOwned:connect??(async(sid)=>{
@@ -39,7 +66,10 @@ function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceIn
     accountId:'account_12345',sourceModuleSha256:'a'.repeat(64),prompt:'private prompt',
     CommandExitError:class CommandExitError extends Error{},
     stageWriter:async()=>{},stopOwned:async()=>true,now:()=>clock.value});
-  return {io,tx,page,clock,trace,emitRequest:(request)=>onRequest(request),
+  return {io,tx,page,clock,trace,dispatch,emitRequest:(request)=>dispatch(request.method(),request.url()),
+    async emitWs(url){let connected=false;await routeWs({url:()=>url,connectToServer:()=>{connected=true;}});
+      if(connected)onWebSocket({url:()=>url,on:(event,fn)=>{if(event==='close')openWs.push(fn);}});
+      return connected;},closeWs(){for(const close of openWs.splice(0))close();},
     get connectorCalls(){return connectorCalls;},get clicks(){return clicks;}};
 }
 
@@ -49,11 +79,25 @@ test('real browser adapter restores one existing session and clicks the exact UI
   assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
   assert.deepEqual(f.trace,['cookies']);assert.equal(f.clicks,1);
 });
-test('browser request scope refuses a foreign or extra POST after a single click',async()=>{
+test('browser route aborts foreign and extra POST before network dispatch',async()=>{
   const f=fixture();await f.io.owner();
-  f.emitRequest({method:()=> 'POST',url:()=> 'http://127.0.0.1:3234/api/harnesses'});
+  assert.deepEqual(await f.dispatch('POST','http://127.0.0.1:3234/api/harnesses'),
+    {sent:false,aborted:true});
   await assert.rejects(f.io.clickOnce(),{code:'UiRequestScopeMismatch'});
   assert.equal(f.clicks,1);
+  assert.deepEqual(await f.dispatch('POST','http://127.0.0.1:3234/api/tasks'),
+    {sent:false,aborted:true});
+  assert.deepEqual(await f.dispatch('GET','https://foreign.example/'),
+    {sent:false,aborted:true});
+});
+test('201 task redirect admits only the owned running WebSocket',async()=>{
+  const f=fixture({redirectDuringClick:true});await f.io.owner();
+  assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
+  f.closeWs();
+  await f.io.uiDetail('task_12345');
+  assert.equal(await f.emitWs('ws://127.0.0.1:4234/api/tasks/task_12345/stream'),true);
+  f.closeWs();
+  assert.equal(await f.emitWs('ws://127.0.0.1:4234/api/tasks/foreign_12345/stream'),false);
 });
 test('navigation evidence checks supplemental state and cache after browser GETs',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'n2-navigation-'));

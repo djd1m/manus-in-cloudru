@@ -10,16 +10,15 @@ const deny=(code)=>{throw Object.assign(new Error(code),{code});};
 const parse=(bytes,code)=>{try{return JSON.parse(bytes.toString('utf8'));}catch{deny(code);}};
 const ID=/^[A-Za-z0-9_-]{5,200}$/;
 async function boundedInfo(response,end,now){
-  if(!response.body?.getReader){const data=await response.json();
-    if(now()>=end||Buffer.byteLength(JSON.stringify(data))>65536)deny('OwnedConnectorReadUnknown');
-    return data;}
+  if(!response.body?.getReader)deny('OwnedConnectorReadUnknown');
   const reader=response.body.getReader();let size=0;const chunks=[];
   try{while(true){const part=await reader.read();
     if(now()>=end)deny('OwnedConnectorReadUnknown');
     if(part.done)break;
     size+=part.value.length;if(size>65536)deny('OwnedConnectorReadUnknown');
     chunks.push(part.value);
-  }}finally{reader.releaseLock();}
+  }}catch{await reader.cancel().catch(()=>{});deny('OwnedConnectorReadUnknown');}
+  finally{reader.releaseLock();}
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
   catch{deny('OwnedConnectorReadUnknown');}
 }
@@ -30,34 +29,63 @@ async function boundedInfo(response,end,now){
 export function exactOwnedConnector({Sandbox,apiKey,fetcher=fetch,now=Date.now}) {
   if(typeof Sandbox!=='function'||typeof apiKey!=='string'||apiKey.length<8||
      typeof fetcher!=='function')deny('OwnedConnectorUnbound');
-  return async(sid,remainingMs)=>{
-    if(!ID.test(sid)||!Number.isFinite(remainingMs)||remainingMs<=0)
+  return async(sid,remainingMs,{taskId,row,readTask,templateReference,cutoff}={})=>{
+    if(!ID.test(sid)||!ID.test(taskId??'')||typeof readTask!=='function'||
+       typeof templateReference!=='string'||!templateReference.includes(':')||
+       row?.sandboxId!==sid||row?.status!=='executing'||
+       row?.executionSnapshot?.templateReference!==templateReference||
+       !Number.isFinite(cutoff)||!Number.isFinite(remainingMs)||remainingMs<=0||
+       !(row.executionDeadlineAt instanceof Date)||
+       row.executionDeadlineAt.getTime()<cutoff)
       deny('OwnedConnectorTarget');
-    const limit=Math.min(4000,Math.floor(remainingMs));
+    const end=Math.min(now()+Math.floor(remainingMs),cutoff);
     const url=new URL('/sandboxes/'+encodeURIComponent(sid),'http://127.0.0.1:4300');
-    const end=now()+limit;
-    const response=await fetcher(url,{method:'GET',redirect:'manual',
-      headers:{'X-API-Key':apiKey},signal:AbortSignal.timeout(limit)});
-    if(now()>=end||response?.status!==200||response.redirected!==false||
-       response.url!==url.href)deny('OwnedConnectorReadUnknown');
-    const info=await boundedInfo(response,end,now);
-    if(now()>=end||info?.sandboxID!==sid||typeof info.envdVersion!=='string'||
-       !info.envdVersion||
-       (info.envdAccessToken!=null&&typeof info.envdAccessToken!=='string')||
-       (info.domain!=null&&typeof info.domain!=='string'))
-      deny('OwnedConnectorIdentity');
-    return new Sandbox({sandboxId:sid,sandboxDomain:info.domain,
-      envdVersion:info.envdVersion,envdAccessToken:info.envdAccessToken,
-      trafficAccessToken:info.trafficAccessToken,
+    const readDetail=async()=>{
+      const limit=Math.min(4000,Math.floor(end-now()));
+      if(limit<=0)deny('OwnedConnectorReadUnknown');
+      let response;
+      try{response=await fetcher(url,{method:'GET',redirect:'manual',
+        headers:{'X-API-Key':apiKey},signal:AbortSignal.timeout(limit)});}
+      catch{deny('OwnedConnectorReadUnknown');}
+      if(now()>=end||response?.status!==200||response.redirected!==false||
+         response.url!==url.href)deny('OwnedConnectorReadUnknown');
+      const info=await boundedInfo(response,Math.min(end,now()+limit),now);
+      const started=Date.parse(info?.startedAt??''),expires=Date.parse(info?.endAt??'');
+      if(now()>=end||info?.sandboxID!==sid||info?.state!=='running'||
+         info.templateID!==templateReference.split(':')[0]||
+         !Number.isFinite(started)||!Number.isFinite(expires)||
+         started>now()||expires<=now()+5000||
+         typeof info.envdVersion!=='string'||!info.envdVersion||
+         typeof info.envdAccessToken!=='string'||!info.envdAccessToken||
+         (info.domain!=null&&typeof info.domain!=='string'))
+        deny('OwnedConnectorIdentity');
+      return info;
+    };
+    const before=await readDetail();
+    const requestTimeoutMs=Math.min(4000,Math.floor(end-now()));
+    if(requestTimeoutMs<=0)deny('OwnedConnectorReadUnknown');
+    const handle=new Sandbox({sandboxId:sid,sandboxDomain:before.domain,
+      envdVersion:before.envdVersion,envdAccessToken:before.envdAccessToken,
       apiKey,apiUrl:'http://127.0.0.1:4300',
-      sandboxUrl:'http://127.0.0.1:4302',requestTimeoutMs:limit});
+      sandboxUrl:'http://127.0.0.1:4302',secure:true,
+      requestTimeoutMs});
+    if(now()>=end)deny('OwnedConnectorReadUnknown');
+    const afterRow=await readTask(taskId,end);
+    if(now()>=end||afterRow?.sandboxId!==sid||afterRow?.status!=='executing'||
+       afterRow?.executionDeadlineAt?.getTime()!==row.executionDeadlineAt.getTime()||
+       afterRow?.executionSnapshot?.templateReference!==templateReference)
+      deny('OwnedConnectorTaskChanged');
+    const after=await readDetail();
+    if(after.startedAt!==before.startedAt||after.endAt!==before.endAt)
+      deny('OwnedConnectorDeadlineChanged');
+    return handle;
   };
 }
 
 // All objects below are constructed only after the builtins-only entry has
 // verified private bytes and full source/product closure. No caller-supplied
 // function is used by the live path.
-export async function runReviewedAdmission({binding,inputs}) {
+export async function runReviewedAdmission({binding,inputs,lateReceiptSha256}) {
   const config=parse(inputs.config,'LiveConfigInvalid');
   const old22=parse(inputs.old22,'LiveBaselineInvalid');
   const main=parse(inputs.main,'LiveBaselineInvalid');
@@ -71,6 +99,8 @@ export async function runReviewedAdmission({binding,inputs}) {
      config.sourceBinding?.candidateRoot!==binding.candidateRoot||
      config.sourceBinding?.candidateCommit!==binding.productCommit||
      config.sourceBinding?.candidateTree!==binding.productTree||
+     config.admission?.operationId!==binding.operationId||
+     config.admission?.known28ListSha256!==binding.known28ListSha256||
      config.admission?.go!==true||config.admission?.reviewedExecution!==true)
     deny('LiveAdapterUnbound');
   const require=createRequire(path.join(binding.candidateRoot,'apps/api/package.json'));
@@ -91,7 +121,8 @@ export async function runReviewedAdmission({binding,inputs}) {
       descriptor:inputs.descriptor,loginSupplement:inputs.loginSupplement,
       controlKey:config.controlKey};
     const io=createOperatorIo({qaDb,mainDb,sourceBinding:config.sourceBinding,
-      sourceInputs,startupReceipt,known28ReceiptRef:binding.inputRefs.known28Receipt,
+      sourceInputs,startupReceipt,known28ReceiptRef:{path:binding.inputRefs.known28Receipt.path,
+        sha256:lateReceiptSha256},
       ownerId:config.ownerId,accountId:config.webAccountId,
       assetSchema:RuntimeAssetSchema,runtimeConfig:{asset,maxMs:900000,reason:null},
       expectedAsset:asset,templateReference:asset.selector,

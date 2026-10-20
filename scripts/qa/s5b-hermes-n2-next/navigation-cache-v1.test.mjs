@@ -18,6 +18,11 @@ test('navigation cache conserves originals and classifies only bounded tasks add
   const observed=verifyTaskNavigationCache(root,manifest,login);
   assert.equal(observed.originalConserved,true);
   assert.ok(observed.additions.some(x=>x.path.endsWith('tasks.html')));
+  assert.ok(observed.additions.every(x=>x.sha256===null));
+  await writeFile(path.join(base,'tasks'),'extensionless file');
+  assert.throws(()=>verifyTaskNavigationCache(root,manifest,login),
+    {name:'NavigationCacheUnknownPath'});
+  await (await import('node:fs/promises')).unlink(path.join(base,'tasks'));
   await writeFile(path.join(base,'settings.html'),'unexpected');
   assert.throws(()=>verifyTaskNavigationCache(root,manifest,login),{name:'NavigationCacheUnknownPath'});
   await writeFile(path.join(root,'BUILD_ID'),'changed');
