@@ -109,13 +109,17 @@ function requireAudit(bytes,expectedResultsSha256) {
   if(!Buffer.isBuffer(bytes)||bytes.length<64||bytes.length>262144)deny('AuditBytesInvalid');
   let audit;
   try{audit=JSON.parse(bytes.toString('utf8'));}catch{deny('AuditBytesInvalid');}
+  const envelope=JSON.stringify(Object.keys(audit??{}).sort())===
+    '["records","scope","state","version"]';
+  if(envelope&&audit.version===1&&audit.scope==='first-completed-handshake'&&
+     audit.state==='pending'&&Array.isArray(audit.records)&&audit.records.length===0)
+    return 'pending';
   const validId=(record)=>!Object.hasOwn(record,'id')||
     (typeof record.id==='string'&&Buffer.byteLength(record.id)<=128&&
       !/[\x00-\x1f\x7f]/.test(record.id))||
     (typeof record.id==='number'&&Number.isSafeInteger(record.id));
-  if(audit?.version!==1||audit.scope!=='first-completed-handshake'||
+  if(!envelope||audit?.version!==1||audit.scope!=='first-completed-handshake'||
      audit.state!=='complete'||!Array.isArray(audit.records)||audit.records.length!==2||
-     JSON.stringify(Object.keys(audit).sort())!=='["records","scope","state","version"]'||
      audit.records[0]?.method!=='initialize'||audit.records[1]?.method!=='tools/list'||
      audit.records.some((r)=>r.status!==200||r.jsonrpc!=='2.0'||!validId(r))||
      audit.records[0]?.result?.protocolVersion!=='2025-11-25'||
@@ -132,7 +136,7 @@ function requireAudit(bytes,expectedResultsSha256) {
      !/^[a-f0-9]{64}$/.test(expectedResultsSha256??'')||
      sha(Buffer.from(JSON.stringify(audit.records.map((r)=>r.result))))!==expectedResultsSha256)
     deny('AuditProtocolMismatch');
-  return true;
+  return 'complete';
 }
 
 function admittedSnapshot(row,ready,selected,binding) {
@@ -171,7 +175,11 @@ async function sameTaskObservation(io,id,admittedAt,hashes,auditResultsSha256,no
     const row=await io.task(id);
     window.ensureWithin(Date.parse(row?.executionDeadlineAt));
     if(['completed','failed','interrupted'].includes(row?.status))deny('TaskEndedBeforeObservation');
-    if(row?.status!=='executing'||!row.sandboxId)continue;
+    if(row?.status!=='executing'||!row.sandboxId){
+      window.mark('not_executing');
+      await record({auditObservation:window.safeSummary()});
+      continue;
+    }
     if(sid&&sid!==row.sandboxId)deny('OwnedSidChanged');
     if(!sid){sid=row.sandboxId;await record({ownedSid:sid});}
     if(!witness&&attempts<12) {
@@ -193,8 +201,17 @@ async function sameTaskObservation(io,id,admittedAt,hashes,auditResultsSha256,no
       window.reserveOriginalRead();
       const bytes=await io.readAudit(id,sid,window.remainingMs());
       window.ensureWithin();
-      if(bytes!=null) {
-        requireAudit(bytes,auditResultsSha256);
+      if(bytes==null){
+        window.mark('not_published');
+        await record({auditObservation:window.safeSummary()});
+      } else {
+        const state=requireAudit(bytes,auditResultsSha256);
+        window.mark(state);
+        await record({auditObservation:window.safeSummary()});
+        if(state==='pending'){
+          if(!witness&&attempts>=12)deny('WitnessProbeLimit');
+          continue;
+        }
         reserve(2);
         const again=await io.readAudit(id,sid,window.remainingMs());
         if(!Buffer.isBuffer(again)||!again.equals(bytes))deny('AuditChangedAfterSeal');
@@ -204,6 +221,7 @@ async function sameTaskObservation(io,id,admittedAt,hashes,auditResultsSha256,no
         copy=await io.copyAudit(id,sid,bytes,window.remainingMs());
         window.ensureWithin();
         auditCopy(original,copy,now(),now(),window.cutoff);
+        await record({auditObservation:window.safeSummary()});
         await record({audit:{sha256:sha(original),bytes:original.length,
           originalEqualsCopy:true,transportOperationUpperBound:window.handleOps}});
       }

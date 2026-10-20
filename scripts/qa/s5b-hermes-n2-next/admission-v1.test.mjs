@@ -141,7 +141,7 @@ test('audit exact copy, fixed witness refusal and UI markers/bytes', async () =>
 });
 test('final conservation refuses foreign receipt and old-history drift', () => {
   const active={tasks:0,reconciliation:0,preparation:0,checks:0,harness:0,openReceipts:0};
-  const old={tasks:Array.from({length:22},(_,i)=>({id:`old${i}`,ownerId:'owner',purpose:i<15?'user':'runtime_validation'})),
+  const old={tasks:Array.from({length:22},(_,i)=>({id:`old${i}`,ownerId:'owner',purpose:i<17?'user':'runtime_validation'})),
     checks:Array.from({length:5},(_,i)=>({id:`check${i}`})),settings:[],fm:{},migrations:[],main:{openReceipts:0},account:{},events:[],artifacts:[],active,
     receipts:Array.from({length:8},(_,i)=>({id:`receipt${i}`,taskId:`old${i}`,status:'completed',searchUnits:i<4?1:0,fetchUnits:i>=4?1:0}))};
   const current={...old,tasks:[...old.tasks,{id:'new',ownerId:'owner',status:'completed',cleanupState:'confirmed'}],
@@ -149,6 +149,12 @@ test('final conservation refuses foreign receipt and old-history drift', () => {
     schemaReceiptCount:10};
   current.tasks[22].purpose='user';
   assert.equal(finalConservation(old,current,'new','owner'),true);
+  assert.equal(current.tasks.filter(t=>t.purpose==='user').length,18);
+  for(const purpose of ['runtime_validation','other',undefined])
+    deny(()=>finalConservation(old,{...current,tasks:[...old.tasks,{...current.tasks[22],purpose}]},'new','owner'),'FinalConservationMismatch');
+  deny(()=>finalConservation(old,{...current,tasks:[
+    ...old.tasks.slice(0,17),{...old.tasks[17],purpose:'user'},...old.tasks.slice(18),
+    {...current.tasks[22],purpose:'runtime_validation'}]},'new','owner'),'FinalConservationMismatch');
   deny(()=>finalConservation(old,{...current,receipts:[...current.receipts.slice(0,-1),{...current.receipts.at(-1),taskId:'foreign'}]},'new','owner'),'FinalConservationMismatch');
   deny(()=>finalConservation(old,{...current,events:[{taskId:'old0',id:'changed'}]},'new','owner'),'FinalConservationMismatch');
   deny(()=>finalConservation(old,{...current,active:{...active,openReceipts:1}},'new','owner'),'FinalConservationMismatch');

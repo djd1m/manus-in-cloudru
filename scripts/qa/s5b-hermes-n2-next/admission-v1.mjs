@@ -261,13 +261,13 @@ export function downloadedBytes({sourceHref,popupHref,reportOriginal,reportDownl
 
 export function finalConservation(before, after, newTaskId, ownerId) {
   const activeKeys=['tasks','reconciliation','preparation','checks','harness','openReceipts'];
+  const beforeUsers=before?.tasks?.filter((t)=>t.purpose==='user').length;
   const settled=(p)=>p && Object.keys(p.active??{}).length===activeKeys.length &&
     activeKeys.every((key)=>p.active[key]===0) && p.main?.openReceipts===0;
   if (!before || !after || before.tasks?.length!==22 || before.checks?.length!==5 ||
       before.receipts?.length!==8 ||
       !settled(before) || !settled(after) ||
-      before.tasks.filter((t)=>t.purpose==='user').length!==15 ||
-      after.tasks.filter((t)=>t.purpose==='user').length!==16 ||
+      after.tasks.filter((t)=>t.purpose==='user').length!==beforeUsers+1 ||
       after.tasks?.length!==23 || after.checks?.length!==5 ||
       after.receipts?.length!==10 || after.schemaReceiptCount!==10 ||
       !equal(after.tasks.filter((t)=>t.id!==newTaskId),before.tasks) ||
@@ -278,6 +278,7 @@ export function finalConservation(before, after, newTaskId, ownerId) {
       !equal(after.artifacts.filter((a)=>a.taskId!==newTaskId),before.artifacts) ||
       !equal(after.receipts.filter((r)=>r.taskId!==newTaskId),before.receipts) ||
       after.tasks.find((t)=>t.id===newTaskId)?.ownerId!==ownerId ||
+      after.tasks.find((t)=>t.id===newTaskId)?.purpose!=='user' ||
       after.tasks.find((t)=>t.id===newTaskId)?.status!=='completed' ||
       after.tasks.find((t)=>t.id===newTaskId)?.cleanupState!=='confirmed' ||
       after.receipts.filter((r)=>r.taskId===newTaskId && r.status==='completed' && r.searchUnits===1 && r.fetchUnits===0).length!==1 ||

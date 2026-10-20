@@ -10,7 +10,7 @@ The stable22 reference identity is fixed at 22 tasks, 5 checks, 8 completed rece
 
 Before a live admission driver can exist, independently review and supply executable interfaces for: exact image/asset/package and external witness verification; owned QA API/UI startup and current owner/Hermes readiness; retained-account policy transition; durable one-intent POST with response-loss reconciliation by owned identity; same-task frozen guest witness; native initialize/exact two-tool audit; one search and one fetch with two settled receipts; model-authored cited report; authenticated task/source/report/audit UI steps with original/operator/UI byte equality; terminal success, direct owned sandbox404, and owned shutdown. Use existing product APIs/SDK and host-only provider credentials. The package has none of those admission interfaces.
 
-Historical 22 tasks, 5 checks, 8 receipts, user15 and their artifact/event/receipt metadata stay immutable. Only actually observed success could establish 23/5/10, spend5/5 and user16. The R8C failure cause is not reconstructed here. OpenSpec and the independent source/ops review remain separate gates.
+Historical 22 tasks, 5 checks, 8 receipts and their artifact/event/receipt metadata stay immutable. The separate user-attempt counter is 15; the pinned projection contains 17 persisted user tasks and 5 validation tasks. The final verifier requires exactly one new owned user task, hence 18 persisted user tasks within 23/5/10 and spend5/5. These are verifier conditions, not observed N2 success. The R8C failure cause is not reconstructed here. OpenSpec and the independent source/ops review remain separate gates.
 
 ## Read-only preflight gate (source-only subset)
 

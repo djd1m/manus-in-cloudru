@@ -74,6 +74,13 @@ the safe baseline SHA is
 `dab1489b77173250f5bc9621d9cad44c2f882b4972d08af4a08ca731b2854f41`.
 Neither SHA proves present readiness without the current read-only checks.
 R8C's absent wrapper witness and incomplete UI acceptance remain UNKNOWN.
+During the bounded audit observation, only the exact empty `pending` envelope
+waits at the existing cadence. A complete audit must pass the pinned protocol,
+catalogue and result digest before sealed reread and copy. The receipt keeps
+only the audit window state and counters while waiting; pending bytes are never
+accepted as evidence. Final conservation derives the required user-row increase
+from the pinned 22-task before projection and requires the new owned task to
+have purpose `user`.
 No credentials, session, prompt, SID list or private projection is stored in
 this package. Live admission, provider spend, downloads, 404 and conservation
 remain unobserved.

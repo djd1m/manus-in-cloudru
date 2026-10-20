@@ -14,7 +14,7 @@ const digest='a'.repeat(64),url='https://www.iana.org/help/example-domains';
 const active={tasks:0,reconciliation:0,preparation:0,checks:0,harness:0,openReceipts:0};
 function fixture() {
   const ownerId='owner',model='MiniMaxAI/MiniMax-M2.5';
-  const tasks=Array.from({length:22},(_,i)=>({id:`old${i}`,ownerId,purpose:i<15?'user':'runtime_validation'}));
+  const tasks=Array.from({length:22},(_,i)=>({id:`old${i}`,ownerId,purpose:i<17?'user':'runtime_validation'}));
   const receipts=Array.from({length:8},(_,i)=>({id:`receipt${i}`,taskId:tasks[i].id,
     status:'completed',searchUnits:i<4?1:0,fetchUnits:i>=4?1:0}));
   const first={sha256:BASELINE_SHA,tasks,checks:Array.from({length:5},(_,i)=>({id:`check${i}`})),
@@ -144,6 +144,125 @@ test('synthetic ordered one-task driver uses one click, early witness, audit, UI
   assert.equal(receipt.ownedTaskId,'new');
   assert.equal(receipt.ownedSid,'sid_new');
   assert.equal(receipt.audit.originalEqualsCopy,true);
+});
+const pending=Buffer.from(JSON.stringify({version:1,scope:'first-completed-handshake',
+  state:'pending',records:[]}));
+test('missing and pending audit waits at cadence, then seals only complete bytes',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  const complete=io.auditInfo;
+  let clock=1000,reads=0,copies=0;
+  io.pause=async(ms)=>{assert.equal(ms,3000);clock+=ms;};
+  io.readAudit=async()=>{
+    reads++;
+    assert.equal(copies,0);
+    return [null,pending,pending,complete,complete][reads-1];
+  };
+  io.copyAudit=async(_id,_sid,bytes)=>{copies++;assert.equal(reads,5);
+    assert.ok(bytes.equals(complete));return Buffer.from(bytes);};
+  const result=await runOneAdmission(B,io,()=>clock);
+  assert.equal(result.accepted,true,result.reason);
+  assert.equal(clock,10000);
+  assert.equal(reads,5);
+  assert.equal(copies,1);
+  const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+  assert.equal(receipt.audit.sha256,createHash('sha256').update(complete).digest('hex'));
+  assert.equal(receipt.auditObservation.lastState,'complete');
+  assert.equal(receipt.auditObservation.polls,4);
+  assert.equal(receipt.auditObservation.originalReads,4);
+  assert.equal(receipt.auditObservation.handleOps,14);
+});
+test('persistent pending respects the earlier product deadline without sealing or copying',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  let clock=1000,reads=0,copies=0;
+  io.task=async()=>({id:'new',status:'executing',sandboxId:'sid_new',
+    executionDeadlineAt:'1970-01-01T00:00:10.000Z'});
+  io.pause=async(ms)=>{clock+=ms;};
+  io.readAudit=async()=>{reads++;return pending;};
+  io.copyAudit=async()=>{copies++;throw new Error('unexpected copy');};
+  const result=await runOneAdmission(B,io,()=>clock);
+  assert.equal(result.accepted,false);
+  assert.equal(result.reason,'ObservationBound');
+  assert.equal(clock,10000);
+  assert.equal(reads,3);
+  assert.equal(copies,0);
+  const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+  assert.equal(receipt.audit,undefined);
+  assert.equal(receipt.auditObservation.lastState,'pending');
+  assert.equal(receipt.auditObservation.originalReads,3);
+  assert.equal(receipt.auditObservation.cutoffSource,'product');
+});
+test('persistent pending uses the original admission cutoff and dispatches no extra read',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  let clock=1000,reads=0,copies=0;
+  io.task=async()=>({id:'new',status:'executing',sandboxId:'sid_new',
+    executionDeadlineAt:'1970-01-01T00:03:20.000Z'});
+  io.pause=async(ms)=>{clock+=ms;};
+  io.readAudit=async()=>{reads++;return pending;};
+  io.copyAudit=async()=>{copies++;return null;};
+  const result=await runOneAdmission(B,io,()=>clock);
+  assert.equal(result.reason,'ObservationBound');
+  assert.equal(clock,121000);
+  assert.equal(reads,40);
+  assert.equal(copies,0);
+  const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
+  assert.equal(receipt.auditObservation.polls,40);
+  assert.equal(receipt.auditObservation.originalReads,40);
+  assert.equal(receipt.auditObservation.handleOps,81);
+  assert.equal(receipt.auditObservation.cutoffSource,'admission');
+});
+test('malformed pending and unusable audit refuse on the first read',async()=>{
+  const variants=[
+    {version:2,scope:'first-completed-handshake',state:'pending',records:[]},
+    {version:1,scope:'foreign',state:'pending',records:[]},
+    {version:1,scope:'first-completed-handshake',state:'pending',records:[],extra:true},
+    {version:1,scope:'first-completed-handshake',state:'pending',records:[{}]},
+    {version:1,scope:'first-completed-handshake',state:'pending',records:{}},
+    {version:1,scope:'first-completed-handshake',state:'pending',records:[],failure:'unsafe'},
+    {version:1,scope:'first-completed-handshake',state:'unusable',records:[],failure:'unsafe'},
+    {version:1,scope:'first-completed-handshake',state:'complete',records:[]},
+  ];
+  for(const variant of [...variants,Buffer.from('{bad'),Buffer.alloc(262145)]){
+    const {first,io}=fixture(),B=await binding(first,io);
+    let reads=0,copies=0;
+    io.readAudit=async()=>{reads++;return Buffer.isBuffer(variant)?variant:Buffer.from(JSON.stringify(variant));};
+    io.copyAudit=async()=>{copies++;return null;};
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.accepted,false);
+    const bytes=Buffer.isBuffer(variant)?variant:Buffer.from(JSON.stringify(variant));
+    assert.equal(result.reason,bytes.length<64||bytes.length>262144||Buffer.isBuffer(variant)?
+      'AuditBytesInvalid':'AuditProtocolMismatch');
+    assert.equal(reads,1);
+    assert.equal(copies,0);
+  }
+});
+test('sealed complete changing to pending refuses before copy',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  const complete=io.auditInfo;
+  let reads=0,copies=0;
+  io.readAudit=async()=>++reads===1?complete:pending;
+  io.copyAudit=async()=>{copies++;return complete;};
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'AuditChangedAfterSeal');
+  assert.equal(reads,2);
+  assert.equal(copies,0);
+});
+test('foreign complete protocol, result digest and IDs still refuse before sealing',async()=>{
+  for(const change of [
+    audit=>{audit.records[0].result.protocolVersion='2025-03-26';},
+    audit=>{audit.records[1].result.tools[0].name='foreign';},
+    audit=>{audit.records[0].id={unexpected:true};},
+    audit=>{audit.records[1].result.tools[0].inputSchema.properties.query.type='number';}
+  ]){
+    const {first,io}=fixture(),B=await binding(first,io);
+    const modified=JSON.parse(io.auditInfo.toString());change(modified);
+    let reads=0,copies=0;
+    io.readAudit=async()=>{reads++;return Buffer.from(JSON.stringify(modified));};
+    io.copyAudit=async()=>{copies++;return null;};
+    const result=await runOneAdmission(B,io,()=>1000);
+    assert.equal(result.reason,'AuditProtocolMismatch');
+    assert.equal(reads,1);
+    assert.equal(copies,0);
+  }
 });
 test('closed binding and stale readiness refuse before a click',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);
