@@ -14,7 +14,7 @@ test('reviewed prior task-list supplement binds exactly five metadata rows and c
   const manifest={entries:walkNext(root).rows},login={entries:[]};
   const base=path.join(parent,'a'.repeat(64),'$');await mkdir(base,{recursive:true});
   await chmod(path.dirname(base),0o755);await chmod(base,0o755);
-  for(const [name,size] of [['tasks.html',5000],['tasks.meta',5000],['tasks.rsc',6035]])
+  for(const [name,size] of [['tasks.html',111],['tasks.meta',222],['tasks.rsc',333]])
     {await writeFile(path.join(base,name),Buffer.alloc(size));await chmod(path.join(base,name),0o644);}
   const additions=verifyTaskNavigationCache(root,manifest,login,null).additions;
   const supplement={version:'s5b-hermes-n2-task-list-cache/1',
@@ -23,10 +23,15 @@ test('reviewed prior task-list supplement binds exactly five metadata rows and c
     {originalConserved:true,loginConserved:true,taskListEntries:5});
   assert.equal(additions.length,5);
   assert.equal(additions.filter(row=>row.type==='file').length,3);
+  assert.equal(additions.filter(row=>row.type==='file').reduce((sum,row)=>sum+row.bytes,0),666);
   assert.ok(additions.every(row=>row.sha256===null));
   assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,
     {...supplement,entries:supplement.entries.map((row,i)=>i===0?{...row,bytes:row.bytes+1}:row)}),
   {name:'TaskListCacheSupplementChanged'});
+  await writeFile(path.join(base,'tasks.meta'),Buffer.alloc(223));
+  assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,supplement),
+    {name:'TaskListCacheSupplementChanged'});
+  await writeFile(path.join(base,'tasks.meta'),Buffer.alloc(222));
   await writeFile(path.join(base,'foreign.html'),'foreign');
   assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,supplement),
     {name:'NavigationCacheUnknownPath'});

@@ -130,8 +130,7 @@ export function verifyTaskListCacheSupplement(root,manifest,login,supplement) {
        JSON.stringify(Object.keys(row).sort())!=='["bytes","mode","path","type"]'||
        typeof row.path!=='string'||!Number.isSafeInteger(row.bytes)||row.bytes<0)||
      supplement.entries.filter(row=>row.type==='file').length!==3||
-     supplement.entries.filter(row=>row.type==='dir').length!==2||
-     supplement.entries.filter(row=>row.type==='file').reduce((sum,row)=>sum+row.bytes,0)!==16035)
+     supplement.entries.filter(row=>row.type==='dir').length!==2)
     fail('TaskListCacheSupplementInvalid');
   const actual=verifyTaskNavigationCache(root,manifest,login,null);
   const metadata=actual.additions.map(({path,type,mode,bytes})=>({path,type,mode,bytes}));
