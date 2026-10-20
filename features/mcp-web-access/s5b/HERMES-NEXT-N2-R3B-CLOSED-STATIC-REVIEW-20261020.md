@@ -1,0 +1,21 @@
+# Independent r3b closed binding and UI evidence review
+
+2026-10-20. **Static GO to construct a separately versioned positive r3b pair for later execution review; no new GET/POST authority.** Reviewed private outer binding/review/config under `/tmp/manus-s5b-hermes-n2-admission-r3b-20261020`, known28 closed B/pins under `/tmp/manus-s5b-hermes-n2-known28-r3b-20261020`, exact source **a219c511bed372adf22a82c5849bdedc1e957394**. dz recall consulted; no code/private edits or live DB/control/browser/provider/E2B operation by reviewer.
+
+Independent actual-input builtins prepareAdmissionEntry reached exactly **EntryClosed**,11,324ms, after30source/571product/private/dependency checks and before late-receipt lookup/dynamic live import. Source/runtime pins and review→binding→config edges match. All six authority flags remain false (outer/review/inner2/known28B2); files current-owner regular/nonlink0600 in0700directories. Five distinct r3b admission/known28 output paths are absent.
+
+Config owner/account/credential/QA-main targets, runtime asset/model source and candidate identity remain equal to previously reviewed values. API/UI bindings remain87319/87355; this static check is not a fresh process/readiness observation. Inner admission changes versus prior positive config are closed flags and versioned intent/receipt paths; stage path is also versioned. sourceBinding adds the explicit private task-list supplement, preserving original source/commit/tree/login bindings. Prompt bytes equal reviewed v3; catalogue/witness expectations are unchanged. The known28 producer's canonical helper/source-root contract and input hashes match; its receipt path/list/operation align with outer late ref. Full private digests/values are not published.
+
+The operationId is intentionally unchanged from the prior fixed producer contract—it is **not a new random nonce**. Distinct versioned intent/receipt paths and later execution-review record must identify a new scope; do not claim operationId alone distinguishes it or copy the old successful receipt into the new path.
+
+## Actual UI diagnostic evidence
+
+Read `/tmp/manus-s5b-hermes-n2-ui-diagnostic-r3b-20261020/result.json` and its script without executing either. Result PASS/complete: exact optionCount1/revisionMatched:true, GET20, controlled blockedPrefetch12, otherBlocked0, POST0, WS0, original/login conserved and five cache metadata entries. Source requires pre/post exact post-policy projection and same session/harness/preference checks before PASS, and closes browser/context before postflight; finally disconnects clients. The receipt does not separately retain projection hashes/timestamps, so conservation is supported by the successful script/result and root report, not independently replayed raw DB observations. No raw option/revision/cookie/prompt/response content is persisted in the result.
+
+Reviewer independently compared the private supplement entries to diagnostic metadata and current disk using the pure verifier: exact five-entry match and original/login conservation PASS; authenticated addition content was not read/hashed. This closes actual option-availability evidence for that diagnostic interval, not perpetual readiness or task acceptance. No claim that the original earlier refusal's causal timing has been reconstructed.
+
+## Prospective scope remains separate
+
+Preserve all earlier no-op/refused invocations, original successful28GET receipt and stale timestamp. No user-task POST/provider delta has been reported; however28control GETs **have already occurred**. New positive r3b construction does not authorize repeating them or reusing stale absence. A later concrete execution decision must explicitly review any new read-only readback scope, its fresh one-shot outputs, limits and standing authorization; do not describe it as the first effectful readback or automatic retry.
+
+Positive r3b changes should be limited to reviewed authority flags, new immutable config/ref/binding/review digest edges and any explicitly versioned output-path delta; keep exact source/prompt/policy/assets/history and private supplement unchanged. Recheck current source/process/transport/READ ONLY baseline/readiness and late-result freshness at execution. No cache deletion/rebase, no task retry/refund, and no N2/release GO follows from this static verdict.
