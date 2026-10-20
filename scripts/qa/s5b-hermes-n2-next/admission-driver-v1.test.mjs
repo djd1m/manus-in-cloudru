@@ -41,7 +41,7 @@ function fixture() {
     receipts:[...receipts,{id:'newSearch',taskId:'new',status:'completed',searchUnits:1,fetchUnits:0},
       {id:'newFetch',taskId:'new',status:'completed',searchUnits:0,fetchUnits:1}]};
   const audit=Buffer.from(JSON.stringify({version:1,scope:'first-completed-handshake',state:'complete',
-    records:[{method:'initialize',status:200,jsonrpc:'2.0',result:{protocolVersion:'2025-03-26',
+    records:[{method:'initialize',status:200,jsonrpc:'2.0',result:{protocolVersion:'2025-11-25',
       serverInfo:{name:'manus-managed-web'},capabilities:{tools:{}}}},
       {method:'tools/list',status:200,jsonrpc:'2.0',result:{tools:[
         {name:'search',inputSchema:{type:'object',properties:{query:{type:'string'}}}},
@@ -49,14 +49,14 @@ function fixture() {
   const report=Buffer.from(`IANA Example Domains documentation explains example.com and example.org. Source: ${url}`);
   const events=[
     {type:'tool_call',sequence:1,taskId:'new',data:{tool:'mcp__manus_web__search',id:'s',input:JSON.stringify({query:'IANA Example Domains'})}},
-    {type:'tool_result',sequence:2,taskId:'new',data:{tool:'mcp__manus_web__search',toolUseId:'s',toolError:false}},
+    {type:'tool_result',sequence:2,taskId:'new',data:{tool:'mcp__manus_web__search',toolUseId:'s',toolError:false,output:'{}'}},
     {type:'tool_call',sequence:3,taskId:'new',data:{tool:'mcp__manus_web__fetch_content',id:'f',input:JSON.stringify({urls:[url]})}},
     {type:'tool_result',sequence:4,taskId:'new',data:{tool:'mcp__manus_web__fetch_content',toolUseId:'f',toolError:false,
       output:JSON.stringify({results:[{url,text:'example.com example.org'}]})}},
     {type:'tool_call',sequence:5,taskId:'new',data:{tool:'write_file',id:'w',input:JSON.stringify({path:'/artifacts/report.md',content:report.toString('utf8')})}},
-    {type:'tool_result',sequence:6,taskId:'new',data:{tool:'write_file',toolUseId:'w',toolError:false}},
+    {type:'tool_result',sequence:6,taskId:'new',data:{tool:'write_file',toolUseId:'w',toolError:false,output:'{}'}},
     {type:'tool_call',sequence:7,taskId:'new',data:{tool:'terminal',id:'t',input:JSON.stringify({command:'sleep 20'})}},
-    {type:'tool_result',sequence:8,taskId:'new',data:{tool:'terminal',toolUseId:'t',toolError:false}}];
+    {type:'tool_result',sequence:8,taskId:'new',data:{tool:'terminal',toolUseId:'t',toolError:false,output:'{}'}}];
   const trace=[],markers=[];
   let safeReads=0;
   const io={auditInfo:audit,
@@ -72,6 +72,7 @@ function fixture() {
     known28:async()=>{trace.push('known28');return {version:KNOWN28_VERSION,operationId:'one',
       status:'EXACT_28_404',attempted:28,confirmed:28,
       accountWideOrphansProven:false,startupReceiptSha256:STARTUP_SHA,listSha256:digest,
+      sourceSha256:digest,
       observedAt:'1970-01-01T00:00:01.000Z'};},
     navigateAndSelect:async()=>{trace.push('select');return 'revision';},
     navigationEvidence:async()=>({requests:{GET:1,POST:0,WS:0},cache:{originalConserved:true,loginConserved:true,additions:[]}}),
@@ -115,7 +116,8 @@ async function binding(first,io) {
   return {version:VERSION,go:true,reviewedExecution:true,intentPath:path.join(dir,'intent.json'),
     receiptPath:path.join(dir,'receipt.json'),
     sourceHashes,
-    known28ListSha256:digest,operationId:'one',old22:first,main:first.main,
+    known28ListSha256:digest,known28ReceiptSha256:digest,
+    operationId:'one',old22:first,main:first.main,
     auditResultsSha256:createHash('sha256').update(JSON.stringify(JSON.parse(io.auditInfo).records.map(x=>x.result))).digest('hex'),
     auditServerBundleSha256:digest,webConfigDigest:digest,webAccountId:'web',
     witnessHashes:{wrapper:digest,cli:digest,interpreter:digest}};
@@ -129,10 +131,15 @@ test('synthetic ordered one-task driver uses one click, early witness, audit, UI
   assert.equal(trace.filter(x=>x==='click').length,1);
   assert.ok(trace.indexOf('witness')>trace.indexOf('click'));
   assert.ok(trace.indexOf('witness')<trace.indexOf('detail'));
-  assert.equal(markers.join(','),'START,PASS,START,PASS,START,PASS,START,PASS,START,PASS');
+  assert.equal(markers.join(','),'PASS,START,PASS,START,PASS,START,PASS,START,PASS,START,PASS');
   assert.equal(JSON.parse(await readFile(B.intentPath,'utf8')).attempt,1);
   const receipt=JSON.parse(await readFile(B.receiptPath,'utf8'));
   assert.equal(receipt.status,'ACCEPTED');
+  assert.equal(receipt.known28ReceiptSha256,digest);
+  assert.deepEqual(receipt.known28Provenance,{operationId:'one',status:'EXACT_28_404',
+    attempted:28,confirmed:28,observedAt:'1970-01-01T00:00:01.000Z',
+    sourceSha256:digest,listSha256:digest,startupReceiptSha256:STARTUP_SHA});
+  assert.equal(receipt.accountWideOrphansProven,false);
   assert.equal(receipt.ownedTaskId,'new');
   assert.equal(receipt.ownedSid,'sid_new');
   assert.equal(receipt.audit.originalEqualsCopy,true);
@@ -147,6 +154,18 @@ test('closed binding and stale readiness refuse before a click',async()=>{
   const result=await runOneAdmission(B,io,()=>1000);
   assert.equal(result.accepted,false);
   assert.equal(trace.includes('click'),false);
+});
+test('pre-POST navigation refusal records a safe stage without intent or task',async()=>{
+  const {first,io,trace,markers}=fixture(),B=await binding(first,io);
+  io.navigationEvidence=async()=>{throw Object.assign(new Error('private detail'),
+    {code:'NavigationCacheUnknownPath'});};
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'NavigationCacheUnknownPath');
+  assert.equal(result.taskAttempted,0);
+  assert.equal(result.receiptStatus,'NOT_CREATED');
+  assert.deepEqual(markers,['REFUSED']);
+  assert.equal(trace.includes('click'),false);
+  await assert.rejects(readFile(B.intentPath),{code:'ENOENT'});
 });
 test('changed operator closure refuses before the first external adapter effect',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);
@@ -256,11 +275,31 @@ test('incomplete catalogue schema refuses native audit while task is executing',
   assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION');
   assert.equal(stops,0);
 });
+test('a different Hermes protocol version refuses before native acceptance',async()=>{
+  const {first,io}=fixture(),B=await binding(first,io);
+  const original=io.readAudit;
+  io.readAudit=async()=>{
+    const audit=JSON.parse((await original()).toString('utf8'));
+    audit.records[0].result.protocolVersion='2025-03-26';
+    return Buffer.from(JSON.stringify(audit));
+  };
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'AuditProtocolMismatch');
+  assert.equal(result.ownedShutdown,'RETAINED_FOR_RECONCILIATION');
+});
 test('foreign known28 receipt refuses before intent and click',async()=>{
   const {first,io,trace}=fixture(),B=await binding(first,io);
   io.known28=async()=>({version:KNOWN28_VERSION,operationId:'foreign',status:'EXACT_28_404',
     attempted:28,confirmed:28,accountWideOrphansProven:false,startupReceiptSha256:STARTUP_SHA,
     listSha256:digest,observedAt:'1970-01-01T00:00:01.000Z'});
+  const result=await runOneAdmission(B,io,()=>1000);
+  assert.equal(result.reason,'Known28ReadbackNotFresh');
+  assert.equal(trace.includes('click'),false);
+});
+test('late known28 receipt digest must match the entry descriptor before intent',async()=>{
+  const {first,io,trace}=fixture(),B=await binding(first,io);
+  const original=io.known28;
+  io.known28=async()=>({...await original(),sourceSha256:'b'.repeat(64)});
   const result=await runOneAdmission(B,io,()=>1000);
   assert.equal(result.reason,'Known28ReadbackNotFresh');
   assert.equal(trace.includes('click'),false);

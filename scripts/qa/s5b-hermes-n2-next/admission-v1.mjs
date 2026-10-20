@@ -182,15 +182,20 @@ export function nativeCausality(events, taskId) {
 }
 
 export function managedNativeEvents(events, taskId, searchName, fetchName) {
+  const observedNonTools=new Set(['console_output','agent_message','artifacts_ready','task_complete']);
   if (!Array.isArray(events) || !taskId || !searchName || !fetchName || searchName===fetchName ||
-      events.some((e)=>e.taskId!==taskId || !Number.isSafeInteger(e.sequence)) ||
-      events.some((e)=>e.type==='error' || e.data?.code==='AGENT_EVENT_INVALID')) deny('NativeAuditMismatch');
+      events.some((e,i)=>!e||e.taskId!==taskId || !Number.isSafeInteger(e.sequence)||e.sequence<0||
+        (i>0&&e.sequence<=events[i-1].sequence)||
+        !['tool_call','tool_result'].includes(e.type)&&!observedNonTools.has(e.type)) ||
+      events.some((e)=>e?.data?.code==='AGENT_EVENT_INVALID')) deny('NativeAuditMismatch');
   const calls=events.filter((e)=>e.type==='tool_call');
   const results=events.filter((e)=>e.type==='tool_result');
   const expected=[searchName,fetchName,'write_file','terminal'];
   if(calls.length!==4||results.length!==4||
-     calls.some((e,i)=>e.data?.tool!==expected[i])||
-     results.some((e,i)=>e.data?.tool!==expected[i]||e.data?.toolError!==false))
+     calls.some((e,i)=>e.data?.tool!==expected[i]||typeof e.data.input!=='string'||
+       e.data.unpaired===true)||
+     results.some((e,i)=>e.data?.tool!==expected[i]||e.data?.toolError!==false||
+       typeof e.data.output!=='string'||e.data.unpaired===true))
     deny('NativeAuditMismatch');
   const parse=(value)=>{
     if(typeof value!=='string'||Buffer.byteLength(value)>1049600)deny('NativeAuditMismatch');

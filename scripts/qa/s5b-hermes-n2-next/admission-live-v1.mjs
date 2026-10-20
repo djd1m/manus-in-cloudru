@@ -6,7 +6,13 @@ import {checkV2Target} from './readonly-v2.mjs';
 
 const QA={host:'127.0.0.1',port:55433,database:'manusru_e2e',schema:'s5a_liveqa_20261015'};
 const MAIN={host:'127.0.0.1',port:55433,database:'manusru',schema:'public'};
+// Independently reviewed R8C initialize + tools/list result projection for the fixed Hermes protocol.
+export const REVIEWED_AUDIT_RESULTS_SHA256='b60d1552e36d0c470e54765be23817899672fd5ad42ceb3e9d2c03cef1dd387f';
 const deny=(code)=>{throw Object.assign(new Error(code),{code});};
+export function assertReviewedAuditDigest(admission){
+  if(admission?.auditResultsSha256!==REVIEWED_AUDIT_RESULTS_SHA256)
+    deny('LiveAuditCatalogueUnbound');
+}
 const parse=(bytes,code)=>{try{return JSON.parse(bytes.toString('utf8'));}catch{deny(code);}};
 const ID=/^[A-Za-z0-9_-]{5,200}$/;
 async function boundedInfo(response,end,now){
@@ -91,6 +97,7 @@ export async function runReviewedAdmission({binding,inputs,lateReceiptSha256}) {
   const main=parse(inputs.main,'LiveBaselineInvalid');
   const startupReceipt=parse(inputs.startup,'LiveStartupInvalid');
   const prompt=inputs.prompt.toString('utf8');
+  assertReviewedAuditDigest(config.admission);
   if(!checkV2Target(config.qaUrl,QA)||!checkV2Target(config.mainUrl,MAIN)||
      typeof prompt!=='string'||!prompt.trim()||prompt.includes('\0')||
      config.controlOrigin!=='http://127.0.0.1:4300'||
@@ -130,6 +137,7 @@ export async function runReviewedAdmission({binding,inputs,lateReceiptSha256}) {
       chromium,connectOwned:exactOwnedConnector({Sandbox,apiKey:config.controlKey}),
       prompt,stagePath:config.stagePath,CommandExitError});
     return await runOneAdmission({...config.admission,go:true,reviewedExecution:true,
+      known28ReceiptSha256:lateReceiptSha256,
       sourceHashes:binding.sourceHashes,old22,main},io);
   } finally {
     await Promise.allSettled([qaDb?.$disconnect(),mainDb?.$disconnect()]);

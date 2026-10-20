@@ -80,14 +80,14 @@ test('fsynced exclusive intent and uncertain POST reconciliation never resends',
 test('native causal result adapter rejects interleaving, wrong id and errors', () => {
   const taskId='task';
   const rows=[
-    {type:'tool_call',sequence:1,taskId,data:{tool:'search',id:'a'}},
-    {type:'tool_result',sequence:2,taskId,data:{tool:'search',toolUseId:'a',toolError:false}},
-    {type:'tool_call',sequence:3,taskId,data:{tool:'fetch_content',id:'b'}},
-    {type:'tool_result',sequence:4,taskId,data:{tool:'fetch_content',toolUseId:'b',toolError:false}},
+    {type:'tool_call',sequence:1,taskId,data:{tool:'search',id:'a',input:'{"query":"IANA Example Domains"}'}},
+    {type:'tool_result',sequence:2,taskId,data:{tool:'search',toolUseId:'a',toolError:false,output:'{}'}},
+    {type:'tool_call',sequence:3,taskId,data:{tool:'fetch_content',id:'b',input:'{"urls":["https://www.iana.org/help/example-domains"]}'}},
+    {type:'tool_result',sequence:4,taskId,data:{tool:'fetch_content',toolUseId:'b',toolError:false,output:'{}'}},
     {type:'tool_call',sequence:5,taskId,data:{tool:'write_file',id:'c',input:JSON.stringify({path:'/artifacts/report.md',content:`IANA Example Domains documentation: example.com and example.org https://www.iana.org/help/example-domains`})}},
-    {type:'tool_result',sequence:6,taskId,data:{tool:'write_file',toolUseId:'c',toolError:false}},
+    {type:'tool_result',sequence:6,taskId,data:{tool:'write_file',toolUseId:'c',toolError:false,output:'{}'}},
     {type:'tool_call',sequence:7,taskId,data:{tool:'terminal',id:'d',input:JSON.stringify({command:'sleep 20'})}},
-    {type:'tool_result',sequence:8,taskId,data:{tool:'terminal',toolUseId:'d',toolError:false}},
+    {type:'tool_result',sequence:8,taskId,data:{tool:'terminal',toolUseId:'d',toolError:false,output:'{}'}},
   ];
   assert.equal(managedNativeEvents(rows,taskId,'search','fetch_content').fetchCorrelation,'native_id');
   deny(()=>managedNativeEvents([...rows,{type:'tool_call',sequence:9,taskId,data:{tool:'WebSearch'}}],taskId,'search','fetch_content'),'NativeAuditMismatch');
@@ -96,6 +96,31 @@ test('native causal result adapter rejects interleaving, wrong id and errors', (
   deny(()=>managedNativeEvents([...rows,{type:'tool_result',sequence:9,taskId,data:{tool:'fetch_content',toolUseId:'b'}}],taskId,'search','fetch_content'),'NativeAuditMismatch');
   deny(()=>managedNativeEvents(rows.map((x,i)=>i===1?{...x,data:{...x.data,toolUseId:'wrong'}}:x),taskId,'search','fetch_content'),'NativeAuditMismatch');
   deny(()=>managedNativeEvents([...rows,{type:'error',sequence:9,taskId}],taskId,'search','fetch_content'),'NativeAuditMismatch');
+});
+test('historical scalar event layout permits only observed non-tool events',()=>{
+  const taskId='task',source='https://www.iana.org/help/example-domains';
+  const report=`IANA Example Domains documentation: example.com and example.org ${source}`;
+  const call=(sequence,tool,id,input)=>({type:'tool_call',sequence,taskId,
+    data:{tool,id,input:JSON.stringify(input),unpaired:false}});
+  const result=(sequence,tool,id,output)=>({type:'tool_result',sequence,taskId,
+    data:{tool,toolUseId:id,output:JSON.stringify(output),exitCode:0,unpaired:false,toolError:false}});
+  const noise=(sequence,type)=>({type,sequence,taskId,data:{}});
+  const rows=[call(0,'search','s',{query:'IANA Example Domains'}),
+    result(1,'search','s',{results:[]}),
+    call(2,'fetch_content','f',{urls:[source]}),
+    result(3,'fetch_content','f',{results:[{url:source}]}),
+    call(4,'write_file','w',{path:'/artifacts/report.md',content:report}),
+    noise(5,'console_output'),noise(6,'console_output'),
+    result(7,'write_file','w',{ok:true}),
+    call(8,'terminal','t',{command:'sleep 20'}),
+    result(9,'terminal','t',{exitCode:0}),
+    noise(10,'agent_message'),noise(11,'artifacts_ready'),noise(12,'task_complete')];
+  assert.equal(managedNativeEvents(rows,taskId,'search','fetch_content').holdCorrelation,'native_id');
+  deny(()=>managedNativeEvents([...rows,noise(13,'browser_event')],taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents(rows.map((row)=>row.sequence===8?
+    call(8,'terminal','t',{command:'sleep 21'}):row),taskId,'search','fetch_content'),'NativeAuditMismatch');
+  deny(()=>managedNativeEvents(rows.map((row)=>row.sequence===9?
+    result(9,'terminal','foreign',{exitCode:0}):row),taskId,'search','fetch_content'),'NativeAuditMismatch');
 });
 test('audit exact copy, fixed witness refusal and UI markers/bytes', async () => {
   const original=Buffer.from('audit original bytes for exact copy');

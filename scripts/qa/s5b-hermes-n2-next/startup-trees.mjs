@@ -102,14 +102,17 @@ export function verifyTaskNavigationCache(root,manifest,login,taskId=null) {
   }
   if(pinned.size||additions.length>40)fail('NavigationCacheUnbounded');
   let size=0;
+  const routeFiles=new Set(additions.filter(row=>row.type==='file').map(row=>row.path));
   for(const row of additions){
     const rel=row.path;
-    const prefix=/^server\/route-cache\/APP_PAGE\/[a-f0-9]{64}(?:\/\$)?$/;
-    const route=/^server\/route-cache\/APP_PAGE\/[a-f0-9]{64}\/\$\/tasks(?:\/[A-Za-z0-9_-]{1,128})?(?:\.(?:html|meta|rsc))?$/;
-    const detail=taskId&&rel.includes(`/tasks/${taskId}`);
-    if(!((prefix.test(rel)&&row.type==='dir')||
-         (route.test(rel)&&row.type===(/\.(?:html|meta|rsc)$/.test(rel)?'file':'dir')))||
-       (rel.includes('/tasks/')&&!detail)||
+    const prefix=rel.match(/^server\/route-cache\/APP_PAGE\/([a-f0-9]{64})(?:\/\$)?$/);
+    const route=rel.match(/^server\/route-cache\/APP_PAGE\/([a-f0-9]{64})\/\$\/tasks(?:\/([A-Za-z0-9_-]{1,128}))?(?:\.(html|meta|rsc))?$/);
+    const hasRoute=prefix&&[...routeFiles].some(file=>
+      file.startsWith(`server/route-cache/APP_PAGE/${prefix[1]}/$/tasks`)&&
+      /^server\/route-cache\/APP_PAGE\/[a-f0-9]{64}\/\$\/tasks(?:\/[A-Za-z0-9_-]{1,128})?\.(?:html|meta|rsc)$/.test(file));
+    if(!((prefix&&row.type==='dir'&&hasRoute)||
+         (route&&row.type===(route[3]?'file':'dir')))||
+       (route?.[2]!==undefined&&route[2]!==taskId)||
        row.mode!==(row.type==='dir'?'0o755':'0o644')||
        row.bytes>1048576||row.sha256!==null)fail('NavigationCacheUnknownPath');
     if(row.type==='file')size+=row.bytes;

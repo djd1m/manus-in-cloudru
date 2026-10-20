@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {exactOwnedConnector} from './admission-live-v1.mjs';
+import {exactOwnedConnector,assertReviewedAuditDigest,REVIEWED_AUDIT_RESULTS_SHA256} from './admission-live-v1.mjs';
+
+test('live binding accepts only independently reviewed Hermes catalogue result digest',()=>{
+  assertReviewedAuditDigest({auditResultsSha256:REVIEWED_AUDIT_RESULTS_SHA256});
+  assert.throws(()=>assertReviewedAuditDigest({auditResultsSha256:'a'.repeat(64)}),
+    {code:'LiveAuditCatalogueUnbound'});
+});
 
 const selector='hermes-template:reviewed';
 const now=Date.parse('2026-10-20T12:00:00Z');

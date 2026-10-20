@@ -50,6 +50,7 @@ function exactKnown28(receipt,binding,nowMs) {
      receipt.status!=='EXACT_28_404'||receipt.attempted!==28||receipt.confirmed!==28||
      receipt.accountWideOrphansProven!==false||receipt.startupReceiptSha256!==STARTUP_SHA||
      receipt.listSha256!==binding.known28ListSha256||
+     receipt.sourceSha256!==binding.known28ReceiptSha256||
      !Number.isFinite(Date.parse(receipt.observedAt))||
      nowMs-Date.parse(receipt.observedAt)>90_000||Date.parse(receipt.observedAt)>nowMs)
     deny('Known28ReadbackNotFresh');
@@ -117,7 +118,7 @@ function requireAudit(bytes,expectedResultsSha256) {
      JSON.stringify(Object.keys(audit).sort())!=='["records","scope","state","version"]'||
      audit.records[0]?.method!=='initialize'||audit.records[1]?.method!=='tools/list'||
      audit.records.some((r)=>r.status!==200||r.jsonrpc!=='2.0'||!validId(r))||
-     typeof audit.records[0]?.result?.protocolVersion!=='string'||
+     audit.records[0]?.result?.protocolVersion!=='2025-11-25'||
      audit.records[0]?.result?.serverInfo?.name!=='manus-managed-web'||
      !audit.records[0]?.result?.capabilities?.tools||
      typeof audit.records[0].result.capabilities.tools!=='object'||
@@ -217,7 +218,7 @@ async function sameTaskObservation(io,id,admittedAt,hashes,auditResultsSha256,no
 // the injected product/UI effects; every effect has a single named boundary.
 export async function runOneAdmission(binding,io,now=Date.now) {
   let attempted=false,ownedId=null,postUncertain=false,ownedCleanupConfirmed=false;
-  let record=null,receiptWriteFailed=false,shutdownAttempted=false,baseline=null;
+  let record=null,receiptWriteFailed=false,shutdownAttempted=false,baseline=null,preflightRecorded=false;
   const save=async(patch)=>{
     try{await record?.(patch);}catch{receiptWriteFailed=true;deny('ReceiptWriteUnknown');}
   };
@@ -226,7 +227,8 @@ export async function runOneAdmission(binding,io,now=Date.now) {
     if(binding?.version!==VERSION||binding?.go!==true||
        binding?.reviewedExecution!==true||typeof binding?.intentPath!=='string'||
        typeof binding?.receiptPath!=='string'||binding.receiptPath===binding.intentPath||
-       !hex(binding?.known28ListSha256)||!hex(binding?.auditServerBundleSha256)||
+       !hex(binding?.known28ListSha256)||!hex(binding?.known28ReceiptSha256)||
+       !hex(binding?.auditServerBundleSha256)||
        !hex(binding?.webConfigDigest)||!hex(binding?.auditResultsSha256)||!hex(binding?.witnessHashes?.wrapper)||
        !hex(binding?.witnessHashes?.cli)||!hex(binding?.witnessHashes?.interpreter)||
        typeof binding?.webAccountId!=='string'||!binding.webAccountId||
@@ -260,7 +262,20 @@ export async function runOneAdmission(binding,io,now=Date.now) {
       ownerId:before.ownerId,sessionOwnerId:owner.sessionOwnerId,
       sessionCount:owner.sessionCount});
     if(ready.selectedHarness?.id!==selected.id)deny('HarnessSelectionChanged');
-    exactKnown28(await io.known28(),binding,now());
+    const lateKnown28=await io.known28();
+    exactKnown28(lateKnown28,binding,now());
+    const counts=beforeNavigation.requests??{};
+    const additions=beforeNavigation.cache?.additions;
+    if(beforeNavigation.cache?.originalConserved!==true||
+       beforeNavigation.cache?.loginConserved!==true||!Array.isArray(additions)||
+       counts.POST!==0||counts.WS!==0||additions.length>40)
+      deny('PreflightNavigationUnknown');
+    await io.persistStage({stage:'preflight',state:'PASS',at:now(),
+      baselineSha256:second.sha256,
+      requests:Object.fromEntries(['GET','POST','WS','settingsFm','harnesses','runtimeSettings']
+        .map(key=>[key,counts[key]??0])),
+      cacheAdditions:additions.map(({path,type,mode,bytes})=>({path,type,mode,bytes}))});
+    preflightRecorded=true;
     await durableIntent(binding.intentPath,{version:VERSION,attempt:1,operationId:binding.operationId,
       beforeTaskIds:before.taskIds,startupReceiptSha256:STARTUP_SHA,prestateSha256:BASELINE_SHA,
       selectedRevisionId:revision,at:new Date(now()).toISOString()});
@@ -269,7 +284,13 @@ export async function runOneAdmission(binding,io,now=Date.now) {
       sourceClosureSha256:sha(Buffer.from(JSON.stringify(Object.entries(binding.sourceHashes).sort()))),
       ownedGroups:runtimeSource.ownedGroups,
       startupReceiptSha256:STARTUP_SHA,baselineSha256:BASELINE_SHA,
-      known28ListSha256:binding.known28ListSha256,selectedRevisionId:revision,
+      known28ListSha256:binding.known28ListSha256,
+      known28ReceiptSha256:binding.known28ReceiptSha256,
+      known28Provenance:{operationId:lateKnown28.operationId,status:lateKnown28.status,
+        attempted:lateKnown28.attempted,confirmed:lateKnown28.confirmed,
+        observedAt:lateKnown28.observedAt,sourceSha256:lateKnown28.sourceSha256,
+        listSha256:lateKnown28.listSha256,startupReceiptSha256:lateKnown28.startupReceiptSha256},
+      accountWideOrphansProven:false,selectedRevisionId:revision,
       prePostNavigation:beforeNavigation,
       attempted:0,ownedCleanup:'UNKNOWN',ownedShutdown:'RETAINED_FOR_RECONCILIATION'});
     attempted=true;
@@ -369,6 +390,9 @@ export async function runOneAdmission(binding,io,now=Date.now) {
     return {version:VERSION,accepted:true,go:false,taskAttempted:1,
       witnessProbes:observed.attempts,ownedShutdown:'CONFIRMED'};
   } catch(error) {
+    if(!attempted&&!preflightRecorded&&typeof io?.persistStage==='function')
+      try{await io.persistStage({stage:'preflight',state:'REFUSED',class:safe(error),at:now()});}
+      catch{/* Preserve the original pre-POST refusal; no intent or task was created. */}
     let ownedShutdown='UNKNOWN';
     let failureConservation=null;
     if(attempted&&typeof io?.observeSafe==='function') {

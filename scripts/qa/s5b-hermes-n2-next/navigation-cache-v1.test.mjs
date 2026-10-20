@@ -28,3 +28,25 @@ test('navigation cache conserves originals and classifies only bounded tasks add
   await writeFile(path.join(root,'BUILD_ID'),'changed');
   assert.throws(()=>verifyTaskNavigationCache(root,manifest,login),{name:'NavigationOriginalChanged'});
 });
+test('task route cache requires exact owned segment and a corresponding route file',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'n2-next-owned-'));
+  await mkdir(path.join(root,'server/route-cache/APP_PAGE'),{recursive:true});
+  const manifest={entries:walkNext(root).rows},login={entries:[]};
+  const base=path.join(root,'server/route-cache/APP_PAGE','b'.repeat(64),'$','tasks');
+  await mkdir(base,{recursive:true});
+  await chmod(path.dirname(path.dirname(base)),0o755);
+  await chmod(path.dirname(base),0o755);
+  await chmod(base,0o755);
+  await writeFile(path.join(base,'owned_12345_extra.html'),'foreign');
+  await chmod(path.join(base,'owned_12345_extra.html'),0o644);
+  assert.throws(()=>verifyTaskNavigationCache(root,manifest,login,'owned_12345'),
+    {name:'NavigationCacheUnknownPath'});
+  await (await import('node:fs/promises')).unlink(path.join(base,'owned_12345_extra.html'));
+  await writeFile(path.join(base,'owned_12345.html'),'owned');
+  await chmod(path.join(base,'owned_12345.html'),0o644);
+  assert.equal(verifyTaskNavigationCache(root,manifest,login,'owned_12345').additions
+    .some(x=>x.path.endsWith('owned_12345.html')),true);
+  await (await import('node:fs/promises')).unlink(path.join(base,'owned_12345.html'));
+  assert.throws(()=>verifyTaskNavigationCache(root,manifest,login,'owned_12345'),
+    {name:'NavigationCacheUnknownPath'});
+});

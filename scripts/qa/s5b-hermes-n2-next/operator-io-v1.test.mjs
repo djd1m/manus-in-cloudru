@@ -7,7 +7,7 @@ import {createOperatorIo,privateStageWriter} from './operator-io-v1.mjs';
 import {walkNext} from './startup-trees.mjs';
 
 function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceInputs={},
-  redirectDuringClick=false}={}){
+  redirectDuringClick=false,stageWriter=async()=>{}}={}){
   const trace=[];let connectorCalls=0,clicks=0;
   const tx={
     $executeRawUnsafe:async()=>0,
@@ -65,7 +65,7 @@ function fixture({clock={value:Date.now()},run,connect,sourceBinding={},sourceIn
     sourceBinding,sourceInputs,startupReceipt:{},known28ReceiptRef:{},ownerId:'owner_12345',
     accountId:'account_12345',sourceModuleSha256:'a'.repeat(64),prompt:'private prompt',
     CommandExitError:class CommandExitError extends Error{},
-    stageWriter:async()=>{},stopOwned:async()=>true,now:()=>clock.value});
+    stageWriter,stopOwned:async()=>true,now:()=>clock.value});
   return {io,tx,page,clock,trace,dispatch,emitRequest:(request)=>dispatch(request.method(),request.url()),
     async emitWs(url){let connected=false;await routeWs({url:()=>url,connectToServer:()=>{connected=true;}});
       if(connected)onWebSocket({url:()=>url,on:(event,fn)=>{if(event==='close')openWs.push(fn);}});
@@ -79,6 +79,24 @@ test('real browser adapter restores one existing session and clicks the exact UI
   assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
   assert.deepEqual(f.trace,['cookies']);assert.equal(f.clicks,1);
 });
+test('pre-POST stage records only bounded cache metadata and safe request counts',async()=>{
+  const recorded=[],f=fixture({stageWriter:async row=>recorded.push(row)});
+  await f.io.persistStage({stage:'preflight',state:'PASS',at:1000,
+    baselineSha256:'a'.repeat(64),requests:{GET:3,POST:0,WS:0,
+      settingsFm:1,harnesses:1,runtimeSettings:1},
+    cacheAdditions:[{path:'server/route-cache/APP_PAGE/'+'b'.repeat(64),
+      type:'dir',mode:'0o755',bytes:4096}]});
+  assert.equal(recorded.length,1);
+  assert.deepEqual(Object.keys(recorded[0]).sort(),
+    ['at','baselineSha256','cacheAdditions','requests','stage','state']);
+  await assert.rejects(f.io.persistStage({stage:'preflight',state:'PASS',at:1001,
+    baselineSha256:'a'.repeat(64),requests:{GET:3,POST:1,WS:0,
+      settingsFm:1,harnesses:1,runtimeSettings:1},cacheAdditions:[]}),
+    {code:'PreflightStageInvalid'});
+  await f.io.persistStage({stage:'preflight',state:'REFUSED',class:'NavigationCacheUnknownPath',at:1002});
+  assert.deepEqual(recorded[1],{stage:'preflight',state:'REFUSED',
+    class:'NavigationCacheUnknownPath',at:1002});
+});
 test('browser route aborts foreign and extra POST before network dispatch',async()=>{
   const f=fixture();await f.io.owner();
   assert.deepEqual(await f.dispatch('POST','http://127.0.0.1:3234/api/harnesses'),
@@ -90,6 +108,17 @@ test('browser route aborts foreign and extra POST before network dispatch',async
   assert.deepEqual(await f.dispatch('GET','https://foreign.example/'),
     {sent:false,aborted:true});
 });
+test('browser GET gate admits static assets and blocks local Next image/proxy paths',async()=>{
+  const f=fixture();await f.io.owner();
+  assert.deepEqual(await f.dispatch('GET','http://127.0.0.1:3234/_next/static/chunks/app/tasks/page-a1.js'),
+    {sent:true,aborted:false});
+  for(const url of [
+    'http://127.0.0.1:3234/_next/image?url=https%3A%2F%2Fforeign.example%2Fsecret',
+    'http://127.0.0.1:3234/_next/proxy?url=https://foreign.example',
+    'http://127.0.0.1:3234/_next/static/chunks/app/page.js?redirect=https://foreign.example',
+    'http://127.0.0.1:3234/_next/static/%2e%2e/image.png'
+  ])assert.deepEqual(await f.dispatch('GET',url),{sent:false,aborted:true});
+});
 test('201 task redirect admits only the owned running WebSocket',async()=>{
   const f=fixture({redirectDuringClick:true});await f.io.owner();
   assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
@@ -98,6 +127,18 @@ test('201 task redirect admits only the owned running WebSocket',async()=>{
   assert.equal(await f.emitWs('ws://127.0.0.1:4234/api/tasks/task_12345/stream'),true);
   f.closeWs();
   assert.equal(await f.emitWs('ws://127.0.0.1:4234/api/tasks/foreign_12345/stream'),false);
+});
+test('duplicate running or terminal WebSocket is refused before server connection',async()=>{
+  const f=fixture();await f.io.owner();
+  await f.io.clickOnce();
+  const owned='ws://127.0.0.1:4234/api/tasks/task_12345/stream';
+  assert.equal(await f.emitWs(owned),true);
+  assert.equal(await f.emitWs(owned),false);
+  const g=fixture();await g.io.owner();await g.io.clickOnce();
+  assert.equal(await g.emitWs(owned),true);g.closeWs();
+  await g.io.uiDetail('task_12345');
+  assert.equal(await g.emitWs(owned),true);
+  assert.equal(await g.emitWs(owned),false);
 });
 test('navigation evidence checks supplemental state and cache after browser GETs',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'n2-navigation-'));
@@ -157,10 +198,10 @@ test('paid receipts and report originals use read-only owner-scoped Prisma reads
     return [{taskId:'task_12345',accountId:'account_12345',tool:'search'}];
   }};
   f.tx.storedArtifact={findMany:async(query)=>{
-    assert.deepEqual(query.where,{taskId:'task_12345',path:'/artifacts/report.md'});
+    assert.deepEqual(query.where,{taskId:'task_12345',path:'report.md'});
     return [{id:'artifact_1',size:24}];
   },findFirst:async(query)=>{assert.deepEqual(query.where,{id:'artifact_1',taskId:'task_12345',
-      path:'/artifacts/report.md',size:{gte:20,lte:1048576}});
+      path:'report.md',size:{gte:20,lte:1048576}});
     return {size:24,content:Buffer.alloc(24)};}};
   const statements=[];
   f.tx.$executeRawUnsafe=async(sql)=>{statements.push(sql);return 0;};
@@ -173,6 +214,12 @@ test('paid receipts and report originals use read-only owner-scoped Prisma reads
     "SET LOCAL idle_in_transaction_session_timeout = '20000ms'",
     'SET TRANSACTION READ ONLY',"SET LOCAL statement_timeout = '15000ms'",
     "SET LOCAL idle_in_transaction_session_timeout = '20000ms'"]);
+  // An absolute guest path is not a stored artifact path; no suffix fallback is allowed.
+  f.tx.storedArtifact.findMany=async(query)=>{
+    assert.deepEqual(query.where,{taskId:'task_12345',path:'report.md'});
+    return [];
+  };
+  await assert.rejects(f.io.reportOriginal('task_12345'),{code:'ReportOriginalMissing'});
 });
 test('UI adapter waits for popup and authenticated download before clicking the source and report links',async()=>{
   const f=fixture();await f.io.owner();

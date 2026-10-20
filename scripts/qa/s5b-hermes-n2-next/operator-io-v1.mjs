@@ -149,6 +149,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     wsPhase='prepost';
   const requestCounts={GET:0,POST:0,WS:0,settingsFm:0,harnesses:0,runtimeSettings:0};
   const wsStates=[];
+  const wsForwarded={running:0,terminal:0};
   const recordRequest=(request)=>{
     let url;
     try{url=new URL(request.url());}catch{requestViolation=true;return false;}
@@ -159,7 +160,14 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
         '/api/harnesses','/api/runtime-settings','/favicon.ico'];
       const ownedDetail=detailTaskId&&p===`/tasks/${detailTaskId}`;
       const ownedApi=detailTaskId&&new RegExp(`^/api/tasks/${detailTaskId}(?:/artifacts/[0-9]+)?$`).test(p);
-      if(!(exact.includes(p)||ownedDetail||ownedApi||p.startsWith('/_next/'))){
+      const staticAsset=url.origin===UI&&url.search===''&&
+        /^\/_next\/static\/[A-Za-z0-9_./()~-]+\.(?:js|css|woff2?|ttf|otf|svg|png|jpe?g|webp)$/.test(p)&&
+        !p.split('/').includes('..')&&!p.split('/').includes('.');
+      const taskListQuery=p==='/api/tasks'&&
+        (url.search===''||/^\?status=(?:queued|preparing|executing|completed|failed|interrupted)$/.test(url.search));
+      if(url.username||url.password||url.hash||
+         !(exact.includes(p)||ownedDetail||ownedApi||staticAsset)||
+         (url.search!==''&&!taskListQuery)){
         requestViolation=true;return false;
       }
       requestCounts.GET++;
@@ -307,10 +315,13 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       if(typeof context.routeWebSocket!=='function')deny('UiWebSocketGuardMissing');
       await context.routeWebSocket('**/*',async route=>{
         const id=await pendingOwnedId();
-        if(!ID.test(id??'')||route.url()!==`ws://127.0.0.1:4234/api/tasks/${id}/stream`){
+        if(!ID.test(id??'')||route.url()!==`ws://127.0.0.1:4234/api/tasks/${id}/stream`||
+           !['running','terminal'].includes(wsPhase)||
+           wsForwarded[wsPhase]!==0||wsForwarded.running+wsForwarded.terminal>=2){
           requestViolation=true;return;
         }
-        route.connectToServer();
+        wsForwarded[wsPhase]++;
+        try{await route.connectToServer();}catch{requestViolation=true;throw new Error('UiOwnedStreamUnknown');}
       });
       context.on('page',attachWs);
       await context.addInitScript(() => {
@@ -350,7 +361,8 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
         selectedHarness:{id:h.id,ownerId:h.userId,name:h.name,deletedAt:h.deletedAt,
           currentRevisionId:h.currentRevisionId}};
     },
-    async known28(){return JSON.parse((await exactPrivate(known28ReceiptRef,65536)).toString('utf8'));},
+    async known28(){return {...JSON.parse((await exactPrivate(known28ReceiptRef,65536)).toString('utf8')),
+      sourceSha256:known28ReceiptRef.sha256};},
     async navigateAndSelect(){
       await auth().goto('/tasks');
       const select=page.getByLabel('Среда и инструкции для задачи');
@@ -489,13 +501,14 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
     async paidReceipts(id){return readOnly(tx=>tx.webRequestReceipt.findMany({where:{taskId:id,accountId},
       select:{taskId:true,accountId:true,tool:true,status:true,searchUnits:true,fetchUnits:true,outcome:true},take:3}));},
     async reportOriginal(id){
-      const where={taskId:id,path:'/artifacts/'+reportName};
+      // Collector persists paths relative to /artifacts/; guest tool calls use the absolute path.
+      const where={taskId:id,path:reportName};
       const metadata=await readOnly(tx=>tx.storedArtifact.findMany({where,
         select:{id:true,size:true},take:2}));
       if(metadata.length!==1||metadata[0].size<20||metadata[0].size>1048576)
         deny('ReportOriginalMissing');
       const found=await readOnly(tx=>tx.storedArtifact.findFirst({where:{id:metadata[0].id,
-        taskId:id,path:'/artifacts/'+reportName,size:{gte:20,lte:1048576}},
+        taskId:id,path:reportName,size:{gte:20,lte:1048576}},
         select:{content:true,size:true}}));
       if(found?.size!==metadata[0].size||!(found.content instanceof Uint8Array)||
          found.content.length!==found.size)deny('ReportOriginalChanged');
@@ -514,8 +527,32 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       finally{await popup.close();popupArmed=false;}},
     async uiReportDownload(){return readDownload(auth().getByRole('link',{name:new RegExp('Скачать '+reportName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'))}).first());},
     async uiAuditDownload(){return readDownload(auth().getByRole('link',{name:/Скачать .*mcp-protocol-audit\.json/}).first());},
-    async persistStage(row){return stageWriter({stage:row.stage,state:row.state,
-      class:row.class??null,at:row.at});},
+    async persistStage(row){
+      if(row.stage==='preflight'){
+        if(!['PASS','REFUSED'].includes(row.state)||!Number.isFinite(row.at)||
+           row.state==='REFUSED'&&!/^[A-Za-z][A-Za-z0-9]{0,100}$/.test(row.class??''))
+          deny('PreflightStageInvalid');
+        if(row.state==='REFUSED')return stageWriter({stage:'preflight',state:'REFUSED',
+          class:row.class,at:row.at});
+        const counts=row.requests,additions=row.cacheAdditions;
+        if(!/^[a-f0-9]{64}$/.test(row.baselineSha256??'')||
+           !counts||
+           Object.keys(counts).sort().join(',')!==
+             'GET,POST,WS,harnesses,runtimeSettings,settingsFm'||
+           Object.values(counts).some(n=>!Number.isSafeInteger(n)||n<0||n>1000)||
+           counts.POST!==0||counts.WS!==0||!Array.isArray(additions)||additions.length>40||
+           additions.some(x=>Object.keys(x).sort().join(',')!=='bytes,mode,path,type'||
+             typeof x.path!=='string'||x.path.length>512||
+             !/^server\/route-cache\/APP_PAGE\/[A-Za-z0-9_./$-]+$/.test(x.path)||
+             !['dir','file'].includes(x.type)||!['0o644','0o755'].includes(x.mode)||
+             !Number.isSafeInteger(x.bytes)||x.bytes<0||x.bytes>1048576))
+          deny('PreflightStageInvalid');
+        return stageWriter({stage:'preflight',state:'PASS',at:row.at,
+          baselineSha256:row.baselineSha256,requests:counts,cacheAdditions:additions});
+      }
+      return stageWriter({stage:row.stage,state:row.state,
+        class:row.class??null,at:row.at});
+    },
     async shutdown(source){
       if(source.apiPid!==87319||source.uiPid!==87355)deny('OwnedShutdownBinding');
       const api=await stopOwned('api',startupReceipt.ownedGroups.api,now);
