@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {verifySelected,verifyDist,verifyWorkspace,verifyUiEnvSources,verifyAcceptedDescriptor,assertOwnedListener} from './startup-runtime.mjs';
-import {verifyLoginCache,verifyTaskNavigationCache} from './startup-trees.mjs';
+import {verifyLoginCache,verifyTaskNavigationCache,verifyTaskListCacheSupplement} from './startup-trees.mjs';
 import {validateCandidateManifest,withDatabaseIdentity,exactPrivate} from './readonly-v2.mjs';
 import {PINS} from './startup-v1.mjs';
 import {canonicalOperatorPath} from './operator-path-v1.mjs';
@@ -39,6 +39,24 @@ const exactHealth=async(url,fetcher,now)=>{
   const response=await fetcher(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(3000)});
   if(now()>=end||response?.status!==200||response.redirected||response.url!==url)deny('QaHealthUnknown');
 };
+export async function selectExactHermesHarness(page,prompt) {
+  const select=page.getByLabel('Среда и инструкции для задачи');
+  try{await select.locator('option[value^="hermes:"]')
+    .filter({hasText:/^Hermes · Базовый$/}).first()
+    .waitFor({state:'attached',timeout:15000});}
+  catch{deny('ExactRuntimeHarnessSelectionRequired');}
+  const values=await select.locator('option').evaluateAll(xs=>xs.map(x=>
+    ({value:x.value,label:x.textContent?.trim()})));
+  const found=values.filter(x=>typeof x.value==='string'&&
+    x.value.startsWith('hermes:')&&x.label==='Hermes · Базовый');
+  if(found.length!==1||!ID.test(found[0].value.slice('hermes:'.length)))
+    deny('ExactRuntimeHarnessSelectionRequired');
+  await select.selectOption(found[0].value);
+  if(await select.inputValue()!==found[0].value)
+    deny('ExactRuntimeHarnessSelectionRequired');
+  await page.getByLabel('Что нужно сделать?').fill(prompt);
+  return found[0].value.slice('hermes:'.length);
+}
 async function verifyCurrentArtifacts(B,inputs,moduleSha) {
   for(const [name,digest] of [['source',PINS.source],['build',PINS.build],
     ['api',PINS.api],['workspace',PINS.workspace],['descriptor',PINS.descriptor]]) {
@@ -72,8 +90,10 @@ async function verifyCurrentArtifacts(B,inputs,moduleSha) {
   if(!/^[a-f0-9]{64}$/.test(B.loginSupplementSha256??'')||
      sha(inputs.loginSupplement)!==B.loginSupplementSha256)
     deny('LoginCacheBindingMissing');
-  verifyLoginCache(path.join(root,'apps/web/.next-s5b-hermes-r9'),next,
-    JSON.parse(inputs.loginSupplement));
+  const cacheRoot=path.join(root,'apps/web/.next-s5b-hermes-r9');
+  const login=JSON.parse(inputs.loginSupplement);
+  if(B.taskListCacheSupplement===undefined)verifyLoginCache(cacheRoot,next,login);
+  else verifyTaskListCacheSupplement(cacheRoot,next,login,B.taskListCacheSupplement);
   verifyDist(path.join(root,'apps/api/dist'),api,{files:274,dirs:11,bytes:1526120,
     treeSha256:'f8f8e01d2bf63329a3f573d9574bd3f614214727d1c44226128a305aa8f7c5f0'});
   verifyWorkspace(root,workspace);verifyUiEnvSources(root);verifyAcceptedDescriptor(inputs.descriptor);
@@ -399,13 +419,7 @@ export function createOperatorIo({qaDb,mainDb,sourceBinding,sourceInputs,startup
       sourceSha256:known28ReceiptRef.sha256};},
     async navigateAndSelect(){
       await auth().goto('/tasks');
-      const select=page.getByLabel('Среда и инструкции для задачи');
-      const values=await select.locator('option').evaluateAll(xs=>xs.map(x=>({value:x.value,label:x.textContent?.trim()})));
-      const found=values.filter(x=>x.value.startsWith('hermes:')&&x.label==='Hermes · Базовый');
-      if(found.length!==1)deny('ExactRuntimeHarnessSelectionRequired');
-      await select.selectOption(found[0].value);
-      await page.getByLabel('Что нужно сделать?').fill(prompt);
-      return found[0].value.slice('hermes:'.length);
+      return selectExactHermesHarness(page,prompt);
     },
     async navigationEvidence(){
       const current=await readOnly(async tx=>({

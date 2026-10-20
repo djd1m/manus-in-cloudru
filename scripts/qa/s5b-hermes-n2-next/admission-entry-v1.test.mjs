@@ -6,7 +6,7 @@ import {mkdtemp,chmod,writeFile,readFile,mkdir,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {ENTRY_SOURCE_FILES,ACCEPTED_INPUT_SHA,prepareAdmissionEntry,runtimeTreeDigest,checkedLateReceipt,admissionExitCode} from './admission-entry-v1.mjs';
+import {ENTRY_SOURCE_FILES,ACCEPTED_INPUT_SHA,prepareAdmissionEntry,runtimeTreeDigest,checkedLateReceipt,admissionExitCode,isDirectAdmissionCli} from './admission-entry-v1.mjs';
 import {OPERATOR_FILES} from './operator-closure-v1.mjs';
 import {PINS} from './startup-v1.mjs';
 
@@ -33,6 +33,26 @@ test('default CLI is CLOSED without opening any private input',()=>{
   assert.equal(result.stdout,'{"status":"CLOSED"}\n');
   assert.equal(result.stderr,'');
   assert.deepEqual([...ENTRY_SOURCE_FILES].sort(),[...OPERATOR_FILES].sort());
+});
+test('direct CLI resolves system aliases and symlinks but imported or stdin mode stays inert',async()=>{
+  const entry=path.join(here,'admission-entry-v1.mjs');
+  assert.equal(isDirectAdmissionCli(entry),true);
+  assert.equal(isDirectAdmissionCli(undefined),false);
+  assert.equal(isDirectAdmissionCli('-'),false);
+  assert.equal(isDirectAdmissionCli('/definitely/missing/admission-entry-v1.mjs'),false);
+  const dir=await mkdtemp(path.join(tmpdir(),'n2-cli-alias-'));
+  const link=path.join(dir,'entry.mjs');await symlink(entry,link);
+  assert.equal(isDirectAdmissionCli(link),true);
+  if(process.platform==='darwin'&&link.startsWith('/var/'))
+    assert.equal(isDirectAdmissionCli('/private'+link),true);
+  const direct=spawnSync(process.execPath,[link],{encoding:'utf8',env:{PATH:process.env.PATH}});
+  assert.equal(direct.status,2);assert.equal(direct.stdout,'{"status":"CLOSED"}\n');
+  const imported=spawnSync(process.execPath,['--input-type=module','-e',
+    `await import(${JSON.stringify(entry)});`],{encoding:'utf8',env:{PATH:process.env.PATH}});
+  assert.equal(imported.status,0);assert.equal(imported.stdout,'');
+  const stdin=spawnSync(process.execPath,['--input-type=module','-'],
+    {encoding:'utf8',input:`await import(${JSON.stringify(entry)});`,env:{PATH:process.env.PATH}});
+  assert.equal(stdin.status,0);assert.equal(stdin.stdout,'');
 });
 test('review digest and complete source mutation refuse before import or effect',async()=>{
   const dir=await mkdtemp(path.join(tmpdir(),'n2-entry-'));await chmod(dir,0o700);

@@ -1,9 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,chmod} from 'node:fs/promises';
+import {mkdtemp,mkdir,writeFile,chmod,unlink,symlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {walkNext,verifyTaskNavigationCache} from './startup-trees.mjs';
+import {walkNext,verifyTaskNavigationCache,verifyTaskListCacheSupplement} from './startup-trees.mjs';
+
+test('reviewed prior task-list supplement binds exactly five metadata rows and conserves originals',async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'n2-task-list-'));
+  const parent=path.join(root,'server/route-cache/APP_PAGE');
+  await mkdir(parent,{recursive:true});
+  const original=path.join(root,'BUILD_ID');
+  await writeFile(original,'mFcDMiUOoeOt5eExOVCwD\n');
+  const manifest={entries:walkNext(root).rows},login={entries:[]};
+  const base=path.join(parent,'a'.repeat(64),'$');await mkdir(base,{recursive:true});
+  await chmod(path.dirname(base),0o755);await chmod(base,0o755);
+  for(const [name,size] of [['tasks.html',5000],['tasks.meta',5000],['tasks.rsc',6035]])
+    {await writeFile(path.join(base,name),Buffer.alloc(size));await chmod(path.join(base,name),0o644);}
+  const additions=verifyTaskNavigationCache(root,manifest,login,null).additions;
+  const supplement={version:'s5b-hermes-n2-task-list-cache/1',
+    entries:additions.map(({path,type,mode,bytes})=>({path,type,mode,bytes}))};
+  assert.deepEqual(verifyTaskListCacheSupplement(root,manifest,login,supplement),
+    {originalConserved:true,loginConserved:true,taskListEntries:5});
+  assert.equal(additions.length,5);
+  assert.equal(additions.filter(row=>row.type==='file').length,3);
+  assert.ok(additions.every(row=>row.sha256===null));
+  assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,
+    {...supplement,entries:supplement.entries.map((row,i)=>i===0?{...row,bytes:row.bytes+1}:row)}),
+  {name:'TaskListCacheSupplementChanged'});
+  await writeFile(path.join(base,'foreign.html'),'foreign');
+  assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,supplement),
+    {name:'NavigationCacheUnknownPath'});
+  await unlink(path.join(base,'foreign.html'));
+  await writeFile(original,'changed');
+  assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,supplement),
+    {name:'NavigationOriginalChanged'});
+  await writeFile(original,'mFcDMiUOoeOt5eExOVCwD\n');
+  const link=path.join(base,'foreign.rsc');await symlink(original,link);
+  assert.throws(()=>verifyTaskListCacheSupplement(root,manifest,login,supplement),
+    {name:'NextBuildSymlink'});
+});
 
 test('navigation cache conserves originals and classifies only bounded tasks additions',async()=>{
   const root=await mkdtemp(path.join(tmpdir(),'n2-next-cache-'));

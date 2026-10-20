@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,chmod,symlink,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {createOperatorIo,privateStageWriter} from './operator-io-v1.mjs';
+import {createOperatorIo,privateStageWriter,selectExactHermesHarness} from './operator-io-v1.mjs';
 import {walkNext} from './startup-trees.mjs';
 
 const staticManifest={entries:[
@@ -84,6 +84,42 @@ test('real browser adapter restores one existing session and clicks the exact UI
   assert.deepEqual(await f.io.owner(),{id:'owner_12345',sessionOwnerId:'owner_12345',sessionCount:1});
   assert.deepEqual(await f.io.clickOnce(),{status:201,taskId:'task_12345'});
   assert.deepEqual(f.trace,['cookies']);assert.equal(f.clicks,1);
+});
+test('Hermes selection waits for attached async exact option and confirms the selected revision',async()=>{
+  const trace=[];let options=[{value:'hermes:other_1',textContent:'Hermes · Другой'}],selected='',filled='';
+  const select={
+    locator:(selector)=>selector==='option[value^="hermes:"]'
+      ?{filter:({hasText})=>{assert.equal(hasText.source,'^Hermes · Базовый$');return {first:()=>({waitFor:async({state,timeout})=>{
+        assert.equal(state,'attached');assert.equal(timeout,15000);
+        trace.push('wait');await new Promise(resolve=>setTimeout(resolve,2));
+        options.push({value:'hermes:revision_12345',textContent:'Hermes · Базовый'});
+      }})};}}
+      :{evaluateAll:async fn=>{trace.push('snapshot');return fn(options);}},
+    selectOption:async value=>{trace.push('select');selected=value;},
+    inputValue:async()=>selected};
+  const page={getByLabel:name=>name==='Среда и инструкции для задачи'?select:
+    {fill:async value=>{filled=value;trace.push('fill');}}};
+  assert.equal(await selectExactHermesHarness(page,'private task'),'revision_12345');
+  assert.deepEqual(trace,['wait','snapshot','select','fill']);
+  assert.equal(filled,'private task');
+});
+test('Hermes selection refuses missing, ineligible, duplicate and unconfirmed options',async()=>{
+  for(const [options,waitFails,confirm] of [
+    [[],true,true],
+    [[{value:'hermes:',textContent:'Hermes · Базовый'}],false,true],
+    [[{value:'hermes:revision_1',textContent:'Other'}],false,true],
+    [[{value:'hermes:revision_1',textContent:'Hermes · Базовый'},
+      {value:'hermes:revision_2',textContent:'Hermes · Базовый'}],false,true],
+    [[{value:'hermes:revision_1',textContent:'Hermes · Базовый'}],false,false]
+  ]){
+    let selected='';const select={locator:selector=>selector==='option[value^="hermes:"]'
+      ?{filter:()=>({first:()=>({waitFor:async()=>{if(waitFails)throw new Error('timeout');}})})}
+      :{evaluateAll:async fn=>fn(options)},
+      selectOption:async value=>{selected=value;},inputValue:async()=>confirm?selected:''};
+    const page={getByLabel:()=>select};
+    await assert.rejects(selectExactHermesHarness(page,'private task'),
+      {code:'ExactRuntimeHarnessSelectionRequired'});
+  }
 });
 test('pre-POST stage records only bounded cache metadata and safe request counts',async()=>{
   const recorded=[],f=fixture({stageWriter:async row=>recorded.push(row)});

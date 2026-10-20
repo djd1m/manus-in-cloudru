@@ -234,7 +234,12 @@ export async function runAdmissionEntry(spec) {
 }
 export const admissionExitCode=(result)=>result?.accepted===true?0:2;
 
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+export function isDirectAdmissionCli(argv1,moduleUrl=import.meta.url) {
+  if(!argv1||argv1==='-')return false;
+  try{return fs.realpathSync(path.resolve(argv1))===fs.realpathSync(fileURLToPath(moduleUrl));}
+  catch{return false;}
+}
+if(isDirectAdmissionCli(process.argv[1])) {
   const env=process.env;
   if(process.argv.length!==4||env.S5B_HERMES_N2_EXECUTE!=='1'){
     process.stdout.write('{"status":"CLOSED"}\n');process.exitCode=2;

@@ -120,3 +120,23 @@ export function verifyTaskNavigationCache(root,manifest,login,taskId=null) {
   if(size>4*1024*1024)fail('NavigationCacheUnbounded');
   return {originalConserved:true,loginConserved:true,additions};
 }
+
+// A prior, refused pre-POST /tasks visit may leave only this reviewed private
+// metadata. No authenticated route-cache content hash enters the binding.
+export function verifyTaskListCacheSupplement(root,manifest,login,supplement) {
+  if(supplement?.version!=='s5b-hermes-n2-task-list-cache/1'||
+     !Array.isArray(supplement.entries)||supplement.entries.length!==5||
+     supplement.entries.some(row=>!row||typeof row!=='object'||
+       JSON.stringify(Object.keys(row).sort())!=='["bytes","mode","path","type"]'||
+       typeof row.path!=='string'||!Number.isSafeInteger(row.bytes)||row.bytes<0)||
+     supplement.entries.filter(row=>row.type==='file').length!==3||
+     supplement.entries.filter(row=>row.type==='dir').length!==2||
+     supplement.entries.filter(row=>row.type==='file').reduce((sum,row)=>sum+row.bytes,0)!==16035)
+    fail('TaskListCacheSupplementInvalid');
+  const actual=verifyTaskNavigationCache(root,manifest,login,null);
+  const metadata=actual.additions.map(({path,type,mode,bytes})=>({path,type,mode,bytes}));
+  if(metadata.length!==5||metadata.some((row,i)=>
+    Object.keys(row).some(key=>row[key]!==supplement.entries[i][key])))
+    fail('TaskListCacheSupplementChanged');
+  return {originalConserved:true,loginConserved:true,taskListEntries:5};
+}
